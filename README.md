@@ -96,3 +96,13 @@ The latest [product finder verification](verification/product-finder-2026-12-05.
 In the Studio, **Find all parts** passes every selection to the finder in build-sheet order. Press Enter on a selected modification to open the same whole-build search. Searches start together (up to three at once), with completed results appearing immediately in the original order. Each modification has compact comparison cards, its own source filter, sorting and Show more. An unavailable or empty category does not hide the others. Every category is searched, including selections from older links marked `fitterOnly`.
 
 The shared viewer helper is `buildUrl(car, [{ mod: 'Gloss black roof spoiler' }, { mod: 'Gloss black mirror caps' }])` from `/build-selection.js`. It creates `/build?car=…&mods=…` with an encoded JSON array. Existing `car`/`mod` links and the saved three-field Golf handoff are unchanged. On the finder, separate modifications with commas or put one per line. Enter searches the whole list; Shift+Enter adds a new line. Each offer retains its exact product ID and installation guide.
+
+## Prepared BMW demo
+
+Open `/scan`, choose BMW 1 Series F20 (or M5 F90 / Golf Mk6), enter the actual car details and set the starting paint and wheel colours. Add 3–5 photos, then select **Open my 3D preview**. The BMW remains hidden from the normal studio selector and appears in the prepared photo session. Photos stay in the browser; this is explicitly a prepared-model preview, not photogrammetry or automatic colour detection. The F20 asset is an M140i, so trim and bumpers may differ from the uploaded car.
+
+The preview preserves the entered car details for **Find all parts**. Starting colours are the base appearance, not extra modifications in the shopping list. Refresh preserves the photo session in the same tab. A missing session sends the user back to photos rather than displaying a different car. Existing sign-in and sample-use logging remain in place.
+
+The viewer engine, model decoders and Studio/upload fonts are served locally for demo reliability. Parts searches, AI renders and configured account services still need network access. Third-party licences are included under `public/vendor`; model credits remain visible in the Studio.
+
+Run `python test/scan.py` for the photo → prepared BMW → multi-mod parts handoff regression (Python Playwright and Chromium required).
