@@ -1140,6 +1140,10 @@ if (SHOW) {
     }
   });
 }
+if (location.hostname === '127.0.0.1') {     // local hooks for recording demo footage
+  window.__reveal = img => showResult(capture().sharp, img);
+  window.__intro = () => { if (!introPath) return; fly = null; glide = null; controls.autoRotate = false; camera.position.setFromSpherical(introPath.from).add(controls.target); intro = { ...introPath, t0: performance.now() }; };
+}
 $('back').onclick = () => { $('shot').hidden = true; $('shotRow').hidden = true; $('title').hidden = false; };
 // tap the small picture to swap between the AI render and your 3D build
 function peek(on) { $('frame').classList.toggle('peek', on); $('thumbImg').src = on ? $('after').src : $('before').src; $('thumbLab').textContent = on ? 'AI RENDER' : 'YOUR 3D BUILD'; $('shotLab').textContent = on ? '3D BUILD' : 'AI RENDER'; }
