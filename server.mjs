@@ -248,7 +248,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const port = Number(process.env.PORT || 3000);
   createApp(await readCatalogue(), {
     cacheDir: process.env.PITLANE_CACHE_DIR || resolve('.pitlane-cache'),
-  }).listen(port, '0.0.0.0', () => console.log('Pitlane is running on port ' + port));
+  }).listen(port, '0.0.0.0', () => console.log('ModDiy is running on port ' + port));
 }
 // On Vercel the platform imports this file and serves its default export; public/ is also served as static files.
 export default process.env.VERCEL

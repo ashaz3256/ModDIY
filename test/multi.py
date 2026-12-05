@@ -1,0 +1,74 @@
+"""Browser regression for multi-mod results; fixture providers incur no API costs."""
+import json, shutil
+from urllib.parse import urlencode, urlparse, parse_qs
+from playwright.sync_api import sync_playwright, expect
+from mobile import fixture_server, no_overflow
+
+with fixture_server('test/comparison-fixture.mjs') as base, sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader'])
+    for width in [390, 1440, 320]:
+        ctx=browser.new_context(viewport={'width':width,'height':900})
+        page=ctx.new_page(); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+        car='2018 Audi A3 8V Sportback 5-door'
+        seed=ctx.request.post(base+'/api/search',data={'car':car,'mod':'black rear spoiler'}).json()
+        mods=[{'mod':'Gloss black spoiler'},{'mod':'Gloss black mirror caps'},{'mod':'Unsupported trim'},{'mod':'Retry wrap'},{'mod':'Lowered stance','fitterOnly':True}]
+        calls=[]
+        def search(route):
+            mod=route.request.post_data_json['mod']; calls.append(mod)
+            if mod=='Retry wrap' and calls.count(mod)==1:
+                route.fulfill(status=503,json={'error':'Temporary supplier outage'});return
+            ps=seed['products'][:5] if mod==mods[0]['mod'] else seed['products'][5:9]
+            if mod=='Unsupported trim':ps=[]
+            route.fulfill(json={**seed,'products':ps})
+        page.route('**/api/search',search)
+        url=base+'/build?'+urlencode({'car':car,'mods':json.dumps(mods)})
+        page.goto(url)
+        expect(page.locator('.build-mod')).to_have_count(5)
+        expect(page.get_by_role('button',name='Retry this mod')).to_be_visible()
+        assert calls==[m['mod'] for m in mods[:4]],calls
+        assert page.locator('.build-mod-heading h2').all_text_contents()==[m['mod'] for m in mods]
+        first=page.locator('#build-mod-0'); second=page.locator('#build-mod-1')
+        expect(first.locator('.kit-group')).to_have_count(3)
+        expect(second.locator('.kit-group')).to_have_count(3)
+        first.get_by_role('button',name='Show more',exact=True).click()
+        expect(first.locator('.kit-group')).to_have_count(4)
+        expect(second.locator('.kit-group')).to_have_count(3)
+        first.get_by_label('Source',exact=True).select_option('aliexpress')
+        expect(first.locator('.product')).to_have_count(1)
+        expect(second.locator('.kit-group')).to_have_count(3)
+        first.get_by_label('Source',exact=True).select_option('all')
+        expect(page.locator('#build-mod-2')).to_contain_text('No matching products')
+        expect(page.locator('#build-mod-4')).to_contain_text('Professional fitting required')
+        no_overflow(page)
+        before=calls.copy()
+        page.get_by_role('button',name='Retry this mod').click()
+        expect(page.locator('#build-mod-3 .product').first).to_be_visible()
+        assert calls==before+['Retry wrap'],calls
+        offer=first.locator('.product').first
+        product_id=offer.get_attribute('data-product')
+        offer.get_by_role('button',name='Installation guide',exact=True).click()
+        expect(page.locator('.kit-strip')).to_be_visible()
+        assert page.url.endswith('#install/'+product_id)
+        page.get_by_role('button',name='Back to products',exact=True).click()
+        expect(page.locator('.build-mod')).to_have_count(5)
+        assert len(calls)==5
+        page.reload()
+        expect(page.get_by_label('Modifications',exact=True)).to_have_value('\n'.join(m['mod'] for m in mods))
+        expect(page.locator('#build-mod-3 .product').first).to_be_visible()
+        assert calls[-4:]==[m['mod'] for m in mods[:4]]
+        assert 'ModDiy' in page.title()
+        no_overflow(page)
+        page.screenshot(path=f'/tmp/moddiy-multi-{width}.png')
+        page.goto(base+'/demo')
+        expect(page.locator('.product')).to_contain_text('5G0072530A')
+        assert page.locator('.build-mod').count()==0
+        no_overflow(page)
+        page.goto(base+'/build?'+urlencode({'car':'','mods':json.dumps([mods[4]])}))
+        page.get_by_label('Your car',exact=True).fill(car)
+        page.get_by_role('button',name='Show me prices').click()
+        expect(page.get_by_role('heading',name='Professional fitting required')).to_be_visible()
+        assert 'Lowered stance' not in calls
+        assert not errors, errors
+        print(f'PASS {width}: ordered mods, partial failure, retry, empty results, scoped filters and pagination, exact guide, back and refresh')
+        ctx.close()
+    browser.close()

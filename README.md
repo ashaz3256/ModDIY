@@ -1,8 +1,8 @@
-# ModDIY
+# ModDiy
 
-AME hackathon — Pitlane Workshop.
+AME hackathon — ModDiy.
 
-Pitlane finds UK listings for a driver’s car and chosen modification, checks costs, and opens fitting instructions for the exact product. The 3D viewer only needs to supply two strings.
+ModDiy finds UK listings for a driver’s car and chosen modification, checks costs, and opens fitting instructions for the exact product. The 3D viewer only needs to supply two strings.
 
 ## Run locally
 
@@ -68,6 +68,7 @@ showProducts('2019 Ford Fiesta ST Mk8', 'Maxton Design gloss black spoiler cap')
 ```sh
 npm test
 python test/mobile.py
+python test/multi.py
 ```
 
 The browser suite uses Python Playwright and Chromium. Install the `playwright` Python package and its Chromium browser, or set `BROWSER_EXECUTABLE` to an existing Chromium executable. The tests start isolated servers with fixture providers, including 12 seller offers across 11 distinct kits. They exercise prefilled and typed searches, supported and unsupported selections, missing prices, tool ownership, manual matching, PDF uploads, step navigation, photo help, per-kit chat, refresh, provider errors, stale responses, source filters, delivered-price sorting, seller grouping and Show more at 320, 390 and 1440 pixels.
@@ -75,3 +76,9 @@ The browser suite uses Python Playwright and Chromium. Install the `playwright` 
 Live verification used the configured Tavily and Groq services, actual UK supplier pages, Maxton’s PDF and image-aware help for the saved VW kit. Groq initially returned HTTP 413 for a large extraction request and HTTP 429 during PDF reading. Smaller extraction batches, cached transcripts and a retry completed the live journey. An electric Nissan Leaf search for a factory petrol exhaust tip returned zero eligible products after three retailer pages were checked. The browser fixtures give the same edge cases on each run without consuming provider quota.
 
 The latest [product finder verification](verification/product-finder-2026-12-05.md) records the fresh Audi search, source counts, listing checks and comparison regressions.
+
+## Search a complete build
+
+In the Studio, **Check prices for all mods** passes every selection to the finder in build-sheet order. Each modification has its own results, source filter, sorting and Show more. Searches run one mod at a time and completed results appear immediately; an unavailable or empty category does not hide the others. Fitter-only categories remain in the build with their existing fitting restriction. Individual Find parts links still work.
+
+The shared viewer helper is `buildUrl(car, [{ mod: 'Gloss black roof spoiler' }, { mod: 'Gloss black mirror caps' }])` from `/build-selection.js`. It creates `/build?car=…&mods=…` with an encoded JSON array. Existing `car`/`mod` links and the saved three-field Golf handoff are unchanged. On the finder, edit one modification per line. Each offer retains its exact product ID and installation guide.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CarCheck Mod Garage - see your car with the mods on</title>
+<title>ModDiy Mod Garage - see your car with the mods on</title>
 <meta name="description" content="Upload photos of your car, pick mods, and see an AI preview of your actual car from every angle. Then get a DIY guide or a fitting quote.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -83,7 +83,7 @@
   footer { color:var(--muted); font-size:12.5px; margin-top:28px; border-top:1px solid var(--line); padding-top:14px; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 
-  /* shared CarCheck studio look */
+  /* shared ModDiy studio look */
   body { background:#08090b; font-family:Inter, system-ui, sans-serif; }
   h1, .logo, .btn, .panel h2 { font-family:"Barlow Condensed", Inter, sans-serif; }
   h1 { text-transform:uppercase; font-weight:800; font-size:clamp(38px,5.4vw,68px); line-height:.92; letter-spacing:-.005em; }
@@ -99,7 +99,7 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="/">CarCheck<span>AI</span></a>
+    <a class="logo" href="/">Mod<span>Diy</span></a>
     <nav class="tabs"><a href="/studio">3D Studio</a><a href="/garage" aria-current="page">Your photos</a></nav>
   </header>
 
@@ -159,7 +159,8 @@
   </footer>
 </div>
 
-<script>
+<script type="module">
+import { buildUrl } from "/build-selection.js";
 const ANGLES = [
   { id:'front', label:'Front ¾', side:'ext' },
   { id:'side', label:'Side', side:'ext' },
@@ -319,7 +320,8 @@ function refresh() {
     const zones = GROUPS.filter(g => pick[g.id]).map(g => `<li>${LABEL[pick[g.id]]} <span class="zone ${g.zone[0]}">${g.zone[1]}</span></li>`).join('');
     $('sumText').innerHTML = `<strong>Your build</strong><ul>${zones}</ul>`;
     const text = 'Mod Garage build: ' + all.map(k => LABEL[k]).join('; ') + '. My car is: ';
-    $('cta').href = '/?build=' + encodeURIComponent(text) + '#start';
+    $('cta').textContent = 'Check prices for all selected mods';
+    $('cta').href = buildUrl('', GROUPS.filter(g => pick[g.id]).map(g => ({ mod: LABEL[pick[g.id]], fitterOnly: g.zone[0] === 'z-red' })));
   }
 }
 

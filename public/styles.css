@@ -69,7 +69,7 @@ input::placeholder,textarea::placeholder { color: #6b7079 }
 .results-heading h2,.kit-strip h2 { font: 700 29px/1.1 var(--display); letter-spacing: -.015em }
 .results-heading>span,.checked,.part-meta { color: var(--muted); font-size: 13px }
 .results-heading>span { font: 500 11px/1.5 var(--mono) }
-#product-list { display: grid; gap: 18px }
+#product-list, .product-list { display: grid; gap: 18px }
 .product { background: #111318; border: 1px solid #24272e; border-radius: 9px; box-shadow: 0 3px 9px #292d2206; overflow: clip }
 .product-main { display: grid; grid-template-columns: minmax(215px, .83fr) minmax(0,1.32fr); align-items: start; gap: clamp(21px,3.1vw,42px); padding: 23px }
 .product-main.no-photo { display: block }
@@ -335,3 +335,24 @@ dialog::backdrop { background: #000000b0 }
 .mast-nav a[aria-current] { border-color: var(--signal); color: var(--signal) }
 .mast-nav a:hover { border-color: var(--signal) }
 .saved-link { margin-left: 14px }
+
+/* Ordered price sections for a complete Studio build. */
+.search-form textarea { width:100%; min-width:0; padding:12px 0; border:0; background:transparent; resize:vertical; outline-offset:3px; }
+.search-form label > small { display:block; color:var(--muted); margin-top:6px; }
+.build-jumps { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 28px; }
+.build-jumps a { border:1px solid var(--line); border-radius:4px; padding:8px 12px; text-decoration:none; max-width:100%; overflow-wrap:anywhere; }
+.build-jumps a:hover { border-color:var(--signal); }
+.build-mod { scroll-margin-top:20px; border-top:2px solid var(--line); padding-top:22px; margin-bottom:44px; }
+.build-mod-heading { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+.build-mod-heading h2 { flex:1; min-width:0; margin:0; overflow-wrap:anywhere; font-size:clamp(23px,4vw,34px); }
+.mod-number { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--signal); color:#08090b; font-weight:800; flex-shrink:0; }
+.mod-status { color:var(--muted); font-size:12px; }
+.build-mod .results-heading h2 { font-size:20px; }
+@media(max-width:500px) { .mod-status { width:100%; padding-left:46px; } }
+@media(max-width:760px) {
+  .mast-inner { flex-wrap:wrap; gap:10px; padding-block:12px; }
+  .brand-division { display:none; }
+  .saved-link { margin-left:auto; }
+  .mast-nav { order:3; flex-basis:100%; margin:0; gap:6px; }
+  .mast-nav a { flex:1; text-align:center; padding:7px 5px; font-size:12px; }
+}
