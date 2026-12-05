@@ -264,12 +264,12 @@ export function helpView(s, history) {
     .filter((t) => t.stepId === s.id)
     .map(
       (t) =>
-        `<div class="exchange"><strong>${esc(t.question)}</strong><small>${t.mode === 'groq' ? 'Groq · step help' : 'Saved source'}</small>${t.notice ? `<p class="small">${esc(t.notice)}</p>` : ''}<p>${esc(t.answer)}</p></div>`,
+        `<div class="exchange"><strong>${esc(t.question)}</strong><small>${t.mode === 'groq' ? 'AI · step help' : 'Saved source'}</small>${t.notice ? `<p class="small">${esc(t.notice)}</p>` : ''}<p>${esc(t.answer)}</p></div>`,
     )
     .join('')}</div>
     <form id="help-form"><label for="question">What are you seeing on this step?</label><textarea class="input" id="question" required maxlength="1200" rows="3" placeholder="Describe the part or marking you can see…"></textarea>
     <div class="help-actions"><label class="file-button">${icon('camera-plus')}Attach photo<input id="help-photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="btn primary" id="ask-button">Ask about this step ${icon('arrow-right')}</button></div>
-    <div id="attachment"></div><p class="small">Your question and any attached photo are sent to Groq with this guide section.</p><p class="form-status" role="status" id="help-status"></p></form></div>`;
+    <div id="attachment"></div><p class="small">Your question and any attached photo are sent to the AI provider this site uses (Groq or Anthropic) with this guide section.</p><p class="form-status" role="status" id="help-status"></p></form></div>`;
 }
 export function completeView(g) {
   return `<section class="manual-panel"><div class="section-icon">${icon('flag-checkered')}</div><h2>Guide complete.</h2><p>${esc(g.finalCheck || 'You’ve reached the end of the manufacturer’s fitting steps.')}</p><div class="actions"><button class="btn primary" data-action="back-results">Back to products</button><button class="btn secondary" data-action="restart-guide">Review steps</button></div></section>`;
