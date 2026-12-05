@@ -154,7 +154,7 @@
 
 <header class="top">
   <a class="brand" href="/"><b>Mod<span>Diy</span></b><i></i><span class="mono">Build Studio</span></a>
-  <nav><a class="tab" href="/scan">Scan my car</a><a class="tab" href="/studio" aria-current="page">3D Studio</a><a class="tab" href="/garage">Your photos</a><a class="tab loi-tab" href="/loi">Back us</a></nav>
+  <nav><a class="tab" href="/scan">Scan my car</a><a class="tab" href="/studio" aria-current="page">3D Studio</a><a class="tab" href="/garage">Your photos</a><a class="tab loi-tab" href="/loi">Letter of intent</a></nav>
   <div class="acct" id="acct" hidden></div>
 </header>
 
@@ -898,7 +898,8 @@ async function loadCar() {
     if (params.get('model')) { await useScan(params.get('model')); }
     else {
       // ready-scanned demo cars: listed in /models/cars.json, shown only if their file is really there
-      const list = await (await fetch('/models/cars.json')).json();
+      // "hidden": true keeps a car out of the studio without deleting its files
+      const list = (await (await fetch('/models/cars.json')).json()).filter(c => !c.hidden);
       const have = (await Promise.all(list.map(async c => (await fetch('/models/' + c.file, { method:'HEAD' })).ok ? c : null))).filter(Boolean);
       if (!have.length) throw new Error('no demo cars');
       const show = async (c) => {

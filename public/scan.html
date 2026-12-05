@@ -91,13 +91,13 @@
   @keyframes fadeIn { from { opacity:0; } }
   @media (prefers-reduced-motion: reduce) { .scanbed .beam, .scanbed .dots i, .forge li.now::before { animation:none; } }
   .acct-name { color:var(--muted); font:600 13px Inter; max-width:9em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  @media (max-width:420px) { .acct-name { display:none; } }
+  @media (max-width:520px) { .acct-name, .acct a[href="/loi"] { display:none; } }
 </style>
 </head>
 <body>
 <header>
   <a class="brand" href="/">Mod<span>Diy</span></a>
-  <div class="acct"><span id="acct" hidden></span><a class="tab" href="/studio">Skip to studio</a></div>
+  <div class="acct"><span id="acct" hidden></span><a class="tab" href="/loi">Letter of intent</a><a class="tab" href="/studio">Skip to studio</a></div>
 </header>
 
 <div class="stage">

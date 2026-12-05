@@ -14,7 +14,8 @@
     "label": "Demo car",
     "live": true,
     "turn": 0,
-    "credit": "3D model: 2018 BMW M5 F90 by Res1n on Sketchfab, CC BY 4.0, recoloured."
+    "credit": "3D model: 2018 BMW M5 F90 by Res1n on Sketchfab, CC BY 4.0, recoloured.",
+    "hidden": true
   },
   {
     "name": "BMW 1 Series (F20)",
@@ -22,6 +23,7 @@
     "label": "Demo car",
     "live": true,
     "turn": 0,
-    "credit": "3D model: 2018 BMW M140i by Ddiaz Design on Sketchfab, CC BY 4.0, recoloured."
+    "credit": "3D model: 2018 BMW M140i by Ddiaz Design on Sketchfab, CC BY 4.0, recoloured.",
+    "hidden": true
   }
 ]
