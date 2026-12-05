@@ -27,9 +27,13 @@ const types = {
 const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html' };
 // The studio's AI render and photo-scan endpoints are web-standard handlers (Request in, Response out).
 // They load on first use, so the product finder starts and its tests run without their packages or keys.
-const studioApi = { '/api/preview': './lib/studio/preview.js', '/api/scan': './lib/studio/scan.js' };
+// The paths are written out in full so a bundler can see which packages these need.
+const studioApi = {
+  '/api/preview': () => import('./lib/studio/preview.js'),
+  '/api/scan': () => import('./lib/studio/scan.js'),
+};
 async function studio(req, res, u) {
-  const handler = (await import(studioApi[u.pathname]))[req.method];
+  const handler = (await studioApi[u.pathname]())[req.method];
   if (!handler) fail(405, 'Method unavailable.');
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
@@ -246,3 +250,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     cacheDir: process.env.PITLANE_CACHE_DIR || resolve('.pitlane-cache'),
   }).listen(port, '0.0.0.0', () => console.log('Pitlane is running on port ' + port));
 }
+// On Vercel the platform imports this file and serves its default export; public/ is also served as static files.
+export default process.env.VERCEL
+  ? createApp(await readCatalogue(), { cacheDir: process.env.PITLANE_CACHE_DIR || '/tmp/pitlane-cache' })
+  : undefined;

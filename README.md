@@ -17,6 +17,10 @@ Open [the product finder](http://localhost:3000/demo). The page starts with the 
 
 Live discovery and page extraction use `TAVILY_API_KEY` and `GROQ_API_KEY` in the Node process environment. Both are already connected in the Cloud environment. Set `GROQ_MODEL` or `GROQ_VISION_MODEL` to override the default `qwen/qwen3.8-27b`. Product extraction uses one listing per call to stay within the connection’s output budget. If the primary text model reaches its allowance, product extraction can use `openai/gpt-oss-120b` through the same Groq key. Set `GROQ_FINDER_FALLBACK_MODEL` to change this fallback. Fitting-guide and help model selection is unchanged. The saved Golf shopping list and fitting guide work with both keys absent. Step help can quote its saved source when Groq is unavailable.
 
+## Live deployment
+
+The combined app runs at <https://moddiy.vercel.app> on Vercel. `server.mjs` has a default export that Vercel serves, and `vercel.json` sets the time limit and bundled files. Deploy with `vercel deploy --prod` from this folder; pushes do not deploy by themselves. Live search needs `TAVILY_API_KEY` and `GROQ_API_KEY` set in the Vercel project, and photo scan needs `FAL_KEY`. Poppler is not available there, so PDF booklet reading only works when run locally. The cache is in `/tmp` and is not kept between cold starts.
+
 ## 3D Build Studio
 
 The viewer now lives in this app. Open [the studio](http://localhost:3000/studio), pick mods on a demo car, and each mod on the build sheet has a **Find parts** link that opens `/build` with the car and mod filled in. Fitter-only jobs (brakes, exterior lights, suspension) have no link, because the finder also opens fitting steps.

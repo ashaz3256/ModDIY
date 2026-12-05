@@ -18,3 +18,4 @@ library-files/
 *.key
 *.p12
 *.pfx
+.vercel
