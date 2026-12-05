@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildUrl, normaliseMods, readBuildMods, parseModText } from '../public/build-selection.js';
-import { buildResultsView } from '../public/views.js';
+import { buildResultsView, resultsView } from '../public/views.js';
 test('viewer handoff preserves all selections, finish, order and legacy metadata', () => {
   const items = [
     { mod: 'Gloss black spoiler' },
@@ -65,4 +65,11 @@ test('one submission separates all requested parts without splitting positional 
     parseModText('Lowered stance', [{ mod: 'Lowered stance', fitterOnly: true }])[0].fitterOnly,
     true,
   );
+});
+
+test('provider limits are not described as an absence of matching products', () => {
+  const html = resultsView([], 'live', 5, 'Usage limit reached', [{ id: 'ebay', label: 'eBay UK', status: 'partial', message: 'Usage limit reached', searchUrl: 'https://www.ebay.co.uk/sch/i.html?_nkw=calipers', usable: 0, candidates: 5 }]);
+  assert.match(html, /Search temporarily limited/);
+  assert.match(html, /Search on eBay UK/);
+  assert.doesNotMatch(html, /No matching products/);
 });

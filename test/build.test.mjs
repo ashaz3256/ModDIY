@@ -375,3 +375,46 @@ test('a malformed extraction gets one retry and an explicit empty result stays e
   );
   assert.equal(attempts, 3);
 });
+
+test('slow searches send JSON heartbeats and preserve the final result', async (t) => {
+  const options = fixture();
+  const search = options.providers.search;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  options.providers.search = async (...args) => { await gate; return search(...args); };
+  const { post } = await serve(t, { ...options, searchHeartbeatMs: 10 });
+  const response = await post('search', { car, mod });
+  const reader = response.body.getReader();
+  const first = await reader.read();
+  assert.equal(new TextDecoder().decode(first.value).trim(), '');
+  release();
+  let body = '';
+  for (;;) { const next = await reader.read(); if (next.done) break; body += new TextDecoder().decode(next.value); }
+  assert.ok(JSON.parse(body).products.length > 0);
+});
+
+test('a search failure after a heartbeat returns a readable JSON error', async (t) => {
+  const options = fixture();
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const { post } = await serve(t, { ...options, searchHeartbeatMs: 10, store: {
+    async get() { await gate; throw new Error('disk failure'); },
+  } });
+  const response = await post('search', { car, mod });
+  const reader = response.body.getReader();
+  await reader.read(); release();
+  let body = '';
+  for (;;) { const next = await reader.read(); if (next.done) break; body += new TextDecoder().decode(next.value); }
+  assert.match(JSON.parse(body).error, /Search could not finish/);
+});
+
+test('finder quota retries do not wait through long provider reset windows', async () => {
+  const models = [];
+  const providers = createProviders({ groqKey: 'test', fetchImpl: async (url, options) => {
+    models.push(JSON.parse(options.body).model);
+    return new Response(JSON.stringify({ error: { code: 'rate_limit_exceeded' } }), { status: 429, headers: { 'retry-after': '30', 'content-type': 'application/json' } });
+  } });
+  await assert.rejects(providers.chat('extract', {}, { fallbackModel: 'fallback-test', maxRetryWaitMs: 0 }), e => e.code === 'quota');
+  assert.equal(models.length, 2);
+  assert.equal(models[1], 'fallback-test');
+});

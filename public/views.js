@@ -64,12 +64,15 @@ export function resultsView(products, kind, checked, notice, sources = [], view 
         )
         .join('')}</ul></details>`
     : '';
+  const interrupted = sources.some((s) => s.status !== 'ok' && s.message);
   const empty = !products.length
     ? stateBox(
-        sources.length && sources.every((s) => s.status === 'unavailable')
-          ? 'Search unavailable'
+        interrupted
+          ? 'Search temporarily limited'
           : 'No matching products',
-        checked
+        interrupted
+          ? 'Some supplier checks could not finish. Use the marketplace searches below or try again shortly.'
+          : checked
           ? 'We checked ' +
               checked +
               ' listing pages and couldn’t establish a match for this car and modification.'

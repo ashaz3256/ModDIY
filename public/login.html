@@ -200,7 +200,7 @@ $('forgot').onclick = async (e) => {
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!validate()) return;
-  if (!supabase) return status('Accounts are not switched on yet. Add the Supabase keys to the server.', 'err');
+  if (!supabase) return status('Sign-in is unavailable in this environment. Please use the configured app link or ask the team to enable accounts.', 'err');
   const btn = $('submit'), label = btn.textContent;
   btn.disabled = true; btn.textContent = 'Please wait…';
   try {
@@ -234,7 +234,7 @@ form.addEventListener('submit', async (e) => {
 // Start-up: pick the mode, and skip the form for anyone already signed in.
 if (query.get('mode') === 'signup') setMode('signup');
 if (!isConfigured()) {
-  status('Accounts are not switched on yet. Add the Supabase keys to the server.', 'err');
+  status('Sign-in is unavailable in this environment. Please use the configured app link or ask the team to enable accounts.', 'err');
 } else if (query.get('mode') === 'reset' || /type=recovery/.test(location.hash)) {
   setMode('reset');
   supabase.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') setMode('reset'); });

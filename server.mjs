@@ -17,6 +17,8 @@ const types = {
   '.js': 'text/javascript',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.wasm': 'application/wasm',
   '.png': 'image/png',
   '.txt': 'text/plain',
   '.jpg': 'image/jpeg',
@@ -204,7 +206,27 @@ export function createApp(catalogue, options = {}) {
           req,
           path === '/api/guide' ? 17 * 1024 * 1024 : path === '/api/help' ? 5 * 1024 * 1024 : 32000,
         );
-        if (path === '/api/search') return json(res, 200, await finder.search(data.car, data.mod));
+        if (path === '/api/search') {
+          // JSON whitespace heartbeats prevent idle reverse proxies from discarding a live search.
+          const heartbeat = setInterval(() => {
+            if (res.destroyed || res.writableEnded) return;
+            if (!res.headersSent) res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
+            res.write(' ');
+          }, options.searchHeartbeatMs || 5000);
+          const stop = () => clearInterval(heartbeat);
+          res.once('close', stop);
+          try {
+            const result = await finder.search(data.car, data.mod);
+            if (!res.destroyed) {
+              if (res.headersSent) res.end(JSON.stringify(result));
+              else json(res, 200, result);
+            }
+          } catch (error) {
+            if (!res.headersSent) throw error;
+            if (!res.destroyed) res.end(JSON.stringify({ error: error instanceof WorkshopError ? error.message : 'Search could not finish. Please retry.', code: error.code, provider: error.provider }));
+          } finally { stop(); res.off('close', stop); }
+          return;
+        }
         const p = await finder.product(data.productId);
         if (path === '/api/costs')
           return json(

@@ -6,7 +6,7 @@
 <title>ModDIY Build Studio</title>
 <meta name="description" content="Spin your car in 3D, pick your mods, and render a photoreal preview from any angle. Then get a DIY guide or a fitting quote.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="/vendor/fonts/fonts.css" rel="stylesheet">
 <style>
   :root { --bg:#08090b; --panel:rgba(13,15,19,.86); --line:#24272e; --line2:#33373f; --ink:#f2f3f5; --muted:#8b919c; --accent:#ffcf33; --go:#3ccf7a; --warn:#f0a43a; --stop:#ff6b5b; }
   * { box-sizing:border-box; }
@@ -24,7 +24,7 @@
   .top { position:fixed; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; padding:16px 22px; pointer-events:none; z-index:5; }
   .top > * { pointer-events:auto; }
   .brand { display:flex; align-items:center; gap:14px; text-decoration:none; }
-  .brand b { font-family:"Barlow Condensed"; font-weight:800; font-size:22px; letter-spacing:.02em; }
+  .brand b { font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:22px; letter-spacing:.02em; }
   .brand b span { color:var(--accent); }
   .brand i { width:1px; height:22px; background:var(--line2); }
   .top nav { display:flex; gap:6px; }
@@ -36,7 +36,7 @@
 
   /* car title, bottom-left over the scene */
   .title { position:fixed; left:22px; top:78px; z-index:4; pointer-events:none; }
-  .title h1 { margin:2px 0 0; font-family:"Barlow Condensed"; font-weight:800; font-size:clamp(36px,4.6vw,60px); line-height:.9; text-transform:uppercase; letter-spacing:-.005em; }
+  .title h1 { margin:2px 0 0; font-family:"Barlow Condensed",sans-serif; font-weight:800; font-size:clamp(36px,4.6vw,60px); line-height:.9; text-transform:uppercase; letter-spacing:-.005em; }
   .title h1 span { color:var(--accent); }
   .title p { margin:8px 0 0; color:var(--muted); max-width:30em; font-size:14px; }
   .scanrow { display:flex; gap:8px; margin-top:12px; pointer-events:auto; }
@@ -45,7 +45,7 @@
 
   /* build sheet, right */
   .sheet { position:fixed; top:74px; right:22px; width:300px; z-index:5; background:var(--panel); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:4px; padding:16px; }
-  .sheet h2 { margin:0 0 10px; font-family:"Barlow Condensed"; font-weight:700; font-size:22px; text-transform:uppercase; display:flex; justify-content:space-between; align-items:baseline; }
+  .sheet h2 { margin:0 0 10px; font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:22px; text-transform:uppercase; display:flex; justify-content:space-between; align-items:baseline; }
   .sheet ul { list-style:none; margin:0 0 14px; padding:0; }
   .sheet li { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:13.5px; }
   .sheet li:first-child { border-top:0; }
@@ -56,7 +56,7 @@
   .z-diy { color:var(--go); border:1px solid rgba(60,207,122,.4); }
   .z-amb { color:var(--warn); border:1px solid rgba(240,164,58,.4); }
   .z-red { color:var(--stop); border:1px solid rgba(255,107,91,.4); }
-  .btn { display:flex; width:100%; justify-content:center; align-items:center; gap:10px; border:0; border-radius:3px; padding:14px; background:var(--accent); color:#0b0b0b; font:800 18px "Barlow Condensed"; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; text-decoration:none; }
+  .btn { display:flex; width:100%; justify-content:center; align-items:center; gap:10px; border:0; border-radius:3px; padding:14px; background:var(--accent); color:#0b0b0b; font:800 18px "Barlow Condensed",sans-serif; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; text-decoration:none; }
   .btn:disabled { opacity:.35; cursor:not-allowed; }
   .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line2); }
   .btn:focus-visible, .chip:focus-visible, .cat:focus-visible, .tab:focus-visible { outline:2px solid #7aa7ff; outline-offset:2px; }
@@ -68,7 +68,7 @@
   /* mod bar, bottom */
   .bar { position:fixed; left:0; right:0; bottom:0; z-index:5; background:linear-gradient(to top, rgba(8,9,11,.98) 55%, rgba(8,9,11,0)); padding:30px 22px 18px; }
   .cats { display:flex; gap:2px; overflow-x:auto; border-bottom:1px solid var(--line); scrollbar-width:none; }
-  .cat { background:none; border:0; color:var(--muted); font:700 17px "Barlow Condensed"; letter-spacing:.06em; text-transform:uppercase; padding:8px 14px 10px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
+  .cat { background:none; border:0; color:var(--muted); font:700 17px "Barlow Condensed",sans-serif; letter-spacing:.06em; text-transform:uppercase; padding:8px 14px 10px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
   .cat[aria-selected=true] { color:var(--ink); border-bottom-color:var(--accent); }
   .cat sup { color:var(--accent); font-size:11px; margin-left:3px; }
   .opts { display:flex; gap:8px; overflow-x:auto; padding:14px 0 2px; align-items:stretch; scrollbar-width:thin; }
@@ -106,7 +106,7 @@
   .guide { position:fixed; inset:0; z-index:7; display:grid; place-items:center; padding:16px; background:rgba(8,9,11,.7); backdrop-filter:blur(3px); }
   .guide[hidden] { display:none; }
   .guide .card { width:min(520px,100%); max-height:86vh; overflow:auto; background:#0f1115; border:1px solid var(--line2); border-radius:4px; padding:20px; }
-  .guide h3 { font:800 28px "Barlow Condensed"; letter-spacing:.02em; text-transform:uppercase; margin:6px 0 4px; }
+  .guide h3 { font:800 28px "Barlow Condensed",sans-serif; letter-spacing:.02em; text-transform:uppercase; margin:6px 0 4px; }
   .guide h4 { font:500 11px "JetBrains Mono"; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:18px 0 6px; }
   .guide p, .guide li { font-size:14.5px; line-height:1.5; color:var(--ink); margin:0 0 6px; }
   .guide ol { margin:0; padding-left:20px; }
@@ -147,6 +147,7 @@
     .brand i, .brand .mono, .acct-name { display:none; }
     .loi-tab { display:none; }
   }
+.photo-reference { display:flex; align-items:center; gap:10px; margin:12px 0; color:#aab0bc; font:11px Inter; text-decoration:none; } .photo-reference img { width:64px; height:44px; object-fit:cover; border-radius:6px; border:1px solid #333; }
 </style>
 </head>
 <body>
@@ -229,7 +230,7 @@ if (new URLSearchParams(location.search).get('showcase') !== '1') {
 }
 window.moddiyAuth = { markScan };
 </script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
 <script type="module">
 import { buildUrl } from "/build-selection.js";
 import * as THREE from 'three';
@@ -283,6 +284,13 @@ const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches && params.ge
 const anims = [];
 // The clock starts on the second frame, so a slow first frame (a material rebuilding its shader) doesn't swallow the animation
 function run(ms, step) { if (CALM) return step(1); step(0); anims.push({ n: 0, t0: 0, ms, step }); }
+let prepared = null;
+if (params.get('prepared') === '1') {
+  try {
+    const value = JSON.parse(sessionStorage.getItem('moddiy:prepared'));
+    if (['bmw.glb', 'm5.glb', 'golf.glb'].includes(value?.file) && /^#[0-9a-f]{6}$/i.test(value.paint) && /^#[0-9a-f]{6}$/i.test(value.wheels)) prepared = value;
+  } catch {}
+}
 const MODEL_URL = params.get('model') || '/models/golf.glb';
 let carName = params.get('car') || '';
 let car = null;
@@ -420,7 +428,7 @@ function place(obj) {
 
 // ---------- a customer's scan: one fused shape, shown as it is. Mods are previewed in the render. ----------
 let scan = false, scanTurn = 0, scanObj = null;
-const scanLoader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/')).setMeshoptDecoder(MeshoptDecoder);
+const scanLoader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/three/examples/jsm/libs/draco/gltf/')).setMeshoptDecoder(MeshoptDecoder);
 async function useScan(url, turn = 0) {
   const gltf = await scanLoader.loadAsync(url);
   scanObj = gltf.scene; scanTurn = turn; scan = true; car = null;
@@ -492,8 +500,8 @@ function lampKit(extras, x, y, z, cab, leds) {
 // ---------- a parts-based model: every material is named, so paint, wheels, glass and trim change live ----------
 function modelCar(root) {
   const P = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, metalness: 0, ...o });
-  const paint = P(0xb4b8bd, { metalness: 0.7, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08 });
-  const rims = P(0x2b2d31, { metalness: 0.45, roughness: 0.35 });
+  const paint = P(prepared?.paint || 0xb4b8bd, { metalness: 0.7, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08 });
+  const rims = P(prepared?.wheels || 0x2b2d31, { metalness: 0.45, roughness: 0.35 });
   const roof = paint.clone(), calipers = P(0x1c1d20, { metalness: 0.5, roughness: 0.4 });
   const trim = P(0xe6e9ed, { metalness: 1, roughness: 0.14 });
   const glassR = P(0x1a2229, { transparent: true, opacity: 0.5, roughness: 0.05, metalness: 0.3 });
@@ -822,6 +830,13 @@ function fitWheels(root, wheel) {
 async function useModel(url, turn = 0, wheels = '') {
   const gltf = await scanLoader.loadAsync(url);
   if (wheels) try { fitWheels(gltf.scene, (await scanLoader.loadAsync(wheels)).scene); } catch {}
+  if (prepared) gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    for (const m of (Array.isArray(o.material) ? o.material : [o.material])) {
+      if (/^iBody1$|_Carpaint_0$/.test(m.name)) { m.color.set(prepared.paint); m.map = null; }
+      if (/^iRim|M_Rim_Main_Max_0$|rimsiulver|_137_Rim_Blurred_0$/.test(m.name)) { m.color.set(prepared.wheels); m.map = null; }
+    }
+  });
   if (seat) $('inside').onclick();
   scan = false; scanObj = gltf.scene; scanTurn = turn;
   let f20 = false; gltf.scene.traverse(o => { if (o.isMesh && o.material.name === 'iBody1') f20 = true; });
@@ -895,7 +910,24 @@ if (params.get('scan')) waitForScan(params.get('scan'));
 async function loadCar() {
   try {
     if (params.get('scan')) throw new Error('waiting for the customer scan');
-    if (params.get('model')) { await useScan(params.get('model')); }
+    if (params.get('prepared') === '1') {
+      if (!prepared) throw new Error('Your photo session has expired. Add your photos again.');
+      const templates = await (await fetch('/models/cars.json')).json();
+      const template = templates.find(c => c.file === prepared.file);
+      if (!template) throw new Error('Preview model unavailable.');
+      await useModel('/models/' + template.file, template.turn || 0, template.wheels ? '/models/' + template.wheels : '');
+      carName = String(prepared.name).slice(0,180); showName(); update();
+      $('carMeta').textContent = 'Your photo build · Demo preview';
+      $('lead').textContent = 'Prepared model · Your chosen colours. Pick a mod below to build your look.';
+      $('credit').textContent = template.credit || ''; $('credit').hidden = !template.credit;
+      if (/^data:image\/jpeg;base64,/.test(prepared.photo || '')) {
+        const reference = document.createElement('a'); reference.href = '/scan'; reference.className = 'photo-reference';
+        const img = new Image(); img.src = prepared.photo; img.alt = 'Your uploaded car reference';
+        const label = document.createElement('span'); label.textContent = prepared.count + ' photos added · Start again';
+        reference.append(img, label); $('lead').after(reference);
+      }
+    }
+    else if (params.get('model')) { await useScan(params.get('model')); }
     else {
       // ready-scanned demo cars: listed in /models/cars.json, shown only if their file is really there
       // "hidden": true keeps a car out of the studio without deleting its files
@@ -913,7 +945,12 @@ async function loadCar() {
       have.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = c.name; b.onclick = () => show(c); $('demoCars').appendChild(b); });
       await show(have[Math.min(have.length - 1, Math.max(0, +(params.get('demo') || 0)))]);
     }
-  } catch {
+  } catch (error) {
+    if (params.get('prepared') === '1') {
+      $('carMeta').textContent = 'Preview unavailable'; $('lead').textContent = error.message;
+      const retry = document.createElement('a'); retry.href = '/scan'; retry.className = 'tab'; retry.textContent = 'Back to photos'; $('lead').after(retry);
+      return;
+    }
     // no scan: use the editable car, where every mod is a real part
     car = buildCar(); car.apply(pick);
     carGroup.clear(); carGroup.add(car.group);
