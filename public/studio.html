@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CarCheck Build Studio</title>
+<title>ModDiy Build Studio</title>
 <meta name="description" content="Spin your car in 3D, pick your mods, and render a photoreal preview from any angle. Then get a DIY guide or a fitting quote.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@
   .sheet li { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:13.5px; }
   .sheet li:first-child { border-top:0; }
   .sheet li .find { margin-left:6px; color:var(--accent); font-size:12px; white-space:nowrap; }
-  body.finder #cta { display:none; }
+
   .sheet .none { color:var(--muted); font-size:13.5px; padding:6px 0 12px; }
   .z { font-family:"JetBrains Mono"; font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:2px 6px; border-radius:2px; white-space:nowrap; align-self:center; }
   .z-diy { color:var(--go); border:1px solid rgba(60,207,122,.4); }
@@ -152,7 +152,7 @@
 <div id="view" aria-label="3D view of the car. Drag to rotate, scroll or pinch to zoom."></div>
 
 <header class="top">
-  <a class="brand" href="/"><b>CarCheck<span>AI</span></b><i></i><span class="mono">Build Studio</span></a>
+  <a class="brand" href="/"><b>Mod<span>Diy</span></b><i></i><span class="mono">Build Studio</span></a>
   <nav><a class="tab" href="/scan">Scan my car</a><a class="tab" href="/studio" aria-current="page">3D Studio</a><a class="tab" href="/garage">Your photos</a></nav>
   <div class="acct" id="acct" hidden></div>
 </header>
@@ -177,12 +177,12 @@
 <aside class="sheet" aria-label="Build sheet">
   <h2>Build sheet <span class="mono" id="count">0 mods</span></h2>
   <ul id="list"></ul>
-  <button class="btn" id="render" disabled>Pick a mod</button>
+  <a class="btn" id="cta" href="/#start" hidden>Find all parts</a>
+  <button class="btn ghost" id="render" style="margin-top:8px" disabled>Pick a mod</button>
   <div class="row" id="shotRow" hidden>
     <button class="btn ghost" id="back">Back to 3D</button>
     <a class="btn ghost" id="save" download="my-build.png">Save</a>
   </div>
-  <a class="btn ghost" id="cta" href="/#start" style="margin-top:8px" hidden>Get guide or quote</a>
   <p class="err" id="err" role="alert"></p>
   <p class="fine">Renders are AI concept images, not photos of real work or an exact kit. First DIY guide free, then £3. Fitting quotes free.</p>
   <p class="fine" id="credit" hidden></p>
@@ -230,6 +230,7 @@ window.moddiyAuth = { markScan };
 </script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <script type="module">
+import { buildUrl } from "/build-selection.js";
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1047,7 +1048,7 @@ function openGuide(id) {
     : ok ? `<ol>${g.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="soft">Source: ${link(g.source.url, g.source.name)}</p>`
     : '<p class="soft">Guide not written yet. We only publish steps taken from the kit maker\'s instructions or a guide for this exact car, so it appears once the kit is chosen.</p>';
   $('gCta').textContent = ok ? 'Get this guide' : 'Get a fitting quote'; $('gCta').href = $('cta').href;
-  if (FINDER) { $('gCta').hidden = red; $('gCta').textContent = 'Find parts and prices'; $('gCta').href = findUrl(c, o); }
+  if (FINDER) { $('gCta').hidden = red; $('gCta').textContent = 'Find parts and prices'; $('gCta').href = buildUrl(carName || '', chosen().map(({ c, o }) => modSelection(c, o))); $('gCta').textContent = 'Find parts for the whole build'; }
   $('guide').hidden = false; $('gClose').focus();
 }
 $('gClose').onclick = () => { $('guide').hidden = true; };
@@ -1059,21 +1060,29 @@ function update() {
   if (car) car.apply(pick);
   const ch = chosen();
   $('count').textContent = ch.length + (ch.length === 1 ? ' mod' : ' mods');
-  $('list').innerHTML = ch.length ? ch.map(({ c, o }) => `<li data-cat="${c.id}" title="How it's fitted"><span>${c.label} · ${o[1]}${FINDER && c.zone[0] !== 'z-red' ? ` <a class="find" href="${esc(findUrl(c, o))}">Find parts</a>` : ''}</span><span class="z ${c.zone[0]}">${c.zone[1]}</span></li>`).join('') : '';
+  $('list').innerHTML = ch.length ? ch.map(({ c, o }) => `<li data-cat="${c.id}" title="How it's fitted"><span>${c.label} · ${o[1]}</span><span class="z ${c.zone[0]}">${c.zone[1]}</span></li>`).join('') : '';
   if (!ch.length) $('list').innerHTML = '<div class="none">Pick mods from the bar below.</div>';
   [...$('list').querySelectorAll('li')].forEach(li => { li.onclick = e => { if (!e.target.closest('a')) openGuide(li.dataset.cat); }; });
   $('render').disabled = !ch.length;
   $('render').textContent = ch.length ? 'Render this angle' : 'Pick a mod';
   const text = 'Build Studio: ' + ch.map(({ c, o }) => c.label + ': ' + o[1]).join('; ') + '. My car is: ' + (carName ? carName + '. ' : '');
-  $('cta').href = '/?build=' + encodeURIComponent(text) + '#start';
+  $('cta').hidden = !FINDER || !ch.length;
+  $('cta').textContent = 'Find all parts (' + ch.length + (ch.length === 1 ? ' mod)' : ' mods)');
+  $('cta').href = buildUrl(carName || '', ch.map(({ c, o }) => modSelection(c, o)));
 }
-// ---------- product finder: when this page is served next to the parts finder, each mod links to live prices for it ----------
-// the finder takes two plain strings, the car and the mod. Fitter-only jobs get no link, because the finder also opens fitting steps.
+// ---------- product finder: hand off the complete build, preserving fitter-only restrictions ----------
 let FINDER = false;
-function findUrl(c, o) {
+function modSelection(c, o) {
   const name = o[1].toLowerCase().includes(c.label.toLowerCase().replace(/s$/, '')) ? o[1] : o[1] + ' ' + c.label.toLowerCase();
-  return '/build?' + new URLSearchParams({ car: carName || 'car', mod: name });
+  return { mod: name, fitterOnly: c.zone[0] === 'z-red' };
 }
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.target.closest('input,textarea,select,dialog') || !$('guide').hidden) return;
+  const picked = e.target.closest('.chip[aria-pressed="true"]');
+  if ((picked || e.target === document.body || e.target.tagName === 'CANVAS') && FINDER && chosen().length) {
+    e.preventDefault(); location.assign($('cta').href);
+  }
+});
 update();
 fetch('/api/example').then(r => { if (r.ok && /json/.test(r.headers.get('content-type') || '')) { FINDER = true; document.body.classList.add('finder'); update(); } }).catch(() => {});
 

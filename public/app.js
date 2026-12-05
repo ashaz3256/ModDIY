@@ -1,3 +1,4 @@
+import { normaliseMods, buildUrl, readBuildMods, parseModText } from './build-selection.js';
 import { parsePence } from './costs.js';
 import {
   esc,
@@ -6,6 +7,7 @@ import {
   stateBox,
   loading,
   resultsView,
+  buildResultsView,
   fitBlock,
   gallery,
   costsView,
@@ -33,6 +35,7 @@ let epoch = 0,
   helpBusy = false;
 let basePath = location.pathname + location.search;
 let comparison = { source: 'all', sort: 'relevance', limit: 8 };
+let buildViews = [];
 const photoIndices = new Map(),
   costRequests = new Map(),
   fitRequests = new Map();
@@ -108,9 +111,9 @@ async function api(path, data, signal = controller.signal) {
 function top() {
   window.scrollTo(0, 0);
 }
-function shell(car = '', mod = '') {
-  main.innerHTML = searchShell(car, mod);
-  document.title = 'Product finder · CarCheck AI';
+function shell(car = '', mod = '', mods = null) {
+  main.innerHTML = searchShell(car, mod, mods);
+  document.title = 'Product finder · ModDiy';
 }
 function results() {
   return document.querySelector('#results');
@@ -120,11 +123,23 @@ function paint(data) {
     ...p,
     fit: prefs(p.id).fit || p.fit,
   }));
+  if (data.groups)
+    data = {
+      ...data,
+      groups: data.groups.map((g) => ({
+        ...g,
+        products: (g.products || []).map((p) => ({ ...p, fit: prefs(p.id).fit || p.fit })),
+      })),
+    };
   last = { ...data, products, path: basePath, time: data.time || Date.now() };
   writeStorage(sessionStorage, 'pitlane:last-search', last);
   renderResults();
 }
 function renderResults() {
+  if (last?.groups) {
+    results().innerHTML = buildResultsView(last.groups, buildViews);
+    return;
+  }
   results().innerHTML = resultsView(
     products,
     last.kind,
@@ -135,6 +150,16 @@ function renderResults() {
   );
 }
 async function runSearch(car, mod, { navigate = true, useCache = false } = {}) {
+  let selections;
+  try {
+    selections = parseModText(mod);
+  } catch (e) {
+    begin();
+    shell(car, mod);
+    results().innerHTML = stateBox('Check your modifications', e.message);
+    return;
+  }
+  if (selections.length > 1) return runBuild(car, selections, { navigate, useCache });
   const version = begin();
   products = [];
   last = null;
@@ -178,6 +203,81 @@ async function runSearch(car, mod, { navigate = true, useCache = false } = {}) {
       );
   }
 }
+async function runBuild(car, items, { navigate = true, useCache = false, retry = null } = {}) {
+  let mods;
+  try {
+    mods = normaliseMods(items);
+  } catch (e) {
+    begin();
+    shell(car);
+    results().innerHTML = stateBox('Check your build', e.message);
+    return;
+  }
+  const version = begin();
+  const oldPath = basePath;
+  if (navigate) {
+    basePath = buildUrl(car, mods);
+    go(basePath);
+  }
+  const cached = useCache ? readStorage(sessionStorage, 'pitlane:last-search', null) : null;
+  const reusable = cached?.path === basePath && Date.now() - cached.time < 480000;
+  if (oldPath !== basePath || !useCache) buildViews = [];
+  products = [];
+  last = null;
+  shell(car, '', mods);
+  if (!car.trim() || !mods.length) {
+    results().innerHTML = stateBox(
+      'Complete your build',
+      'Enter your car and keep one modification per line.',
+      'focus-car',
+      'Enter your car',
+    );
+    return;
+  }
+  const groups = mods.map((item, i) => {
+    const old = reusable && cached.groups?.[i];
+    if (
+      old &&
+      old.mod === item.mod &&
+      retry !== i &&
+      (old.status === 'ready' || (retry != null && old.status === 'error'))
+    )
+      return old;
+    return { ...item, status: item.fitterOnly ? 'fitter' : 'waiting', products: [] };
+  });
+  const publish = () => {
+    if (version !== epoch) return;
+    paint({
+      car,
+      mod: '',
+      mods,
+      groups,
+      products: groups.flatMap((g) => g.products || []),
+      kind: 'live',
+    });
+  };
+  publish();
+  // Start the whole build with a bounded pool; one slow supplier cannot block every mod.
+  let next = 0;
+  async function worker() {
+    while (next < groups.length && version === epoch) {
+      const i = next++;
+      if (groups[i].status !== 'waiting') continue;
+      groups[i].status = 'loading';
+      publish();
+      try {
+        const data = await api('search', { car, mod: mods[i].mod });
+        if (version !== epoch) return;
+        groups[i] = { ...mods[i], ...data, status: 'ready' };
+      } catch (e) {
+        if (version !== epoch) return;
+        groups[i] = { ...mods[i], status: 'error', error: e.message, products: [] };
+      }
+      publish();
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(3, groups.length) }, worker));
+}
 async function example(query = '', legacyStep = '') {
   const version = begin();
   comparison = { source: 'all', sort: 'relevance', limit: 8 };
@@ -206,7 +306,9 @@ function backResults() {
   const previous = last;
   if (previous?.path === basePath) {
     begin();
-    shell(previous.car, previous.mod);
+    if (previous.groups?.some((g) => ['loading', 'waiting'].includes(g.status)))
+      return runBuild(previous.car, previous.mods, { navigate: false, useCache: true });
+    shell(previous.car, previous.mod, previous.mods);
     paint(previous);
     top();
     return;
@@ -219,7 +321,16 @@ async function route(useCache = false) {
     hash = location.hash.slice(1);
   const car = params.get('car') || '',
     mod = params.get('mod') || '';
-  const live = params.has('car') || params.has('mod');
+  let mods;
+  try {
+    mods = readBuildMods(params);
+  } catch (e) {
+    begin();
+    shell(car);
+    results().innerHTML = stateBox('Check your build link', e.message);
+    return;
+  }
+  const live = params.has('car') || params.has('mod') || params.has('mods');
   const match = hash.match(/^install\/([a-f0-9]{32})$/);
   if (match) {
     const v = begin();
@@ -229,7 +340,9 @@ async function route(useCache = false) {
       if (v !== epoch) return;
       if (live && p.car.toLowerCase() !== car.trim().replace(/\s+/g, ' ').toLowerCase()) {
         go(basePath, true);
-        return runSearch(car, mod, { navigate: false });
+        return mods
+          ? runBuild(car, mods, { navigate: false })
+          : runSearch(car, mod, { navigate: false });
       }
       last = readStorage(sessionStorage, 'pitlane:last-search', null);
       return openInstall(p, { navigate: false });
@@ -244,6 +357,7 @@ async function route(useCache = false) {
     }
     return;
   }
+  if (mods) return runBuild(car, mods, { navigate: false, useCache });
   if (live) return runSearch(car, mod, { navigate: false, useCache });
   if (
     location.pathname === '/build' &&
@@ -263,7 +377,7 @@ async function openInstall(
   active = p;
   if (navigate) go(basePath + '#install/' + p.id);
   main.innerHTML = guideHeader(p);
-  document.title = 'Installation guide · CarCheck AI';
+  document.title = 'Installation guide · ModDiy';
   top();
   const body = document.querySelector('#install-body');
   body.innerHTML = loading(
@@ -498,11 +612,33 @@ async function ask(form) {
     }
   }
 }
+document.addEventListener('keydown', (e) => {
+  if (
+    e.key === 'Enter' &&
+    !e.shiftKey &&
+    !e.isComposing &&
+    e.target.matches('#search-form textarea')
+  ) {
+    e.preventDefault();
+    e.target.form.requestSubmit();
+  }
+});
 document.addEventListener('submit', (e) => {
   const f = e.target;
   e.preventDefault();
-  if (f.id === 'search-form')
-    return runSearch(f.elements.car.value.trim(), f.elements.mod.value.trim());
+  if (f.id === 'search-form') {
+    const car = f.elements.car.value.trim(),
+      mod = f.elements.mod.value.trim();
+    let items;
+    try {
+      items = parseModText(mod, JSON.parse(f.dataset.mods || '[]'));
+    } catch (error) {
+      results().innerHTML = stateBox('Check your modifications', error.message);
+      return;
+    }
+    if (f.dataset.build === 'true' || items.length > 1) return runBuild(car, items);
+    return runSearch(car, mod);
+  }
   if (f.classList.contains('fit-form')) return resolveFit(f);
   if (f.id === 'help-form') return ask(f);
   if (f.id === 'manual-form')
@@ -529,9 +665,14 @@ document.addEventListener('submit', (e) => {
 });
 document.addEventListener('change', async (e) => {
   const el = e.target;
-  if (el.id === 'result-source' || el.id === 'result-sort') {
-    comparison[el.id === 'result-source' ? 'source' : 'sort'] = el.value;
-    comparison.limit = 8;
+  if (el.id.endsWith('result-source') || el.id.endsWith('result-sort')) {
+    const index = el.closest('[data-mod-index]')?.dataset.modIndex;
+    const view =
+      index == null
+        ? comparison
+        : (buildViews[index] ||= { source: 'all', sort: 'relevance', limit: 3 });
+    view[el.id.endsWith('result-source') ? 'source' : 'sort'] = el.value;
+    view.limit = index == null ? 8 : 3;
     renderResults();
     document.getElementById(el.id)?.focus({ preventScroll: true });
     return;
@@ -570,11 +711,26 @@ document.addEventListener('click', (e) => {
   const card = getCard(b),
     p = productOf(card);
   switch (b.dataset.action) {
+    case 'jump-mod':
+      e.preventDefault();
+      document.getElementById('build-mod-' + b.dataset.index)?.scrollIntoView({ block: 'start' });
+      return;
+    case 'retry-mod': {
+      const index = Number(b.closest('[data-mod-index]').dataset.modIndex);
+      return runBuild(last.car, last.mods, { navigate: false, useCache: true, retry: index });
+    }
     case 'show-more': {
-      const previous = comparison.limit;
-      comparison.limit += 8;
+      const index = b.closest('[data-mod-index]')?.dataset.modIndex;
+      const view =
+        index == null
+          ? comparison
+          : (buildViews[index] ||= { source: 'all', sort: 'relevance', limit: 3 });
+      const previous = view.limit;
+      view.limit += 8;
       renderResults();
-      document.querySelectorAll('.kit-group')[previous]?.scrollIntoView({ block: 'start' });
+      const scope =
+        index == null ? document : document.querySelector('[data-mod-index="' + index + '"]');
+      scope.querySelectorAll('.kit-group')[previous]?.scrollIntoView({ block: 'start' });
       return;
     }
     case 'example':

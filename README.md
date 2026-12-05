@@ -1,8 +1,8 @@
-# ModDIY
+# ModDiy
 
-AME hackathon — Pitlane Workshop.
+AME hackathon — ModDiy.
 
-Pitlane finds UK listings for a driver’s car and chosen modification, checks costs, and opens fitting instructions for the exact product. The 3D viewer only needs to supply two strings.
+ModDiy finds UK listings for a driver’s car and chosen modification, checks costs, and opens fitting instructions for the exact product. The 3D viewer only needs to supply two strings.
 
 ## Run locally
 
@@ -13,7 +13,7 @@ npm ci
 npm start
 ```
 
-Open [the product finder](http://localhost:3000/demo). The page starts with the labelled saved Golf example. Edit either field and select **Show me prices** to run a live search. The server listens on all interfaces. To open it on another phone on the same Wi-Fi, use `http://<laptop-LAN-IP>:3000/demo`. Set `PORT` to change the port.
+Open [the product finder](http://localhost:3000/demo). The page starts with the labelled saved Golf example. Edit either field and select **Find all parts** to run a live search. The server listens on all interfaces. To open it on another phone on the same Wi-Fi, use `http://<laptop-LAN-IP>:3000/demo`. Set `PORT` to change the port.
 
 Live discovery and page extraction use `TAVILY_API_KEY` and `GROQ_API_KEY` in the Node process environment. Both are already connected in the Cloud environment. Set `GROQ_MODEL` or `GROQ_VISION_MODEL` to override the default `qwen/qwen3.8-27b`. Product extraction uses one listing per call to stay within the connection’s output budget. If the primary text model reaches its allowance, product extraction can use `openai/gpt-oss-120b` through the same Groq key. Set `GROQ_FINDER_FALLBACK_MODEL` to change this fallback. Fitting-guide and help model selection is unchanged. The saved Golf shopping list and fitting guide work with both keys absent. Step help can quote its saved source when Groq is unavailable.
 
@@ -78,6 +78,7 @@ showProducts('2019 Ford Fiesta ST Mk8', 'Maxton Design gloss black spoiler cap')
 ```sh
 npm test
 python test/mobile.py
+python test/multi.py
 ```
 
 The browser suite uses Python Playwright and Chromium. Install the `playwright` Python package and its Chromium browser, or set `BROWSER_EXECUTABLE` to an existing Chromium executable. The tests start isolated servers with fixture providers, including 12 seller offers across 11 distinct kits. They exercise prefilled and typed searches, supported and unsupported selections, missing prices, tool ownership, manual matching, PDF uploads, step navigation, photo help, per-kit chat, refresh, provider errors, stale responses, source filters, delivered-price sorting, seller grouping and Show more at 320, 390 and 1440 pixels.
@@ -85,3 +86,9 @@ The browser suite uses Python Playwright and Chromium. Install the `playwright` 
 Live verification used the configured Tavily and Groq services, actual UK supplier pages, Maxton’s PDF and image-aware help for the saved VW kit. Groq initially returned HTTP 413 for a large extraction request and HTTP 429 during PDF reading. Smaller extraction batches, cached transcripts and a retry completed the live journey. An electric Nissan Leaf search for a factory petrol exhaust tip returned zero eligible products after three retailer pages were checked. The browser fixtures give the same edge cases on each run without consuming provider quota.
 
 The latest [product finder verification](verification/product-finder-2026-12-05.md) records the fresh Audi search, source counts, listing checks and comparison regressions.
+
+## Search a complete build
+
+In the Studio, **Find all parts** passes every selection to the finder in build-sheet order. Press Enter on a selected modification to open the same whole-build search. Searches start together (up to three at once), with completed results appearing immediately in the original order. Each modification has compact comparison cards, its own source filter, sorting and Show more. An unavailable or empty category does not hide the others. Fitter-only categories remain in the build with their existing fitting restriction.
+
+The shared viewer helper is `buildUrl(car, [{ mod: 'Gloss black roof spoiler' }, { mod: 'Gloss black mirror caps' }])` from `/build-selection.js`. It creates `/build?car=…&mods=…` with an encoded JSON array. Existing `car`/`mod` links and the saved three-field Golf handoff are unchanged. On the finder, separate modifications with commas or put one per line. Enter searches the whole list; Shift+Enter adds a new line. Each offer retains its exact product ID and installation guide.
