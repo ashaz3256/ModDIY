@@ -110,7 +110,7 @@ function top() {
 }
 function shell(car = '', mod = '') {
   main.innerHTML = searchShell(car, mod);
-  document.title = 'Product finder · CarCheck AI';
+  document.title = 'Product finder · ModDIY';
 }
 function results() {
   return document.querySelector('#results');
@@ -263,7 +263,7 @@ async function openInstall(
   active = p;
   if (navigate) go(basePath + '#install/' + p.id);
   main.innerHTML = guideHeader(p);
-  document.title = 'Installation guide · CarCheck AI';
+  document.title = 'Installation guide · ModDIY';
   top();
   const body = document.querySelector('#install-body');
   body.innerHTML = loading(
