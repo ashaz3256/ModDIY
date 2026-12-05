@@ -1,4 +1,4 @@
-import { normaliseMods, buildUrl, readBuildMods } from './build-selection.js';
+import { normaliseMods, buildUrl, readBuildMods, parseModText } from './build-selection.js';
 import { parsePence } from './costs.js';
 import {
   esc,
@@ -150,6 +150,16 @@ function renderResults() {
   );
 }
 async function runSearch(car, mod, { navigate = true, useCache = false } = {}) {
+  let selections;
+  try {
+    selections = parseModText(mod);
+  } catch (e) {
+    begin();
+    shell(car, mod);
+    results().innerHTML = stateBox('Check your modifications', e.message);
+    return;
+  }
+  if (selections.length > 1) return runBuild(car, selections, { navigate, useCache });
   const version = begin();
   products = [];
   last = null;
@@ -247,22 +257,26 @@ async function runBuild(car, items, { navigate = true, useCache = false, retry =
     });
   };
   publish();
-  // Keep provider load bounded, and display each completed mod immediately.
-  for (let i = 0; i < groups.length; i++) {
-    if (version !== epoch) return;
-    if (groups[i].status !== 'waiting') continue;
-    groups[i].status = 'loading';
-    publish();
-    try {
-      const data = await api('search', { car, mod: mods[i].mod });
-      if (version !== epoch) return;
-      groups[i] = { ...mods[i], ...data, status: 'ready' };
-    } catch (e) {
-      if (version !== epoch) return;
-      groups[i] = { ...mods[i], status: 'error', error: e.message, products: [] };
+  // Start the whole build with a bounded pool; one slow supplier cannot block every mod.
+  let next = 0;
+  async function worker() {
+    while (next < groups.length && version === epoch) {
+      const i = next++;
+      if (groups[i].status !== 'waiting') continue;
+      groups[i].status = 'loading';
+      publish();
+      try {
+        const data = await api('search', { car, mod: mods[i].mod });
+        if (version !== epoch) return;
+        groups[i] = { ...mods[i], ...data, status: 'ready' };
+      } catch (e) {
+        if (version !== epoch) return;
+        groups[i] = { ...mods[i], status: 'error', error: e.message, products: [] };
+      }
+      publish();
     }
-    publish();
   }
+  await Promise.all(Array.from({ length: Math.min(3, groups.length) }, worker));
 }
 async function example(query = '', legacyStep = '') {
   const version = begin();
@@ -598,24 +612,31 @@ async function ask(form) {
     }
   }
 }
+document.addEventListener('keydown', (e) => {
+  if (
+    e.key === 'Enter' &&
+    !e.shiftKey &&
+    !e.isComposing &&
+    e.target.matches('#search-form textarea')
+  ) {
+    e.preventDefault();
+    e.target.form.requestSubmit();
+  }
+});
 document.addEventListener('submit', (e) => {
   const f = e.target;
   e.preventDefault();
   if (f.id === 'search-form') {
     const car = f.elements.car.value.trim(),
       mod = f.elements.mod.value.trim();
-    if (f.dataset.build === 'true' || mod.includes('\n')) {
-      const items = mod
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .map((mod) => ({
-          mod,
-          fitterOnly:
-            JSON.parse(f.dataset.mods || '[]').find((m) => m.mod === mod)?.fitterOnly || false,
-        }));
-      return runBuild(car, items);
+    let items;
+    try {
+      items = parseModText(mod, JSON.parse(f.dataset.mods || '[]'));
+    } catch (error) {
+      results().innerHTML = stateBox('Check your modifications', error.message);
+      return;
     }
+    if (f.dataset.build === 'true' || items.length > 1) return runBuild(car, items);
     return runSearch(car, mod);
   }
   if (f.classList.contains('fit-form')) return resolveFit(f);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildUrl, normaliseMods, readBuildMods } from '../public/build-selection.js';
+import { buildUrl, normaliseMods, readBuildMods, parseModText } from '../public/build-selection.js';
 import { buildResultsView } from '../public/views.js';
 test('viewer handoff preserves all selections, finish, order and fitter-only status', () => {
   const items = [
@@ -43,4 +43,26 @@ test('ordered sections retain empty, failed and fitter-only selections and escap
   assert.match(html, /No matching products/);
   assert.match(html, /Retry this mod/);
   assert.match(html, /Professional fitting required/);
+});
+
+test('one submission separates all requested parts without splitting positional descriptions', () => {
+  assert.deepEqual(
+    parseModText('black spoiler, mirror caps + bronze wheels; roof wrap\nside skirts').map(
+      (m) => m.mod,
+    ),
+    ['black spoiler', 'mirror caps', 'bronze wheels', 'roof wrap', 'side skirts'],
+  );
+  assert.deepEqual(
+    parseModText('black spoiler and mirror caps').map((m) => m.mod),
+    ['black spoiler', 'mirror caps'],
+  );
+  assert.deepEqual(
+    parseModText('front and rear spoiler').map((m) => m.mod),
+    ['front and rear spoiler'],
+  );
+  assert.equal(parseModText('spoiler,19 inch wheels').length, 2);
+  assert.equal(
+    parseModText('Lowered stance', [{ mod: 'Lowered stance', fitterOnly: true }])[0].fitterOnly,
+    true,
+  );
 });

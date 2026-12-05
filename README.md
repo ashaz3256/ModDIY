@@ -13,7 +13,7 @@ npm ci
 npm start
 ```
 
-Open [the product finder](http://localhost:3000/demo). The page starts with the labelled saved Golf example. Edit either field and select **Show me prices** to run a live search. The server listens on all interfaces. To open it on another phone on the same Wi-Fi, use `http://<laptop-LAN-IP>:3000/demo`. Set `PORT` to change the port.
+Open [the product finder](http://localhost:3000/demo). The page starts with the labelled saved Golf example. Edit either field and select **Find all parts** to run a live search. The server listens on all interfaces. To open it on another phone on the same Wi-Fi, use `http://<laptop-LAN-IP>:3000/demo`. Set `PORT` to change the port.
 
 Live discovery and page extraction use `TAVILY_API_KEY` and `GROQ_API_KEY` in the Node process environment. Both are already connected in the Cloud environment. Set `GROQ_MODEL` or `GROQ_VISION_MODEL` to override the default `qwen/qwen3.8-27b`. Product extraction uses one listing per call to stay within the connection’s output budget. If the primary text model reaches its allowance, product extraction can use `openai/gpt-oss-120b` through the same Groq key. Set `GROQ_FINDER_FALLBACK_MODEL` to change this fallback. Fitting-guide and help model selection is unchanged. The saved Golf shopping list and fitting guide work with both keys absent. Step help can quote its saved source when Groq is unavailable.
 
@@ -79,6 +79,6 @@ The latest [product finder verification](verification/product-finder-2026-12-05.
 
 ## Search a complete build
 
-In the Studio, **Check prices for all mods** passes every selection to the finder in build-sheet order. Each modification has its own results, source filter, sorting and Show more. Searches run one mod at a time and completed results appear immediately; an unavailable or empty category does not hide the others. Fitter-only categories remain in the build with their existing fitting restriction. Individual Find parts links still work.
+In the Studio, **Find all parts** passes every selection to the finder in build-sheet order. Press Enter on a selected modification to open the same whole-build search. Searches start together (up to three at once), with completed results appearing immediately in the original order. Each modification has compact comparison cards, its own source filter, sorting and Show more. An unavailable or empty category does not hide the others. Fitter-only categories remain in the build with their existing fitting restriction.
 
-The shared viewer helper is `buildUrl(car, [{ mod: 'Gloss black roof spoiler' }, { mod: 'Gloss black mirror caps' }])` from `/build-selection.js`. It creates `/build?car=…&mods=…` with an encoded JSON array. Existing `car`/`mod` links and the saved three-field Golf handoff are unchanged. On the finder, edit one modification per line. Each offer retains its exact product ID and installation guide.
+The shared viewer helper is `buildUrl(car, [{ mod: 'Gloss black roof spoiler' }, { mod: 'Gloss black mirror caps' }])` from `/build-selection.js`. It creates `/build?car=…&mods=…` with an encoded JSON array. Existing `car`/`mod` links and the saved three-field Golf handoff are unchanged. On the finder, separate modifications with commas or put one per line. Enter searches the whole list; Shift+Enter adds a new line. Each offer retains its exact product ID and installation guide.

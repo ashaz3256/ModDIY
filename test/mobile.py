@@ -35,7 +35,7 @@ def no_overflow(page):
 def query(page, car, mod):
     page.get_by_label("Your car", exact=True).fill(car)
     page.get_by_label("Modification", exact=True).fill(mod)
-    page.get_by_role("button", name="Show me prices").click()
+    page.get_by_role("button", name="Find all parts").click()
 
 
 def action(container, name):
@@ -47,7 +47,6 @@ def test_saved(page, base):
     expect(page.get_by_role("heading", name="Saved Golf example")).to_be_visible()
     card = page.locator(".product")
     expect(card).to_contain_text("5G0072530A")
-    action(card, "Kit view").click()
     action(card, "Enlarge product photo").click()
     expect(page.get_by_role("dialog")).to_be_visible()
     action(page, "Close").click()
