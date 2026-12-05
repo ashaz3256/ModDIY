@@ -1,0 +1,57 @@
+{
+  "_how_to_fill": "cats holds the words for a whole tab; mods overrides them for one option, keyed by the option's code (see CATS in studio.html). kit = {name, url, price}. Steps are shown only with a source = {name, url} and never for fitter-only jobs. Every step must come from that source. Prices must be real.",
+  "cats": {
+    "front": {
+      "what": "A replacement front bumper in a sportier style."
+    },
+    "wheels": {
+      "what": "Alloy wheels in a new finish. The demo shows the colour on the wheels the car has now."
+    },
+    "wrap": {
+      "what": "Coloured vinyl film applied over the car's paint. It changes the colour without a respray."
+    },
+    "roof": {
+      "what": "Gloss black vinyl film on the roof panel only."
+    },
+    "calipers": {
+      "what": "The brake calipers behind the wheels, painted in a colour."
+    },
+    "splitter": {
+      "what": "A flat blade fixed under the front bumper."
+    },
+    "skirts": {
+      "what": "Flat blades fixed under the sills, between the front and rear wheels."
+    },
+    "rear": {
+      "what": "A diffuser panel fitted to the lower rear bumper."
+    },
+    "spoiler": {
+      "what": "A spoiler fitted above the rear window."
+    },
+    "lights": {
+      "what": "Replacement headlight units with LED daytime running lights."
+    },
+    "stance": {
+      "what": "Suspension parts that sit the car closer to the ground."
+    },
+    "trim": {
+      "what": "Gloss black film or paint over the car's chrome trim pieces."
+    },
+    "tint": {
+      "what": "Dark film on the rear side windows and rear screen."
+    },
+    "seats": {
+      "what": "The seats retrimmed in a new leather colour by an upholsterer."
+    },
+    "stitch": {
+      "what": "Contrast-colour stitching on the seats and steering wheel, done as part of a retrim."
+    },
+    "ambient": {
+      "what": "Soft LED lighting in the footwells and along the doors."
+    },
+    "dash": {
+      "what": "The gloss trim pieces on the dash and doors, wrapped in a new finish."
+    }
+  },
+  "mods": {}
+}
