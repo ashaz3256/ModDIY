@@ -18,6 +18,10 @@ create index if not exists scans_user_idx on public.scans (user_id, created_at d
 
 alter table public.scans enable row level security;
 
+-- Let signed-in users reach the table through the API (row-level security below still limits them to their own rows).
+grant usage on schema public to authenticated;
+grant select, insert, update on public.scans to authenticated;
+
 -- Each signed-in user can only see and change their own scans.
 drop policy if exists "own scans: read"   on public.scans;
 drop policy if exists "own scans: insert" on public.scans;
