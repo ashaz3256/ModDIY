@@ -104,6 +104,7 @@
 
     <div class="or mono" id="orRow">or</div>
     <a class="btn ghost" href="/demo" id="browse">Browse parts without an account</a>
+    <p class="fine" id="loiLink"><a href="/loi">Run a garage or car club? Sign a letter of intent →</a></p>
 
     <div class="status" id="status" role="status" aria-live="polite"></div>
     <p class="fine">Your photos are only used to build your 3D car.</p>
@@ -138,7 +139,7 @@ function setMode(m) {
   $('nameField').hidden = m !== 'signup';
   email.closest('.field').hidden = m === 'reset';
   $('extras').hidden = m !== 'login';
-  $('orRow').hidden = $('browse').hidden = m === 'reset';
+  $('orRow').hidden = $('browse').hidden = $('loiLink').hidden = m === 'reset';
   $('kicker').textContent = c.kicker;
   $('title').innerHTML = c.title;
   $('lede').textContent = c.lede;

@@ -65,10 +65,10 @@ export async function signOut() {
 }
 
 // ---- traction log: one row per scan, marked finished when the 3D car loads ----
-export async function recordScan({ scanId, carName, photoCount }) {
+export async function recordScan({ scanId, carName, photoCount, status = 'uploaded' }) {
   if (!client) return;
   const { error } = await client.from('scans').upsert(
-    { scan_id: scanId, car_name: carName || null, photo_count: photoCount, status: 'uploaded' },
+    { scan_id: scanId, car_name: carName || null, photo_count: photoCount, status },
     { onConflict: 'user_id,scan_id' },
   );
   if (error) console.warn('[auth] could not record the scan:', error.message);

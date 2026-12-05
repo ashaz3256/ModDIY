@@ -29,6 +29,10 @@ Sign-in uses Supabase Auth, and a `scans` table records each user's photo scans.
 2. In **Project Settings → API**, copy the Project URL and the `anon` public key. Set them as `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Vercel project, and in your shell when running locally.
 3. In **Authentication → URL Configuration**, set the Site URL to `https://moddiy.vercel.app` and add `http://localhost:3000/**` to the redirect URLs. For a quick demo, you can turn off **Confirm email** under Authentication → Providers → Email.
 
+For the demo, **Build my 3D car** on `/scan` no longer calls the paid photo scan: any photos play a short loading screen, then open the Golf in the studio. These uploads are recorded as `sample_shown`, not `model_ready`, so the traction numbers stay honest. `/api/scan` still exists for when real scans return.
+
+**Letters of intent.** `/loi` lets a driver, garage, retailer or club sign a short, non-binding letter with their name, role, contact details and what they would pay. The date is filled in automatically. Letters go to the `letters_of_intent` table, which anyone can add to and no one can read through the API. Read them in the Supabase Table Editor, or export them as CSV for the judges. The Studio links to it as **Back us**. Add `?ref=instagram` (or similar) to a shared link to see where letters come from.
+
 Without the two keys, the pages stay open and nothing is recorded. Each scan row starts as `uploaded` and becomes `model_ready` when the user's 3D car loads in the studio, or `failed`. The traction queries (accounts, users who uploaded, users who got a finished 3D car) are at the bottom of `supabase/schema.sql`.
 
 ## 3D Build Studio
