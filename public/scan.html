@@ -60,12 +60,15 @@
   .btn:focus-visible, .tab:focus-visible, .slot:focus-visible, .shutter:focus-visible { outline:2px solid #7aa7ff; outline-offset:2px; }
   .err { color:var(--stop); font-size:13.5px; min-height:1.3em; margin-top:8px; }
   input[type=file] { display:none; }
+  .acct, #acct { display:flex; align-items:center; gap:8px; }
+  .acct-name { color:var(--muted); font:600 13px Inter; max-width:9em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width:420px) { .acct-name { display:none; } }
 </style>
 </head>
 <body>
 <header>
   <a class="brand" href="/">CarCheck<span>AI</span></a>
-  <a class="tab" href="/studio">Skip to studio</a>
+  <div class="acct"><span id="acct" hidden></span><a class="tab" href="/studio">Skip to studio</a></div>
 </header>
 
 <div class="stage">
@@ -114,6 +117,13 @@
 <input type="file" id="pick" accept="image/*" multiple>
 <input type="file" id="snap" accept="image/*" capture="environment">
 
+<script type="module">
+// Only signed-in users can scan. window.moddiyAuth lets the page script below send the login token and log the scan.
+import { requireUser, authHeaders, recordScan, mountAccount } from '/auth.js';
+const user = await requireUser();
+mountAccount(document.getElementById('acct'), user);
+window.moddiyAuth = { authHeaders, recordScan };
+</script>
 <script>
 const $ = id => document.getElementById(id);
 // where to stand for each photo: angle is measured round the car from the nose
@@ -199,11 +209,14 @@ $('build').onclick = async () => {
   if (demo) { location.href = '/studio?demo=0'; return; }
   $('err').textContent = ''; $('build').disabled = true; $('build').textContent = 'Sending photos';
   try {
-    const r = await fetch('/api/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ images }) });
+    const auth = window.moddiyAuth ? await window.moddiyAuth.authHeaders() : {};
+    const r = await fetch('/api/scan', { method: 'POST', headers: { 'content-type': 'application/json', ...auth }, body: JSON.stringify({ images }) });
+    if (r.status === 401) { location.href = '/login?next=/scan'; return; }
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.id) throw new Error(j.error || 'Could not start the scan. Try again.');
     if (stream) stream.getTracks().forEach(t => t.stop());
     const name = $('carName').value.trim();
+    if (window.moddiyAuth) await window.moddiyAuth.recordScan({ scanId: j.id, carName: name, photoCount: images.length });
     location.href = '/studio?scan=' + encodeURIComponent(j.id) + (name ? '&car=' + encodeURIComponent(name) : '');
   } catch (e) { $('err').textContent = e.message; draw(); }
 };

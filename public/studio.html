@@ -28,6 +28,9 @@
   .brand b span { color:var(--accent); }
   .brand i { width:1px; height:22px; background:var(--line2); }
   .top nav { display:flex; gap:6px; }
+  .acct { display:flex; align-items:center; gap:8px; }
+  .acct-name { color:var(--muted); font:600 13px Inter; max-width:10em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .acct-out { cursor:pointer; }
   .tab { border:1px solid var(--line2); background:rgba(8,9,11,.6); color:var(--ink); padding:8px 14px; font:600 13px Inter; text-decoration:none; border-radius:3px; }
   .tab[aria-current=page] { border-color:var(--accent); color:var(--accent); }
 
@@ -141,7 +144,7 @@
     .top nav .tab { padding:8px 9px; font-size:12px; }
     .bar { padding:20px 12px 12px; }
     .top { padding:12px 14px; }
-    .brand i, .brand .mono { display:none; }
+    .brand i, .brand .mono, .acct-name { display:none; }
   }
 </style>
 </head>
@@ -151,6 +154,7 @@
 <header class="top">
   <a class="brand" href="/"><b>CarCheck<span>AI</span></b><i></i><span class="mono">Build Studio</span></a>
   <nav><a class="tab" href="/scan">Scan my car</a><a class="tab" href="/studio" aria-current="page">3D Studio</a><a class="tab" href="/garage">Your photos</a></nav>
+  <div class="acct" id="acct" hidden></div>
 </header>
 
 <div class="hint mono" id="hint">Drag to spin · Scroll to zoom</div>
@@ -215,6 +219,15 @@
   <p class="law" id="law"></p>
 </section>
 
+<script type="module">
+// Signed-in users only (the ?showcase=1 demo reel stays open). Shows who is logged in, with a log-out button.
+import { requireUser, mountAccount, markScan } from '/auth.js';
+if (new URLSearchParams(location.search).get('showcase') !== '1') {
+  const user = await requireUser();
+  mountAccount(document.getElementById('acct'), user);
+}
+window.moddiyAuth = { markScan };
+</script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <script type="module">
 import * as THREE from 'three';
@@ -865,10 +878,11 @@ async function waitForScan(id) {
   while (Date.now() - t0 < 12 * 60 * 1000) {
     await new Promise(r => setTimeout(r, 5000));
     let j; try { const r = await fetch('/api/scan?id=' + encodeURIComponent(id)); j = await r.json(); if (!r.ok) return pill((j.error || 'The scan failed.') + again, 'bad'); } catch { continue; }
-    if (j.status === 'failed') return pill('The scan failed. Clearer photos usually fix it.' + again, 'bad');
+    if (j.status === 'failed') { window.moddiyAuth?.markScan(id, 'failed'); return pill('The scan failed. Clearer photos usually fix it.' + again, 'bad'); }
     if (j.status !== 'done') { const m = Math.floor((Date.now() - t0) / 60000); pill(m ? 'Building your 3D car. ' + m + ' min so far.' : 'Building your 3D car. About 3 minutes.'); continue; }
     pill('Loading your car');
     try { await useScan(j.url); } catch { try { await useScan('/api/scan?file=1&id=' + encodeURIComponent(id)); } catch { return pill('Your car was built but would not load.' + again, 'bad'); } }
+    window.moddiyAuth?.markScan(id, 'model_ready');
     pill('Your car is ready', 'done'); setTimeout(() => { $('pill').hidden = true; }, 4000);
     return;
   }

@@ -21,6 +21,16 @@ Live discovery and page extraction use `TAVILY_API_KEY` and `GROQ_API_KEY` in th
 
 The combined app runs at <https://moddiy.vercel.app> on Vercel. `server.mjs` has a default export that Vercel serves, and `vercel.json` sets the time limit and bundled files. Every push to `main` deploys automatically; other branches get a preview link. Live search needs `TAVILY_API_KEY` and `GROQ_API_KEY` set in the Vercel project, and photo scan needs `FAL_KEY`. Poppler is not available there, so PDF booklet reading only works when run locally. The cache is in `/tmp` and is not kept between cold starts.
 
+## Accounts and database
+
+Sign-in uses Supabase Auth, and a `scans` table records each user's photo scans. The flow is `/login` → `/scan` (upload photos) → `/studio` (the user's 3D car). `/scan` and `/studio` need a signed-in user, but `/studio?showcase=1` and the product finder stay open. `POST /api/scan` refuses requests without a valid login, because scans cost money.
+
+1. Create a project at [supabase.com](https://supabase.com). In **SQL Editor**, run `supabase/schema.sql`.
+2. In **Project Settings → API**, copy the Project URL and the `anon` public key. Set them as `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Vercel project, and in your shell when running locally.
+3. In **Authentication → URL Configuration**, set the Site URL to `https://moddiy.vercel.app` and add `http://localhost:3000/**` to the redirect URLs. For a quick demo, you can turn off **Confirm email** under Authentication → Providers → Email.
+
+Without the two keys, the pages stay open and nothing is recorded. Each scan row starts as `uploaded` and becomes `model_ready` when the user's 3D car loads in the studio, or `failed`. The traction queries (accounts, users who uploaded, users who got a finished 3D car) are at the bottom of `supabase/schema.sql`.
+
 ## 3D Build Studio
 
 The viewer now lives in this app. Open [the studio](http://localhost:3000/studio), pick mods on a demo car, and each mod on the build sheet has a **Find parts** link that opens `/build` with the car and mod filled in. Fitter-only jobs (brakes, exterior lights, suspension) have no link, because the finder also opens fitting steps.
