@@ -25,7 +25,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html' };
+const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html' };
 // The studio's AI render and photo-scan endpoints are web-standard handlers (Request in, Response out).
 // They load on first use, so the product finder starts and its tests run without their packages or keys.
 // The paths are written out in full so a bundler can see which packages these need.

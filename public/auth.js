@@ -81,11 +81,13 @@ export async function markScan(scanId, status) {
   if (error) console.warn('[auth] could not update the scan:', error.message);
 }
 
-// Name and a log-out button, for a page header.
+// Name (links to /profile) and a log-out button, for a page header.
 export function mountAccount(el, user) {
   if (!el || !user) return;
   el.replaceChildren();
-  const who = document.createElement('span');
+  const who = document.createElement('a');   // the name opens the profile page
+  who.href = '/profile';
+  who.style.textDecoration = 'none';
   who.className = 'acct-name';
   who.textContent = displayName(user);
   who.title = user.email || '';

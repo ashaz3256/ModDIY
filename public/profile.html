@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your profile · ModDIY</title>
+<meta name="description" content="Your ModDIY account: your details and the cars you have scanned.">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  /* same look as /loi, /login and /launch */
+  :root { --bg:#08090b; --panel:#0d0f13; --line:#24272e; --line2:#33373f; --ink:#f2f3f5; --muted:#8b919c; --accent:#ffcf33; --stop:#ff6b5b; --go:#5bd68a; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Inter, system-ui, sans-serif; }
+  body { min-height:100dvh; background:radial-gradient(900px 500px at 85% -10%, rgba(255,207,51,.10), transparent 60%), var(--bg); }
+  a { color:inherit; }
+  .mono { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); }
+  .brand { font:800 22px "Barlow Condensed"; letter-spacing:.02em; text-decoration:none; text-transform:uppercase; }
+  .brand span { color:var(--accent); }
+  nav { display:flex; gap:16px; flex-wrap:wrap; justify-content:flex-end; } nav a { color:var(--muted); text-decoration:none; font:600 13px Inter; } nav a:hover { color:var(--ink); }
+  main { max-width:1040px; margin:0 auto; padding:30px 18px 60px; }
+  h1 { margin:6px 0 8px; font:800 clamp(40px, 7vw, 56px)/.92 "Barlow Condensed"; text-transform:uppercase; overflow-wrap:anywhere; }
+  h1 span { color:var(--accent); }
+  .lede { color:#c9ccd2; margin:0 0 22px; max-width:38em; }
+  .grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); gap:20px; align-items:start; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:22px; }
+  .field { margin-bottom:16px; } .field p { margin:0; overflow-wrap:anywhere; }
+  input { width:100%; padding:12px; background:#0f1115; color:var(--ink); border:1px solid var(--line2); border-radius:3px; font:500 15px Inter; }
+  input:focus { outline:none; border-color:var(--accent); }
+  .btn { display:inline-flex; justify-content:center; border:0; border-radius:3px; padding:13px 20px; background:var(--accent); color:#0b0b0b; font:800 17px "Barlow Condensed"; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; cursor:pointer; }
+  .btn:disabled { opacity:.5; cursor:progress; }
+  .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line2); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
+  .status { font-size:13.5px; min-height:1.3em; margin:10px 0 0; } .status.err { color:var(--stop); } .status.ok { color:var(--go); }
+  ul { list-style:none; margin:0 0 16px; padding:0; }
+  li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+  li b { font-weight:600; overflow-wrap:anywhere; } li small { display:block; color:var(--muted); font-size:12.5px; }
+  .tag { flex:none; font:500 10.5px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; padding:3px 7px; border:1px solid var(--line2); border-radius:2px; color:var(--muted); }
+  .tag.ready { color:var(--go); border-color:var(--go); } .tag.failed { color:var(--stop); border-color:var(--stop); }
+  .empty { color:var(--muted); margin:0 0 16px; }
+  @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">Mod<span>DIY</span></a>
+  <nav><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/loi">Letter of intent</a><a href="/profile" aria-current="page" style="color:var(--accent)">Profile</a></nav>
+</header>
+<main>
+  <p class="mono">Your account</p>
+  <h1 id="title">Your <span>profile</span></h1>
+  <p class="lede" id="lede">Loading your account…</p>
+
+  <div id="off" hidden class="row">
+    <a class="btn" href="/studio">Open the 3D studio</a>
+    <a class="btn ghost" href="/demo">Find parts</a>
+  </div>
+
+  <div id="on" hidden class="grid">
+    <section class="card" aria-labelledby="detailsHead">
+      <p class="mono" id="detailsHead">Your details</p>
+      <form id="nameForm" novalidate>
+        <div class="field"><label class="mono" for="name">Name</label><input id="name" maxlength="60" autocomplete="name"></div>
+        <div class="field"><p class="mono">Email</p><p id="email"></p></div>
+        <div class="field"><p class="mono">Member since</p><p id="since"></p></div>
+        <div class="row"><button class="btn" id="save" type="submit">Save name</button><button class="btn ghost" id="out" type="button">Log out</button></div>
+        <p class="status" id="status" role="status"></p>
+      </form>
+    </section>
+    <section class="card" aria-labelledby="carsHead">
+      <p class="mono" id="carsHead">Your cars</p>
+      <p class="empty" id="scanNote">Loading your scans…</p>
+      <ul id="scans"></ul>
+      <div class="row"><a class="btn" href="/scan">Scan my car</a><a class="btn ghost" href="/studio">Open the 3D studio</a></div>
+    </section>
+  </div>
+</main>
+<script type="module">
+import { supabase, isConfigured, requireUser, displayName, signOut } from '/auth.js';
+
+const $ = (id) => document.getElementById(id);
+const day = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const STATUS = { uploaded: ['Photos uploaded', ''], model_ready: ['3D car ready', 'ready'], sample_shown: ['Sample car shown', ''], failed: ['Scan failed', 'failed'] };
+
+if (!isConfigured()) {
+  // No Supabase keys on this server: there are no accounts, so there is nothing true to show.
+  $('lede').textContent = 'Accounts are not switched on yet, so there is no profile to show. You can still use the studio and the parts finder.';
+  $('off').hidden = false;
+} else {
+  const user = await requireUser();   // signed-out visitors go to /login and come back here afterwards
+  const paint = (u) => {
+    $('title').innerHTML = 'Hi, <span></span>';
+    $('title').querySelector('span').textContent = displayName(u);
+    $('name').value = u.user_metadata?.name || '';
+  };
+  paint(user);
+  $('lede').textContent = 'Your details and the cars you have scanned.';
+  $('email').textContent = user.email || 'No email on this account';
+  $('since').textContent = user.created_at ? day(user.created_at) : 'Not recorded';
+  $('on').hidden = false;
+
+  $('out').onclick = () => { $('out').disabled = true; signOut(); };
+  $('nameForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const s = $('status'), name = $('name').value.trim();
+    if (!name) { s.className = 'status err'; s.textContent = 'Enter your name.'; return $('name').focus(); }
+    $('save').disabled = true; s.className = 'status'; s.textContent = 'Saving…';
+    const { data, error } = await supabase.auth.updateUser({ data: { name } });
+    $('save').disabled = false;
+    if (error) { s.className = 'status err'; s.textContent = 'Your name was not saved. Try again.'; return; }
+    paint(data.user); s.className = 'status ok'; s.textContent = 'Name saved.';
+  });
+
+  // The scans table is protected by row-level security, so this only ever returns the signed-in user's own rows.
+  const { data: rows, error } = await supabase.from('scans')
+    .select('scan_id, car_name, photo_count, status, created_at').order('created_at', { ascending: false }).limit(20);
+  const note = $('scanNote');
+  if (error) note.textContent = 'Your scans could not be loaded. Refresh the page to try again.';
+  else if (!rows.length) note.textContent = 'No cars yet. Upload a few photos of your car to see it in 3D.';
+  else {
+    note.hidden = true;
+    for (const r of rows) {
+      const [label, cls] = STATUS[r.status] || [r.status, ''];
+      const li = document.createElement('li'), left = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small'), tag = document.createElement('span');
+      b.textContent = r.car_name || 'Unnamed car';
+      small.textContent = day(r.created_at) + (r.photo_count ? ' · ' + r.photo_count + (r.photo_count === 1 ? ' photo' : ' photos') : '');
+      tag.className = 'tag ' + cls; tag.textContent = label;
+      left.append(b, small); li.append(left, tag); $('scans').append(li);
+    }
+  }
+}
+</script>
+</body>
+</html>
