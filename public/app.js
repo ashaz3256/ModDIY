@@ -101,8 +101,8 @@ async function api(path, data, signal = controller.signal) {
         },
   );
   const json = await res.json().catch(() => ({}));
-  if (!res.ok)
-    throw Object.assign(new Error(json.error || 'The server could not complete the request.'), {
+  if (!res.ok || json.error)
+    throw Object.assign(new Error(json.error || ([502, 504].includes(res.status) ? 'The connection timed out while searching suppliers. Retry this modification.' : 'Search request failed (HTTP ' + res.status + '). Please retry.')), {
       status: res.status,
       code: json.code,
     });
