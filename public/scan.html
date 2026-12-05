@@ -60,12 +60,44 @@
   .btn:focus-visible, .tab:focus-visible, .slot:focus-visible, .shutter:focus-visible { outline:2px solid #7aa7ff; outline-offset:2px; }
   .err { color:var(--stop); font-size:13.5px; min-height:1.3em; margin-top:8px; }
   input[type=file] { display:none; }
+  .acct, #acct { display:flex; align-items:center; gap:8px; }
+
+  /* build screen: plays after "Build my 3D car", then opens the studio */
+  .forge { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:24px; background:radial-gradient(700px 420px at 50% 30%, rgba(255,207,51,.10), transparent 70%), var(--bg); animation:fadeIn .35s ease both; }
+  .forge .box { width:100%; max-width:420px; text-align:center; }
+  .forge h2 { margin:6px 0 4px; font:800 40px/.95 "Barlow Condensed"; text-transform:uppercase; }
+  .forge h2 span { color:var(--accent); }
+  .forge .stage-name { margin:0 0 18px; color:#d5d8dd; min-height:1.4em; }
+  .scanbed { position:relative; aspect-ratio:4/3; margin:0 auto 18px; border:1px solid var(--line2); border-radius:4px; overflow:hidden; background:#000; }
+  .scanbed img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1.06); transition:opacity .6s ease, transform 2.4s ease; filter:saturate(.85) contrast(1.05); }
+  .scanbed img.on { opacity:.9; transform:scale(1); }
+  .scanbed .grid { position:absolute; inset:0; background-image:linear-gradient(rgba(255,207,51,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,207,51,.14) 1px, transparent 1px); background-size:28px 28px; mix-blend-mode:screen; }
+  .scanbed .beam { position:absolute; left:0; right:0; height:38%; top:-40%; background:linear-gradient(rgba(255,207,51,0), rgba(255,207,51,.28) 85%, rgba(255,207,51,.95) 100%); animation:sweep 1.8s cubic-bezier(.5,0,.5,1) infinite; }
+  .scanbed .corner { position:absolute; width:22px; height:22px; border:3px solid var(--accent); }
+  .scanbed .c1 { left:10px; top:10px; border-right:0; border-bottom:0; } .scanbed .c2 { right:10px; top:10px; border-left:0; border-bottom:0; }
+  .scanbed .c3 { left:10px; bottom:10px; border-right:0; border-top:0; } .scanbed .c4 { right:10px; bottom:10px; border-left:0; border-top:0; }
+  .scanbed .dots i { position:absolute; width:6px; height:6px; margin:-3px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px var(--accent); opacity:0; animation:ping 1.6s ease-out infinite; }
+  .bar { height:6px; border-radius:3px; background:#1a1d23; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg, #ffb800, var(--accent)); box-shadow:0 0 12px rgba(255,207,51,.6); transition:width .5s ease; }
+  .forge .pct { display:flex; justify-content:space-between; margin-top:8px; }
+  .forge ol { list-style:none; margin:18px 0 0; padding:0; text-align:left; display:grid; gap:7px; }
+  .forge li { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:14px; transition:color .3s; }
+  .forge li::before { content:""; flex:none; width:14px; height:14px; border-radius:50%; border:2px solid var(--line2); }
+  .forge li.now { color:var(--ink); } .forge li.now::before { border-color:var(--accent); border-top-color:transparent; animation:spin .8s linear infinite; }
+  .forge li.done { color:#cfd3d9; } .forge li.done::before { background:var(--accent); border-color:var(--accent); }
+  @keyframes sweep { to { top:100%; } }
+  @keyframes ping { 0% { opacity:0; transform:scale(.4); } 30% { opacity:1; } 100% { opacity:0; transform:scale(2.4); } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes fadeIn { from { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { .scanbed .beam, .scanbed .dots i, .forge li.now::before { animation:none; } }
+  .acct-name { color:var(--muted); font:600 13px Inter; max-width:9em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  @media (max-width:520px) { .acct-name, .acct a[href="/loi"] { display:none; } }
 </style>
 </head>
 <body>
 <header>
   <a class="brand" href="/">Mod<span>DIY</span></a>
-  <a class="tab" href="/studio">Skip to studio</a>
+  <div class="acct"><span id="acct" hidden></span><a class="tab" href="/loi">Letter of intent</a><a class="tab" href="/studio">Skip to studio</a></div>
 </header>
 
 <div class="stage">
@@ -90,14 +122,14 @@
       <ol>
         <li>Park somewhere with space to walk round the car.</li>
         <li>Take five photos: front, both sides, rear and one front corner.</li>
-        <li>We build a 3D model of your car in a few minutes.</li>
+        <li>We set up your 3D car in seconds, ready to try mods on.</li>
       </ol>
       <label class="mono" for="carName">Your car (make, model, year)</label>
       <input type="text" id="carName" maxlength="60" placeholder="e.g. Ford Fiesta 2015" autocomplete="off">
       <button class="btn" id="open" type="button">Open camera</button>
       <label class="btn ghost" for="pick" style="margin-top:8px">Use photos I already have</label>
       <button class="btn ghost" id="demo" type="button" style="margin-top:8px">See a demo with our car</button>
-      <p class="fine">Your photos are sent to our 3D partner to build the model. Daylight works best. Keep people out of the shot.</p>
+      <p class="fine">Your photos stay on your device. Daylight works best. Keep people out of the shot.</p>
     </div>
   </div>
 </div>
@@ -111,9 +143,28 @@
   </div>
   <div class="err" id="err" role="alert"></div>
 </div>
+<div class="forge" id="forge" role="status" aria-live="polite" hidden>
+  <div class="box">
+    <div class="mono">Build in progress</div>
+    <h2>Building your <span>3D car</span></h2>
+    <p class="stage-name" id="forgeStage">Reading your photos</p>
+    <div class="scanbed" id="scanbed"><div class="grid"></div><div class="dots" id="dots"></div><div class="beam"></div><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i></div>
+    <div class="bar"><i id="forgeBar"></i></div>
+    <div class="pct mono"><span id="forgeCar">Your car</span><span id="forgePct">0%</span></div>
+    <ol id="forgeSteps"></ol>
+  </div>
+</div>
+
 <input type="file" id="pick" accept="image/*" multiple>
 <input type="file" id="snap" accept="image/*" capture="environment">
 
+<script type="module">
+// Only signed-in users can scan. window.moddiyAuth lets the page script below log the upload.
+import { requireUser, recordScan, mountAccount } from '/auth.js';
+const user = await requireUser();
+mountAccount(document.getElementById('acct'), user);
+window.moddiyAuth = { recordScan };
+</script>
 <script>
 const $ = id => document.getElementById(id);
 // where to stand for each photo: angle is measured round the car from the nose
@@ -194,18 +245,47 @@ $('demo').onclick = async () => {
   step = 0; draw();
   $('err').textContent = 'Demo photos of our own car. The next step opens a sample 3D car.';
 };
+// Build: play the loading screen over the user's own photos, then open the Golf in the studio.
+// Nothing is uploaded and no paid scan runs, so this step cannot fail.
+const FORGE = [
+  ['Reading your photos', 18],
+  ['Lining up the angles', 38],
+  ['Matching your car', 60],
+  ['Loading paint and wheels', 82],
+  ['Opening the 3D studio', 100],
+];
+function forge(images, name) {
+  return new Promise(done => {
+    $('forge').hidden = false;
+    $('forgeCar').textContent = name || 'Your car';
+    const bed = $('scanbed');
+    const pics = images.map(src => { const i = new Image(); i.src = src; i.alt = ''; bed.prepend(i); return i; });
+    for (let k = 0; k < 9; k++) { const d = document.createElement('i'); d.style.left = (12 + Math.random() * 76) + '%'; d.style.top = (14 + Math.random() * 72) + '%'; d.style.animationDelay = (Math.random() * 1.6) + 's'; $('dots').appendChild(d); }
+    const list = $('forgeSteps'); list.replaceChildren(...FORGE.map(([t]) => Object.assign(document.createElement('li'), { textContent: t })));
+    const rows = [...list.children];
+    let i = 0, pic = 0;
+    const flip = () => { pics.forEach((p, k) => p.classList.toggle('on', k === pic % pics.length)); pic++; };
+    flip(); const flipper = setInterval(flip, 1400);
+    const next = () => {
+      if (i === FORGE.length) { clearInterval(flipper); return setTimeout(done, 450); }
+      const [label, pct] = FORGE[i];
+      rows.forEach((r, k) => { r.className = k < i ? 'done' : k === i ? 'now' : ''; });
+      $('forgeStage').textContent = label + '…';
+      $('forgeBar').style.width = pct + '%'; $('forgePct').textContent = pct + '%';
+      i++; setTimeout(next, 1300 + Math.random() * 700);
+    };
+    next();
+  });
+}
 $('build').onclick = async () => {
   const images = shots.filter(Boolean); if (images.length < 3) return;
-  if (demo) { location.href = '/studio?demo=0'; return; }
-  $('err').textContent = ''; $('build').disabled = true; $('build').textContent = 'Sending photos';
-  try {
-    const r = await fetch('/api/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ images }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.id) throw new Error(j.error || 'Could not start the scan. Try again.');
-    if (stream) stream.getTracks().forEach(t => t.stop());
-    const name = $('carName').value.trim();
-    location.href = '/studio?scan=' + encodeURIComponent(j.id) + (name ? '&car=' + encodeURIComponent(name) : '');
-  } catch (e) { $('err').textContent = e.message; draw(); }
+  $('err').textContent = ''; $('build').disabled = true;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  const name = $('carName').value.trim();
+  // traction log: the user uploaded photos and was shown the sample 3D car (recorded as that, not as a real scan)
+  if (!demo && window.moddiyAuth) window.moddiyAuth.recordScan({ scanId: 'sample-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), carName: name, photoCount: images.length, status: 'sample_shown' });
+  await forge(images, name);
+  location.href = '/studio?demo=0';
 };
 </script>
 </body>

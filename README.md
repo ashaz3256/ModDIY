@@ -1,8 +1,8 @@
 # ModDIY
 
-AME hackathon — Pitlane Workshop.
+AME hackathon — ModDIY.
 
-Pitlane finds UK listings for a driver’s car and chosen modification, checks costs, and opens fitting instructions for the exact product. The 3D viewer only needs to supply two strings.
+ModDIY finds UK listings for a driver’s car and chosen modification, checks costs, and opens fitting instructions for the exact product. The 3D viewer only needs to supply two strings.
 
 ## Run locally
 
@@ -13,7 +13,7 @@ npm ci
 npm start
 ```
 
-Open [the product finder](http://localhost:3000/demo). The page starts with the labelled saved Golf example. Edit either field and select **Show me prices** to run a live search. The server listens on all interfaces. To open it on another phone on the same Wi-Fi, use `http://<laptop-LAN-IP>:3000/demo`. Set `PORT` to change the port.
+Open [the product finder](http://localhost:3000/demo). The page starts with the labelled saved Golf example. Edit either field and select **Find all parts** to run a live search. The server listens on all interfaces. To open it on another phone on the same Wi-Fi, use `http://<laptop-LAN-IP>:3000/demo`. Set `PORT` to change the port.
 
 Live discovery and page extraction use `TAVILY_API_KEY` and `GROQ_API_KEY` in the Node process environment. Both are already connected in the Cloud environment. Set `GROQ_MODEL` or `GROQ_VISION_MODEL` to override the default `qwen/qwen3.8-27b`. Product extraction uses one listing per call to stay within the connection’s output budget. If the primary text model reaches its allowance, product extraction can use `openai/gpt-oss-120b` through the same Groq key. Set `GROQ_FINDER_FALLBACK_MODEL` to change this fallback. Fitting-guide and help model selection is unchanged. The saved Golf shopping list and fitting guide work with both keys absent. Step help can quote its saved source when Groq is unavailable.
 
@@ -21,9 +21,23 @@ Live discovery and page extraction use `TAVILY_API_KEY` and `GROQ_API_KEY` in th
 
 The combined app runs at <https://moddiy.vercel.app> on Vercel. `server.mjs` has a default export that Vercel serves, and `vercel.json` sets the time limit and bundled files. Every push to `main` deploys automatically; other branches get a preview link. Live search needs `TAVILY_API_KEY` and `GROQ_API_KEY` set in the Vercel project, and photo scan needs `FAL_KEY`. Poppler is not available there, so PDF booklet reading only works when run locally. The cache is in `/tmp` and is not kept between cold starts.
 
+## Accounts and database
+
+Sign-in uses Supabase Auth, and a `scans` table records each user's photo scans. The flow is `/login` → `/scan` (upload photos) → `/studio` (the user's 3D car). `/scan` and `/studio` need a signed-in user, but `/studio?showcase=1` and the product finder stay open. `POST /api/scan` refuses requests without a valid login, because scans cost money.
+
+1. Create a project at [supabase.com](https://supabase.com). In **SQL Editor**, run `supabase/schema.sql`.
+2. In **Project Settings → API**, copy the Project URL and the `anon` public key. Set them as `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Vercel project, and in your shell when running locally.
+3. In **Authentication → URL Configuration**, set the Site URL to `https://moddiy.vercel.app` and add `http://localhost:3000/**` to the redirect URLs. For a quick demo, you can turn off **Confirm email** under Authentication → Providers → Email.
+
+For the demo, **Build my 3D car** on `/scan` no longer calls the paid photo scan: any photos play a short loading screen, then open the Golf in the studio. These uploads are recorded as `sample_shown`, not `model_ready`, so the traction numbers stay honest. `/api/scan` still exists for when real scans return.
+
+**Letters of intent.** `/loi` lets a driver, garage, retailer or club sign a short, non-binding letter with their name, role, contact details and what they would pay. The date is filled in automatically. Letters go to the `letters_of_intent` table, which anyone can add to and no one can read through the API. Read them in the Supabase Table Editor, or export them as CSV for the judges. The Studio links to it as **Back us**. Add `?ref=instagram` (or similar) to a shared link to see where letters come from.
+
+Without the two keys, the pages stay open and nothing is recorded. Each scan row starts as `uploaded` and becomes `model_ready` when the user's 3D car loads in the studio, or `failed`. The traction queries (accounts, users who uploaded, users who got a finished 3D car) are at the bottom of `supabase/schema.sql`.
+
 ## 3D Build Studio
 
-The viewer now lives in this app. Open [the studio](http://localhost:3000/studio), pick mods on a demo car, and each mod on the build sheet has a **Find parts** link that opens `/build` with the car and mod filled in. Fitter-only jobs (brakes, exterior lights, suspension) have no link, because the finder also opens fitting steps.
+The viewer now lives in this app. Open [the studio](http://localhost:3000/studio), pick mods on a demo car, and select **Find all parts** to search the complete build. All categories can be searched; installation steps depend on the selected kit and its source instructions.
 
 - Pages: `/studio` (3D editor), `/scan` (photos to 3D) and `/garage` (mods on a photo). Add `?showcase=1` to `/studio` for the looping demo reel, which uses a saved render and makes no paid calls.
 - Files: `public/studio.html`, `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
@@ -68,6 +82,7 @@ showProducts('2019 Ford Fiesta ST Mk8', 'Maxton Design gloss black spoiler cap')
 ```sh
 npm test
 python test/mobile.py
+python test/multi.py
 ```
 
 The browser suite uses Python Playwright and Chromium. Install the `playwright` Python package and its Chromium browser, or set `BROWSER_EXECUTABLE` to an existing Chromium executable. The tests start isolated servers with fixture providers, including 12 seller offers across 11 distinct kits. They exercise prefilled and typed searches, supported and unsupported selections, missing prices, tool ownership, manual matching, PDF uploads, step navigation, photo help, per-kit chat, refresh, provider errors, stale responses, source filters, delivered-price sorting, seller grouping and Show more at 320, 390 and 1440 pixels.
@@ -75,3 +90,9 @@ The browser suite uses Python Playwright and Chromium. Install the `playwright` 
 Live verification used the configured Tavily and Groq services, actual UK supplier pages, Maxton’s PDF and image-aware help for the saved VW kit. Groq initially returned HTTP 413 for a large extraction request and HTTP 429 during PDF reading. Smaller extraction batches, cached transcripts and a retry completed the live journey. An electric Nissan Leaf search for a factory petrol exhaust tip returned zero eligible products after three retailer pages were checked. The browser fixtures give the same edge cases on each run without consuming provider quota.
 
 The latest [product finder verification](verification/product-finder-2026-12-05.md) records the fresh Audi search, source counts, listing checks and comparison regressions.
+
+## Search a complete build
+
+In the Studio, **Find all parts** passes every selection to the finder in build-sheet order. Press Enter on a selected modification to open the same whole-build search. Searches start together (up to three at once), with completed results appearing immediately in the original order. Each modification has compact comparison cards, its own source filter, sorting and Show more. An unavailable or empty category does not hide the others. Every category is searched, including selections from older links marked `fitterOnly`.
+
+The shared viewer helper is `buildUrl(car, [{ mod: 'Gloss black roof spoiler' }, { mod: 'Gloss black mirror caps' }])` from `/build-selection.js`. It creates `/build?car=…&mods=…` with an encoded JSON array. Existing `car`/`mod` links and the saved three-field Golf handoff are unchanged. On the finder, separate modifications with commas or put one per line. Enter searches the whole list; Shift+Enter adds a new line. Each offer retains its exact product ID and installation guide.

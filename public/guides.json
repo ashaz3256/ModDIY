@@ -1,5 +1,5 @@
 {
-  "_how_to_fill": "cats holds the words for a whole tab; mods overrides them for one option, keyed by the option's code (see CATS in studio.html). kit = {name, url, price}. Steps are shown only with a source = {name, url} and never for fitter-only jobs. Every step must come from that source. Prices must be real.",
+  "_how_to_fill": "cats holds the words for a whole tab; mods overrides them for one option, keyed by the option's code (see CATS in studio.html). kit = {name, url, price}. Steps are shown only with a source = {name, url}. Every step must come from that source. Prices must be real.",
   "cats": {
     "front": {
       "what": "A replacement front bumper in a sportier style."

@@ -69,7 +69,7 @@ input::placeholder,textarea::placeholder { color: #6b7079 }
 .results-heading h2,.kit-strip h2 { font: 700 29px/1.1 var(--display); letter-spacing: -.015em }
 .results-heading>span,.checked,.part-meta { color: var(--muted); font-size: 13px }
 .results-heading>span { font: 500 11px/1.5 var(--mono) }
-#product-list { display: grid; gap: 18px }
+#product-list, .product-list { display: grid; gap: 18px }
 .product { background: #111318; border: 1px solid #24272e; border-radius: 9px; box-shadow: 0 3px 9px #292d2206; overflow: clip }
 .product-main { display: grid; grid-template-columns: minmax(215px, .83fr) minmax(0,1.32fr); align-items: start; gap: clamp(21px,3.1vw,42px); padding: 23px }
 .product-main.no-photo { display: block }
@@ -335,3 +335,106 @@ dialog::backdrop { background: #000000b0 }
 .mast-nav a[aria-current] { border-color: var(--signal); color: var(--signal) }
 .mast-nav a:hover { border-color: var(--signal) }
 .saved-link { margin-left: 14px }
+
+/* Ordered price sections for a complete Studio build. */
+.search-form textarea { width:100%; min-width:0; padding:12px 0; border:0; background:transparent; resize:vertical; outline-offset:3px; }
+.search-form label > small { display:block; color:var(--muted); margin-top:6px; }
+.build-jumps { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 28px; }
+.build-jumps a { border:1px solid var(--line); border-radius:4px; padding:8px 12px; text-decoration:none; max-width:100%; overflow-wrap:anywhere; }
+.build-jumps a:hover { border-color:var(--signal); }
+.build-mod { scroll-margin-top:20px; border-top:2px solid var(--line); padding-top:22px; margin-bottom:44px; }
+.build-mod-heading { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+.build-mod-heading h2 { flex:1; min-width:0; margin:0; overflow-wrap:anywhere; font-size:clamp(23px,4vw,34px); }
+.mod-number { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:var(--signal); color:#08090b; font-weight:800; flex-shrink:0; }
+.mod-status { color:var(--muted); font-size:12px; }
+.build-mod .results-heading h2 { font-size:20px; }
+@media(max-width:500px) { .mod-status { width:100%; padding-left:46px; } }
+@media(max-width:760px) {
+  .mast-inner { flex-wrap:wrap; gap:10px; padding-block:12px; }
+  .brand-division { display:none; }
+  .saved-link { margin-left:auto; }
+  .mast-nav { order:3; flex-basis:100%; margin:0; gap:6px; }
+  .mast-nav a { flex:1; text-align:center; padding:7px 5px; font-size:12px; }
+}
+
+/* Whole-build search: one clear action, compact choices and a quieter hierarchy. */
+.finder-heading { margin:10px 0 28px; }
+.eyebrow { color:var(--muted); font:500 10px/1.5 var(--mono); letter-spacing:.15em; margin:0 0 10px; }
+.finder-heading h1 { font:700 clamp(36px,4.8vw,62px)/1.04 var(--display); letter-spacing:-.01em; text-transform:none; }
+.finder-intro { margin:12px 0 0; color:var(--muted); font-size:14px; }
+.search-form { padding:20px; border:1px solid var(--line); background:#101217; border-radius:12px; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto; gap:18px; align-items:start; }
+.search-form .input-shell { background:#080a0d; border-color:#353943; border-radius:7px; }
+.search-form .input-shell input { background:transparent; }
+.search-form textarea { padding:12px; font-size:14px; line-height:1.55; font-weight:450; }
+.search-form .find-btn { margin-top:25px; min-height:48px; border-radius:7px; white-space:nowrap; }
+.search-form label > small { font-size:11px; font-weight:400; }
+.build-overview { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:36px 0 16px; }
+.build-overview h2 { font:700 30px/1.1 var(--display); margin:0; }
+.build-overview .eyebrow { margin-bottom:6px; }
+.build-count { color:var(--muted); font:500 11px var(--mono); text-align:right; }
+.build-progress { width:100%; height:3px; display:block; border:0; accent-color:var(--signal); background:var(--line); }
+.build-progress::-webkit-progress-bar { background:var(--line); }
+.build-progress::-webkit-progress-value { background:var(--signal); }
+.build-jumps { gap:8px; margin:18px 0 30px; }
+.build-jumps a { font-size:12px; border-radius:20px; padding:7px 12px; background:#111318; color:#c6cad2; }
+.build-mod { border-top:1px solid var(--line); padding-top:24px; margin-bottom:36px; }
+.build-mod-heading { margin-bottom:16px; gap:10px; }
+.build-mod-heading h2 { font:650 clamp(20px,2.3vw,27px)/1.2 Inter,"DM Sans",sans-serif; }
+.mod-number { width:28px; height:28px; background:#282716; color:var(--signal); border-radius:7px; font:600 12px var(--mono); }
+.mod-status { width:auto; padding:0; border:1px solid var(--line); border-radius:20px; font-size:11px; padding:4px 9px; }
+.build-mod .comparison-controls { display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin:0 0 16px; }
+.build-mod .comparison-controls label { flex:0 1 170px; font-size:11px; color:var(--muted); }
+.build-mod .comparison-controls select { font-size:12px; min-height:36px; padding-block:7px; }
+.build-mod .comparison-controls p { flex:1 1 230px; font-size:11px; margin:0 0 5px; }
+.build-mod .product-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:start; }
+.build-mod .kit-group { min-width:0; }
+.compact-product { border-radius:10px; background:#111318; overflow:hidden; }
+.compact-product .product-main { display:flex; flex-direction:column; gap:0; padding:0; }
+.compact-product .gallery { width:100%; }
+.compact-product .photo-main { aspect-ratio:1.9; border-radius:0; }
+.compact-product .product-info { width:100%; padding:16px; }
+.compact-product .retailer { font-size:11px; flex-wrap:wrap; }
+.compact-product .source-tag { font-size:9px; margin-left:auto; }
+.compact-product .name-price { display:flex; flex-direction:column; gap:10px; margin:12px 0 10px; }
+.compact-product .name-price h3 { flex:auto; font:600 17px/1.3 Inter,"DM Sans",sans-serif; letter-spacing:-.02em; }
+.compact-product .price { font-size:25px; color:var(--signal); }
+.compact-product .part-meta { font-size:10px; }
+.compact-product .offer-cost { font-size:11px; gap:4px; margin:10px 0; }
+.compact-product .offer-cost small { font-size:10px; }
+.fit-preview { display:flex; gap:7px; align-items:start; font-size:11px; line-height:1.45; color:#a5d8b7; margin:13px 0; }
+.fit-preview.needs-check { color:#f0c573; }
+.offer-info { border-top:1px solid var(--line); margin-top:12px; padding-top:10px; }
+.offer-info > summary { display:flex; justify-content:space-between; font-size:12px; cursor:pointer; list-style:none; }
+.offer-info[open] > summary { margin-bottom:14px; }
+.compact-product .offer-reasons { font-size:12px; }
+.compact-product .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.compact-product .actions .btn { flex:1 1 100px; font-size:11px; padding:9px 8px; }
+.compact-product .cost-toggle { font-size:11px; min-height:36px; padding:9px 16px; }
+.build-mod .compare-sellers { margin-top:8px; padding:10px; border-radius:8px; font-size:12px; }
+.build-mod .search-coverage { margin-top:14px; font-size:11px; }
+.build-mod .load-row { padding:22px; border:1px dashed #303540; border-radius:10px; background:#0e1014; }
+.build-mod .load-row p { font-size:12px; }
+@media(max-width:1050px) {
+  .build-mod .product-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .search-form { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); }
+  .search-form .find-btn { grid-column:1/-1; margin:0; }
+}
+@media(max-width:600px) {
+  .finder-heading { margin:0 0 22px; }
+  .finder-heading h1 { font-size:40px; }
+  .finder-intro { font-size:12px; max-width:28em; }
+  .search-form { grid-template-columns:minmax(0,1fr); padding:16px; gap:16px; }
+  .search-form .find-btn { width:100%; }
+  .build-overview { margin-top:28px; }
+  .build-overview h2 { font-size:25px; }
+  .build-count { max-width:85px; font-size:10px; }
+  .build-jumps { flex-wrap:nowrap; overflow:auto; padding-bottom:6px; margin-bottom:22px; }
+  .build-jumps a { flex-shrink:0; }
+  .build-mod .product-list { grid-template-columns:minmax(0,1fr); }
+  .build-mod-heading h2 { font-size:18px; }
+  .build-mod .comparison-controls label { flex:1; min-width:0; }
+  .build-mod .comparison-controls p { flex-basis:100%; margin:0; }
+  .compact-product .name-price { flex-direction:row; flex-wrap:nowrap; align-items:start; }
+  .compact-product .name-price h3 { flex:1; min-width:0; }
+  .compact-product .price { font-size:23px; max-width:100px; flex-shrink:0; }
+}

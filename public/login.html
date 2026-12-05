@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Log in · ModDIY</title>
+<meta name="description" content="Log in to save your builds, garage and fitting progress.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#08090b; --panel:#0d0f13; --line:#24272e; --line2:#33373f; --ink:#f2f3f5; --muted:#8b919c; --accent:#ffcf33; --stop:#ff6b5b; --go:#5bd68a; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html, body { margin:0; min-height:100%; background:var(--bg); color:var(--ink); font:15px/1.45 Inter, system-ui, sans-serif; }
+  body { display:flex; flex-direction:column; min-height:100dvh;
+    background:radial-gradient(900px 500px at 85% -10%, rgba(255,207,51,.10), transparent 60%), var(--bg); }
+  a { color:inherit; }
+  .mono { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); }
+  .brand { font:800 22px "Barlow Condensed"; letter-spacing:.02em; text-decoration:none; text-transform:uppercase; }
+  .brand span { color:var(--accent); }
+  nav { display:flex; gap:16px; }
+  nav a { color:var(--muted); text-decoration:none; font:600 13px Inter; }
+  nav a:hover { color:var(--ink); }
+  main { flex:1; display:grid; place-items:center; padding:28px 18px calc(28px + env(safe-area-inset-bottom)); }
+  .card { width:100%; max-width:400px; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:26px 22px 22px; }
+  h1 { margin:6px 0 6px; font:800 44px/.92 "Barlow Condensed"; text-transform:uppercase; }
+  h1 span { color:var(--accent); }
+  .lede { margin:0 0 20px; color:#c9ccd2; font-size:14px; }
+  .switch { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line2); border-radius:3px; margin-bottom:20px; }
+  .switch button { padding:10px; background:transparent; border:0; color:var(--muted); font:600 13px Inter; cursor:pointer; }
+  .switch button[aria-selected=true] { background:var(--accent); color:#0b0b0b; }
+  .field { margin-bottom:14px; }
+  .field label { display:block; margin-bottom:6px; }
+  .input { position:relative; }
+  input[type=email], input[type=password], input[type=text] { width:100%; padding:13px 12px; background:#0f1115; color:var(--ink); border:1px solid var(--line2); border-radius:3px; font:500 16px Inter; }
+  input:focus { outline:none; border-color:var(--accent); }
+  input[aria-invalid=true] { border-color:var(--stop); }
+  .peek { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:transparent; border:0; color:var(--muted); font:600 12px Inter; padding:6px 8px; cursor:pointer; }
+  .peek:hover { color:var(--ink); }
+  .hint { color:var(--stop); font-size:12.5px; min-height:1.2em; margin-top:5px; }
+  .row { display:flex; justify-content:space-between; align-items:center; margin:2px 0 18px; font-size:13px; color:var(--muted); }
+  .row label { display:flex; align-items:center; gap:7px; cursor:pointer; }
+  .row input { accent-color:var(--accent); width:16px; height:16px; }
+  .row a { color:var(--muted); }
+  .row a:hover { color:var(--accent); }
+  .btn { width:100%; display:flex; justify-content:center; align-items:center; gap:8px; border:0; border-radius:3px; padding:15px 12px; background:var(--accent); color:#0b0b0b; font:800 18px "Barlow Condensed"; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; text-decoration:none; }
+  .btn:disabled { opacity:.5; cursor:progress; }
+  .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line2); font:600 14px Inter; letter-spacing:0; text-transform:none; padding:12px; }
+  .or { display:flex; align-items:center; gap:10px; margin:18px 0; }
+  .or::before, .or::after { content:""; flex:1; height:1px; background:var(--line); }
+  .status { margin-top:14px; font-size:13.5px; min-height:1.3em; }
+  .status.err { color:var(--stop); }
+  .status.ok { color:var(--go); }
+  .fine { color:var(--muted); font-size:12px; margin:16px 0 0; text-align:center; }
+  .btn:focus-visible, .tab:focus-visible, .switch button:focus-visible, .peek:focus-visible, a:focus-visible { outline:2px solid #7aa7ff; outline-offset:2px; }
+  @media (max-width:520px) { nav { display:none; } h1 { font-size:38px; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">Mod<span>DIY</span></a>
+  <nav><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/loi">Letter of intent</a></nav>
+</header>
+
+<main>
+  <form class="card" id="form" novalidate>
+    <div class="mono" id="kicker">Welcome back</div>
+    <h1 id="title">Log <span>in</span></h1>
+    <p class="lede" id="lede">Pick up your builds, saved garage and fitting progress where you left off.</p>
+
+    <div class="switch" role="tablist" aria-label="Account">
+      <button type="button" role="tab" id="tabLogin" aria-selected="true">Log in</button>
+      <button type="button" role="tab" id="tabSignup" aria-selected="false">Create account</button>
+    </div>
+
+    <div class="field" id="nameField" hidden>
+      <label class="mono" for="name">Name</label>
+      <div class="input"><input type="text" id="name" name="name" autocomplete="name" placeholder="Your name"></div>
+      <div class="hint" id="nameHint"></div>
+    </div>
+
+    <div class="field">
+      <label class="mono" for="email">Email</label>
+      <div class="input"><input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></div>
+      <div class="hint" id="emailHint"></div>
+    </div>
+
+    <div class="field">
+      <label class="mono" for="password">Password</label>
+      <div class="input">
+        <input type="password" id="password" name="password" autocomplete="current-password" placeholder="••••••••" required minlength="8">
+        <button type="button" class="peek" id="peek" aria-label="Show password">Show</button>
+      </div>
+      <div class="hint" id="passwordHint"></div>
+    </div>
+
+    <div class="row" id="extras">
+      <span>You stay logged in on this device.</span>
+      <a href="#" id="forgot">Forgot password?</a>
+    </div>
+
+    <button class="btn" type="submit" id="submit">Log in</button>
+
+    <div class="or mono" id="orRow">or</div>
+    <a class="btn ghost" href="/demo" id="browse">Browse parts without an account</a>
+    <p class="fine" id="loiLink"><a href="/loi">Run a garage or car club? Sign a letter of intent →</a></p>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+    <p class="fine">Your photos are only used to build your 3D car.</p>
+  </form>
+</main>
+
+<script type="module">
+import { supabase, isConfigured, getUser, setRemember } from '/auth.js';
+
+const $ = (id) => document.getElementById(id);
+const form = $('form'), email = $('email'), password = $('password'), name = $('name');
+const query = new URLSearchParams(location.search);
+// After logging in, people go straight to the photo upload unless a page sent them here.
+const next = (() => { const n = query.get('next'); return n && n.startsWith('/') && !n.startsWith('//') ? n : '/scan'; })();
+let mode = 'login';
+
+const COPY = {
+  login:  { kicker: 'Welcome back', title: 'Log <span>in</span>', btn: 'Log in',
+            lede: 'Pick up your builds, saved garage and fitting progress where you left off.' },
+  signup: { kicker: 'New here', title: 'Create <span>account</span>', btn: 'Create account',
+            lede: 'Scan your car, try mods on it in 3D and keep every build sheet.' },
+  reset:  { kicker: 'Account', title: 'New <span>password</span>', btn: 'Save password',
+            lede: 'Choose a new password for your account.' },
+};
+
+function setMode(m) {
+  mode = m;
+  const c = COPY[m];
+  $('tabLogin').setAttribute('aria-selected', String(m === 'login'));
+  $('tabSignup').setAttribute('aria-selected', String(m === 'signup'));
+  document.querySelector('.switch').hidden = m === 'reset';
+  $('nameField').hidden = m !== 'signup';
+  email.closest('.field').hidden = m === 'reset';
+  $('extras').hidden = m !== 'login';
+  $('orRow').hidden = $('browse').hidden = $('loiLink').hidden = m === 'reset';
+  $('kicker').textContent = c.kicker;
+  $('title').innerHTML = c.title;
+  $('lede').textContent = c.lede;
+  $('submit').textContent = c.btn;
+  password.autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  clear();
+}
+
+function clear() {
+  for (const el of [email, password, name]) el.removeAttribute('aria-invalid');
+  for (const id of ['emailHint', 'passwordHint', 'nameHint']) $(id).textContent = '';
+  status('');
+}
+function status(msg, kind) { const s = $('status'); s.textContent = msg; s.className = 'status' + (kind ? ' ' + kind : ''); }
+function flag(input, hintId, msg) { input.setAttribute('aria-invalid', 'true'); $(hintId).textContent = msg; return false; }
+const validEmail = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+
+function validate() {
+  clear();
+  let ok = true;
+  if (mode === 'signup' && !name.value.trim()) ok = flag(name, 'nameHint', 'Enter your name.');
+  if (mode !== 'reset' && !validEmail()) ok = flag(email, 'emailHint', 'Enter a valid email address.');
+  if (password.value.length < 8) ok = flag(password, 'passwordHint', 'Use at least 8 characters.');
+  if (!ok) form.querySelector('[aria-invalid=true]').focus();
+  return ok;
+}
+
+function friendly(err) {
+  const m = (err && err.message) || '';
+  if (/invalid login credentials/i.test(m)) return 'That email and password do not match.';
+  if (/email not confirmed/i.test(m)) return 'Confirm your email first. Check your inbox for the link.';
+  if (/already registered|already exists/i.test(m)) return 'There is already an account with that email. Log in instead.';
+  if (/rate limit|too many/i.test(m)) return 'Too many tries. Wait a minute and try again.';
+  return m || 'Something went wrong. Try again.';
+}
+
+const go = (msg) => { status(msg, 'ok'); setTimeout(() => location.assign(next), 500); };
+
+$('tabLogin').onclick = () => setMode('login');
+$('tabSignup').onclick = () => setMode('signup');
+$('peek').onclick = () => {
+  const show = password.type === 'password';
+  password.type = show ? 'text' : 'password';
+  $('peek').textContent = show ? 'Hide' : 'Show';
+  $('peek').setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+};
+
+$('forgot').onclick = async (e) => {
+  e.preventDefault();
+  clear();
+  if (!supabase) return status('Accounts are not switched on yet.', 'err');
+  if (!validEmail()) { flag(email, 'emailHint', 'Enter your email above, then tap Forgot password.'); return email.focus(); }
+  const { error } = await supabase.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: location.origin + '/login?mode=reset' });
+  status(error ? friendly(error) : 'If that email has an account, a reset link is on its way.', error ? 'err' : 'ok');
+};
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!validate()) return;
+  if (!supabase) return status('Accounts are not switched on yet. Add the Supabase keys to the server.', 'err');
+  const btn = $('submit'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Please wait…';
+  try {
+    if (mode === 'reset') {
+      const { error } = await supabase.auth.updateUser({ password: password.value });
+      if (error) throw error;
+      return go('Password saved. Taking you to your car…');
+    }
+    setRemember(true);
+    if (mode === 'login') {
+      const { error } = await supabase.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
+      if (error) throw error;
+      return go('Logged in. Taking you to your car…');
+    }
+    const { data, error } = await supabase.auth.signUp({
+      email: email.value.trim(),
+      password: password.value,
+      options: { data: { name: name.value.trim() }, emailRedirectTo: location.origin + next },
+    });
+    if (error) throw error;
+    if (data.user && !data.user.identities?.length) throw new Error('already registered');
+    if (!data.session) { status('Nearly there: check your email and tap the link to confirm your account.', 'ok'); return; }
+    go('Account created. Taking you to your car…');
+  } catch (err) {
+    status(friendly(err), 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = label;
+  }
+});
+
+// Start-up: pick the mode, and skip the form for anyone already signed in.
+if (query.get('mode') === 'signup') setMode('signup');
+if (!isConfigured()) {
+  status('Accounts are not switched on yet. Add the Supabase keys to the server.', 'err');
+} else if (query.get('mode') === 'reset' || /type=recovery/.test(location.hash)) {
+  setMode('reset');
+  supabase.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') setMode('reset'); });
+} else if (await getUser()) {
+  location.replace(next);
+}
+</script>
+</body>
+</html>

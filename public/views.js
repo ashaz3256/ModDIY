@@ -22,12 +22,12 @@ const stamp = (v, saved) =>
   }).format(new Date(v));
 const link = (url, label, cls = 'text-link') =>
   `<a class="${cls}" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(label)} ${icon('arrow-up-right')}</a>`;
-export function searchShell(car, mod) {
-  return `<header class="page-heading"><h1>Product finder<span>.</span></h1></header>
-    <form id="search-form" class="search-form">
+export function searchShell(car, mod, mods = null) {
+  return `<header class="page-heading finder-heading"><p class="eyebrow">MODDIY / PARTS FINDER</p><h1>Your build. <span>Real parts.</span></h1><p class="finder-intro">Add your modifications once. Find matching parts for the whole build.</p></header>
+    <form id="search-form" class="search-form" data-build="${Boolean(mods)}" data-mods="${esc(JSON.stringify(mods || []))}">
       <label><span>Your car</span><span class="input-shell">${icon('car-profile')}<input name="car" id="car" required maxlength="180" value="${esc(car)}" placeholder="e.g. 2016 VW Golf GTI, five-door"></span></label>
-      <label><span>Modification</span><span class="input-shell">${icon('wrench')}<input name="mod" id="mod" required maxlength="180" value="${esc(mod)}" placeholder="e.g. gloss-black roof spoiler"></span></label>
-      <button class="btn primary find-btn" type="submit">${icon('magnifying-glass')}Show me prices</button>
+      <label><span>Your modifications</span><span class="input-shell">${icon('wrench')}${mods ? `<textarea name="mod" id="mod" aria-label="Modifications" required rows="${Math.min(5, Math.max(2, mods.length))}" maxlength="6000">${mods.map((m) => esc(m.mod)).join('\n')}</textarea>` : `<input name="mod" id="mod" aria-label="Modification" required maxlength="6000" value="${esc(mod)}" placeholder="Black spoiler, mirror caps, alloy wheels">`}</span><small>${mods ? 'Enter searches all mods · Shift+Enter adds a line' : 'Separate parts with commas, then press Enter'}</small></label>
+      <button class="btn primary find-btn" type="submit">${icon('magnifying-glass')}Find all parts</button>
     </form><div id="results" aria-live="polite"></div>`;
 }
 export function stateBox(
@@ -43,14 +43,14 @@ export function loading(text, detail = '') {
   return `<div class="load-row" role="status"><span class="spinner" aria-hidden="true"></span><div><strong>${esc(text)}</strong>${detail ? `<p>${esc(detail)}</p>` : ''}</div></div>`;
 }
 export function resultsView(products, kind, checked, notice, sources = [], view = {}) {
-  const { source = 'all', sort = 'relevance', limit = 8 } = view;
+  const { source = 'all', sort = 'relevance', limit = 8, idPrefix = '', compact = false } = view;
   const groups = compareGroups(products, source, sort),
     visible = groups.slice(0, limit);
   const fallbacks = sources.filter(
     (s) => s.searchUrl && !s.usable && (source === 'all' || source === s.id),
   );
   const direct = fallbacks.length
-    ? `<aside class="marketplace-fallback"><h3>Keep looking on marketplaces</h3><p>These links open a search. The listings there have not been verified by Pitlane.</p><div class="marketplace-links">${fallbacks.map((s) => `<div>${link(s.searchUrl, 'Search on ' + s.label, 'btn secondary')}<small>${s.status === 'unavailable' ? 'Search is temporarily unavailable.' : s.exclusions?.['page blocked or unreadable'] ? 'Listing pages could not be read.' : 'No listings could be verified for this selection.'}</small></div>`).join('')}</div></aside>`
+    ? `<aside class="marketplace-fallback"><h3>Keep looking on marketplaces</h3><p>These links open a search. The listings there have not been verified by ModDIY.</p><div class="marketplace-links">${fallbacks.map((s) => `<div>${link(s.searchUrl, 'Search on ' + s.label, 'btn secondary')}<small>${s.status === 'unavailable' ? 'Search is temporarily unavailable.' : s.exclusions?.['page blocked or unreadable'] ? 'Listing pages could not be read.' : 'No listings could be verified for this selection.'}</small></div>`).join('')}</div></aside>`
     : '';
   const diagnostics = sources.length
     ? `<details class="search-coverage"><summary>Search coverage ${icon('caret-down')}</summary><ul>${sources
@@ -80,7 +80,7 @@ export function resultsView(products, kind, checked, notice, sources = [], view 
     : '';
   const controls =
     kind === 'live' && products.length
-      ? `<div class="comparison-controls"><label>Source<select id="result-source"><option value="all">All sources</option>${Object.entries(
+      ? `<div class="comparison-controls"><label>Source<select id="${idPrefix}result-source" aria-label="Source"><option value="all">All sources</option>${Object.entries(
           sourceNames,
         )
           .map(
@@ -89,13 +89,62 @@ export function resultsView(products, kind, checked, notice, sources = [], view 
           )
           .join(
             '',
-          )}</select></label><label>Sort by<select id="result-sort"><option value="relevance">Recommended mix</option><option value="delivered" ${sort === 'delivered' ? 'selected' : ''}>Lowest delivered price</option></select></label><p>Delivered price includes the kit and known UK postage. Unknown delivery sorts after confirmed totals.</p></div>`
+          )}</select></label><label>Sort by<select id="${idPrefix}result-sort" aria-label="Sort by"><option value="relevance">Recommended mix</option><option value="delivered" ${sort === 'delivered' ? 'selected' : ''}>Lowest delivered price</option></select></label><p>Delivered price includes the kit and known UK postage. Unknown delivery sorts after confirmed totals.</p></div>`
       : '';
-  return `<div class="results-heading"><h2>${kind === 'example' ? 'Saved Golf example' : 'Search results'}</h2><span>${groups.length} kit${groups.length === 1 ? '' : 's'} · ${groups.reduce((n, g) => n + g.offers.length, 0)} seller offer${products.length === 1 ? '' : 's'}${checked ? ' · ' + checked + ' pages checked' : ''}</span></div>
+  return `${compact ? '' : `<div class="results-heading"><h2>${kind === 'example' ? 'Saved Golf example' : 'Search results'}</h2><span>${groups.length} kit${groups.length === 1 ? '' : 's'} · ${groups.reduce((n, g) => n + g.offers.length, 0)} seller offer${products.length === 1 ? '' : 's'}${checked ? ' · ' + checked + ' pages checked' : ''}</span></div>`}
     ${notice ? `<p class="small" role="status">${esc(notice)}</p>` : ''}${controls}${empty}
     ${products.length && !groups.length ? '<p class="filter-empty">No verified offers from this source. Try its direct search below or choose All sources.</p>' : ''}
-    <div id="product-list">${visible.map((g) => `<section class="kit-group">${productView(g.offers[0])}${g.offers.length > 1 ? `<details class="compare-sellers"><summary>Compare sellers (${g.offers.length}) ${icon('caret-down')}</summary><p class="comparison-note">Same manufacturer part, finish and pack. Each seller keeps its own listing and installation guide.</p>${g.offers.slice(1).map(productView).join('')}</details>` : ''}</section>`).join('')}</div>
+    <div id="${idPrefix}product-list" class="product-list">${visible
+      .map(
+        (g) =>
+          `<section class="kit-group">${productView(g.offers[0], compact)}${
+            g.offers.length > 1
+              ? `<details class="compare-sellers"><summary>Compare sellers (${g.offers.length}) ${icon('caret-down')}</summary><p class="comparison-note">Same manufacturer part, finish and pack. Each seller keeps its own listing and installation guide.</p>${g.offers
+                  .slice(1)
+                  .map((p) => productView(p, compact))
+                  .join('')}</details>`
+              : ''
+          }</section>`,
+      )
+      .join('')}</div>
     ${groups.length > limit ? `<div class="show-more"><span>Showing ${visible.length} of ${groups.length} kits</span><button class="btn secondary" data-action="show-more">Show more ${icon('plus')}</button></div>` : ''}${direct}${diagnostics}`;
+}
+export function buildResultsView(groups, views) {
+  const completed = groups.filter((g) => ['ready', 'error'].includes(g.status)).length;
+  const summary = `<div class="build-overview"><div><p class="eyebrow">YOUR PARTS LIST</p><h2>${groups.length} modifications. One build.</h2></div><span class="build-count">${completed === groups.length ? 'Search complete' : completed + ' of ' + groups.length + ' checked'}</span></div><progress class="build-progress" max="${groups.length}" value="${completed}" aria-label="Modifications checked"></progress>
+    <nav class="build-jumps" aria-label="Jump to modification">${groups.map((g, i) => `<a href="#build-mod-${i}" data-action="jump-mod" data-index="${i}">${i + 1}. ${esc(g.mod)}</a>`).join('')}</nav>`;
+  return (
+    summary +
+    groups
+      .map((g, i) => {
+        let body;
+        if (g.status === 'error')
+          body = stateBox(
+            'Couldn’t search this modification',
+            g.error,
+            'retry-mod',
+            'Retry this mod',
+          );
+        else if (g.status !== 'ready')
+          body = loading(
+            g.status === 'loading' ? 'Finding matching parts…' : 'Included in this search',
+            g.status === 'loading'
+              ? 'Results will appear here as they arrive.'
+              : 'Starts automatically when a search slot is free.',
+          );
+        else
+          body = resultsView(g.products, 'live', g.checked, g.notice, g.sources, {
+            source: 'all',
+            sort: 'relevance',
+            limit: 3,
+            ...views[i],
+            idPrefix: 'mod-' + i + '-',
+            compact: true,
+          });
+        return `<section class="build-mod" id="build-mod-${i}" data-mod-index="${i}" aria-labelledby="build-mod-title-${i}"><header class="build-mod-heading"><span class="mod-number">${i + 1}</span><h2 id="build-mod-title-${i}">${esc(g.mod)}</h2><span class="mod-status">${g.status === 'ready' ? g.products.length + ' offers' : g.status === 'error' ? 'Retry available' : g.status === 'loading' ? 'Searching' : 'Queued'}</span></header>${body}</section>`;
+      })
+      .join('')
+  );
 }
 export function gallery(p, index = 0) {
   const selected = p.photos[index];
@@ -115,7 +164,7 @@ function fitBlock(p) {
         : ''
     }</div>`;
 }
-export function productView(p) {
+export function productView(p, compact = false) {
   const spoiler = /spoiler/i.test(p.mod || '');
   const typeLabel = !spoiler
     ? p.kind
@@ -135,14 +184,16 @@ export function productView(p) {
       : p.deliveryPence === 0
         ? 'Free UK delivery'
         : money(p.deliveryPence) + ' UK delivery';
-  return `<article class="product" data-product="${esc(p.id)}"><div class="product-main ${p.photos.length ? '' : 'no-photo'}">${gallery(p)}
+  return `<article class="product ${compact ? 'compact-product' : ''}" data-product="${esc(p.id)}"><div class="product-main ${p.photos.length ? '' : 'no-photo'}">${gallery(p)}
     <div class="product-info"><div class="retailer">${icon('bag')}${esc(p.seller || p.retailer)}${p.source ? `<span class="source-tag">${esc(sourceNames[p.source])}</span>` : ''}</div><div class="name-price"><h3>${esc(p.name)}</h3><strong class="price">${esc(money(p.pricePence))}</strong></div>
     ${info.length ? `<p class="part-meta">${info.map(esc).join(' <b>·</b> ')}</p>` : ''}
     ${typeLabel === 'Spoiler type to confirm' ? '<p class="small">Confirm whether this replaces the original spoiler or fits over it.</p>' : ''}
     ${live ? `<div class="offer-cost"><span>${esc(p.pack || 'Pack contents to confirm')} · ${esc(postage)}</span><strong>${p.deliveredPence == null ? 'Delivered total unknown' : esc(money(p.deliveredPence)) + ' delivered'}</strong>${p.deliveryNote && p.deliveryPence == null ? `<small>Listing postage · ${esc(p.deliveryNote)}</small>` : ''}${p.deliveryTime ? `<small>${esc(p.deliveryTime)}</small>` : ''}</div>` : ''}
+    ${compact ? `<p class="fit-preview ${p.fit.status !== 'listed' ? 'needs-check' : ''}">${icon(p.fit.status === 'listed' ? 'check-circle' : 'info')} ${esc(p.fit.status === 'listed' ? 'Listed for your car · confirm variant' : p.fit.question || 'Fitment needs confirming')}</p><details class="offer-info"><summary>Fitment &amp; kit details ${icon('caret-down')}</summary>` : ''}
     <div class="fit-slot">${fitBlock(p)}</div>
     ${p.method ? `<div class="method">${icon('wrench')}<span>${esc(p.methodSummary || p.method)}</span></div>` : ''}
     ${live ? `<dl class="offer-reasons"><div><dt>Why choose it</dt><dd>${esc(p.whyChoose || 'Check the exact product with the seller.')}</dd></div><div><dt>Trade-off</dt><dd>${esc(p.tradeOff || 'Delivery and kit details need confirming.')}</dd></div></dl>${p.sellerFeedback ? `<p class="seller-feedback">${esc(reputation)}</p>` : ''}<details class="seller-terms"><summary>Seller reputation &amp; terms ${icon('caret-down')}</summary>${p.sellerFeedback ? '' : `<p>${esc(reputation)}</p>`}<small>Seller feedback describes the seller’s service, not the quality of this product.</small><p>${esc(p.returns || 'Returns terms not stated.')}</p><p>${esc(p.warranty || 'Warranty not stated.')}</p></details>` : ''}
+    ${compact ? '</details>' : ''}
     <div class="actions">${link(p.url, live ? 'View listing' : 'View at retailer', 'btn secondary')}<button class="btn primary" data-action="install">${icon('book-open')}Installation guide</button></div></div></div>
     <button class="cost-toggle" data-action="costs" aria-expanded="false">${icon('receipt')}Cost details ${icon('plus')}</button><div class="cost-slot" hidden></div></article>`;
 }

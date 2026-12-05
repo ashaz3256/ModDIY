@@ -24,7 +24,7 @@ const types = {
   '.glb': 'model/gltf-binary',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html' };
+const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html' };
 // The studio's AI render and photo-scan endpoints are web-standard handlers (Request in, Response out).
 // They load on first use, so the product finder starts and its tests run without their packages or keys.
 // The paths are written out in full so a bundler can see which packages these need.
@@ -32,9 +32,26 @@ const studioApi = {
   '/api/preview': () => import('./lib/studio/preview.js'),
   '/api/scan': () => import('./lib/studio/scan.js'),
 };
+// Accounts (Supabase Auth). The URL and anon key are public by design; row-level security protects the data.
+const supabaseConfig = () => ({
+  supabaseUrl: process.env.SUPABASE_URL || '',
+  supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
+});
+async function requireSignedIn(req) {
+  const { supabaseUrl, supabaseAnonKey } = supabaseConfig();
+  if (!supabaseUrl || !supabaseAnonKey) return; // accounts not configured: keep local work open
+  const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1];
+  if (!token) fail(401, 'Log in to scan your car.');
+  const r = await fetch(new URL('/auth/v1/user', supabaseUrl), {
+    headers: { apikey: supabaseAnonKey, authorization: 'Bearer ' + token },
+  }).catch(() => null);
+  if (!r || !r.ok) fail(401, 'Your session has ended. Log in again to scan your car.');
+}
 async function studio(req, res, u) {
   const handler = (await studioApi[u.pathname]())[req.method];
   if (!handler) fail(405, 'Method unavailable.');
+  // Photo scans cost money per call: when accounts are switched on, only signed-in users can start one.
+  if (u.pathname === '/api/scan' && req.method === 'POST') await requireSignedIn(req);
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
   if (!headers.has('x-forwarded-for')) headers.set('x-forwarded-for', req.socket.remoteAddress || 'unknown');
@@ -114,6 +131,7 @@ export function createApp(catalogue, options = {}) {
         params = Object.fromEntries(u.searchParams);
       if (studioApi[path]) return await studio(req, res, u);
       if (req.method === 'GET') {
+        if (path === '/api/config') return json(res, 200, supabaseConfig());
         if (path === '/api/example') {
           if (u.search && !matchBuild(catalogue, params))
             fail(404, 'This saved selection is unavailable. Search by car and modification.');
@@ -248,7 +266,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const port = Number(process.env.PORT || 3000);
   createApp(await readCatalogue(), {
     cacheDir: process.env.PITLANE_CACHE_DIR || resolve('.pitlane-cache'),
-  }).listen(port, '0.0.0.0', () => console.log('Pitlane is running on port ' + port));
+  }).listen(port, '0.0.0.0', () => console.log('ModDIY is running on port ' + port));
 }
 // On Vercel the platform imports this file and serves its default export; public/ is also served as static files.
 export default process.env.VERCEL
