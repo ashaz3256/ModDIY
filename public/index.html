@@ -11,6 +11,18 @@
   <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/icons.css"><link rel="stylesheet" href="/styles.css">
+  <script>
+    // The site opens on the login page: log in, upload photos (/scan), then your car in the studio.
+    // Only on the bare address, and only when accounts are switched on (Supabase keys set). Without them the finder shows as before.
+    if (location.pathname === '/') {
+      document.documentElement.style.visibility = 'hidden';
+      var showHome = function () { document.documentElement.style.visibility = ''; };
+      setTimeout(showHome, 3000);
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
+        if (c.supabaseUrl && c.supabaseAnonKey) location.replace('/login'); else showHome();
+      }).catch(showHome);
+    }
+  </script>
   <script type="module" src="/app.js"></script>
 </head>
 <body>
