@@ -62,7 +62,7 @@ with fixture_server('test/comparison-fixture.mjs') as base, sync_playwright() as
         expect(page.get_by_label('Modifications',exact=True)).to_have_value('\n'.join(m['mod'] for m in mods))
         expect(page.locator('#build-mod-3 .product').first).to_be_visible()
         assert sorted(calls[-4:])==sorted(m['mod'] for m in mods[:4])
-        assert 'ModDiy' in page.title()
+        assert 'ModDIY' in page.title()
         no_overflow(page)
         page.screenshot(path=f'/tmp/moddiy-multi-{width}.png')
         page.goto(base+'/demo')

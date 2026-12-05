@@ -50,7 +50,7 @@ export function resultsView(products, kind, checked, notice, sources = [], view 
     (s) => s.searchUrl && !s.usable && (source === 'all' || source === s.id),
   );
   const direct = fallbacks.length
-    ? `<aside class="marketplace-fallback"><h3>Keep looking on marketplaces</h3><p>These links open a search. The listings there have not been verified by ModDiy.</p><div class="marketplace-links">${fallbacks.map((s) => `<div>${link(s.searchUrl, 'Search on ' + s.label, 'btn secondary')}<small>${s.status === 'unavailable' ? 'Search is temporarily unavailable.' : s.exclusions?.['page blocked or unreadable'] ? 'Listing pages could not be read.' : 'No listings could be verified for this selection.'}</small></div>`).join('')}</div></aside>`
+    ? `<aside class="marketplace-fallback"><h3>Keep looking on marketplaces</h3><p>These links open a search. The listings there have not been verified by ModDIY.</p><div class="marketplace-links">${fallbacks.map((s) => `<div>${link(s.searchUrl, 'Search on ' + s.label, 'btn secondary')}<small>${s.status === 'unavailable' ? 'Search is temporarily unavailable.' : s.exclusions?.['page blocked or unreadable'] ? 'Listing pages could not be read.' : 'No listings could be verified for this selection.'}</small></div>`).join('')}</div></aside>`
     : '';
   const diagnostics = sources.length
     ? `<details class="search-coverage"><summary>Search coverage ${icon('caret-down')}</summary><ul>${sources

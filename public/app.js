@@ -113,7 +113,7 @@ function top() {
 }
 function shell(car = '', mod = '', mods = null) {
   main.innerHTML = searchShell(car, mod, mods);
-  document.title = 'Product finder · ModDiy';
+  document.title = 'Product finder · ModDIY';
 }
 function results() {
   return document.querySelector('#results');
@@ -377,7 +377,7 @@ async function openInstall(
   active = p;
   if (navigate) go(basePath + '#install/' + p.id);
   main.innerHTML = guideHeader(p);
-  document.title = 'Installation guide · ModDiy';
+  document.title = 'Installation guide · ModDIY';
   top();
   const body = document.querySelector('#install-body');
   body.innerHTML = loading(

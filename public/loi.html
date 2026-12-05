@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Letter of intent · ModDiy</title>
-<meta name="description" content="Back ModDiy with a short, non-binding letter of intent.">
+<title>Letter of intent · ModDIY</title>
+<meta name="description" content="Back ModDIY with a short, non-binding letter of intent.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -65,16 +65,16 @@
 </head>
 <body>
 <header>
-  <a class="brand" href="/">Mod<span>Diy</span></a>
+  <a class="brand" href="/">Mod<span>DIY</span></a>
   <nav><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/loi" aria-current="page" style="color:var(--accent)">Letter of intent</a></nav>
 </header>
 
 <main>
   <section>
     <div class="intro">
-      <div class="mono">Back ModDiy</div>
+      <div class="mono">Back ModDIY</div>
       <h1>Letter of <span>intent</span></h1>
-      <p class="lede">Tell us you'd use or buy ModDiy when it launches. It takes a minute, it isn't binding, and it helps us show there's real demand.</p>
+      <p class="lede">Tell us you'd use or buy ModDIY when it launches. It takes a minute, it isn't binding, and it helps us show there's real demand.</p>
     </div>
 
     <form id="form" novalidate>
@@ -98,10 +98,10 @@
           </select><div class="hint"></div></div>
         <div class="field"><label class="mono" for="intent">I intend to</label>
           <select id="intent">
-            <option value="use">use ModDiy</option>
-            <option value="pay">pay for ModDiy</option>
-            <option value="partner">partner with ModDiy</option>
-            <option value="recommend">recommend ModDiy to my customers or members</option>
+            <option value="use">use ModDIY</option>
+            <option value="pay">pay for ModDIY</option>
+            <option value="partner">partner with ModDIY</option>
+            <option value="recommend">recommend ModDIY to my customers or members</option>
           </select><div class="hint"></div></div>
       </div>
       <div class="two">
@@ -111,7 +111,7 @@
       </div>
       <div class="field"><label class="mono" for="notes">What would you use it for? (optional)</label><textarea id="notes" maxlength="1000" placeholder="e.g. Seeing wheels and a wrap on my car before I buy, quoting customers with a 3D preview…"></textarea><div class="hint"></div></div>
       <div class="field"><label class="mono" for="signature">Sign by typing your full name</label><input id="signature" required autocomplete="off"><div class="hint"></div></div>
-      <label class="check"><input type="checkbox" id="agreed"> I confirm these details are true and I agree ModDiy can show this letter (name, role and organisation) as proof of demand, including to the A:ME judges. My email and phone are only used to contact me about it.</label>
+      <label class="check"><input type="checkbox" id="agreed"> I confirm these details are true and I agree ModDIY can show this letter (name, role and organisation) as proof of demand, including to the A:ME judges. My email and phone are only used to contact me about it.</label>
       <button class="btn" type="submit" id="submit">Sign letter</button>
       <div class="status" id="status" role="status" aria-live="polite"></div>
     </form>
@@ -123,16 +123,16 @@
       <div class="row">
         <button class="btn" type="button" id="print">Save a copy (PDF)</button>
         <a class="btn ghost" href="/studio">Try the 3D Studio</a>
-        <button class="btn ghost" type="button" id="share">Share ModDiy</button>
+        <button class="btn ghost" type="button" id="share">Share ModDIY</button>
       </div>
     </div>
   </section>
 
   <article class="paper" aria-label="Your letter">
-    <div class="head"><div class="logo">Mod<span>Diy</span></div><div class="date" id="lDate"></div></div>
+    <div class="head"><div class="logo">Mod<span>DIY</span></div><div class="date" id="lDate"></div></div>
     <h2>Letter of intent</h2>
-    <p>To the ModDiy team,</p>
-    <p>I, <b id="lName">your name</b>, <b id="lRole">your role</b><span id="lOrgWrap"> at <b id="lOrg"></b></span>, confirm that I intend to <b id="lIntent">use ModDiy</b> once it is available.</p>
+    <p>To the ModDIY team,</p>
+    <p>I, <b id="lName">your name</b>, <b id="lRole">your role</b><span id="lOrgWrap"> at <b id="lOrg"></b></span>, confirm that I intend to <b id="lIntent">use ModDIY</b> once it is available.</p>
     <p id="lPriceWrap">I would expect to pay around <b id="lPrice"></b>.</p>
     <p id="lNotesWrap">I would use it for: <b id="lNotes"></b></p>
     <p>This letter shows genuine interest. It is not a contract and does not commit me to buy.</p>
@@ -150,7 +150,7 @@ const $ = (id) => document.getElementById(id);
 const F = ['full_name', 'role', 'organisation', 'email', 'phone', 'customer_type', 'intent', 'price_gbp', 'price_period', 'notes', 'signature'];
 const today = new Date();
 $('lDate').textContent = today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const INTENT = { use: 'use ModDiy', pay: 'pay for ModDiy', partner: 'partner with ModDiy', recommend: 'recommend ModDiy to my customers or members' };
+const INTENT = { use: 'use ModDIY', pay: 'pay for ModDIY', partner: 'partner with ModDIY', recommend: 'recommend ModDIY to my customers or members' };
 const PER = { month: 'a month', build: 'a build', year: 'a year', once: 'as a one-off' };
 const v = (id) => $(id).value.trim();
 
@@ -208,7 +208,7 @@ $('form').addEventListener('submit', async (e) => {
 });
 $('print').onclick = () => print();
 $('share').onclick = async () => {
-  const data = { title: 'ModDiy', text: 'See mods on your own car in 3D before you buy them.', url: location.origin + '/login?mode=signup' };
+  const data = { title: 'ModDIY', text: 'See mods on your own car in 3D before you buy them.', url: location.origin + '/login?mode=signup' };
   try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); $('share').textContent = 'Link copied'; } } catch {}
 };
 </script>
