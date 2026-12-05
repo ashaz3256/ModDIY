@@ -1,0 +1,209 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buildSheet, guideInfo, matchBuild, readCatalogue } from './lib/builds.mjs';
+import { answerInstall, validPhoto } from './lib/fit-help.mjs';
+import { createProviders, remoteFile, WorkshopError } from './lib/providers.mjs';
+import { createFinder, productCard, costSheet } from './lib/finder.mjs';
+import { createGuides, publicGuide } from './lib/guides.mjs';
+import { createStore } from './lib/store.mjs';
+import { clean } from './lib/sources.mjs';
+
+const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.png': 'image/png',
+  '.txt': 'text/plain',
+};
+function json(res, status, data) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  });
+  res.end(JSON.stringify(data));
+}
+function fail(status, message) {
+  throw new WorkshopError(status, message);
+}
+async function body(req, max) {
+  if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || ''))
+    fail(415, 'Send JSON for this request.');
+  if (Number(req.headers['content-length']) > max) fail(413, 'This upload is too large.');
+  const chunks = [];
+  let size = 0;
+  for await (const c of req) {
+    size += c.length;
+    if (size > max) fail(413, 'This upload is too large.');
+    chunks.push(c);
+  }
+  let value;
+  try {
+    value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    fail(400, 'Invalid JSON request.');
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(400, 'Send a JSON object.');
+  return value;
+}
+function booklet(data) {
+  if (typeof data !== 'string' || !data.startsWith('data:application/pdf;base64,'))
+    fail(400, 'Choose a PDF fitting booklet.');
+  const raw = data.slice(28);
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw)) fail(400, 'The PDF attachment is unreadable.');
+  const bytes = Buffer.from(raw, 'base64');
+  if (bytes.length > 12 * 1024 * 1024) fail(413, 'Choose a PDF under 12 MB.');
+  if (bytes.subarray(0, 5).toString() !== '%PDF-') fail(400, 'Choose an actual PDF file.');
+  return bytes;
+}
+export function createApp(catalogue, options = {}) {
+  const providers = options.providers || createProviders(options);
+  const store = options.store || createStore(options.cacheDir);
+  const finder = createFinder(catalogue, providers, store, options);
+  const guides = createGuides(providers, store, options);
+  const images = new Map();
+  return createServer(async (req, res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    try {
+      const u = new URL(req.url, 'http://localhost'),
+        path = u.pathname,
+        params = Object.fromEntries(u.searchParams);
+      if (req.method === 'GET') {
+        if (path === '/api/example') {
+          if (u.search && !matchBuild(catalogue, params))
+            fail(404, 'This saved selection is unavailable. Search by car and modification.');
+          return json(res, 200, productCard(finder.saved));
+        }
+        // Existing viewer links and read-only catalogue endpoints continue to resolve.
+        if (path === '/api/build' || path === '/api/guide') {
+          const selection = path === '/api/build' && !u.search ? catalogue.demo : params;
+          const old = matchBuild(catalogue, selection);
+          if (!old) fail(404, 'No matching saved kit.');
+          if (path === '/api/build') return json(res, 200, buildSheet(old));
+          if (params.kit_id !== old.kit.id) fail(404, 'No fitting guide for this kit.');
+          const info = guideInfo(old.kit.guide);
+          if (!info.available) fail(409, info.check);
+          return json(res, 200, {
+            ...info,
+            steps: old.kit.guide.steps,
+            diagrams: old.kit.guide.diagrams,
+          });
+        }
+        const item = path.match(/^\/api\/products\/([a-f0-9]{32})(\/photo)?$/);
+        if (item) {
+          const product = await finder.product(item[1]);
+          if (!item[2]) return json(res, 200, productCard(product));
+          if (!product.image) fail(404, 'The retailer did not supply a product photo.');
+          let file = images.get(product.id);
+          if (!file) {
+            const imageUrl = new URL(product.image),
+              listingUrl = new URL(product.url);
+            if (
+              imageUrl.protocol === 'http:' &&
+              listingUrl.protocol === 'https:' &&
+              imageUrl.host === listingUrl.host
+            )
+              imageUrl.protocol = 'https:';
+            try {
+              file = await remoteFile(imageUrl.href, {
+                maxBytes: 6000000,
+                timeout: 13000,
+                accept: 'image/avif,image/webp,image/png,image/jpeg,image/gif',
+              });
+            } catch {
+              fail(404, 'Retailer image unavailable.');
+            }
+            if (!/^image\/(avif|jpeg|png|gif|webp)$/.test(file.type))
+              fail(404, 'Retailer image unavailable.');
+            if (images.size >= 15) images.delete(images.keys().next().value);
+            images.set(product.id, file);
+          }
+          res.writeHead(200, { 'Content-Type': file.type, 'Cache-Control': 'private, max-age=1800' });
+          return res.end(file.buffer);
+        }
+        const doc = path.match(/^\/api\/booklets\/([a-f0-9]{32})\/([a-f0-9]{32})$/);
+        if (doc) {
+          const p = await finder.product(doc[1]);
+          await guides.get(doc[2], p);
+          const file = await store.get('booklet', doc[2]);
+          if (!file) fail(404, 'Booklet unavailable.');
+          res.writeHead(200, {
+            'Content-Type': 'application/pdf',
+            'Content-Disposition': 'inline; filename="fitting-booklet.pdf"',
+            'Cache-Control': 'private, no-store',
+          });
+          return res.end(file);
+        }
+      }
+      if (req.method === 'POST' && path.startsWith('/api/')) {
+        const data = await body(
+          req,
+          path === '/api/guide' ? 17 * 1024 * 1024 : path === '/api/help' ? 5 * 1024 * 1024 : 32000,
+        );
+        if (path === '/api/search') return json(res, 200, await finder.search(data.car, data.mod));
+        const p = await finder.product(data.productId);
+        if (path === '/api/costs')
+          return json(
+            res,
+            200,
+            costSheet(p, data.owned, data.prices, await guides.requirements(p, data.guideId)),
+          );
+        if (path === '/api/fitment') return json(res, 200, await finder.checkFit(p, data.answer));
+        if (path === '/api/guide') {
+          const result = await guides.open(p, {
+            guideId: data.guideId,
+            url: data.manualUrl,
+            upload: data.booklet ? booklet(data.booklet) : null,
+          });
+          return json(res, 200, publicGuide(result));
+        }
+        if (path === '/api/help') {
+          const guide = await guides.get(data.guideId, p);
+          const step = guide.steps.find((s) => s.id === data.stepId);
+          const question = clean(data.question);
+          if (!step || !question || question.length > 1200)
+            fail(400, 'Choose a guide step and enter a question of up to 1,200 characters.');
+          if (!validPhoto(data.photo))
+            fail(400, 'Choose a JPEG, PNG or WebP photo up to 3 MB after resizing.');
+          return json(
+            res,
+            200,
+            await answerInstall(providers, p, guide, step, {
+              question,
+              photo: data.photo,
+              history: data.history,
+            }),
+          );
+        }
+      }
+      if (path.startsWith('/api/')) fail(404, 'Unknown API request.');
+      if (!['GET', 'HEAD'].includes(req.method)) fail(405, 'Method unavailable.');
+      const entry = ['/', '/demo', '/build'].includes(path);
+      const file = resolve(publicRoot, '.' + (entry ? '/index.html' : decodeURIComponent(path)));
+      if (!file.startsWith(resolve(publicRoot) + sep) || !types[extname(file)])
+        fail(404, 'File unavailable.');
+      const data = await readFile(file);
+      res.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-cache' });
+      res.end(req.method === 'HEAD' ? undefined : data);
+    } catch (e) {
+      if (res.headersSent || res.destroyed) return;
+      if (e instanceof WorkshopError)
+        return json(res, e.status, { error: e.message, code: e.code, provider: e.provider });
+      if (e.code === 'ENOENT' || e.code === 'EISDIR')
+        return json(res, 404, { error: 'File unavailable.' });
+      if (e instanceof URIError) return json(res, 400, { error: 'Invalid URL.' });
+      json(res, 500, { error: 'The workshop could not complete this request. Try again.' });
+    }
+  });
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const port = Number(process.env.PORT || 3000);
+  createApp(await readCatalogue(), {
+    cacheDir: process.env.PITLANE_CACHE_DIR || resolve('.pitlane-cache'),
+  }).listen(port, '0.0.0.0', () => console.log('Pitlane is running on port ' + port));
+}

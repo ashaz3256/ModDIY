@@ -1,0 +1,175 @@
+{
+  "demo": {
+    "vehicle_id": "vw-golf-gti-mk7-2016",
+    "mod_id": "mirror-caps",
+    "finish": "gloss-black"
+  },
+  "vehicles": [
+    {
+      "id": "vw-golf-gti-mk7-2016",
+      "name": "Volkswagen Golf GTI",
+      "year": 2016,
+      "generation": "Mk7",
+      "body": "Hatchback",
+      "description": "2016 Volkswagen Golf GTI Mk7, five-door",
+      "image": "/assets/golf-gti.webp",
+      "alt": "Illustrative silver Mk7 Golf GTI with gloss-black mirror caps in a workshop"
+    }
+  ],
+  "kits": [
+    {
+      "id": "vw-5g0072530a",
+      "selection": {
+        "vehicle_id": "vw-golf-gti-mk7-2016",
+        "mod_id": "mirror-caps",
+        "finish": "gloss-black"
+      },
+      "modName": "Wing mirror caps",
+      "finishName": "Gloss black",
+      "name": "Golf Mk7 mirror cap set",
+      "brand": "Volkswagen Genuine Accessories",
+      "partNumber": "5G0072530A",
+      "method": "Clip-in replacement",
+      "description": "The gloss-black ABS caps replace both factory shells and clip into the original carriers.",
+      "photos": [
+        { "url": "/assets/mirror-caps.webp", "label": "Kit view", "alt": "Both gloss-black Volkswagen replacement shells", "credit": "ECS Tuning", "source": "https://www.ecstuning.com/b-genuine-volkswagen-audi-parts/trim/5g0072530a/" },
+        { "url": "/assets/mirror-fitted.webp", "label": "Fitted view", "alt": "Supplier photo of the gloss-black cap fitted to a Golf mirror", "credit": "Volkswagen Parts UK", "source": "https://volkswagenpartsuk.co.uk/parts/golf-7-mirror-caps-gloss-black/" }
+      ],
+      "supplier": {
+        "name": "Volkswagen Parts UK",
+        "url": "https://volkswagenpartsuk.co.uk/parts/golf-7-mirror-caps-gloss-black/",
+        "deliveryUrl": "https://volkswagenpartsuk.co.uk/delivery-returns/",
+        "checkedOn": "2026-12-05"
+      },
+      "fitment": {
+        "match": "The supplier lists the 2013–2017 Golf GTI.",
+        "check": "Confirm equipment code 7Y0 (without lane-change assist) with your VW parts desk using your VIN. Cars with 7Y1 or 79H need a different kit.",
+        "status": "vehicle-check-required",
+        "question": "Which lane-change assist equipment code is on your build record?",
+        "equipmentCodes": { "7Y0": true, "7Y1": false, "79H": false }
+      },
+      "contents": [
+        { "name": "Left mirror cap", "quantity": 1 },
+        { "name": "Right mirror cap", "quantity": 1 },
+        { "name": "Volkswagen fitting booklet", "quantity": 1 }
+      ],
+      "currency": "GBP",
+      "costs": [
+        { "id": "kit", "group": "kit", "label": "Mirror cap kit", "quantity": 1, "unit": "pair", "unitPence": 17726 },
+        { "id": "lever", "group": "tools", "label": "VW removal lever 80-200", "quantity": 1, "unit": "tool", "unitPence": 12000, "supplier": "PW Motorsport", "url": "https://www.ebay.co.uk/itm/403109084774" },
+        { "id": "goggles", "group": "tools", "label": "Protective goggles", "quantity": 1, "unit": "pair", "unitPence": 200, "supplier": "Toolstation", "url": "https://www.toolstation.com/safety-goggles/p33771" },
+        { "id": "gloves", "group": "tools", "label": "Leather gloves", "quantity": 1, "unit": "pair", "unitPence": 1069, "supplier": "Screwfix", "url": "https://www.screwfix.com/p/stanley-split-cowhide-leather-driver-gloves-brown-medium/890ay" },
+        { "id": "tape", "group": "extras", "label": "Textile-reinforced protective tape", "quantity": 1, "unit": "roll", "unitPence": 1199, "supplier": "Car Colour Services", "url": "https://www.carcolourservices.co.uk/product/j-tape-black-cloth-tape-50mm-x-50m/" },
+        { "id": "delivery", "group": "delivery", "label": "Delivery", "quantity": 1, "unit": "combined quote", "unitPence": null }
+      ],
+      "guide": {
+        "status": "matched",
+        "title": "Volkswagen mirror covers",
+        "publisher": "Volkswagen Accessories",
+        "edition": "22 February 2016",
+        "url": "https://shop.rosier.de/media/80/1d/20/1738742944/5G0072530A-Einbauanleitung.PDF",
+        "referencePage": 12,
+        "suitabilityPage": 2,
+        "listingUrl": "https://shop.rosier.de/volkswagen-spiegelkappen-schwarz-hochglanz-golf-5g0072530a/5g0072530a",
+        "applicability": "ROSIER links this Volkswagen booklet from its exact 5G0072530A listing. The booklet cover uses the family number 5G0 072 530.",
+        "suitability": "This job involves removing the mirror glass and its heater connections. Volkswagen recommends a dealer or qualified workshop.",
+        "finalCheck": "If you fitted the caps, complete Volkswagen’s final function check on both mirrors.",
+        "diagrams": {
+          "glass": { "image": "/assets/mirror-glass.webp", "title": "Mirror glass and heater contacts", "alt": "Volkswagen figure 1 showing the lever, the glass marked 1, adjuster marked 2 and heater contacts marked 3.", "label": "Figure 1", "page": 12 },
+          "carrier": { "image": "/assets/mirror-carrier.webp", "title": "Mirror carrier and locking lugs", "alt": "Volkswagen figure 2 showing the two locking lugs at arrows A and the direction to withdraw the cap at arrow B.", "label": "Figure 2", "page": 12 }
+        },
+        "sourceNotes": [
+          { "page": 2, "text": "VW recommends a qualified workshop or dealer for fitting." },
+          { "page": 9, "text": "The box contains one cap for each side and the instructions." },
+          { "page": 10, "text": "VW specifies removal lever 80-200." },
+          { "page": 12, "figure": 1, "text": "Use goggles and leather gloves. Protect the paint at the housing edge. Push the lower glass inward, lever it from the adjuster with 80-200, swivel it aside and disconnect the heater contacts." },
+          { "page": 12, "figure": 2, "text": "Unlock lugs A and withdraw the cap following B. Insert the replacement from the front in the opposite direction until its hooks click." },
+          { "page": 12, "figure": 1, "text": "Reconnect the heater contacts. Press only at the glass centre to seat it on the adjuster until it clicks. Check operation. The illustrated left-side procedure also applies to the right." }
+        ],
+        "helpTopics": [
+          {
+            "mentions": ["adhesive", "stick-on", "stick on", "peel", "glue"],
+            "answer": "This pair clips into the carriers. The tape in the booklet protects the paint during removal. If your new caps have adhesive backing, check the box for part 5G0072530A and ask the supplier to identify the kit before fitting.",
+            "reference": "Page 12 · Figures 1 & 2",
+            "page": 12
+          },
+          {
+            "mentions": ["connector", "wire", "wiring", "plug"],
+            "qualifiers": ["extra", "different", "another", "additional", "unexpected", "third", "unknown"],
+            "answer": "Figure 1 identifies only the mirror-heating contacts (item 3). The function and release method of an extra connector are missing from this guide. Leave it connected and ask VW to identify the housing and connector using your VIN.",
+            "reference": "Page 12 · Figure 1",
+            "page": 12
+          },
+          {
+            "mentions": ["which tool", "what tool", "which removal tool", "what removal tool", "lever number", "tool number", "which lever", "what lever"],
+            "answer": "Volkswagen specifies removal lever 80-200 for releasing the glass from its adjuster. The booklet also calls for protective goggles, leather gloves and protection for the painted edge.",
+            "reference": "Pages 10 & 12",
+            "page": 10
+          }
+        ],
+        "steps": [
+          {
+            "id": "prepare",
+            "diagram": "glass",
+            "title": "Prepare the mirror",
+            "body": "Put on protective goggles and leather gloves. Protect the painted housing edge with textile-reinforced tape. Have VW lever 80-200 ready.",
+            "reference": "Pages 10 & 12 · Figure 1",
+            "page": 12,
+            "detail": "Check the lever marking and compare your housing with figure 1 before removing the glass.",
+            "question": "Which removal tool do I need?"
+          },
+          {
+            "id": "release-glass",
+            "diagram": "glass",
+            "title": "Release the glass",
+            "body": "Press the lower edge of the glass into the housing. Use lever 80-200 as shown in figure 1 to release the glass from its adjuster.",
+            "reference": "Page 12 · Figure 1",
+            "page": 12,
+            "detail": "Compare the tool position with figure 1. If the adjuster looks different, have the housing identified first.",
+            "question": "Where does the lever go?"
+          },
+          {
+            "id": "disconnect-heater",
+            "diagram": "glass",
+            "title": "Disconnect the heater",
+            "body": "Swing the freed glass to one side. Disconnect the mirror-heating contacts on its back, identified as item 3 in figure 1.",
+            "reference": "Page 12 · Figure 1",
+            "page": 12,
+            "detail": "The guide identifies the heater contacts only. Ask VW to identify any additional connector before disconnecting it.",
+            "question": "I see an extra connector. What is it?"
+          },
+          {
+            "id": "remove-cap",
+            "diagram": "carrier",
+            "title": "Remove the original cap",
+            "body": "Locate the retaining lugs marked A in figure 2. Release them, then slide the original cap off its carrier in the direction of arrow B.",
+            "reference": "Page 12 · Figure 2",
+            "page": 12,
+            "detail": "Use figure 2 to identify the lugs and the direction of travel. If their layout differs, confirm the mirror variant.",
+            "question": "My clips look different. What should I check?"
+          },
+          {
+            "id": "fit-cap",
+            "diagram": "carrier",
+            "title": "Clip in the new cap",
+            "body": "Offer the matching replacement cap up from the front, opposite arrow B. Press it into the carrier until the retaining hooks click.",
+            "reference": "Page 12 · Figure 2",
+            "page": 12,
+            "detail": "This kit uses locking hooks. An adhesive-backed shell needs its own kit identification and instructions.",
+            "question": "Should there be adhesive backing?"
+          },
+          {
+            "id": "refit-test",
+            "diagram": "glass",
+            "title": "Refit and check the glass",
+            "body": "Reconnect the heater contacts. Press only on the centre of the glass until it clicks onto the adjuster. Check mirror operation and repeat the procedure on the other side.",
+            "reference": "Page 12 · Figure 1",
+            "page": 12,
+            "detail": "The booklet calls for a functional check. Ask a qualified workshop if the mirror does not operate correctly.",
+            "question": "Where should I press the glass?"
+          }
+        ]
+      }
+    }
+  ]
+}

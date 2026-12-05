@@ -1,0 +1,62 @@
+# Pitlane Workshop
+
+Pitlane finds UK listings for a driver’s car and chosen modification, checks costs, and opens fitting instructions for the exact product. The 3D viewer only needs to supply two strings.
+
+## Run locally
+
+Use Node.js 20 or later. PDF booklets use Poppler’s `pdftotext` and `pdftoppm` commands, available in the `poppler-utils` package on Debian and Ubuntu. The Cloud preview already has these tools.
+
+```sh
+npm ci
+npm start
+```
+
+Open [the product finder](http://localhost:3000/demo). The page starts with the labelled saved Golf example. Edit either field and select **Show me prices** to run a live search. The server listens on all interfaces. To open it on another phone on the same Wi-Fi, use `http://<laptop-LAN-IP>:3000/demo`. Set `PORT` to change the port.
+
+Live discovery and page extraction use `TAVILY_API_KEY` and `GROQ_API_KEY` in the Node process environment. Both are already connected in the Cloud environment. Set `GROQ_MODEL` or `GROQ_VISION_MODEL` to override the default `qwen/qwen3.8-27b`. Product extraction uses one listing per call to stay within the connection’s output budget. If the primary text model reaches its allowance, product extraction can use `openai/gpt-oss-120b` through the same Groq key. Set `GROQ_FINDER_FALLBACK_MODEL` to change this fallback. Fitting-guide and help model selection is unchanged. The saved Golf shopping list and fitting guide work with both keys absent. Step help can quote its saved source when Groq is unavailable.
+
+## Viewer handoff
+
+Pass the same natural car and modification descriptions shown in the viewer, including the selected finish. The route starts the search immediately. Use the feature server’s origin when the viewer runs on another host or port.
+
+```js
+function showProducts(car, mod, featureOrigin = window.location.origin) {
+  const url = new URL('/build', featureOrigin);
+  url.search = new URLSearchParams({ car, mod }).toString();
+  window.location.assign(url.href);
+}
+
+// Inside the viewer’s “Show products” click handler
+showProducts('2019 Ford Fiesta ST Mk8', 'Maxton Design gloss black spoiler cap');
+```
+
+[Open the prefilled Fiesta search locally](http://localhost:3000/build?car=2019+Ford+Fiesta+ST+Mk8&mod=Maxton+Design+gloss+black+spoiler+cap). The [original three-field Golf link](http://localhost:3000/build?vehicle_id=vw-golf-gti-mk7-2016&mod_id=mirror-caps&finish=gloss-black) still opens the saved kit. The earlier `#install/prepare` link also works.
+
+## Products, costs and manuals
+
+- **Discovery and comparison.** Separate Tavily lanes search eBay UK, AliExpress and UK specialists in parallel. Each lane uses a concise generation/part query, a broader query and useful part synonyms. Up to 20 hits per query are retrieved, then direct listing pages and supplier collection links are read. Retailer exclusion domains had reduced recall in live checks, so source routing happens locally. Up to 10 eBay, 10 AliExpress and 16 specialist candidates plus six collection links per lane reach page reading. Every readable shortlisted listing reaches extraction, with no early stop or four-result cap. Fitment evidence is prioritised and facts cite numbered source lines, avoiding rewritten quotes that fail validation. Source diagnostics count candidates, usable offers and exclusion reasons.
+- **Comparison.** Eight kit groups appear initially with Show more. Exact manufacturer part number, brand, finish and pack identify Compare sellers groups. Every seller offer retains its own product ID, cost sheet, listing URL and guide. Source filters and Lowest delivered price work locally. Unknown delivery sorts after confirmed totals. Shipping thresholds, regional surcharges or conflicting free-delivery claims keep that total unconfirmed, with the listing’s terms visible. An AliExpress price must have source text tying the finish, quantity and GBP price together. From prices and unspecified variants stay unpriced. Seller feedback requires both percentage and count from the seller block. Evidence supports materials, contents, mounting, returns and warranty. Unread marketplaces have labelled direct search links instead of product cards.
+- **Costs.** Node calculates quantities, personal prices and owned tools in integer pence. Included items appear once in the box contents. Unknown delivery or required extras leave a known subtotal. Tools evidenced in a matched guide can appear with their original page reference.
+- **Fitting.** The server first follows instructions on the selected product page and can then search for the manufacturer and part number. An unresolved match opens the manual-link and PDF-upload form. It retains original ordering, manufacturer cautions and PDF page numbers. Scanned pages and damaged text layers may require Groq vision. Next and Back use the loaded steps.
+- **Persistence.** Priced results are cached for eight minutes and empty results for 20 seconds. For the next day, a repeat search can revisit previously matched listing URLs and read the current pages again. Matched guides are keyed by car, product, source and manual version, with a 24-hour automatic lookup cache. Install progress and recent text chat are saved in that browser under the product and guide IDs. Resume pins the manual used for that install. Public product records, prepared guides and successfully matched uploaded booklets use `.pitlane-cache/`. Set `PITLANE_CACHE_DIR` for another storage location. Uploaded manuals are selected per install. Photo attachments are resized in the browser and sent with the current question. The app stores only the text conversation in localStorage.
+
+## Product checks before purchase
+
+- **Saved Golf.** The genuine gloss-black replacement pair is **5G0072530A**. Volkswagen Parts UK lists the 2013–2017 GTI. Confirm the VIN and equipment code **7Y0**. The listing excludes **7Y1** and **79H**. Check the stock, checkout delivery to the driver’s postcode and prices of any tools they need. The saved snapshot lists the pair at £177.26 and a £321.94 known subtotal if buying all tools and supplies. [Volkswagen Parts UK](https://volkswagenpartsuk.co.uk/parts/golf-7-mirror-caps-gloss-black/)
+- **Saved fitting source.** ROSIER links Volkswagen’s booklet from the exact A-suffix listing. The English fitting sequence and diagrams are on page 12. Volkswagen recommends a dealer or qualified workshop. The label on the kit and the booklet in the box should agree. [Exact-SKU listing](https://shop.rosier.de/volkswagen-spiegelkappen-schwarz-hochglanz-golf-5g0072530a/5g0072530a) · [Original booklet](https://shop.rosier.de/media/80/1d/20/1738742944/5G0072530A-Einbauanleitung.PDF#page=12)
+- **Fiesta live check.** For a 2019 Fiesta ST Mk8, Autobeam’s deep gloss black V.1 listing **FO-FI-8-ST-CAP1G** displayed **£135.60 including VAT** and explicitly listed **Ford Fiesta ST MK8 (2018–2021)**. Maxton Design UK listed both its gloss-black V.1 **FO-FI-8-ST-CAP1G** and V.2 **FO-FI-8-ST-CAP2G** at **£129.00**. Its V.1 listing links the manual used in the live walkthrough. Confirm the version, finish and postcode delivery with the selected retailer. [Autobeam V.1](https://autobeam.co.uk/products/spoiler-cap-v-1-fiesta-mk8) · [Maxton V.1](https://www.maxtondesign.co.uk/body-kits/ford/ford-fiesta/ford-fiesta-mk8/ford-fiesta-mk8-st-line/spoiler-cap-v.1-ford-fiesta-st-st-line-mk8) · [Maxton V.2](https://www.maxtondesign.co.uk/body-kits/ford/ford-fiesta/ford-fiesta-mk8/ford-fiesta-mk8-st-line/spoiler-cap-v.2-ford-fiesta-st-st-line-mk8) · [Maxton manual](https://www.maxtondesign.co.uk/pdf/mxtn-manual-spoiler-cap.pdf)
+
+`data/catalogue.json` holds the single saved example. Live searches work without catalogue edits. The saved kit and fitted photos link to their suppliers, and the two saved diagrams link to the original booklet. Font and icon licences are under `public/assets/fonts`.
+
+## Reproduce the tests
+
+```sh
+npm test
+python test/mobile.py
+```
+
+The browser suite uses Python Playwright and Chromium. Install the `playwright` Python package and its Chromium browser, or set `BROWSER_EXECUTABLE` to an existing Chromium executable. The tests start isolated servers with fixture providers, including 12 seller offers across 11 distinct kits. They exercise prefilled and typed searches, supported and unsupported selections, missing prices, tool ownership, manual matching, PDF uploads, step navigation, photo help, per-kit chat, refresh, provider errors, stale responses, source filters, delivered-price sorting, seller grouping and Show more at 320, 390 and 1440 pixels.
+
+Live verification used the configured Tavily and Groq services, actual UK supplier pages, Maxton’s PDF and image-aware help for the saved VW kit. Groq initially returned HTTP 413 for a large extraction request and HTTP 429 during PDF reading. Smaller extraction batches, cached transcripts and a retry completed the live journey. An electric Nissan Leaf search for a factory petrol exhaust tip returned zero eligible products after three retailer pages were checked. The browser fixtures give the same edge cases on each run without consuming provider quota.
+
+The latest [product finder verification](verification/product-finder-2026-12-05.md) records the fresh Audi search, source counts, listing checks and comparison regressions.

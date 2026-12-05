@@ -1,0 +1,76 @@
+{
+  "query": {
+    "car": "2018 Audi A3 8V Sportback 5-door",
+    "mod": "gloss black rear roof spoiler"
+  },
+  "sources": [
+    {
+      "id": "ebay",
+      "label": "eBay UK",
+      "query": "Audi A3 8V Sportback gloss black roof spoiler",
+      "queries": [
+        "Audi A3 8V Sportback gloss black roof spoiler",
+        "Audi A3 8V spoiler buy",
+        "Audi A3 8V Sportback spoiler extension cap"
+      ],
+      "candidates": 18,
+      "checked": 0,
+      "usable": 0,
+      "exclusions": {
+        "search or non-product page": 7,
+        "different part or non-product page": 5,
+        "different model or year": 1,
+        "page blocked or unreadable": 5
+      },
+      "status": "ok",
+      "searchUrl": "https://www.ebay.co.uk/sch/i.html?_nkw=Audi+A3+8V+Sportback+gloss+black+roof+spoiler&_sacat=0"
+    },
+    {
+      "id": "aliexpress",
+      "label": "AliExpress",
+      "query": "Audi A3 8V Sportback gloss black roof spoiler",
+      "queries": [
+        "Audi A3 8V Sportback gloss black roof spoiler",
+        "Audi A3 8V spoiler buy",
+        "Audi A3 8V Sportback spoiler extension cap"
+      ],
+      "candidates": 24,
+      "checked": 0,
+      "usable": 0,
+      "exclusions": {
+        "different part or non-product page": 4,
+        "different model or year": 2,
+        "search or non-product page": 16,
+        "page blocked or unreadable": 2
+      },
+      "status": "ok",
+      "searchUrl": "https://www.aliexpress.com/w/wholesale.html?SearchText=Audi+A3+8V+Sportback+gloss+black+roof+spoiler"
+    },
+    {
+      "id": "retailers",
+      "label": "UK specialists",
+      "query": "Audi A3 8V Sportback gloss black roof spoiler UK",
+      "queries": [
+        "Audi A3 8V Sportback gloss black roof spoiler UK",
+        "Audi A3 8V spoiler buy UK",
+        "Audi A3 8V Sportback spoiler extension cap UK"
+      ],
+      "candidates": 59,
+      "checked": 16,
+      "usable": 11,
+      "exclusions": {
+        "outside source": 11,
+        "different part or non-product page": 15,
+        "search or non-product page": 1,
+        "different model or year": 5,
+        "candidate limit": 11,
+        "different fitment": 2,
+        "insufficient fitment evidence": 2,
+        "wrong part or finish": 1
+      },
+      "status": "ok",
+      "searchUrl": null
+    }
+  ],
+  "offers": 11
+}

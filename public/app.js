@@ -1,0 +1,671 @@
+import { parsePence } from './costs.js';
+import {
+  esc,
+  icon,
+  searchShell,
+  stateBox,
+  loading,
+  resultsView,
+  fitBlock,
+  gallery,
+  costsView,
+  guideHeader,
+  manualForm,
+  stepView,
+  completeView,
+  imageDialog,
+} from './views.js';
+
+const main = document.querySelector('#content'),
+  dialog = document.querySelector('#panel');
+let epoch = 0,
+  controller = new AbortController(),
+  last = null,
+  products = [],
+  active = null,
+  guide = null,
+  step = 0,
+  finished = false,
+  thread = [],
+  helpOpen = false,
+  photo = null,
+  imageTask = null,
+  helpBusy = false;
+let basePath = location.pathname + location.search;
+let comparison = { source: 'all', sort: 'relevance', limit: 8 };
+const photoIndices = new Map(),
+  costRequests = new Map(),
+  fitRequests = new Map();
+function readStorage(storage, key, fallback) {
+  try {
+    return JSON.parse(storage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function writeStorage(storage, key, value) {
+  try {
+    storage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+const prefs = (id) => ({
+  owned: [],
+  prices: {},
+  ...readStorage(localStorage, 'pitlane:shopping:' + id, {}),
+});
+const savePrefs = (id, value) => writeStorage(localStorage, 'pitlane:shopping:' + id, value);
+const progressKey = () => 'pitlane:install:' + active.id + ':' + guide.id;
+function saveProgress() {
+  writeStorage(localStorage, progressKey(), {
+    stepId: guide.steps[step]?.id,
+    finished,
+    thread,
+  });
+}
+function begin() {
+  epoch++;
+  controller.abort();
+  controller = new AbortController();
+  if (dialog.open) dialog.close();
+  active = null;
+  guide = null;
+  photo = null;
+  imageTask = null;
+  helpOpen = false;
+  helpBusy = false;
+  thread = [];
+  finished = false;
+  step = 0;
+  photoIndices.clear();
+  costRequests.clear();
+  fitRequests.clear();
+  return epoch;
+}
+function go(url, replace = false) {
+  if (location.pathname + location.search + location.hash !== url)
+    history[replace ? 'replaceState' : 'pushState']({}, '', url);
+}
+async function api(path, data, signal = controller.signal) {
+  const res = await fetch(
+    '/api/' + path,
+    data == null
+      ? { signal }
+      : {
+          signal,
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        },
+  );
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok)
+    throw Object.assign(new Error(json.error || 'The server could not complete the request.'), {
+      status: res.status,
+      code: json.code,
+    });
+  return json;
+}
+function top() {
+  window.scrollTo(0, 0);
+}
+function shell(car = '', mod = '') {
+  main.innerHTML = searchShell(car, mod);
+  document.title = 'Product finder · Pitlane Workshop';
+}
+function results() {
+  return document.querySelector('#results');
+}
+function paint(data) {
+  products = data.products.map((p) => ({
+    ...p,
+    fit: prefs(p.id).fit || p.fit,
+  }));
+  last = { ...data, products, path: basePath, time: data.time || Date.now() };
+  writeStorage(sessionStorage, 'pitlane:last-search', last);
+  renderResults();
+}
+function renderResults() {
+  results().innerHTML = resultsView(
+    products,
+    last.kind,
+    last.checked,
+    last.notice,
+    last.sources,
+    comparison,
+  );
+}
+async function runSearch(car, mod, { navigate = true, useCache = false } = {}) {
+  const version = begin();
+  products = [];
+  last = null;
+  comparison = { source: 'all', sort: 'relevance', limit: 8 };
+  if (navigate) {
+    basePath = '/build?' + new URLSearchParams({ car, mod });
+    go(basePath);
+  }
+  shell(car, mod);
+  if (!car.trim() || !mod.trim()) {
+    results().innerHTML = stateBox(
+      'Complete your search',
+      'Enter both the car and the modification to look up products.',
+      'focus-mod',
+      'Edit search',
+    );
+    return;
+  }
+  if (useCache) {
+    const cached = readStorage(sessionStorage, 'pitlane:last-search', null);
+    if (cached?.path === basePath && cached.products?.length && Date.now() - cached.time < 480000) {
+      paint(cached);
+      return;
+    }
+  }
+  results().innerHTML = loading(
+    'Checking marketplaces & UK specialists…',
+    'Comparing listings from eBay UK, AliExpress and specialist retailers. Checking their variants and fitment can take a few minutes.',
+  );
+  try {
+    const data = await api('search', { car, mod });
+    if (version === epoch) paint({ ...data, car, mod, kind: 'live' });
+  } catch (e) {
+    if (version === epoch)
+      results().innerHTML = stateBox(
+        'Search unavailable',
+        e.message,
+        'retry-search',
+        'Retry search',
+        'warning-circle',
+      );
+  }
+}
+async function example(query = '', legacyStep = '') {
+  const version = begin();
+  comparison = { source: 'all', sort: 'relevance', limit: 8 };
+  products = [];
+  last = null;
+  shell();
+  results().innerHTML = loading('Opening the saved example…');
+  try {
+    const p = await api('example' + query);
+    if (version !== epoch) return;
+    shell(p.car, p.mod);
+    paint({ products: [p], kind: 'example', car: p.car, mod: p.mod });
+    if (legacyStep) openInstall(p, { legacyStep });
+  } catch (e) {
+    if (version === epoch)
+      results().innerHTML = stateBox(
+        'Saved selection unavailable',
+        e.message,
+        'focus-car',
+        'Search for a product',
+      );
+  }
+}
+function backResults() {
+  go(basePath);
+  const previous = last;
+  if (previous?.path === basePath) {
+    begin();
+    shell(previous.car, previous.mod);
+    paint(previous);
+    top();
+    return;
+  }
+  route(true);
+}
+async function route(useCache = false) {
+  basePath = location.pathname + location.search;
+  const params = new URLSearchParams(location.search),
+    hash = location.hash.slice(1);
+  const car = params.get('car') || '',
+    mod = params.get('mod') || '';
+  const live = params.has('car') || params.has('mod');
+  const match = hash.match(/^install\/([a-f0-9]{32})$/);
+  if (match) {
+    const v = begin();
+    main.innerHTML = loading('Resuming your installation…');
+    try {
+      const p = await api('products/' + match[1]);
+      if (v !== epoch) return;
+      if (live && p.car.toLowerCase() !== car.trim().replace(/\s+/g, ' ').toLowerCase()) {
+        go(basePath, true);
+        return runSearch(car, mod, { navigate: false });
+      }
+      last = readStorage(sessionStorage, 'pitlane:last-search', null);
+      return openInstall(p, { navigate: false });
+    } catch (e) {
+      if (v === epoch)
+        main.innerHTML = stateBox(
+          'Install unavailable',
+          e.message,
+          'back-results',
+          'Back to products',
+        );
+    }
+    return;
+  }
+  if (live) return runSearch(car, mod, { navigate: false, useCache });
+  if (
+    location.pathname === '/build' &&
+    !['vehicle_id', 'mod_id', 'finish'].some((k) => params.has(k))
+  )
+    return runSearch('', '', { navigate: false });
+  return example(
+    location.pathname === '/build' ? location.search : '',
+    hash === 'install' || hash === 'complete' || hash.startsWith('install/') ? hash : '',
+  );
+}
+async function openInstall(
+  p,
+  { navigate = true, manualUrl, booklet, legacyStep, lookup = false } = {},
+) {
+  const v = begin();
+  active = p;
+  if (navigate) go(basePath + '#install/' + p.id);
+  main.innerHTML = guideHeader(p);
+  document.title = 'Installation guide · Pitlane Workshop';
+  top();
+  const body = document.querySelector('#install-body');
+  body.innerHTML = loading(
+    manualUrl || booklet ? 'Checking the booklet…' : 'Opening the fitting guide…',
+    p.saved ? '' : 'Matching the instructions to this product and variant.',
+  );
+  const oldId =
+    !manualUrl && !booklet && !lookup
+      ? readStorage(localStorage, 'pitlane:guide:' + p.id, null)
+      : null;
+  try {
+    let g;
+    try {
+      g = await api('guide', {
+        productId: p.id,
+        guideId: oldId,
+        manualUrl,
+        booklet,
+      });
+    } catch (e) {
+      if (e.status !== 404 || !oldId || v !== epoch) throw e;
+      g = await api('guide', { productId: p.id });
+    }
+    if (v !== epoch) return;
+    if (!g.available) {
+      body.innerHTML = manualForm(g.check, p);
+      return;
+    }
+    guide = g;
+    writeStorage(localStorage, 'pitlane:guide:' + p.id, g.id);
+    const progress = readStorage(localStorage, progressKey(), {});
+    step = Math.max(
+      0,
+      g.steps.findIndex((s) => s.id === progress.stepId),
+    );
+    finished = Boolean(progress.finished);
+    thread = Array.isArray(progress.thread)
+      ? progress.thread.filter((t) => t.productId === p.id && t.guideId === g.id)
+      : [];
+    if (legacyStep) {
+      finished = legacyStep === 'complete';
+      step = Math.max(
+        0,
+        g.steps.findIndex((s) => s.id === legacyStep.split('/')[1]),
+      );
+    }
+    saveProgress();
+    paintStep();
+  } catch (e) {
+    if (v === epoch) body.innerHTML = manualForm(e.message, p);
+  }
+}
+function paintStep() {
+  document.querySelector('#install-body').innerHTML = finished
+    ? completeView(guide)
+    : stepView(active, guide, step, helpOpen, thread);
+}
+function moveStep(delta) {
+  if (!guide) return;
+  if (step === 0 && delta === -1) {
+    backResults();
+    return;
+  }
+  if (step + delta >= guide.steps.length) finished = true;
+  else step += delta;
+  photo = null;
+  imageTask = null;
+  helpOpen = false;
+  helpBusy = false;
+  saveProgress();
+  paintStep();
+  top();
+  document.querySelector('#step-title')?.focus({ preventScroll: true });
+}
+function getCard(el) {
+  return el.closest('[data-product]');
+}
+function productOf(card) {
+  return products.find((p) => p.id === card?.dataset.product);
+}
+async function renderCosts(card, p, save) {
+  const slot = card.querySelector('.cost-slot'),
+    v = epoch,
+    n = (costRequests.get(p.id) || 0) + 1;
+  costRequests.set(p.id, n);
+  const current = save || prefs(p.id);
+  if (!slot.innerHTML) slot.innerHTML = loading('Calculating costs…');
+  try {
+    const data = await api('costs', {
+      productId: p.id,
+      guideId: readStorage(localStorage, 'pitlane:guide:' + p.id, null),
+      owned: current.owned,
+      prices: current.prices,
+    });
+    if (v !== epoch || n !== costRequests.get(p.id)) return;
+    if (save)
+      savePrefs(p.id, {
+        ...prefs(p.id),
+        owned: current.owned,
+        prices: current.prices,
+      });
+    slot.innerHTML = costsView(p, data, current);
+  } catch (e) {
+    if (v === epoch && n === costRequests.get(p.id))
+      slot.innerHTML = stateBox(
+        'Cost details unavailable',
+        e.message,
+        'retry-costs',
+        'Retry costs',
+      );
+  }
+}
+async function resolveFit(form) {
+  const card = getCard(form),
+    p = productOf(card),
+    answer = form.elements.answer.value,
+    v = epoch,
+    n = (fitRequests.get(p.id) || 0) + 1;
+  fitRequests.set(p.id, n);
+  form.querySelector('.form-status').textContent = 'Checking the listing…';
+  try {
+    const fit = await api('fitment', { productId: p.id, answer });
+    if (v !== epoch || n !== fitRequests.get(p.id)) return;
+    p.fit = fit;
+    savePrefs(p.id, { ...prefs(p.id), fit });
+    card.querySelector('.fit-slot').innerHTML = fitBlock(p);
+  } catch (e) {
+    if (v === epoch && n === fitRequests.get(p.id))
+      form.querySelector('.form-status').textContent = e.message;
+  }
+}
+function showImage(title, url, alt, source) {
+  dialog.innerHTML = imageDialog(title, url, alt, source);
+  dialog.showModal();
+}
+function readFileData(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+async function attachPhoto(file) {
+  const promise = {};
+  imageTask = promise;
+  photo = null;
+  const box = document.querySelector('#attachment'),
+    v = epoch,
+    stepId = guide.steps[step].id;
+  box.replaceChildren();
+  if (!file) {
+    imageTask = null;
+    return;
+  }
+  try {
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+      file.size > 16 * 1024 * 1024
+    )
+      throw new Error('Choose a JPEG, PNG or WebP under 16 MB.');
+    const image = new Image();
+    image.src = await readFileData(file);
+    await image.decode();
+    const scale = Math.min(1, 1280 / Math.max(image.width, image.height)),
+      canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    if (v !== epoch || guide.steps[step].id !== stepId || imageTask !== promise) return;
+    photo = canvas.toDataURL('image/jpeg', 0.82);
+    box.innerHTML = `<div class="attached"><img alt="Attached photo" src="${photo}"><span>${esc(file.name)}</span><button class="icon-btn" type="button" aria-label="Remove photo" data-action="remove-photo">${icon('x')}</button></div>`;
+  } catch (e) {
+    if (v === epoch && imageTask === promise)
+      box.textContent = e.message || 'This image could not be opened.';
+  } finally {
+    if (imageTask === promise) imageTask = null;
+  }
+}
+async function ask(form) {
+  if (!guide || helpBusy || imageTask) return;
+  const s = guide.steps[step],
+    q = form.querySelector('textarea').value.trim(),
+    v = epoch,
+    p = active,
+    g = guide;
+  if (!q) {
+    form.querySelector('#help-status').textContent = 'Enter a question about this step.';
+    return;
+  }
+  helpBusy = true;
+  const btn = form.querySelector('#ask-button');
+  btn.disabled = true;
+  btn.textContent = 'Checking the guide…';
+  try {
+    const r = await api('help', {
+      productId: p.id,
+      guideId: g.id,
+      stepId: s.id,
+      question: q,
+      photo,
+      history: thread.slice(-5),
+    });
+    if (v !== epoch) return;
+    thread = [
+      ...thread,
+      {
+        productId: p.id,
+        guideId: g.id,
+        stepId: s.id,
+        question: q,
+        answer: r.answer,
+        mode: r.mode,
+        notice: r.notice,
+      },
+    ].slice(-50);
+    saveProgress();
+    if (s.id === guide.steps[step].id && helpOpen) {
+      photo = null;
+      paintStep();
+      document.querySelector('.exchange:last-child')?.scrollIntoView({ block: 'nearest' });
+    }
+  } catch (e) {
+    if (v === epoch && form.isConnected) form.querySelector('#help-status').textContent = e.message;
+  } finally {
+    if (v === epoch && s.id === guide.steps[step].id) {
+      helpBusy = false;
+      if (btn.isConnected) {
+        btn.disabled = false;
+        btn.textContent = 'Ask about this step';
+      }
+    }
+  }
+}
+document.addEventListener('submit', (e) => {
+  const f = e.target;
+  e.preventDefault();
+  if (f.id === 'search-form')
+    return runSearch(f.elements.car.value.trim(), f.elements.mod.value.trim());
+  if (f.classList.contains('fit-form')) return resolveFit(f);
+  if (f.id === 'help-form') return ask(f);
+  if (f.id === 'manual-form')
+    return openInstall(active, {
+      manualUrl: f.querySelector('input').value.trim(),
+    });
+  if (f.classList.contains('prices-form')) {
+    const c = getCard(f),
+      p = productOf(c),
+      current = prefs(p.id),
+      prices = {};
+    for (const input of f.querySelectorAll('input')) {
+      try {
+        const val = parsePence(input.value);
+        if (val != null) prices[input.name] = val;
+      } catch (err) {
+        f.querySelector('.form-status').textContent = err.message;
+        input.focus();
+        return;
+      }
+    }
+    return renderCosts(c, p, { ...current, prices });
+  }
+});
+document.addEventListener('change', async (e) => {
+  const el = e.target;
+  if (el.id === 'result-source' || el.id === 'result-sort') {
+    comparison[el.id === 'result-source' ? 'source' : 'sort'] = el.value;
+    comparison.limit = 8;
+    renderResults();
+    document.getElementById(el.id)?.focus({ preventScroll: true });
+    return;
+  }
+  if (el.matches('[data-owned]')) {
+    const card = getCard(el),
+      p = productOf(card),
+      current = prefs(p.id);
+    const owned = [...card.querySelectorAll('[data-owned]:checked')].map((x) => x.dataset.owned);
+    return renderCosts(card, p, { ...current, owned });
+  }
+  if (el.id === 'help-photo') return attachPhoto(el.files[0]);
+  if (el.id === 'booklet' && el.files[0]) {
+    const f = el.files[0],
+      v = epoch,
+      p = active,
+      status = document.querySelector('#manual-status');
+    if (f.size > 12 * 1024 * 1024) {
+      status.textContent = 'Choose a PDF under 12 MB.';
+      return;
+    }
+    try {
+      let data = await readFileData(f);
+      if (v !== epoch) return;
+      if (!data.startsWith('data:application/pdf;base64,') && /\.pdf$/i.test(f.name))
+        data = 'data:application/pdf;base64,' + data.split(',')[1];
+      return openInstall(p, { booklet: data });
+    } catch {
+      if (v === epoch) status.textContent = 'The booklet could not be opened.';
+    }
+  }
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-action]');
+  if (!b) return;
+  const card = getCard(b),
+    p = productOf(card);
+  switch (b.dataset.action) {
+    case 'show-more': {
+      const previous = comparison.limit;
+      comparison.limit += 8;
+      renderResults();
+      document.querySelectorAll('.kit-group')[previous]?.scrollIntoView({ block: 'start' });
+      return;
+    }
+    case 'example':
+      e.preventDefault();
+      basePath = '/demo';
+      go(basePath);
+      top();
+      return example();
+    case 'focus-car':
+      return document.querySelector('#car')?.focus();
+    case 'focus-mod':
+      return document.querySelector('#mod')?.focus();
+    case 'retry-search':
+      return document.querySelector('#search-form')?.requestSubmit();
+    case 'back-results':
+      return backResults();
+    case 'install':
+      return openInstall(p);
+    case 'retry-guide':
+      return openInstall(active, { lookup: true });
+    case 'prev':
+      return moveStep(-1);
+    case 'next':
+      return moveStep(1);
+    case 'restart-guide':
+      finished = false;
+      step = 0;
+      saveProgress();
+      paintStep();
+      return;
+    case 'help':
+      helpOpen = !helpOpen;
+      photo = null;
+      imageTask = null;
+      paintStep();
+      if (helpOpen) document.querySelector('#question').focus({ preventScroll: true });
+      return;
+    case 'remove-photo':
+      document.querySelector('#help-photo').value = '';
+      return attachPhoto(null);
+    case 'fit-toggle': {
+      const f = card.querySelector('.fit-form');
+      f.hidden = !f.hidden;
+      b.setAttribute('aria-expanded', String(!f.hidden));
+      if (!f.hidden) f.elements.answer.focus();
+      return;
+    }
+    case 'costs': {
+      const slot = card.querySelector('.cost-slot');
+      slot.hidden = !slot.hidden;
+      b.setAttribute('aria-expanded', String(!slot.hidden));
+      b.lastElementChild.className = 'ph ph-' + (slot.hidden ? 'plus' : 'minus');
+      if (!slot.hidden) renderCosts(card, p);
+      return;
+    }
+    case 'retry-costs':
+      return renderCosts(card, p);
+    case 'gallery': {
+      const i = Number(b.dataset.index);
+      photoIndices.set(p.id, i);
+      card.querySelector('.gallery').outerHTML = gallery(p, i);
+      return;
+    }
+    case 'zoom': {
+      const img = p.photos[photoIndices.get(p.id) || 0];
+      return showImage(img.label, img.url, img.alt, img.source || p.url);
+    }
+    case 'diagram': {
+      const s = guide.steps[step],
+        d = guide.diagrams[s.diagram];
+      return showImage(d.title, d.image, d.alt, s.sourceUrl);
+    }
+    case 'close':
+      return dialog.close();
+  }
+});
+document.addEventListener(
+  'error',
+  (e) => {
+    if (!(e.target instanceof HTMLImageElement)) return;
+    if (e.target.closest('.photo-main')) {
+      const card = getCard(e.target);
+      card?.querySelector('.gallery')?.remove();
+      card?.querySelector('.product-main')?.classList.add('no-photo');
+    } else e.target.hidden = true;
+  },
+  true,
+);
+document.querySelector('.skip-link').addEventListener('click', (e) => {
+  e.preventDefault();
+  main.focus();
+});
+window.addEventListener('popstate', () => route(true));
+route();
