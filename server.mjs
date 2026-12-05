@@ -19,7 +19,42 @@ const types = {
   '.woff2': 'font/woff2',
   '.png': 'image/png',
   '.txt': 'text/plain',
+  '.jpg': 'image/jpeg',
+  '.json': 'application/json; charset=utf-8',
+  '.glb': 'model/gltf-binary',
 };
+// 3D Build Studio pages, served without the .html ending.
+const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html' };
+// The studio's AI render and photo-scan endpoints are web-standard handlers (Request in, Response out).
+// They load on first use, so the product finder starts and its tests run without their packages or keys.
+const studioApi = { '/api/preview': './lib/studio/preview.js', '/api/scan': './lib/studio/scan.js' };
+async function studio(req, res, u) {
+  const handler = (await import(studioApi[u.pathname]))[req.method];
+  if (!handler) fail(405, 'Method unavailable.');
+  const headers = new Headers();
+  for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
+  if (!headers.has('x-forwarded-for')) headers.set('x-forwarded-for', req.socket.remoteAddress || 'unknown');
+  let payload;
+  if (req.method === 'POST') {
+    const chunks = [];
+    let size = 0;
+    for await (const c of req) {
+      size += c.length;
+      if (size > 24 * 1024 * 1024) fail(413, 'This upload is too large.');
+      chunks.push(c);
+    }
+    payload = Buffer.concat(chunks);
+  }
+  const out = await handler(
+    new Request(new URL(u.pathname + u.search, 'http://' + (req.headers.host || 'localhost')), {
+      method: req.method,
+      headers,
+      body: payload,
+    }),
+  );
+  res.writeHead(out.status, Object.fromEntries(out.headers));
+  res.end(Buffer.from(await out.arrayBuffer()));
+}
 function json(res, status, data) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -73,6 +108,7 @@ export function createApp(catalogue, options = {}) {
       const u = new URL(req.url, 'http://localhost'),
         path = u.pathname,
         params = Object.fromEntries(u.searchParams);
+      if (studioApi[path]) return await studio(req, res, u);
       if (req.method === 'GET') {
         if (path === '/api/example') {
           if (u.search && !matchBuild(catalogue, params))
@@ -184,7 +220,10 @@ export function createApp(catalogue, options = {}) {
       if (path.startsWith('/api/')) fail(404, 'Unknown API request.');
       if (!['GET', 'HEAD'].includes(req.method)) fail(405, 'Method unavailable.');
       const entry = ['/', '/demo', '/build'].includes(path);
-      const file = resolve(publicRoot, '.' + (entry ? '/index.html' : decodeURIComponent(path)));
+      const file = resolve(
+        publicRoot,
+        '.' + (entry ? '/index.html' : studioPages[path] || decodeURIComponent(path)),
+      );
       if (!file.startsWith(resolve(publicRoot) + sep) || !types[extname(file)])
         fail(404, 'File unavailable.');
       const data = await readFile(file);

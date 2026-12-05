@@ -17,6 +17,15 @@ Open [the product finder](http://localhost:3000/demo). The page starts with the 
 
 Live discovery and page extraction use `TAVILY_API_KEY` and `GROQ_API_KEY` in the Node process environment. Both are already connected in the Cloud environment. Set `GROQ_MODEL` or `GROQ_VISION_MODEL` to override the default `qwen/qwen3.8-27b`. Product extraction uses one listing per call to stay within the connection’s output budget. If the primary text model reaches its allowance, product extraction can use `openai/gpt-oss-120b` through the same Groq key. Set `GROQ_FINDER_FALLBACK_MODEL` to change this fallback. Fitting-guide and help model selection is unchanged. The saved Golf shopping list and fitting guide work with both keys absent. Step help can quote its saved source when Groq is unavailable.
 
+## 3D Build Studio
+
+The viewer now lives in this app. Open [the studio](http://localhost:3000/studio), pick mods on a demo car, and each mod on the build sheet has a **Find parts** link that opens `/build` with the car and mod filled in. Fitter-only jobs (brakes, exterior lights, suspension) have no link, because the finder also opens fitting steps.
+
+- Pages: `/studio` (3D editor), `/scan` (photos to 3D) and `/garage` (mods on a photo). Add `?showcase=1` to `/studio` for the looping demo reel, which uses a saved render and makes no paid calls.
+- Files: `public/studio.html`, `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
+- AI render (`POST /api/preview`) and photo scan (`/api/scan`) are in `lib/studio/` and load on first use, so the finder and its tests run without them. Renders need `AI_GATEWAY_API_KEY` (Vercel AI Gateway) or `PREVIEW_PROVIDER=google` with `GOOGLE_GENERATIVE_AI_API_KEY`. Scans need `FAL_KEY`. Both cost money per call. They need Node.js 22 or later.
+- Demo car models are labelled "Demo car" with a credit line. The Golf and M5 models are for the demo only and should be replaced before any public launch.
+
 ## Viewer handoff
 
 Pass the same natural car and modification descriptions shown in the viewer, including the selected finish. The route starts the search immediately. Use the feature server’s origin when the viewer runs on another host or port.
