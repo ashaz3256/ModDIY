@@ -243,7 +243,7 @@ async function runBuild(car, items, { navigate = true, useCache = false, retry =
       (old.status === 'ready' || (retry != null && old.status === 'error'))
     )
       return old;
-    return { ...item, status: item.fitterOnly ? 'fitter' : 'waiting', products: [] };
+    return { ...item, status: 'waiting', products: [] };
   });
   const publish = () => {
     if (version !== epoch) return;

@@ -149,7 +149,7 @@
         <div class="row">
           <a class="btn" id="cta" href="/#start">Get a free DIY guide or quote for this build</a>
         </div>
-        <p class="hint">First DIY guide free, then £3. Fitting quotes are free, £10 deposit to book. Anything marked fitter-only, we fit.</p>
+        <p class="hint">First DIY guide free, then £3. Fitting quotes are free, £10 deposit to book. Find parts and kit-specific guides for every selected modification.</p>
       </section>
     </div>
   </div>
@@ -175,7 +175,7 @@ const GROUPS = [
     ['wheels_gloss_black','Gloss black','#0b0b0b'], ['wheels_bronze','Bronze','#8c6a3c'], ['wheels_silver','Silver','#c9ccd1'] ] },
   { id:'tint', label:'Window tint', zone:['z-amb','Fitter'], side:'ext', law:'Rear glass only. Front windows stay legal.', options:[ ['tint_rear','Rear tint','#222'] ] },
   { id:'chrome', label:'Chrome delete', zone:['z-diy','DIY'], side:'ext', options:[ ['chrome_delete','Gloss black trim','#000'] ] },
-  { id:'stance', label:'Stance', zone:['z-red','Fitter only'], side:'ext', options:[ ['lowered','Lowered','#555'] ] },
+  { id:'stance', label:'Stance', zone:['z-amb','Advanced'], side:'ext', options:[ ['lowered','Lowered','#555'] ] },
   { id:'ambient', label:'Ambient lighting', zone:['z-diy','DIY'], side:'int', options:[
     ['ambient_white','Warm white','#ffe2b0'], ['ambient_blue','Ice blue','#7fd3ff'], ['ambient_purple','Purple','#b07cff'] ] },
   { id:'screen', label:'CarPlay screen', zone:['z-amb','DIY or fitter'], side:'int', options:[ ['carplay_screen','Add screen','#3a7bfd'] ] },
@@ -321,7 +321,7 @@ function refresh() {
     $('sumText').innerHTML = `<strong>Your build</strong><ul>${zones}</ul>`;
     const text = 'Mod Garage build: ' + all.map(k => LABEL[k]).join('; ') + '. My car is: ';
     $('cta').textContent = 'Check prices for all selected mods';
-    $('cta').href = buildUrl('', GROUPS.filter(g => pick[g.id]).map(g => ({ mod: LABEL[pick[g.id]], fitterOnly: g.zone[0] === 'z-red' })));
+    $('cta').href = buildUrl('', GROUPS.filter(g => pick[g.id]).map(g => ({ mod: LABEL[pick[g.id]] })));
   }
 }
 

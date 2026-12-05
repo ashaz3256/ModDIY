@@ -11,7 +11,7 @@ with fixture_server('test/comparison-fixture.mjs') as base, sync_playwright() as
         page=ctx.new_page(); errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         car='2018 Audi A3 8V Sportback 5-door'
         seed=ctx.request.post(base+'/api/search',data={'car':car,'mod':'black rear spoiler'}).json()
-        mods=[{'mod':'Gloss black spoiler'},{'mod':'Gloss black mirror caps'},{'mod':'Unsupported trim'},{'mod':'Retry wrap'},{'mod':'Lowered stance','fitterOnly':True}]
+        mods=[{'mod':'Gloss black spoiler'},{'mod':'Gloss black mirror caps'},{'mod':'Unsupported trim'},{'mod':'Retry wrap'},{'mod':'Yellow calipers','fitterOnly':True}]
         calls=[]; held=[]; concurrent=[]
         def search(route):
             mod=route.request.post_data_json['mod']; calls.append(mod)
@@ -30,7 +30,8 @@ with fixture_server('test/comparison-fixture.mjs') as base, sync_playwright() as
         page.goto(url)
         expect(page.locator('.build-mod')).to_have_count(5)
         expect(page.get_by_role('button',name='Retry this mod')).to_be_visible()
-        assert sorted(calls)==sorted(m['mod'] for m in mods[:4]),calls
+        expect(page.locator('#build-mod-4 .product').first).to_be_visible()
+        assert sorted(calls)==sorted(m['mod'] for m in mods),calls
         assert concurrent, 'Second mod must start before the first search finishes'
         assert page.locator('.build-mod-heading h2').all_text_contents()==[m['mod'] for m in mods]
         first=page.locator('#build-mod-0'); second=page.locator('#build-mod-1')
@@ -44,7 +45,7 @@ with fixture_server('test/comparison-fixture.mjs') as base, sync_playwright() as
         expect(second.locator('.kit-group')).to_have_count(3)
         first.get_by_label('Source',exact=True).select_option('all')
         expect(page.locator('#build-mod-2')).to_contain_text('No matching products')
-        expect(page.locator('#build-mod-4')).to_contain_text('Professional fitting required')
+        expect(page.locator('#build-mod-4 .product').first).to_be_visible()
         no_overflow(page)
         before=calls.copy()
         page.get_by_role('button',name='Retry this mod').click()
@@ -57,11 +58,12 @@ with fixture_server('test/comparison-fixture.mjs') as base, sync_playwright() as
         assert page.url.endswith('#install/'+product_id)
         page.get_by_role('button',name='Back to products',exact=True).click()
         expect(page.locator('.build-mod')).to_have_count(5)
-        assert len(calls)==5
+        assert len(calls)==6
         page.reload()
         expect(page.get_by_label('Modifications',exact=True)).to_have_value('\n'.join(m['mod'] for m in mods))
         expect(page.locator('#build-mod-3 .product').first).to_be_visible()
-        assert sorted(calls[-4:])==sorted(m['mod'] for m in mods[:4])
+        expect(page.locator('#build-mod-4 .product').first).to_be_visible()
+        assert sorted(calls[-5:])==sorted(m['mod'] for m in mods)
         assert 'ModDiy' in page.title()
         no_overflow(page)
         page.screenshot(path=f'/tmp/moddiy-multi-{width}.png')
@@ -72,8 +74,8 @@ with fixture_server('test/comparison-fixture.mjs') as base, sync_playwright() as
         page.goto(base+'/build?'+urlencode({'car':'','mods':json.dumps([mods[4]])}))
         page.get_by_label('Your car',exact=True).fill(car)
         page.get_by_role('button',name='Find all parts').click()
-        expect(page.get_by_role('heading',name='Professional fitting required')).to_be_visible()
-        assert 'Lowered stance' not in calls
+        expect(page.locator('#build-mod-0 .product').first).to_be_visible()
+        assert calls[-1]=='Yellow calipers'
         page.goto(base+'/build')
         page.get_by_label('Your car',exact=True).fill(car)
         page.get_by_label('Modification',exact=True).fill('Gloss black spoiler, Gloss black mirror caps')

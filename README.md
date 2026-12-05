@@ -23,7 +23,7 @@ The combined app runs at <https://moddiy.vercel.app> on Vercel. `server.mjs` has
 
 ## 3D Build Studio
 
-The viewer now lives in this app. Open [the studio](http://localhost:3000/studio), pick mods on a demo car, and each mod on the build sheet has a **Find parts** link that opens `/build` with the car and mod filled in. Fitter-only jobs (brakes, exterior lights, suspension) have no link, because the finder also opens fitting steps.
+The viewer now lives in this app. Open [the studio](http://localhost:3000/studio), pick mods on a demo car, and select **Find all parts** to search the complete build. All categories can be searched; installation steps depend on the selected kit and its source instructions.
 
 - Pages: `/studio` (3D editor), `/scan` (photos to 3D) and `/garage` (mods on a photo). Add `?showcase=1` to `/studio` for the looping demo reel, which uses a saved render and makes no paid calls.
 - Files: `public/studio.html`, `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
@@ -79,6 +79,6 @@ The latest [product finder verification](verification/product-finder-2026-12-05.
 
 ## Search a complete build
 
-In the Studio, **Find all parts** passes every selection to the finder in build-sheet order. Press Enter on a selected modification to open the same whole-build search. Searches start together (up to three at once), with completed results appearing immediately in the original order. Each modification has compact comparison cards, its own source filter, sorting and Show more. An unavailable or empty category does not hide the others. Fitter-only categories remain in the build with their existing fitting restriction.
+In the Studio, **Find all parts** passes every selection to the finder in build-sheet order. Press Enter on a selected modification to open the same whole-build search. Searches start together (up to three at once), with completed results appearing immediately in the original order. Each modification has compact comparison cards, its own source filter, sorting and Show more. An unavailable or empty category does not hide the others. Every category is searched, including selections from older links marked `fitterOnly`.
 
 The shared viewer helper is `buildUrl(car, [{ mod: 'Gloss black roof spoiler' }, { mod: 'Gloss black mirror caps' }])` from `/build-selection.js`. It creates `/build?car=…&mods=…` with an encoded JSON array. Existing `car`/`mod` links and the saved three-field Golf handoff are unchanged. On the finder, separate modifications with commas or put one per line. Enter searches the whole list; Shift+Enter adds a new line. Each offer retains its exact product ID and installation guide.
