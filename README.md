@@ -1,4 +1,6 @@
-# Pitlane Workshop
+# ModDIY
+
+AME hackathon — Pitlane Workshop.
 
 Pitlane finds UK listings for a driver’s car and chosen modification, checks costs, and opens fitting instructions for the exact product. The 3D viewer only needs to supply two strings.
 
