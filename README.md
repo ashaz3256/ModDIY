@@ -99,7 +99,7 @@ The shared viewer helper is `buildUrl(car, [{ mod: 'Gloss black roof spoiler' },
 
 ## Prepared BMW demo
 
-Open `/scan`, choose BMW 1 Series F20 (or M5 F90 / Golf Mk6), enter the actual car details and set the starting paint and wheel colours. Add 3–5 photos, then select **Open my 3D preview**. The BMW remains hidden from the normal studio selector and appears in the prepared photo session. Photos stay in the browser; this is explicitly a prepared-model preview, not photogrammetry or automatic colour detection. The F20 asset is an M140i, so trim and bumpers may differ from the uploaded car.
+Open `/scan`, type the actual car details (BMW selects the F20; Golf selects the Mk6) and set the starting paint and wheel colours. Add 3–5 photos, then select **Open my 3D preview**. The BMW remains hidden from the normal studio selector and appears in the prepared photo session. Photos stay in the browser; this is explicitly a prepared-model preview, not photogrammetry or automatic colour detection. The F20 asset is an M140i, so trim and bumpers may differ from the uploaded car.
 
 The preview preserves the entered car details for **Find all parts**. Starting colours are the base appearance, not extra modifications in the shopping list. Refresh preserves the photo session in the same tab. A missing session sends the user back to photos rather than displaying a different car. Existing sign-in and sample-use logging remain in place.
 

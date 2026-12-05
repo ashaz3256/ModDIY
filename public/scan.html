@@ -39,7 +39,6 @@
   .setup { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0; }
   .setup label { font-size:12px; color:var(--muted); }
   .setup input { display:block; width:100%; height:38px; margin-top:5px; background:#14171c; border:1px solid var(--line2); border-radius:6px; }
-  #template { width:100%; padding:12px; background:#14171c; color:var(--ink); border:1px solid var(--line2); border-radius:6px; font:14px Inter; }
   .demo-note { padding:10px 12px; border-left:2px solid var(--accent); color:var(--muted); font-size:12px; margin:12px 0; }
   .intro h1 { margin:6px 0 10px; font:800 44px/.92 "Barlow Condensed",sans-serif; text-transform:uppercase; }
   .intro h1 span { color:var(--accent); }
@@ -128,12 +127,11 @@
       <ol>
         <li>Park somewhere with space to walk round the car.</li>
         <li>Add 3–5 photos: front, sides and rear work best.</li>
-        <li>Choose a prepared model, add your photos, then try your mods in 3D.</li>
+        <li>Enter your car details, add your photos, then try your mods in 3D.</li>
       </ol>
       <label class="mono" for="carName">Your car (make, model, year)</label>
-      <input type="text" id="carName" maxlength="60" value="2014 BMW 1 Series F20, 5-door" placeholder="Make, model, year and body style" autocomplete="off">
-      <label class="mono" for="template">Preview model</label>
-      <select id="template"><option value="bmw.glb">BMW 1 Series · F20</option><option value="m5.glb">BMW M5 · F90</option><option value="golf.glb">VW Golf · Mk6</option></select>
+      <input type="text" id="carName" maxlength="60" placeholder="e.g. 2014 BMW 1 Series or VW Golf Mk6" autocomplete="off">
+      <p id="modelMatch" class="fine" role="status">Type your car details to set up the preview.</p>
       <div class="setup"><label>Starting paint<input id="basePaint" type="color" value="#b4b8bd"></label><label>Starting wheels<input id="baseWheels" type="color" value="#303238"></label></div>
       <p class="demo-note">Demo preview · Uses a prepared 3D model with your chosen colours. Photos are your visual reference; trim and geometry may differ.</p>
       <button class="btn ghost" id="review" type="button" hidden style="margin-bottom:8px">Continue with my photos</button>
@@ -177,7 +175,8 @@ const user = await requireUser();
 mountAccount(document.getElementById('acct'), user);
 window.moddiyAuth = { recordScan };
 </script>
-<script>
+<script type="module">
+import { demoModel } from "/demo-model.js";
 const $ = id => document.getElementById(id);
 // where to stand for each photo: angle is measured round the car from the nose
 const STEPS = [
@@ -189,7 +188,10 @@ const STEPS = [
 ];
 const shots = new Array(STEPS.length).fill(null);
 let step = 0, stream = null, demo = false;
-$('template').onchange = () => { $('carName').value = { 'bmw.glb':'2014 BMW 1 Series F20, 5-door', 'm5.glb':'2018 BMW M5 F90', 'golf.glb':'VW Golf Mk6' }[$('template').value]; };
+$('carName').oninput = () => {
+  const model = demoModel($('carName').value);
+  $('modelMatch').textContent = model ? 'Preview ready for ' + model.label : 'This demo supports BMW 1 Series and VW Golf. Enter one car.';
+};
 
 function draw() {
   $('slots').innerHTML = '';
@@ -253,7 +255,7 @@ $('pick').onchange = async e => {
 
 // demo: our own car's photos fill the slots, and the studio opens a sample 3D car. Nothing is sent anywhere.
 $('demo').onclick = async () => {
-  demo = true; $('template').value = 'golf.glb'; $('carName').value = 'VW Golf Mk6'; show();
+  demo = true; $('carName').value = 'VW Golf Mk6'; show();
   for (const n of ['front', 'left', 'rear', 'right']) {
     const img = new Image(); img.src = '/demo/golf-' + n + '.jpg';
     try { await img.decode(); add(shrink(img, img.naturalWidth, img.naturalHeight)); } catch {}
@@ -296,17 +298,21 @@ $('build').onclick = async () => {
   const images = shots.filter(Boolean); if (images.length < 3) return;
   $('err').textContent = ''; $('build').disabled = true;
   if (stream) stream.getTracks().forEach(t => t.stop());
-  const name = $('carName').value.trim();
+  const name = $('carName').value.trim(), model = demoModel(name);
+  if (!model) {
+    $('build').disabled = false; $('intro').hidden = false; $('dock').hidden = true;
+    $('carName').oninput(); $('carName').focus(); return;
+  }
   // traction log: the user uploaded photos and was shown the sample 3D car (recorded as that, not as a real scan)
   try {
-    const file = $('template').value;
+    const file = model.file;
     const response = await fetch('/models/' + file);
     if (!response.ok) throw new Error('The preview model is unavailable. Please try again.');
     await response.arrayBuffer();
     const reference = new Image(); reference.src = images[0]; await reference.decode();
     const canvas = document.createElement('canvas'); canvas.width = 360; canvas.height = Math.round(360 * reference.height / reference.width);
     canvas.getContext('2d').drawImage(reference, 0, 0, canvas.width, canvas.height);
-    sessionStorage.setItem('moddiy:prepared', JSON.stringify({ file, name: name || $('template').selectedOptions[0].textContent, paint: $('basePaint').value, wheels: $('baseWheels').value, photo: canvas.toDataURL('image/jpeg', .7), count: images.length }));
+    sessionStorage.setItem('moddiy:prepared', JSON.stringify({ file, name, paint: $('basePaint').value, wheels: $('baseWheels').value, photo: canvas.toDataURL('image/jpeg', .7), count: images.length }));
     await forge(images, name);
   if (!demo && window.moddiyAuth) window.moddiyAuth.recordScan({ scanId: 'sample-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), carName: name, photoCount: images.length, status: 'sample_shown' });
 

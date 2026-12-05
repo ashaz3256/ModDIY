@@ -83,7 +83,12 @@ export async function markScan(scanId, status) {
 
 // Name and a log-out button, for a page header.
 export function mountAccount(el, user) {
-  if (!el || !user) return;
+  if (!el) return;
+  if (!user) {
+    const login = document.createElement('a'); login.className = 'tab'; login.textContent = 'Log in';
+    login.href = '/login?next=' + encodeURIComponent(location.pathname + location.search);
+    el.replaceChildren(login); el.hidden = false; return;
+  }
   el.replaceChildren();
   const who = document.createElement('span');
   who.className = 'acct-name';
