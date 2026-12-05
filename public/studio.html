@@ -240,7 +240,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { buildCar } from './car.js';
 
-// ---------- mods (same keys as /api/preview; zones match our DIY / fitter rules) ----------
+// ---------- mods (same keys as /api/preview; zones describe fitting complexity) ----------
 const CATS = [
   { id:'front', label:'Front', zone:['z-amb','Fitter'], opts:[
     ['bumper_gti_style','Hot-hatch bumper','Honeycomb grille, red line','#c0392b'],
@@ -250,7 +250,7 @@ const CATS = [
   { id:'wrap', label:'Wrap', any:true, zone:['z-amb','Pro job'], opts:[
     ['wrap_satin_black','Satin black','Vinyl wrap','#1b1b1b'], ['wrap_nardo_grey','Flat grey','Vinyl wrap','#8a8d8f'], ['wrap_deep_blue','Deep blue','Gloss vinyl','#1d4596'], ['wrap_british_green','Racing green','Gloss vinyl','#0f4a31'], ['wrap_red','Gloss red','Gloss vinyl','#b3121b'], ['wrap_white','Gloss white','Gloss vinyl','#e9eaec'] ] },
   { id:'roof', label:'Roof', live:true, zone:['z-amb','Pro job'], opts:[ ['roof_black','Black roof','Gloss black vinyl','#0a0a0b'] ] },
-  { id:'calipers', label:'Calipers', live:true, any:true, zone:['z-red','Fitter only'], law:'Anything on the brakes is fitter only.', opts:[
+  { id:'calipers', label:'Calipers', live:true, any:true, zone:['z-amb','Advanced'], law:'Check whether the kit paints existing calipers or replaces brake components. Follow its exact instructions.', opts:[
     ['calipers_red','Red','Painted calipers','#c8141b'], ['calipers_yellow','Yellow','Painted calipers','#f2c21a'], ['calipers_blue','Blue','Painted calipers','#1f55c4'] ] },
   { id:'rear', label:'Rear', zone:['z-amb','Fitter'], opts:[ ['diffuser','Diffuser','Gloss black, twin tips','#222'] ] },
   { id:'spoiler', label:'Spoiler', zone:['z-amb','Fitter'], opts:[ ['spoiler','Roof spoiler','Body colour','#777'] ] },
@@ -265,8 +265,8 @@ const CATS = [
     ['ambient_white','Warm white','Footwell and door LEDs','#ffe9c4'], ['ambient_blue','Ice blue','Footwell and door LEDs','#4aa8ff'], ['ambient_purple','Purple','Footwell and door LEDs','#a24dff'] ] },
   { id:'dash', label:'Dash trim', live:true, any:true, zone:['z-amb','Fitter'], opts:[
     ['dash_silver','Brushed silver','Trim wrap','#b9bdc2'], ['dash_red','Gloss red','Trim wrap','#b3121b'] ] },
-  { id:'lights', label:'Lights', zone:['z-red','Fitter only'], law:'Exterior lights must be road legal and correctly aimed, so our fitter does these.', opts:[ ['led_headlights','LED headlights','Smoked, white DRL','#e8f4ff'] ] },
-  { id:'stance', label:'Stance', zone:['z-red','Fitter only'], law:'Suspension work is fitter only.', opts:[ ['lowered','Lowered','Tighter arch gap','#555'] ] },
+  { id:'lights', label:'Lights', zone:['z-amb','Advanced'], law:'Exterior lights must be road legal and correctly aimed.', opts:[ ['led_headlights','LED headlights','Smoked, white DRL','#e8f4ff'] ] },
+  { id:'stance', label:'Stance', zone:['z-amb','Advanced'], law:'Check vehicle compatibility, required tools and alignment requirements in the kit instructions.', opts:[ ['lowered','Lowered','Tighter arch gap','#555'] ] },
   { id:'trim', label:'Trim', zone:['z-diy','DIY'], opts:[ ['chrome_delete','Chrome delete','Gloss black trim','#000'] ] },
   { id:'tint', label:'Tint', zone:['z-amb','Fitter'], law:'UK law: front side windows must let 70% of light through and the windscreen 75%. We only tint rear glass.', opts:[ ['tint_rear','Rear tint','Rear glass only','#222'] ] },
 ];
@@ -1038,19 +1038,18 @@ fetch('/guides.json').then(r => r.json()).then(j => { GUIDES = j; }).catch(() =>
 const link = (u, t) => /^https:\/\//.test(u || '') ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
 function openGuide(id) {
   const c = CATS.find(c => c.id === id), o = (chosen().find(x => x.c.id === id) || {}).o; if (!o) return;
-  const g = { ...(GUIDES.cats[id] || {}), ...(GUIDES.mods[o[0]] || {}) }, red = c.zone[0] === 'z-red';
+  const g = { ...(GUIDES.cats[id] || {}), ...(GUIDES.mods[o[0]] || {}) };
   $('gZone').className = 'z ' + c.zone[0]; $('gZone').textContent = c.zone[1];
   $('gTitle').textContent = c.label + ': ' + o[1];
   $('gWhat').textContent = g.what || '';
   $('gKit').innerHTML = g.kit && g.kit.name ? `<p>${link(g.kit.url, g.kit.name)}${g.kit.price ? ' · ' + esc(g.kit.price) : ''}</p>` : '<p class="soft">We are choosing the kit for this car now. It will be listed here with a link.</p>';
-  // steps are shown only for jobs that are safe to do yourself, and only when they come from a named source
-  const ok = !red && Array.isArray(g.steps) && g.steps.length && g.source && g.source.name;
-  $('gHow').textContent = red ? 'Fitter only' : "How it's fitted";
-  $('gSteps').innerHTML = red ? `<p>${esc(c.law || 'This job is done by our fitter.')}</p><p class="soft">We do not publish steps for this one. Our fitter quotes and does the work.</p>`
-    : ok ? `<ol>${g.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="soft">Source: ${link(g.source.url, g.source.name)}</p>`
+  // Show saved steps only when they come from a named source.
+  const ok = Array.isArray(g.steps) && g.steps.length && g.source && g.source.name;
+  $('gHow').textContent = "How it's fitted";
+  $('gSteps').innerHTML = ok ? `<ol>${g.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="soft">Source: ${link(g.source.url, g.source.name)}</p>`
     : '<p class="soft">Guide not written yet. We only publish steps taken from the kit maker\'s instructions or a guide for this exact car, so it appears once the kit is chosen.</p>';
-  $('gCta').textContent = ok ? 'Get this guide' : 'Get a fitting quote'; $('gCta').href = $('cta').href;
-  if (FINDER) { $('gCta').hidden = red; $('gCta').textContent = 'Find parts and prices'; $('gCta').href = buildUrl(carName || '', chosen().map(({ c, o }) => modSelection(c, o))); $('gCta').textContent = 'Find parts for the whole build'; }
+  $('gCta').textContent = ok ? 'Get this guide' : 'Find parts and guide'; $('gCta').href = $('cta').href;
+  if (FINDER) { $('gCta').hidden = false; $('gCta').textContent = 'Find parts and prices'; $('gCta').href = buildUrl(carName || '', chosen().map(({ c, o }) => modSelection(c, o))); $('gCta').textContent = 'Find parts for the whole build'; }
   $('guide').hidden = false; $('gClose').focus();
 }
 $('gClose').onclick = () => { $('guide').hidden = true; };
@@ -1072,11 +1071,11 @@ function update() {
   $('cta').textContent = 'Find all parts (' + ch.length + (ch.length === 1 ? ' mod)' : ' mods)');
   $('cta').href = buildUrl(carName || '', ch.map(({ c, o }) => modSelection(c, o)));
 }
-// ---------- product finder: hand off the complete build, preserving fitter-only restrictions ----------
+// ---------- product finder: hand off the complete build, including every selected category ----------
 let FINDER = false;
 function modSelection(c, o) {
   const name = o[1].toLowerCase().includes(c.label.toLowerCase().replace(/s$/, '')) ? o[1] : o[1] + ' ' + c.label.toLowerCase();
-  return { mod: name, fitterOnly: c.zone[0] === 'z-red' };
+  return { mod: name };
 }
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.target.closest('input,textarea,select,dialog') || !$('guide').hidden) return;

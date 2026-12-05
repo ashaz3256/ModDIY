@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildUrl, normaliseMods, readBuildMods, parseModText } from '../public/build-selection.js';
 import { buildResultsView } from '../public/views.js';
-test('viewer handoff preserves all selections, finish, order and fitter-only status', () => {
+test('viewer handoff preserves all selections, finish, order and legacy metadata', () => {
   const items = [
     { mod: 'Gloss black spoiler' },
     { mod: 'Mirror caps & covers' },
@@ -29,12 +29,12 @@ test('invalid build payloads fail clearly and exact duplicate mods search once',
     ['Spoiler', 'Mirror caps'],
   );
 });
-test('ordered sections retain empty, failed and fitter-only selections and escape their labels', () => {
+test('ordered sections retain empty, failed and queued selections and escape their labels', () => {
   const html = buildResultsView(
     [
       { mod: '<spoiler>', status: 'ready', products: [] },
       { mod: 'Mirror caps', status: 'error', error: 'Provider unavailable', products: [] },
-      { mod: 'Suspension', status: 'fitter', products: [] },
+      { mod: 'Suspension', status: 'waiting', products: [] },
     ],
     [],
   );
@@ -42,7 +42,7 @@ test('ordered sections retain empty, failed and fitter-only selections and escap
   assert.match(html, /&lt;spoiler&gt;/);
   assert.match(html, /No matching products/);
   assert.match(html, /Retry this mod/);
-  assert.match(html, /Professional fitting required/);
+  assert.match(html, /Included in this search/);
 });
 
 test('one submission separates all requested parts without splitting positional descriptions', () => {

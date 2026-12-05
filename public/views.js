@@ -110,7 +110,7 @@ export function resultsView(products, kind, checked, notice, sources = [], view 
     ${groups.length > limit ? `<div class="show-more"><span>Showing ${visible.length} of ${groups.length} kits</span><button class="btn secondary" data-action="show-more">Show more ${icon('plus')}</button></div>` : ''}${direct}${diagnostics}`;
 }
 export function buildResultsView(groups, views) {
-  const completed = groups.filter((g) => ['ready', 'error', 'fitter'].includes(g.status)).length;
+  const completed = groups.filter((g) => ['ready', 'error'].includes(g.status)).length;
   const summary = `<div class="build-overview"><div><p class="eyebrow">YOUR PARTS LIST</p><h2>${groups.length} modifications. One build.</h2></div><span class="build-count">${completed === groups.length ? 'Search complete' : completed + ' of ' + groups.length + ' checked'}</span></div><progress class="build-progress" max="${groups.length}" value="${completed}" aria-label="Modifications checked"></progress>
     <nav class="build-jumps" aria-label="Jump to modification">${groups.map((g, i) => `<a href="#build-mod-${i}" data-action="jump-mod" data-index="${i}">${i + 1}. ${esc(g.mod)}</a>`).join('')}</nav>`;
   return (
@@ -118,12 +118,7 @@ export function buildResultsView(groups, views) {
     groups
       .map((g, i) => {
         let body;
-        if (g.status === 'fitter')
-          body = stateBox(
-            'Professional fitting required',
-            'This selection stays in your build. Parts and installation need checking with a qualified fitter; DIY product search is not available for this category.',
-          );
-        else if (g.status === 'error')
+        if (g.status === 'error')
           body = stateBox(
             'Couldn’t search this modification',
             g.error,
@@ -146,7 +141,7 @@ export function buildResultsView(groups, views) {
             idPrefix: 'mod-' + i + '-',
             compact: true,
           });
-        return `<section class="build-mod" id="build-mod-${i}" data-mod-index="${i}" aria-labelledby="build-mod-title-${i}"><header class="build-mod-heading"><span class="mod-number">${i + 1}</span><h2 id="build-mod-title-${i}">${esc(g.mod)}</h2><span class="mod-status">${g.status === 'ready' ? g.products.length + ' offers' : g.status === 'fitter' ? 'Fitter only' : g.status === 'error' ? 'Retry available' : g.status === 'loading' ? 'Searching' : 'Queued'}</span></header>${body}</section>`;
+        return `<section class="build-mod" id="build-mod-${i}" data-mod-index="${i}" aria-labelledby="build-mod-title-${i}"><header class="build-mod-heading"><span class="mod-number">${i + 1}</span><h2 id="build-mod-title-${i}">${esc(g.mod)}</h2><span class="mod-status">${g.status === 'ready' ? g.products.length + ' offers' : g.status === 'error' ? 'Retry available' : g.status === 'loading' ? 'Searching' : 'Queued'}</span></header>${body}</section>`;
       })
       .join('')
   );
