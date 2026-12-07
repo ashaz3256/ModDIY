@@ -290,7 +290,7 @@ export function createApp(catalogue, options = {}) {
       if (!['GET', 'HEAD'].includes(req.method)) fail(405, 'Method unavailable.');
       const file = resolve(
         publicRoot,
-        '.' + (finderPaths.includes(path) ? '/finder.html' : studioPages[path] || decodeURIComponent(path)),
+        '.' + (finderPaths.includes(path) ? '/finder.html' : path === '/' ? '/index.html' : studioPages[path] || decodeURIComponent(path)),
       );
       if (!file.startsWith(resolve(publicRoot) + sep) || !types[extname(file)])
         fail(404, 'File unavailable.');

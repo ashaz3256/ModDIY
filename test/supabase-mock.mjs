@@ -1,0 +1,95 @@
+// A small in-memory stand-in for the parts of Supabase the site server uses (Auth user lookup, admin delete, REST
+// tables and the RPC functions in supabase/schema.sql). No network, no keys, no cost.
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+
+export const ANON = 'anon-key', SERVICE = 'service-key';
+
+export async function startSupabaseMock() {
+  const db = { letters_of_intent: [], car_requests: [], data_requests: [], scans: [], site_events: [], rate_limits: new Map() };
+  const users = new Map(); // token -> user
+  const deletedUsers = [];
+  const log = [];
+  let failTable = null;
+  let clock = 0;
+  const filter = (rows, params) => rows.filter((r) => [...params].every(([k, v]) => {
+    if (['select', 'order', 'limit', 'on_conflict'].includes(k)) return true;
+    const [op, ...rest] = v.split('.'); const want = rest.join('.');
+    if (op === 'eq') return String(r[k]) === want;
+    if (op === 'ilike') return String(r[k]).toLowerCase() === want.toLowerCase();
+    return true;
+  }));
+  const server = createServer(async (req, res) => {
+    const u = new URL(req.url, 'http://x');
+    const chunks = []; for await (const c of req) chunks.push(c);
+    const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : undefined;
+    const key = req.headers.apikey;
+    const send = (status, data) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(data === undefined ? '' : JSON.stringify(data)); };
+    log.push({ method: req.method, path: u.pathname, key, search: u.search });
+    if (key !== ANON && key !== SERVICE) return send(401, { message: 'bad key' });
+    if (u.pathname === '/auth/v1/user') {
+      const user = users.get((req.headers.authorization || '').replace(/^Bearer /, ''));
+      return user ? send(200, user) : send(401, { message: 'invalid JWT' });
+    }
+    const admin = u.pathname.match(/^\/auth\/v1\/admin\/users\/(.+)$/);
+    if (admin) {
+      if (key !== SERVICE) return send(403, { message: 'not admin' });
+      deletedUsers.push(decodeURIComponent(admin[1]));
+      for (const [t, us] of users) if (us.id === decodeURIComponent(admin[1])) users.delete(t);
+      return send(200, {});
+    }
+    const rpc = u.pathname.match(/^\/rest\/v1\/rpc\/(.+)$/);
+    if (rpc) {
+      const name = rpc[1];
+      if (name === 'rate_limit_hit') {
+        if (key !== SERVICE) return send(401, { message: 'permission denied' });
+        const w = Math.floor(clock / body.p_window_seconds);
+        const k = body.p_key + '@' + w;
+        const n = (db.rate_limits.get(k) || 0) + 1; db.rate_limits.set(k, n);
+        return send(200, [{ ok: n <= body.p_limit, n, retry_after: body.p_window_seconds }]);
+      }
+      if (name === 'top_car_requests') {
+        const groups = new Map();
+        for (const r of db.car_requests) { const g = groups.get(r.car_key) || { make: r.make, model: r.model, year: r.year, requests: 0 }; g.requests++; groups.set(r.car_key, g); }
+        return send(200, [...groups.values()].sort((a, b) => b.requests - a.requests).slice(0, body.p_limit));
+      }
+      if (name === 'site_stats') {
+        if (key !== SERVICE) return send(401, { message: 'permission denied' });
+        const groups = new Map();
+        for (const e of db.site_events) { const k = e.day + e.name; const g = groups.get(k) || { day: e.day, name: e.name, events: 0, v: new Set() }; g.events++; g.v.add(e.visitor); groups.set(k, g); }
+        return send(200, [...groups.values()].map((g) => ({ day: g.day, name: g.name, events: g.events, visitors: g.v.size })));
+      }
+      return send(404, { message: 'no function' });
+    }
+    const table = u.pathname.match(/^\/rest\/v1\/(\w+)$/)?.[1];
+    if (!table || !Array.isArray(db[table])) return send(404, { message: 'no table' });
+    if (failTable === table) return send(500, { message: 'boom' });
+    // anon may only insert into the public sign-up tables, as in schema.sql
+    if (key === ANON && !(req.method === 'POST' && ['letters_of_intent', 'car_requests', 'data_requests'].includes(table))) return send(401, { message: 'permission denied' });
+    if (req.method === 'POST') {
+      const conflict = u.searchParams.get('on_conflict');
+      if (conflict) {
+        const cols = conflict.split(',');
+        if (db[table].some((r) => cols.every((c) => r[c] === body[c]))) {
+          if (/ignore-duplicates/.test(req.headers.prefer || '')) return send(201);
+          return send(409, { message: 'duplicate' });
+        }
+      }
+      db[table].push({ id: db[table].length + 1, created_at: new Date().toISOString(), day: new Date().toISOString().slice(0, 10), ...body });
+      return send(201);
+    }
+    if (req.method === 'GET') return send(200, filter(db[table], u.searchParams));
+    if (req.method === 'DELETE') { const gone = new Set(filter(db[table], u.searchParams)); db[table] = db[table].filter((r) => !gone.has(r)); return send(204); }
+    return send(405, {});
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  return {
+    url: 'http://127.0.0.1:' + server.address().port,
+    db, users, deletedUsers, log,
+    addUser(token, user) { users.set(token, { id: 'u-' + token, email: token + '@example.com', email_confirmed_at: '2026-01-01T00:00:00Z', ...user }); return users.get(token); },
+    failOn(t) { failTable = t; },
+    tick(seconds) { clock += seconds; },
+    close: () => new Promise((r) => { server.close(r); server.closeAllConnections(); }),
+  };
+}
