@@ -1,0 +1,162 @@
+{
+  "car": {
+    "make": "Volkswagen",
+    "model": "Golf",
+    "generation": "Mk6",
+    "bodyStyle": "5-door hatchback",
+    "carId": "vw-golf-mk6",
+    "confidence": 0.93
+  },
+  "paintFinish": {
+    "value": "metallic",
+    "confidence": 0.8
+  },
+  "wheels": {
+    "style": "aftermarket",
+    "description": "dark grey twin five-spoke alloys",
+    "confidence": 0.55
+  },
+  "frontBumper": {
+    "value": "standard",
+    "confidence": 0.8
+  },
+  "rearTint": {
+    "value": true,
+    "confidence": 0.7
+  },
+  "mods": {
+    "value": [],
+    "confidence": 0.6
+  },
+  "regions": {
+    "bodyPanels": [
+      {
+        "photo": "front34",
+        "box": {
+          "x0": 0.13,
+          "y0": 0.6,
+          "x1": 0.22,
+          "y1": 0.66
+        }
+      },
+      {
+        "photo": "front34",
+        "box": {
+          "x0": 0.075,
+          "y0": 0.42,
+          "x1": 0.12,
+          "y1": 0.5
+        }
+      },
+      {
+        "photo": "side",
+        "box": {
+          "x0": 0.42,
+          "y0": 0.52,
+          "x1": 0.66,
+          "y1": 0.68
+        }
+      },
+      {
+        "photo": "side",
+        "box": {
+          "x0": 0.72,
+          "y0": 0.45,
+          "x1": 0.85,
+          "y1": 0.58
+        }
+      },
+      {
+        "photo": "rear34",
+        "box": {
+          "x0": 0.42,
+          "y0": 0.535,
+          "x1": 0.62,
+          "y1": 0.575
+        }
+      },
+      {
+        "photo": "rear34",
+        "box": {
+          "x0": 0.25,
+          "y0": 0.62,
+          "x1": 0.55,
+          "y1": 0.67
+        }
+      }
+    ],
+    "neutral": [
+      {
+        "photo": "front34",
+        "kind": "white",
+        "box": {
+          "x0": 0.55,
+          "y0": 0.62,
+          "x1": 0.74,
+          "y1": 0.67
+        }
+      },
+      {
+        "photo": "front34",
+        "kind": "grey",
+        "box": {
+          "x0": 0.2,
+          "y0": 0.83,
+          "x1": 0.8,
+          "y1": 0.97
+        }
+      },
+      {
+        "photo": "side",
+        "kind": "grey",
+        "box": {
+          "x0": 0.55,
+          "y0": 0.88,
+          "x1": 0.95,
+          "y1": 0.98
+        }
+      },
+      {
+        "photo": "rear34",
+        "kind": "grey",
+        "box": {
+          "x0": 0.3,
+          "y0": 0.8,
+          "x1": 0.9,
+          "y1": 0.95
+        }
+      }
+    ],
+    "wheelColour": [
+      {
+        "x0": 0.35,
+        "y0": 0.4,
+        "x1": 0.45,
+        "y1": 0.5
+      }
+    ],
+    "sideWheels": [
+      {
+        "position": "front",
+        "tyreBox": {
+          "x0": 0.103,
+          "y0": 0.638,
+          "x1": 0.35,
+          "y1": 0.9
+        },
+        "archTopY": 0.62
+      },
+      {
+        "position": "rear",
+        "tyreBox": {
+          "x0": 0.842,
+          "y0": 0.471,
+          "x1": 0.969,
+          "y1": 0.658
+        },
+        "archTopY": 0.46
+      }
+    ]
+  },
+  "notes": "Canned answer for tests, written by hand from the demo photos."
+}

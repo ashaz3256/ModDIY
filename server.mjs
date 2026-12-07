@@ -9,6 +9,7 @@ import { createFinder, productCard, costSheet } from './lib/finder.mjs';
 import { createGuides, publicGuide } from './lib/guides.mjs';
 import { createStore } from './lib/store.mjs';
 import { clean } from './lib/sources.mjs';
+import { analyseScan } from './lib/scan/analyse.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
 const types = {
@@ -202,10 +203,13 @@ export function createApp(catalogue, options = {}) {
         }
       }
       if (req.method === 'POST' && path.startsWith('/api/')) {
+        // Scans cost money per call: when accounts are switched on, only signed-in users can start one.
+        if (path === '/api/scan/analyse') await requireSignedIn(req);
         const data = await body(
           req,
-          path === '/api/guide' ? 17 * 1024 * 1024 : path === '/api/help' ? 5 * 1024 * 1024 : 32000,
+          path === '/api/guide' ? 17 * 1024 * 1024 : path === '/api/scan/analyse' ? 16 * 1024 * 1024 : path === '/api/help' ? 5 * 1024 * 1024 : 32000,
         );
+        if (path === '/api/scan/analyse') return json(res, 200, await analyseScan(data, { providers }));
         if (path === '/api/search') {
           // JSON whitespace heartbeats prevent idle reverse proxies from discarding a live search.
           const heartbeat = setInterval(() => {
