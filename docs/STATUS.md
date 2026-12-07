@@ -8,16 +8,18 @@
 
 Coverage (node `--experimental-test-coverage`, lines / branches / functions, `lib/` only unless stated):
 
-| File | Before | After |
-|------|--------|-------|
-| discovery.mjs | 91.6 / 83.9 / 100 | 92.5 / 86.6 / 100 |
-| finder.mjs | 93.0 / 82.3 / 96.7 | 93.0 / 82.3 / 96.7 (changes in later steps) |
-| guides.mjs | 69.9 / 64.6 / 72.2 | 75.7 / 79.3 / 74.1 |
-| providers.mjs | 77.2 / 86.1 / 70.8 | 86.6 / 96.1 / 79.2 |
-| sources.mjs | 93.5 / 78.2 / 70.2 | 96.8 / 83.8 / 83.0 |
-| store.mjs | 70.3 / 50.0 / 80.0 | 100 / 100 / 100 |
-| fit-help.mjs | 96.5 / 55.2 / 100 | 96.5 / 75.8 / 100 |
-| all files (incl. test and public) | 87.8 / 80.8 / 88.5 | 91.2 / 86.2 / 92.1 |
+| File | Before | After step 2 | End of session |
+|------|--------|--------------|----------------|
+| discovery.mjs | 91.6 / 83.9 / 100 | 92.5 / 86.6 / 100 | 94.8 / 92.4 / 100 |
+| finder.mjs | 93.0 / 82.3 / 96.7 | 93.0 / 82.3 / 96.7 | 93.5 / 91.4 / 93.9 |
+| guides.mjs | 69.9 / 64.6 / 72.2 | 75.7 / 79.3 / 74.1 | 75.7 / 79.3 / 74.1 |
+| providers.mjs | 77.2 / 86.1 / 70.8 | 86.6 / 96.1 / 79.2 | 86.6 / 96.1 / 79.2 |
+| sources.mjs | 93.5 / 78.2 / 70.2 | 96.8 / 83.8 / 83.0 | 96.8 / 84.4 / 83.0 |
+| store.mjs | 70.3 / 50.0 / 80.0 | 100 / 100 / 100 | 100 / 100 / 100 |
+| new: affiliate, store-supabase, guide-schema, mods | n/a | n/a | 100 line coverage each |
+| all files (incl. test and public) | 87.8 / 80.8 / 88.5 | 91.2 / 86.2 / 92.1 | 93.7 / 90.4 / 92.8 |
+
+Tests: 41 at the start, 178 now (177 pass, 1 known environmental failure, below).
 
 Still uncovered on purpose: `remoteFile` (real network, and it blocks private addresses so a local test server cannot
 be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (needs `pdftoppm`, see below).
@@ -85,9 +87,19 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   price precision and recall and delivery accuracy offline. Now: 100% precision, 100% recall, 0 unsafe results.
   Run against the original code (`fcd99d5`) the same corpus gave 78.3% fit precision and 5 wrong "listed" results,
   so the eval does catch regressions. It runs inside `npm test`. Live-model recall cannot be measured offline.
+- Backlog 12: `docs/ARCHITECTURE.md`, a plain-English map of the whole server side.
 
 ## In progress
-- Backlog item 12 (ARCHITECTURE.md).
+- Nothing. All steps and the backlog are done.
+
+## Next (suggested)
+- Move search synonyms (`synonyms`, `searchQueries`) into the mods catalogue so the finder reads one list.
+- Have the engine session switch `studio.html` and `lib/studio/preview.js` to the catalogue (`docs/MODS_CATALOGUE.md`).
+- Run a capped live check of extraction recall and add real saved pages to the eval corpus (needs the owner's go-ahead
+  because it costs money).
+- Decide whether to raise `extractionConcurrency` once the real provider limits are known.
+- Not run here: the Python Playwright browser tests (`test/*.py`). `public/views.js` changed (affiliate links and
+  disclosure), so run `python test/mobile.py` and `python test/multi.py` where Playwright is installed before merging.
 
 ## Known failing test (not caused by this branch)
 - `test/build.test.mjs` test 11 "missing and mismatched manuals allow an exact link or original PDF with real page
