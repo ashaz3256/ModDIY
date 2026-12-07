@@ -76,7 +76,7 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   Wall-clock timings are printed by `test/speed.test.mjs` but not asserted, because they are unreliable on a busy
   machine; the tests assert the concurrency limit and result equality instead.
 - Backlog 10, mods catalogue as data: `data/mods-catalogue.json` (generated from the existing `studio.html` and
-  `preview.js` lists, 34 options in 19 categories), `lib/mods.mjs` (loader, validator, readers in each existing
+  `preview.js` lists, 36 options in 18 categories), `lib/mods.mjs` (loader, validator, readers in each existing
   shape), `docs/MODS_CATALOGUE.md` (proposal and the exact change the engine session needs), `test/mods.test.mjs`
   (8 tests, including drift tests that fail if `studio.html` `CATS` or `preview.js` `MODS` stop matching the JSON).
   `studio.html` and `lib/studio/` were only read, not edited.
