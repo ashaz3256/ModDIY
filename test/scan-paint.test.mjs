@@ -127,5 +127,5 @@ test('ride offset: standard, lowered, model fallback and unsupported car', () =>
   r = rideOffset({ image: sidePhoto(74, tyre, { body: [30, 30, 32] }), wheels: [{ position: 'front', tyreBox: toBox(tyre, 160, 160), archTopY: 74 / 160 }], carId: 'vw-golf-mk6' });
   assert.equal(r.measurements[0].method, 'model');
   assert.equal(r.confidence, 0.35);
-  assert.deepEqual(rideOffset({ image: sidePhoto(74, tyre), wheels: wheels(tyre), carId: 'bmw-m5-f90' }), { mm: null, confidence: 0, measurements: [] });
+  assert.deepEqual(rideOffset({ image: sidePhoto(74, tyre), wheels: wheels(tyre), carId: 'ford-focus-mk3' }), { mm: null, confidence: 0, measurements: [] });
 });
