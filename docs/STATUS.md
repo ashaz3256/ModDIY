@@ -80,9 +80,14 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   shape), `docs/MODS_CATALOGUE.md` (proposal and the exact change the engine session needs), `test/mods.test.mjs`
   (8 tests, including drift tests that fail if `studio.html` `CATS` or `preview.js` `MODS` stop matching the JSON).
   `studio.html` and `lib/studio/` were only read, not edited.
+- Backlog 11, search quality eval: `npm run eval` and `docs/EVAL.md`. 29 saved listing pages (`test/eval/pages`) with
+  model answers that are sometimes deliberately wrong, and hand-decided truth; the real finder pipeline scores fit and
+  price precision and recall and delivery accuracy offline. Now: 100% precision, 100% recall, 0 unsafe results.
+  Run against the original code (`fcd99d5`) the same corpus gave 78.3% fit precision and 5 wrong "listed" results,
+  so the eval does catch regressions. It runs inside `npm test`. Live-model recall cannot be measured offline.
 
 ## In progress
-- Backlog items 11 onward.
+- Backlog item 12 (ARCHITECTURE.md).
 
 ## Known failing test (not caused by this branch)
 - `test/build.test.mjs` test 11 "missing and mismatched manuals allow an exact link or original PDF with real page
