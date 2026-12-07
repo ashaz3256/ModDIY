@@ -1,0 +1,85 @@
+/* Shared look for the ModDIY site pages (landing, legal, login, loi, profile, request-car, launch, stats, errors).
+   The studio, scan, garage and finder keep their own styles. */
+:root { --bg:#08090b; --panel:#0d0f13; --line:#24272e; --line2:#33373f; --ink:#f2f3f5; --muted:#9aa0ab; --accent:#ffcf33; --stop:#ff6b5b; --go:#5bd68a; --focus:#7aa7ff; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Inter, system-ui, sans-serif; }
+body { min-height:100dvh; display:flex; flex-direction:column; background:radial-gradient(900px 500px at 85% -10%, rgba(255,207,51,.10), transparent 60%), var(--bg); }
+body > main { flex:1; }
+a { color:inherit; }
+.mono { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+h1, h2, h3 { text-wrap:balance; }
+h1 { margin:6px 0 8px; font:800 clamp(38px, 7vw, 60px)/.95 "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; overflow-wrap:anywhere; }
+h1 span { color:var(--accent); }
+h2 { font:800 28px/1 "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; letter-spacing:.01em; margin:34px 0 10px; }
+.lede { color:#c9ccd2; margin:0 0 22px; max-width:40em; font-size:16px; }
+
+/* skip link and focus: every interactive element gets a visible ring for keyboard users */
+.skip-link { position:absolute; left:12px; top:-60px; z-index:100; background:var(--accent); color:#0b0b0b; padding:10px 14px; border-radius:3px; font-weight:700; text-decoration:none; }
+.skip-link:focus { top:10px; }
+:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid var(--focus); outline-offset:1px; border-color:var(--accent); }
+main:focus { outline:none; }
+
+/* header and navigation (wraps on phones instead of hiding) */
+.site-header { display:flex; align-items:center; justify-content:space-between; gap:8px 16px; padding:12px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.brand { font:800 22px "Barlow Condensed", Inter, sans-serif; letter-spacing:.02em; text-decoration:none; text-transform:uppercase; }
+.brand span { color:var(--accent); }
+.site-header nav { display:flex; gap:4px 6px; flex-wrap:wrap; justify-content:flex-end; }
+.site-header nav a { color:var(--muted); text-decoration:none; font:600 13px Inter, sans-serif; padding:10px 8px; border-radius:3px; }
+.site-header nav a:hover, .site-header nav a[aria-current=page] { color:var(--ink); }
+.site-header nav a[aria-current=page] { color:var(--accent); }
+
+main.page { max-width:1040px; width:100%; margin:0 auto; padding:30px 18px 60px; }
+main.narrow { max-width:760px; }
+
+/* buttons */
+.btn { display:inline-flex; justify-content:center; align-items:center; gap:8px; border:0; border-radius:3px; padding:14px 22px; min-height:44px; background:var(--accent); color:#0b0b0b; font:800 18px "Barlow Condensed", Inter, sans-serif; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; cursor:pointer; }
+.btn:disabled { opacity:.55; cursor:progress; }
+.btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line2); }
+.btn.block { width:100%; }
+.row { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+
+/* forms */
+.card { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:22px; }
+.field { margin-bottom:14px; }
+.field label, label.mono { display:block; margin-bottom:6px; }
+input, select, textarea { width:100%; padding:13px 12px; min-height:44px; background:#0f1115; color:var(--ink); border:1px solid var(--line2); border-radius:3px; font:500 16px Inter, sans-serif; }
+textarea { min-height:80px; resize:vertical; }
+input::placeholder, textarea::placeholder { color:#757c88; }
+[aria-invalid=true] { border-color:var(--stop); }
+.hint { color:var(--stop); font-size:12.5px; margin-top:4px; }
+.hint:empty { display:none; }
+.help { color:var(--muted); font-size:12.5px; margin-top:4px; }
+.status { margin-top:12px; font-size:13.5px; min-height:1.3em; }
+.status.err { color:var(--stop); } .status.ok { color:var(--go); }
+.check { display:flex; gap:10px; align-items:flex-start; font-size:13.5px; color:#c9ccd2; margin:4px 0 16px; cursor:pointer; }
+.check input { width:20px; height:20px; min-height:0; flex:none; margin-top:1px; accent-color:var(--accent); }
+.trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; } /* spam honeypot: real people never see it */
+
+/* long-form pages (privacy, terms) */
+.prose { max-width:46em; }
+.prose p, .prose li { color:#d5d8dd; }
+.prose ul { padding-left:1.2em; } .prose li { margin:4px 0; }
+.prose a { color:var(--accent); }
+.check-note { border-left:3px solid var(--accent); background:rgba(255,207,51,.07); padding:10px 14px; margin:14px 0; color:#e9e2c4; font-size:13.5px; }
+.notice { border:1px solid var(--line2); border-radius:4px; padding:12px 14px; color:#c9ccd2; font-size:13.5px; background:rgba(255,255,255,.02); }
+.notice strong { color:var(--ink); }
+
+/* site-wide status banner (switched on from the SITE_BANNER env variable) */
+.site-banner { padding:10px 18px; text-align:center; font-size:13.5px; font-weight:600; background:var(--accent); color:#0b0b0b; }
+.site-banner.warn { background:#ff9d33; } .site-banner.bad { background:var(--stop); }
+
+/* footer */
+.site-footer { border-top:1px solid var(--line); padding:22px 18px calc(22px + env(safe-area-inset-bottom)); color:var(--muted); font-size:13px; }
+.site-footer .in { max-width:1040px; margin:0 auto; display:flex; gap:10px 22px; flex-wrap:wrap; justify-content:space-between; }
+.site-footer nav { display:flex; gap:2px 14px; flex-wrap:wrap; }
+.site-footer a { color:var(--muted); padding:8px 0; display:inline-block; }
+.site-footer a:hover { color:var(--ink); }
+.site-footer p { margin:0; max-width:46em; }
+
+@media (max-width:520px) { .site-header { padding:10px 12px; } main.page { padding:22px 14px 50px; } .btn { width:100%; } .row .btn { flex:1 1 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}
+@media (forced-colors: active) { .btn { border:1px solid ButtonText; } }
