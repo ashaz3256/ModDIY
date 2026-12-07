@@ -1,6 +1,7 @@
 // Reading a build record (docs/BUILD_SCHEMA.md) for one car: what to show, and what this car cannot show.
 // No three.js in here, so it can be unit tested in Node.
 import { CATS } from './mods.js';
+import { WHEEL_DESIGNS } from './wheel-designs.js';
 
 export const FINISHES = ['gloss', 'metallic', 'satin', 'matte'];
 // how far a build may move the body from standard, in millimetres. Past this the wheels leave the arches or go through them
@@ -9,7 +10,8 @@ const HEX = /^#[0-9a-f]{6}$/i;
 
 // build: the record. m: the manifest of the car that is loaded.
 // Returns { base, pick, skipped }.
-//   base: the car as it stands before any mod: { paint: { hex, finish } | null, wheels: { hex } | null, rideMm, tint }
+//   base: the car as it stands before any mod: { paint: { hex, finish } | null, wheels: { hex } | null, wheelStyle, rideMm, tint }
+//         wheelStyle: a design from the shared catalogue (wheel-designs.js), or null for the wheels the car came with
 //   pick: category id -> option key, for the mods already fitted
 //   skipped: [{ field, why }] for everything in the build this car cannot show. Nothing is skipped silently.
 // Throws only when the record cannot be for this car at all (not an object, wrong schema, another car's id).
@@ -19,7 +21,7 @@ export function planBuild(build, m) {
   if (build.car !== m.id) throw new Error('applyBuild: this build is for "' + build.car + '" but the car loaded is "' + m.id + '"');
   const skipped = [], skip = (field, why) => { skipped.push({ field, why }); };
   const roles = m.roles || {}, mods = m.mods || {}, offered = [...(mods.outside || []), ...(mods.inside || [])], hide = mods.hide || [];
-  const base = { paint: null, wheels: null, rideMm: 0, tint: false }, pick = {};
+  const base = { paint: null, wheels: null, wheelStyle: null, rideMm: 0, tint: false }, pick = {};
 
   const paint = build.paint || {}, mine = {};
   if (paint.hex !== undefined || paint.finish !== undefined) {
@@ -33,8 +35,9 @@ export function planBuild(build, m) {
 
   const wheels = build.wheels || {}, w = m.wheels || {}, fitted = w.default || 'stock';
   if (wheels.style !== undefined && wheels.style !== 'unknown' && wheels.style !== fitted) {
-    if (wheels.style === 'aftermarket') skip('wheels.style', 'there are no aftermarket wheel models yet, so the standard wheels are shown');
-    else if ((w.options || []).some(o => o.id === wheels.style)) skip('wheels.style', 'only the "' + fitted + '" wheels can be fitted to this car for now');
+    if (WHEEL_DESIGNS.some(d => d.id === wheels.style)) { if (m.wheels) base.wheelStyle = wheels.style; else skip('wheels.style', 'this car has no wheels the engine can change'); }
+    else if (wheels.style === 'aftermarket') skip('wheels.style', 'an aftermarket wheel of unknown design cannot be drawn, so the fitted wheels are shown. Name a design from the catalogue instead');
+    else if ((w.options || []).some(o => o.id === wheels.style)) skip('wheels.style', 'that design is a model file that can only be fitted when the car loads; "' + fitted + '" is on');
     else skip('wheels.style', 'this car has no wheel called "' + wheels.style + '"');
   }
   if (wheels.hex !== undefined) {

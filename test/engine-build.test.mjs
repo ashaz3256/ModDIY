@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planBuild, RIDE, FINISHES } from '../public/engine/build.js';
 import { TUNING } from '../public/engine/manifest.js';
+import { WHEEL_DESIGNS } from '../public/engine/wheel-designs.js';
 
 const read = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const cars = read('../public/models/cars.json'), builds = read('./fixtures/builds.json');
@@ -20,6 +21,7 @@ for (const car of cars) {
       assert.deepEqual(plan.pick, b.pick, b.name + ': mods picked');
       for (const s of plan.skipped) assert.ok(typeof s.why === 'string' && s.why.length > 10, b.name + ': ' + s.field + ' says why');
       assert.equal(plan.base.tint, b.state.tinted, b.name + ': tint');
+      assert.equal(plan.base.wheelStyle || (m.wheels.default || 'stock'), b.state.wheel, b.name + ': wheel design');
       if (b.state.paint && !b.pick.wrap) assert.equal(plan.base.paint.hex, b.state.paint, b.name + ': paint');
       assert.ok(plan.base.rideMm >= RIDE.min && plan.base.rideMm <= RIDE.max, b.name + ': ride height inside the limits');
     }
@@ -46,7 +48,7 @@ test('a car without the part skips the field and says so', () => {
   const m = manifest('vw-golf-mk6'); delete m.roles.paint; delete m.roles.rims; delete m.roles.glassRear; delete m.ride;
   const plan = planBuild({ schema: 1, car: m.id, paint: { hex: '#112233' }, wheels: { hex: '#445566' }, rideOffsetMm: -20, tint: { rear: true } }, m);
   assert.deepEqual(plan.skipped.map(s => s.field), ['paint', 'wheels.hex', 'rideOffsetMm', 'tint.rear']);
-  assert.deepEqual(plan.base, { paint: null, wheels: null, rideMm: 0, tint: false });
+  assert.deepEqual(plan.base, { paint: null, wheels: null, wheelStyle: null, rideMm: 0, tint: false });
 });
 
 test('ride height: inside the limits it is kept, outside it is held at the limit and reported', () => {
@@ -59,4 +61,17 @@ test('ride height: inside the limits it is kept, outside it is held at the limit
 
 test('every paint finish in the schema has numbers in the engine', () => {
   for (const f of FINISHES) assert.ok(TUNING.finish[f] && typeof TUNING.finish[f].roughness === 'number', f);
+});
+
+test('the wheel catalogue: plain ids, no two the same, and a build can name any of them on any car', () => {
+  const ids = WHEEL_DESIGNS.map(d => d.id);
+  assert.ok(ids.length >= 4); assert.equal(new Set(ids).size, ids.length);
+  for (const d of WHEEL_DESIGNS) { assert.match(d.id, /^[a-z0-9]+(-[a-z0-9]+)*$/); assert.ok(d.label && d.spokes >= 3 && d.wide > 0 && ['single', 'twin', 'cross'].includes(d.style), d.id); }
+  for (const car of cars) for (const id of ids) {
+    const plan = planBuild({ schema: 1, car: car.id, wheels: { style: id } }, manifest(car.id));
+    assert.equal(plan.base.wheelStyle, id); assert.deepEqual(plan.skipped, []);
+  }
+  const m = manifest('vw-golf-mk6'); assert.ok(!ids.includes('stock') && !ids.some(id => m.wheels.options.some(o => o.id === id)), 'catalogue ids do not clash with a car\'s own wheel ids');
+  const none = manifest('bmw-m5-f90'); delete none.wheels;
+  assert.deepEqual(planBuild({ schema: 1, car: none.id, wheels: { style: 'mesh' } }, none).skipped.map(s => s.field), ['wheels.style']);
 });

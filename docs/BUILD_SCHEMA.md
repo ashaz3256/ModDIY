@@ -58,8 +58,10 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
 - `rideOffsetMm` is held between -80 and +40; past that the result is listed as skipped with the limit used. If the
   build also lists `lowered`, the car sits at whichever is lower, the offset or the car's lowered height; they do not
   add up.
-- `wheels.style`: `"unknown"` and the car's fitted design are shown as they are. `"aftermarket"` and any other design
-  are listed as skipped and the fitted wheels are shown in `wheels.hex` (the wheel catalogue is engine backlog).
+- `wheels.style`: `"unknown"` and the car's fitted design are shown as they are. A design from the shared catalogue
+  (`five-spoke`, `twin-spoke`, `multi-spoke`, `mesh`; the list is `WHEEL_DESIGNS` in
+  `public/engine/wheel-designs.js`) is drawn on any car. `"aftermarket"` and anything else is listed as skipped and
+  the fitted wheels are shown. `wheels.hex` colours whichever wheels are on.
 - `variants.frontBumper`: only `"standard"` can be shown today. No model has `gti` or `r` bumper parts, so those are
   listed as skipped.
 - `snapshot` defaults to `front34` at 1024 x 640; width and height are held between 64 and 2048. The background is
@@ -70,3 +72,5 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
 - 2026-12-07 (engine session, step 6): added the section "How the engine reads a build". Nothing in the record or in
   the three calls changed; the section writes down what the implementation does where the contract was silent (the
   shape of the skipped list, when it throws, limits, and what cannot be shown yet), so the scan session can rely on it.
+- 2026-12-07 (engine session, backlog 10): `wheels.style` may now also be a design from the shared wheel catalogue,
+  which every car has. The scan can return the nearest catalogue design instead of `"aftermarket"` when it can tell.

@@ -62,8 +62,19 @@ Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
   draft. Tests: `test/prepare-model.test.mjs`. The script's size readings were wrong for packed models; fixed.
 - All eight numbered steps are done. The backlog is next.
 
+- Backlog 9: the M5 and F20 run through the manifest path only. The old per-car functions went in step 4, once the
+  screenshots proved parity; a search of `public/engine/` and `studio.html` finds no car, make or model name. What
+  differs between cars is data in their manifests (`tuning` holds the per-car finish numbers).
+- Backlog 10: wheel system. A shared catalogue of four wheel designs (5 spoke, twin spoke, multi spoke, mesh) in
+  `public/engine/wheel-designs.js`, drawn by our own code (`public/engine/wheels.js`) to the size and place of the
+  wheels each car came with, so every car, including future ones, gets them with no model files and no licences.
+  They turn, stay on the floor when the body is lowered, and take the wheel colours and "Any colour". The Wheels
+  tab shows the designs after the colours. A build record can name one in `wheels.style`. Tests per car: every
+  design goes on, differs from every other, sits on the floor, takes a colour and comes off again
+  (`test/studio-builds.mjs`); 36 new baseline shots (4 designs, 3 cars, 3 views).
+
 ## In progress
-- Backlog item 9: M5 and F20 through the new path only, no car-specific code left.
+- Backlog item 11: paint system (gloss, metallic, satin, matte presets).
 
 ## Performance (step 7, 2026-12-07)
 | Car | File | Before | After | Before, compressed in transit | After, compressed in transit |
@@ -76,7 +87,7 @@ Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
 what a phone downloads. At 10 Mbit/s that is about 5.4 s down to 3.6 s for the M5 and 1.6 s down to 0.9 s for the
 1 Series (arithmetic from the sizes, not measured on a phone).
 - **What was done.** M5: 762,790 corners stored, 426,222 after joining exact duplicates; same 259,936 triangles.
-  All 90 M5 screenshots came out the same. 1 Series: it was not compressed at all; now packed with meshopt and its
+  All 90 M5 screenshots passed the comparison; a later run that lists near-matches showed they had moved by about 15 pixels each out of 400,000 (under the limit of 30), so the M5 baseline was refreshed after backlog item 10. 1 Series: it was not compressed at all; now packed with meshopt and its
   PNG textures stored as lossless WebP. Its 86 screenshots moved by about 125 pixels each out of 400,000 (single
   pixels on panel edges, looked at and not visible), so its baseline was refreshed.
 - **What was tried and dropped.** Meshopt's extra filters made the 1 Series 230 KB smaller but shifted paint
@@ -176,6 +187,19 @@ the "no behaviour change" steps can be checked against an honest baseline.
 - **Step 7: the original, larger model files are not kept in the folder**, only in git history (commit `4623180`
   and earlier). To get one back: `git show 4623180:public/models/m5.glb > m5-original.glb`.
 - **Step 7: the 1 Series baseline was refreshed** for the edge-pixel changes described under "Performance".
+- **Backlog 9: the hand-built fallback car (`public/car.js`) stays.** It is not the M5 or F20 and it is what the
+  studio shows when no model file can be loaded, which backlog item 15 (offline fallback) needs. It is the one
+  place mods are still written as code for one car.
+- **Backlog 10: catalogue wheels are generated, not downloaded.** No wheel models with a usable licence are in the
+  repo apart from the Golf's, and generated ones fit any car. They are simple shapes (tapered, bevelled spokes); if
+  the owner wants real wheel models, add them as files in a manifest's `wheels.options` and extend the catalogue.
+  To undo: empty `WHEEL_DESIGNS`.
+- **Backlog 10: a wheel design is part of the car, not a mod.** It is chosen in the Wheels tab but is not in the
+  build sheet, the mod count or the "Find parts" list, because the keys there are shared with the server's part
+  finder and AI render (`lib/studio/preview.js`), which have no entries for wheel designs. Adding them is a change
+  for the session that owns that file.
+- **Backlog 10: wheel finish.** Colours exist (gloss black, bronze, silver, any colour); separate finish choices
+  (matte, machined face) were left for the paint work in item 11, which sets up the finish presets.
 - `.claude/settings.json` appeared in the folder during the session. It was not created by this work and is left
   uncommitted.
 

@@ -11,7 +11,8 @@
    "pick": {},
    "state": {
     "sinkMm": 0,
-    "tinted": false
+    "tinted": false,
+    "wheel": "golf-5-spoke"
    },
    "looksStandard": true
   },
@@ -59,7 +60,8 @@
      "metalness": 0.7,
      "roughness": 0.3,
      "clearcoat": 1
-    }
+    },
+    "wheel": "golf-5-spoke"
    }
   },
   {
@@ -92,7 +94,8 @@
     "paint": "#1d4596",
     "rims": "#8c6a3c",
     "sinkMm": 45,
-    "tinted": true
+    "tinted": true,
+    "wheel": "golf-5-spoke"
    }
   },
   {
@@ -132,7 +135,8 @@
    "state": {
     "paint": "#b3121b",
     "sinkMm": 80,
-    "tinted": false
+    "tinted": false,
+    "wheel": "golf-5-spoke"
    }
   },
   {
@@ -161,7 +165,8 @@
    "pick": {},
    "state": {
     "sinkMm": 0,
-    "tinted": false
+    "tinted": false,
+    "wheel": "golf-5-spoke"
    },
    "looksStandard": true
   },
@@ -193,7 +198,57 @@
    },
    "state": {
     "sinkMm": -25,
-    "tinted": false
+    "tinted": false,
+    "wheel": "golf-5-spoke"
+   }
+  },
+  {
+   "name": "a catalogue wheel in gloss black, lowered",
+   "build": {
+    "schema": 1,
+    "car": "vw-golf-mk6",
+    "source": "scan",
+    "wheels": {
+     "style": "mesh",
+     "hex": "#0b0b0b"
+    },
+    "mods": [
+     "lowered"
+    ]
+   },
+   "skipped": [],
+   "pick": {
+    "stance": "lowered"
+   },
+   "state": {
+    "rims": "#0b0b0b",
+    "sinkMm": 45,
+    "tinted": false,
+    "wheel": "mesh"
+   }
+  },
+  {
+   "name": "a catalogue wheel with a wheel colour mod on top",
+   "build": {
+    "schema": 1,
+    "car": "vw-golf-mk6",
+    "source": "studio",
+    "wheels": {
+     "style": "five-spoke"
+    },
+    "mods": [
+     "wheels_bronze"
+    ]
+   },
+   "skipped": [],
+   "pick": {
+    "wheels": "wheels_bronze"
+   },
+   "state": {
+    "rims": "#8c6a3c",
+    "sinkMm": 0,
+    "tinted": false,
+    "wheel": "five-spoke"
    }
   }
  ],
@@ -209,7 +264,8 @@
    "pick": {},
    "state": {
     "sinkMm": 0,
-    "tinted": false
+    "tinted": false,
+    "wheel": "stock"
    },
    "looksStandard": true
   },
@@ -257,7 +313,8 @@
      "metalness": 0.7,
      "roughness": 0.3,
      "clearcoat": 1
-    }
+    },
+    "wheel": "stock"
    }
   },
   {
@@ -290,7 +347,8 @@
     "paint": "#1d4596",
     "rims": "#8c6a3c",
     "sinkMm": 40,
-    "tinted": true
+    "tinted": true,
+    "wheel": "stock"
    }
   },
   {
@@ -330,7 +388,8 @@
    "state": {
     "paint": "#b3121b",
     "sinkMm": 80,
-    "tinted": false
+    "tinted": false,
+    "wheel": "stock"
    }
   },
   {
@@ -359,7 +418,8 @@
    "pick": {},
    "state": {
     "sinkMm": 0,
-    "tinted": false
+    "tinted": false,
+    "wheel": "stock"
    },
    "looksStandard": true
   },
@@ -396,7 +456,57 @@
      "metalness": 0,
      "roughness": 0.9,
      "clearcoat": 0
-    }
+    },
+    "wheel": "stock"
+   }
+  },
+  {
+   "name": "a catalogue wheel in gloss black, lowered",
+   "build": {
+    "schema": 1,
+    "car": "bmw-m5-f90",
+    "source": "scan",
+    "wheels": {
+     "style": "mesh",
+     "hex": "#0b0b0b"
+    },
+    "mods": [
+     "lowered"
+    ]
+   },
+   "skipped": [],
+   "pick": {
+    "stance": "lowered"
+   },
+   "state": {
+    "rims": "#0b0b0b",
+    "sinkMm": 40,
+    "tinted": false,
+    "wheel": "mesh"
+   }
+  },
+  {
+   "name": "a catalogue wheel with a wheel colour mod on top",
+   "build": {
+    "schema": 1,
+    "car": "bmw-m5-f90",
+    "source": "studio",
+    "wheels": {
+     "style": "five-spoke"
+    },
+    "mods": [
+     "wheels_bronze"
+    ]
+   },
+   "skipped": [],
+   "pick": {
+    "wheels": "wheels_bronze"
+   },
+   "state": {
+    "rims": "#8c6a3c",
+    "sinkMm": 0,
+    "tinted": false,
+    "wheel": "five-spoke"
    }
   }
  ],
@@ -412,7 +522,8 @@
    "pick": {},
    "state": {
     "sinkMm": 0,
-    "tinted": false
+    "tinted": false,
+    "wheel": "stock"
    },
    "looksStandard": true
   },
@@ -460,7 +571,8 @@
      "metalness": 0.7,
      "roughness": 0.3,
      "clearcoat": 1
-    }
+    },
+    "wheel": "stock"
    }
   },
   {
@@ -493,7 +605,8 @@
     "paint": "#1d4596",
     "rims": "#8c6a3c",
     "sinkMm": 45,
-    "tinted": true
+    "tinted": true,
+    "wheel": "stock"
    }
   },
   {
@@ -533,7 +646,8 @@
    "state": {
     "paint": "#b3121b",
     "sinkMm": 80,
-    "tinted": false
+    "tinted": false,
+    "wheel": "stock"
    }
   },
   {
@@ -562,7 +676,8 @@
    "pick": {},
    "state": {
     "sinkMm": 0,
-    "tinted": false
+    "tinted": false,
+    "wheel": "stock"
    },
    "looksStandard": true
   },
@@ -603,7 +718,57 @@
      "metalness": 0.2,
      "roughness": 0.5,
      "clearcoat": 0
-    }
+    },
+    "wheel": "stock"
+   }
+  },
+  {
+   "name": "a catalogue wheel in gloss black, lowered",
+   "build": {
+    "schema": 1,
+    "car": "bmw-1-series-f20",
+    "source": "scan",
+    "wheels": {
+     "style": "mesh",
+     "hex": "#0b0b0b"
+    },
+    "mods": [
+     "lowered"
+    ]
+   },
+   "skipped": [],
+   "pick": {
+    "stance": "lowered"
+   },
+   "state": {
+    "rims": "#0b0b0b",
+    "sinkMm": 45,
+    "tinted": false,
+    "wheel": "mesh"
+   }
+  },
+  {
+   "name": "a catalogue wheel with a wheel colour mod on top",
+   "build": {
+    "schema": 1,
+    "car": "bmw-1-series-f20",
+    "source": "studio",
+    "wheels": {
+     "style": "five-spoke"
+    },
+    "mods": [
+     "wheels_bronze"
+    ]
+   },
+   "skipped": [],
+   "pick": {
+    "wheels": "wheels_bronze"
+   },
+   "state": {
+    "rims": "#8c6a3c",
+    "sinkMm": 0,
+    "tinted": false,
+    "wheel": "five-spoke"
    }
   }
  ]

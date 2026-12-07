@@ -201,6 +201,10 @@ parts; a mesh belongs to the first role that selects it.
   Only `hubs` cars can take one today.
 - `default`: the option fitted when the car loads.
 
+Every car with `wheels` also gets the shared catalogue (`public/engine/wheel-designs.js`): designs drawn by code at
+the place and size the engine measures from the car's own wheels (the four hubs, or the four corners of a merged
+tyre piece). Nothing needs adding to the manifest for them.
+
 ### `ride`
 `fixed` selects what stays on the ground (wheels, discs, calipers); everything else moves. `loweredMm` is what the
 "Lowered" mod applies. `standardMm`, `minMm` and `maxMm` are for `rideOffsetMm` in a build (step 6): the offset is

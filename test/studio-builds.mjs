@@ -50,16 +50,36 @@ for (const car of cars) {
   await page.evaluate(id => window.__test.loadCar(id), car.id);
 
   const standard = (await shot(page, { view: 'side', width: 480, height: 300 })).hash;
+  const ground = (await page.evaluate(() => window.__test.state())).wheelLowMm;
   for (const b of builds[car.id]) {
     const skipped = await page.evaluate(build => window.__test.applyBuild(build), b.build);
     if (!same(skipped.map(s => s.field), b.skipped)) problems.push(tag + b.name + ': skipped ' + JSON.stringify(skipped.map(s => s.field)) + ', expected ' + JSON.stringify(b.skipped));
     const state = await page.evaluate(() => window.__test.state());
     for (const [k, want] of Object.entries(b.state)) if (!same(state[k], want)) problems.push(tag + b.name + ': ' + k + ' is ' + JSON.stringify(state[k]) + ', expected ' + JSON.stringify(want));
     for (const [id, key] of Object.entries(state.pick)) if ((b.pick[id] || null) !== key) problems.push(tag + b.name + ': ' + id + ' is ' + key + ', expected ' + (b.pick[id] || null));
+    // whatever the build does to the body or the wheels, the wheels stay on the floor
+    if (Math.abs(state.wheelLowMm - ground) > 6) problems.push(tag + b.name + ': the wheels are ' + (state.wheelLowMm - ground) + ' mm off the floor');
     const look = (await shot(page, { view: 'side', width: 480, height: 300 })).hash;
     // a build that sets nothing must look like the standard car again (so one build never leaks into the next); the rest must not
     if (!!b.looksStandard !== (look === standard)) problems.push(tag + b.name + (b.looksStandard ? ': does not look like the standard car' : ': looks the same as the standard car'));
   }
+  // the wheel catalogue: every design goes on, looks different from every other, takes a colour, and comes off again
+  await page.evaluate(id => window.__test.applyBuild({ schema: 1, car: id }), car.id);
+  const designs = await page.evaluate(() => window.__test.wheels()), faces = new Map();
+  if (designs.length < 5) problems.push(tag + 'only ' + designs.length + ' wheel designs on offer');
+  for (const id of designs) {
+    const now = await page.evaluate(id => window.__test.setWheel(id), id);
+    if (now !== id) problems.push(tag + 'asked for wheel ' + id + ', got ' + now);
+    const st = await page.evaluate(() => window.__test.state());
+    if (Math.abs(st.wheelLowMm - ground) > 6) problems.push(tag + 'wheel ' + id + ' sits ' + (st.wheelLowMm - ground) + ' mm off the floor');
+    faces.set(id, (await shot(page, { view: 'wheel', width: 320, height: 200 })).hash);
+  }
+  if (new Set(faces.values()).size !== designs.length) problems.push(tag + 'two wheel designs look the same');
+  await page.evaluate(() => window.__test.setPick({ wheels: 'wheels_bronze' }));
+  if ((await shot(page, { view: 'wheel', width: 320, height: 200 })).hash === faces.get(designs[designs.length - 1])) problems.push(tag + 'a wheel colour does not show on a catalogue wheel');
+  await page.evaluate(() => window.__test.setPick({}));
+  if (await page.evaluate(() => window.__test.setWheel('no-such-wheel')) !== designs[0]) problems.push(tag + 'an unknown wheel did not fall back to the fitted one');
+  if ((await shot(page, { view: 'wheel', width: 320, height: 200 })).hash !== faces.get(designs[0])) problems.push(tag + 'the fitted wheels do not come back as they were');
   // the four guided-photo views
   const seen = new Set();
   for (const view of ['front34', 'side', 'rear34', 'wheel']) {

@@ -72,6 +72,7 @@
   .cat[aria-selected=true] { color:var(--ink); border-bottom-color:var(--accent); }
   .cat sup { color:var(--accent); font-size:11px; margin-left:3px; }
   .opts { display:flex; gap:8px; overflow-x:auto; padding:14px 0 2px; align-items:stretch; scrollbar-width:thin; }
+  .designs { display:flex; gap:8px; flex:0 0 auto; padding-left:12px; margin-left:4px; border-left:1px solid var(--line2); }
   .chip { flex:0 0 auto; min-width:150px; text-align:left; background:rgba(20,22,27,.9); border:1px solid var(--line2); border-radius:3px; color:var(--ink); padding:10px 12px; cursor:pointer; font:600 14px Inter; display:flex; flex-direction:column; gap:6px; }
   .chip .sw { height:4px; border-radius:2px; }
   .chip small { font-weight:500; color:var(--muted); font-size:12px; }
@@ -403,6 +404,17 @@ function drawOpts() {
     inp.onchange = () => { custom[c.id] = inp.value; pick[c.id] = 'custom'; update(); moves.glideTo(c.id, cat); };
     $('opts').appendChild(b);
   }
+  // wheel designs: the car's own, and the shared catalogue drawn to its size
+  if (c.id === 'wheels' && car && car.wheels && car.wheels.length) {
+    const row = document.createElement('div'); row.className = 'designs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Wheel design');
+    car.wheels.forEach(w => {
+      const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.setAttribute('aria-pressed', car.wheel === w.id);
+      b.innerHTML = `<span>${esc(w.label)}</span><small>${esc(w.note || '')}</small>`;
+      b.onclick = () => { engine.setWheel(w.id); update(); moves.glideTo('wheels', cat); };
+      row.appendChild(b);
+    });
+    $('opts').appendChild(row);
+  }
   $('law').textContent = c.law || '';
   if (pick[c.id]) { const b = document.createElement('button'); b.className = 'how'; b.type = 'button'; b.textContent = "How it's fitted"; b.onclick = () => openGuide(c.id); $('law').appendChild(b); }
 }
@@ -521,7 +533,7 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
   // Keep these calls working through any engine change; the baseline depends on them.
   window.__test = {
     ready: carReady,
-    info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), bloom: lamps.bloomLoaded, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
+    info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), wheels: car && car.wheels ? car.wheels.map(w => w.id) : [], bloom: lamps.bloomLoaded, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
     setPick(next = {}, colours = {}) { Object.assign(custom, colours); for (const id in pick) pick[id] = next[id] || null; update(); },
     setView(thetaDeg, phiDeg, radius) { $('hint').hidden = true; engine.lookFrom(thetaDeg, phiDeg, radius); },
     // the build interface (test/studio-builds.mjs). The page's menus are redrawn so they show what the build picked
@@ -529,6 +541,8 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
     applyBuild(build) { const skipped = engine.applyBuild(build); update(); return skipped; },
     snapshot: options => engine.snapshot(options),
     state: () => car.state(),
+    wheels: () => (car && car.wheels ? car.wheels.map(w => w.id) : []),
+    setWheel(id) { const now = engine.setWheel(id); update(); return now; },
     // stop the camera and the page's own frame loop: from here the test draws each frame itself, so every run draws the same frames
     still() { engine.still(); },
     // draw one frame and return the canvas as a PNG

@@ -126,6 +126,9 @@ async function photograph(job, base, shown, baseline) {
     await pick({}); await round('stock');
     for (const id of outside) for (const key of opts[id]) { await pick({ [id]: key }); await round(key, 'stock'); }
     if (info.model) { await pick({ wrap: 'custom' }, { wrap: CUSTOM }); await round('wrap_custom', 'stock'); }
+    // the shared wheel catalogue (the first id is the wheel the car came with, which is the stock shot)
+    for (const id of info.wheels.slice(1)) { await page.evaluate(id => window.__test.setWheel(id), id); await round('wheel_' + id, 'stock'); }
+    if (info.wheels.length) await page.evaluate(id => window.__test.setWheel(id), info.wheels[0]);
     await pick({});
 
     if (info.canSit && inside.length) {

@@ -6,6 +6,8 @@ import { pick, custom } from './state.js';
 import { run } from './anim.js';
 import { wipeKit, cutBlades, lampKit } from './parts.js';
 import { matcher, triangleTest, islandTest, tuningFor } from './manifest.js';
+import { WHEEL_DESIGNS, WHEEL_COLOUR } from './wheel-designs.js';
+import { makeWheel } from './wheels.js';
 
 const PROPS = ['metalness', 'roughness', 'clearcoat', 'clearcoatRoughness', 'opacity', 'emissiveIntensity', 'transparent'];
 // the finishes a manifest may set on a material
@@ -94,7 +96,7 @@ export function createCar(root, M) {
     let at = 0; [rest, ...taken].forEach((q, k) => { o.geometry.addGroup(at, q.length, k); at += q.length; });
     o.material = [original, ...mats];
   }
-  const mats = name => R[name] ? R[name].mats : [];
+  const mats = name => R[name] ? (R[name].drawn ? [...R[name].mats, R[name].drawn] : R[name].mats) : [];
   // what "Stock" goes back to. `factory` is the car as modelled; `was` starts the same and base() below can change it
   Object.values(R).forEach(role => role.mats.forEach(m => { m.userData.factory = m.userData.was = { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness, opacity: m.opacity, map: m.map, emissive: m.emissive ? m.emissive.clone() : null, emissiveIntensity: m.emissiveIntensity, emissiveMap: m.emissiveMap }; }));
   const glow = (M.lights && M.lights.glow) || [];
@@ -103,6 +105,7 @@ export function createCar(root, M) {
   // ---------- 4. wheels: four hubs, or one mesh for all four that is cut into four so each can turn ----------
   const W = M.wheels || {}, hubs = [], pivots = [];
   let tyreBox = null;
+  let tyreQuads = null;                               // with one tyre piece for all four wheels: the box of each wheel's share
   let wheelLocal = null;                              // the front left wheel's box in the model's own space, for the wheel photo
   if (W.layout === 'hubs') ['FL', 'FR', 'RL', 'RR'].forEach(k => { const h = root.getObjectByName(W.hubs[k]); if (h) { h.userData.r0 = h.rotation.x; hubs.push(h); } else warn('no wheel hub "' + W.hubs[k] + '"'); });
   if (W.layout === 'merged') {
@@ -114,6 +117,7 @@ export function createCar(root, M) {
       const mid = tyreBox.getCenter(new THREE.Vector3()).dot(forward), quad = p => (p.dot(left) > 0 ? 0 : 1) + (p.dot(forward) > mid ? 0 : 2);
       const boxes = [0, 1, 2, 3].map(() => new THREE.Box3()); for (let i = 0; i < tyre.geometry.attributes.position.count; i++) { const p = P(tyre, i); boxes[quad(p)].expandByPoint(p); }
       const centres = boxes.map(b => b.getCenter(new THREE.Vector3())), spin = W.merged.spin.map(matcher);
+      tyreQuads = boxes;
       wheelLocal = boxes[0].clone().applyMatrix4(root.matrixWorld.clone().invert());
       infos.filter(i => spin.some(t => t(i))).forEach(({ o }) => {
         const idx = o.geometry.index, cut = [[], [], [], []], inv = o.parent.matrixWorld.clone().invert();
@@ -123,11 +127,45 @@ export function createCar(root, M) {
           const g = new THREE.BufferGeometry(); for (const n in o.geometry.attributes) g.setAttribute(n, o.geometry.attributes[n]); g.setIndex(ids);
           const piv = new THREE.Group(), c = centres[q].clone().applyMatrix4(inv); piv.position.copy(c); o.parent.add(piv);
           const w = new THREE.Mesh(g, o.material); w.castShadow = true; w.position.copy(o.position).sub(c); w.quaternion.copy(o.quaternion); w.scale.copy(o.scale); piv.add(w);
-          piv.userData.axis = left.clone().transformDirection(inv); pivots.push(piv);
+          piv.userData.axis = left.clone().transformDirection(inv); piv.userData.q = q; piv.userData.own = w; pivots.push(piv);
         });
         o.visible = false;
       });
     }
+  }
+
+  // ---------- 4b. the shared wheel catalogue: any design, drawn to the size of the wheel the car came with ----------
+  // sites: where each of the four wheels is. own: the pieces of the car's own wheel there, hidden while another design is on
+  root.updateMatrixWorld(true);
+  const sites = [], across = new THREE.Vector3(Math.abs(left.x), Math.abs(left.y), Math.abs(left.z));
+  const site = (parent, box, isLeft, own) => {
+    const size = box.getSize(new THREE.Vector3()), out = left.clone().multiplyScalar(isLeft ? 1 : -1), up = new THREE.Vector3(0, 1, 0);
+    // the wheel's own x axis (its outer face) points away from the car, its y axis up
+    const world = new THREE.Matrix4().makeBasis(out, up, new THREE.Vector3().crossVectors(out, up)).setPosition(box.getCenter(new THREE.Vector3()));
+    sites.push({ parent, own: own.map(o => ({ o, shown: o.visible })), radius: size.y / 2, width: size.dot(across), local: parent.matrixWorld.clone().invert().multiply(world) });
+  };
+  if (W.layout === 'hubs' && hubs.length === 4) hubs.forEach((h, k) => site(h, new THREE.Box3().setFromObject(h), k % 2 === 0, [...h.children]));
+  if (W.layout === 'merged' && tyreQuads) for (let q = 0; q < 4; q++) { const mine = pivots.filter(v => v.userData.q === q); if (mine.length && !tyreQuads[q].isEmpty()) site(mine[0], tyreQuads[q], q % 2 === 0, mine.map(v => v.userData.own)); }
+  const fitted = W.default || 'stock', fittedLabel = ((W.options || []).find(o => o.id === fitted) || {}).label || 'As fitted';
+  const drawn = new Map();                             // design id -> its four wheels, made the first time it is asked for
+  let wheelNow = fitted, drawnRim = null, drawnTyre = null;
+  function setWheel(id) {
+    const design = sites.length === 4 && WHEEL_DESIGNS.find(d => d.id === id);
+    wheelNow = design ? design.id : fitted;
+    if (design && !drawn.has(design.id)) {
+      if (!drawnRim) {
+        drawnRim = new THREE.MeshPhysicalMaterial({ color: WHEEL_COLOUR, metalness: 0.85, roughness: 0.3, side: THREE.DoubleSide }); drawnRim.name = 'wheel:rim';
+        drawnTyre = new THREE.MeshStandardMaterial({ color: '#0b0b0c', metalness: 0, roughness: 0.92 }); drawnTyre.name = 'wheel:tyre';
+        // the drawn rim takes wheel colours like the car's own rims do
+        const w = { color: drawnRim.color.clone(), metalness: drawnRim.metalness, roughness: drawnRim.roughness, opacity: 1, map: null, emissive: drawnRim.emissive.clone(), emissiveIntensity: 1, emissiveMap: null };
+        drawnRim.userData.factory = drawnRim.userData.was = w;
+        if (R.rims) R.rims.drawn = drawnRim;
+      }
+      drawn.set(design.id, sites.map(s => { const g = makeWheel(design, s.radius, s.width, drawnRim, drawnTyre); g.matrixAutoUpdate = false; g.matrix.copy(s.local); s.parent.add(g); return g; }));
+    }
+    sites.forEach(s => s.own.forEach(({ o, shown }) => { o.visible = shown && !design; }));
+    drawn.forEach((four, key) => four.forEach(g => { g.visible = !!design && key === design.id; }));
+    return wheelNow;
   }
 
   // ---------- 5. ride height: everything except the wheels moves down, so the wheels stay on the ground ----------
@@ -186,7 +224,7 @@ export function createCar(root, M) {
   const pose = () => { extras.position.y = -ride; body.forEach(o => { o.position.copy(o.userData.p0).addScaledVector(o.userData.down, ride); }); };
   // the car before any mod: its own colour, finish, ride height and tint, from a build record (docs/BUILD_SCHEMA.md).
   // "Stock" in the menu then means this, not the model as it came. Call apply() afterwards
-  const B = { finish: null, sink: 0, tint: false };
+  const B = { finish: null, rims: null, sink: 0, tint: false };
   function base(next = {}) {
     const restock = (list, hex, fin) => list.forEach(m => {
       const f = m.userData.factory, w = m.userData.was = { ...f, color: f.color.clone() };
@@ -194,12 +232,16 @@ export function createCar(root, M) {
       if (fin) { w.metalness = fin.metalness; w.roughness = fin.roughness; }
     });
     B.finish = (next.paint && next.paint.finish && T.finish[next.paint.finish]) || null;
-    restock(paint, next.paint && next.paint.hex, B.finish); restock(mats('rims'), next.wheels && next.wheels.hex);
+    B.rims = (next.wheels && next.wheels.hex) || null;
+    restock(paint, next.paint && next.paint.hex, B.finish);
     B.sink = next.rideMm ? -next.rideMm / 1000 : 0; B.tint = !!next.tint;
+    setWheel(next.wheelStyle || fitted);
     first = true;                                     // a different car to start from: show it at once, with no wipe or ease
   }
 
   function apply() {
+    // the customer's own wheel colour is put on here, not in base(), so a wheel design drawn later gets it too
+    mats('rims').forEach(m => { const f = m.userData.factory; if (!f) return; const w = m.userData.was = { ...f, color: f.color.clone() }; if (B.rims) { w.color.set(B.rims); w.map = null; } });
     const oldPaint = seen(paint), oldRoof = seen(roof);
     const wrap = sw('wrap'), satin = !!opt('wrap').satin;
     set(paint, wrap, { metalness: T.wrap.metalness, roughness: satin ? T.wrap.satinRoughness : T.wrap.roughness }); paint.forEach(m => { m.clearcoat = satin ? 0 : !wrap && B.finish ? B.finish.clearcoat : 1; });
@@ -248,16 +290,21 @@ export function createCar(root, M) {
   }
 
   // ---------- 8. what the page needs to know ----------
+  // the lowest point of the wheels on show, in millimetres above the floor: it must not move when the body does
+  const wheelLow = () => { root.updateMatrixWorld(true); const box = new THREE.Box3(); sites.forEach(s => [s.parent, ...s.own.map(w => w.o)].forEach(top => top.traverseVisible(o => { if (o.isMesh) box.expandByObject(o); }))); return box.isEmpty() ? null : Math.round(box.min.y * 1000); };
   const mods = M.mods, OUT = mods.outside, IN = mods.inside || [], cams = M.cameras || {};
   frame.updateMatrix();
   const local = p => new THREE.Vector3(...p).applyMatrix4(frame.matrix).toArray();     // car space to the model's own space
   const me = {
     group: root, manifest: M, apply, base, tick() {},
+    // the wheel designs this car can wear (the one it came with first), which is on, and how to change it. Call apply() afterwards
+    wheels: sites.length === 4 ? [{ id: fitted, label: fittedLabel, note: 'As fitted' }, ...WHEEL_DESIGNS.map(({ id, label, note }) => ({ id, label, note }))] : [],
+    get wheel() { return wheelNow; }, setWheel,
     // which way the nose points in the room, and where the front left wheel is: for the snapshot camera
     nose() { root.updateMatrixWorld(true); return new THREE.Vector3(0, 0, 1).transformDirection(frame.matrixWorld); },
     wheelBox() { root.updateMatrixWorld(true); return hubs[0] ? new THREE.Box3().setFromObject(hubs[0]) : wheelLocal ? wheelLocal.clone().applyMatrix4(root.matrixWorld) : new THREE.Box3().setFromObject(root); },
     // what is on show, in plain values, for tests
-    state() { const hex = list => list[0] ? '#' + list[0].color.getHexString() : null, g = mats('glassRear')[0]; return { paint: hex(paint), rims: hex(mats('rims')), finish: paint[0] ? { metalness: paint[0].metalness, roughness: paint[0].roughness, clearcoat: paint[0].clearcoat } : null, sinkMm: Math.round(rideTo * 1000), tinted: !!g && g.opacity !== g.userData.factory.opacity, pick: { ...pick } }; },
+    state() { const hex = list => list[0] ? '#' + list[0].color.getHexString() : null, g = mats('glassRear')[0]; return { paint: hex(paint), rims: hex(mats('rims')), finish: paint[0] ? { metalness: paint[0].metalness, roughness: paint[0].roughness, clearcoat: paint[0].clearcoat } : null, sinkMm: Math.round(rideTo * 1000), wheel: wheelNow, wheelLowMm: wheelLow(), tinted: !!g && g.opacity !== g.userData.factory.opacity, pick: { ...pick } }; },
     lights(yes) { lit = yes; apply(); },
     cats: OUT, all: [...OUT, ...IN], hide: mods.hide || [], names: mods.labels || {},
   };

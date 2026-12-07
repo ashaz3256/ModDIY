@@ -131,6 +131,8 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     get car() { return car; },
     showScan, showModel, showFallback, turn, fit,
     loadCar, applyBuild, snapshot,
+    // put another wheel design on the car: an id from car.wheels
+    setWheel(id) { if (!car || !car.setWheel) return null; const now = car.setWheel(id); car.apply(pick); return now; },
     apply() { if (car) car.apply(pick); },
     capture: soft => capture(stage, soft),
     viewOf: () => viewOf(stage),
