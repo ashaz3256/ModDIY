@@ -75,9 +75,14 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   time. Discovery was already parallel across the three lanes, the queries and the page reads, so it was left alone.
   Wall-clock timings are printed by `test/speed.test.mjs` but not asserted, because they are unreliable on a busy
   machine; the tests assert the concurrency limit and result equality instead.
+- Backlog 10, mods catalogue as data: `data/mods-catalogue.json` (generated from the existing `studio.html` and
+  `preview.js` lists, 34 options in 19 categories), `lib/mods.mjs` (loader, validator, readers in each existing
+  shape), `docs/MODS_CATALOGUE.md` (proposal and the exact change the engine session needs), `test/mods.test.mjs`
+  (8 tests, including drift tests that fail if `studio.html` `CATS` or `preview.js` `MODS` stop matching the JSON).
+  `studio.html` and `lib/studio/` were only read, not edited.
 
 ## In progress
-- Backlog items 10 onward.
+- Backlog items 11 onward.
 
 ## Known failing test (not caused by this branch)
 - `test/build.test.mjs` test 11 "missing and mismatched manuals allow an exact link or original PDF with real page
@@ -100,4 +105,7 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   editing `supabase/schema.sql`, so it is easy to remove.
 - Default `extractionConcurrency` is 3, a cautious figure because the Groq free tier rate-limits (429) quickly. With
   Claude as the model it can go higher; change the default in `lib/finder.mjs` once the real limits are known.
+- The mods drift tests read `public/studio.html` and `lib/studio/preview.js` as text. If another session edits those
+  lists, `npm test` will fail until the JSON is updated too. That is deliberate (it is the point of one source of
+  truth) but may surprise them on merge. Delete the two drift tests once the engine session reads the JSON.
 - Committed tests with the one environmental failure above rather than blocking every commit on it.
