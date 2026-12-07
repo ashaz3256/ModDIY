@@ -1,9 +1,9 @@
 // Reading a build record (docs/BUILD_SCHEMA.md) for one car: what to show, and what this car cannot show.
 // No three.js in here, so it can be unit tested in Node.
-import { CATS } from './mods.js';
+import { CATS, FINISHES as PAINT_FINISHES } from './mods.js';
 import { WHEEL_DESIGNS } from './wheel-designs.js';
 
-export const FINISHES = ['gloss', 'metallic', 'satin', 'matte'];
+export const FINISHES = PAINT_FINISHES.map(f => f[0]);
 // how far a build may move the body from standard, in millimetres. Past this the wheels leave the arches or go through them
 export const RIDE = { min: -80, max: 40 };
 const HEX = /^#[0-9a-f]{6}$/i;

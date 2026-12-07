@@ -4,13 +4,16 @@
 // role: a named set of parts. attach: a bolt-on part. ride: a lowered ride height. lights: a kind of lamp.
 // The engine only ever works on these, so a new car gets every mod its manifest has the parts for.
 // Flags say how an option differs from its neighbours: satin (no clearcoat), finish (which dash finish), blade (which cut blade).
+// The finishes a colour can have: [id, label, note]. The numbers for each are `finish` in TUNING (public/engine/manifest.js).
+// A category marked `finish:true` below offers them once a colour is picked; paint.finish in a build record uses the same ids.
+export const FINISHES = [['gloss', 'Gloss', 'Wet shine'], ['metallic', 'Metallic', 'Flake under lacquer'], ['satin', 'Satin', 'Soft sheen'], ['matte', 'Matte', 'No shine']];
 export const CATS = [
   { id:'front', needs:{ attach:'bumper' }, label:'Front', zone:['z-amb','Fitter'], opts:[
     ['bumper_gti_style','Hot-hatch bumper','Honeycomb grille, red line','#c0392b'],
     ['bumper_r_style','Performance bumper','Big black intakes, splitter','#111'] ] },
-  { id:'wheels', needs:{ role:'rims' }, label:'Wheels', any:true, zone:['z-amb','Fitter'], opts:[
+  { id:'wheels', needs:{ role:'rims' }, label:'Wheels', any:true, finish:true, zone:['z-amb','Fitter'], opts:[
     ['wheels_gloss_black','Gloss black','Same wheels, new colour','#0b0b0b'], ['wheels_bronze','Bronze','Same wheels, new colour','#8c6a3c'], ['wheels_silver','Silver','Same wheels, new colour','#c9ccd1'] ] },
-  { id:'wrap', needs:{ role:'paint' }, label:'Wrap', any:true, zone:['z-amb','Pro job'], opts:[
+  { id:'wrap', needs:{ role:'paint' }, label:'Wrap', any:true, finish:true, zone:['z-amb','Pro job'], opts:[
     ['wrap_satin_black','Satin black','Vinyl wrap','#1b1b1b', { satin:true }], ['wrap_nardo_grey','Flat grey','Vinyl wrap','#8a8d8f', { satin:true }], ['wrap_deep_blue','Deep blue','Gloss vinyl','#1d4596'], ['wrap_british_green','Racing green','Gloss vinyl','#0f4a31'], ['wrap_red','Gloss red','Gloss vinyl','#b3121b'], ['wrap_white','Gloss white','Gloss vinyl','#e9eaec'] ] },
   { id:'roof', needs:{ role:'roof' }, label:'Roof', live:true, zone:['z-amb','Pro job'], opts:[ ['roof_black','Black roof','Gloss black vinyl','#0a0a0b'] ] },
   { id:'calipers', needs:{ role:'calipers' }, label:'Calipers', live:true, any:true, zone:['z-amb','Advanced'], law:'Check whether the kit paints existing calipers or replaces brake components. Follow its exact instructions.', opts:[

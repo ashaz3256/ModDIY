@@ -2,7 +2,7 @@
 // studio.html owns the buttons and text; everything drawn in 3D is here and in the modules beside this file.
 import * as THREE from 'three';
 import { buildCar } from '../car.js';
-import { pick, custom, session } from './state.js';
+import { pick, custom, finish, session } from './state.js';
 import { tickAnims } from './anim.js';
 import { createStage } from './stage.js';
 import { createLamps } from './lamps.js';
@@ -78,6 +78,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     const plan = planBuild(build, car.manifest);
     for (const id in pick) pick[id] = plan.pick[id] || null;
     for (const id in custom) delete custom[id];
+    for (const id in finish) delete finish[id];
     car.base(plan.base); car.apply(pick);
     return plan.skipped;
   }
@@ -127,7 +128,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
   function still() { moves.stop(); controls.autoRotate = false; controls.enableDamping = false; controls.update(); renderer.setAnimationLoop(null); }
 
   return {
-    stage, pick, custom, lamps, moves, loop, lookFrom, still,
+    stage, pick, custom, finish, lamps, moves, loop, lookFrom, still,
     get car() { return car; },
     showScan, showModel, showFallback, turn, fit,
     loadCar, applyBuild, snapshot,

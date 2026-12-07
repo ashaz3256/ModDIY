@@ -80,6 +80,27 @@ for (const car of cars) {
   await page.evaluate(() => window.__test.setPick({}));
   if (await page.evaluate(() => window.__test.setWheel('no-such-wheel')) !== designs[0]) problems.push(tag + 'an unknown wheel did not fall back to the fitted one');
   if ((await shot(page, { view: 'wheel', width: 320, height: 200 })).hash !== faces.get(designs[0])) problems.push(tag + 'the fitted wheels do not come back as they were');
+  // paint finishes: each of the four sets the numbers the engine promises, and no two look alike. The same four work on wheels
+  const looks = new Set(), want = { gloss: [0.2, 0.15, 1], metallic: [0.7, 0.3, 1], satin: [0.2, 0.5, 0], matte: [0, 0.9, 0] };
+  for (const [f, [metalness, roughness, clearcoat]] of Object.entries(want)) {
+    await page.evaluate(f => window.__test.setPick({ wrap: 'wrap_deep_blue', wheels: 'wheels_bronze' }, {}, { wrap: f, wheels: f }), f);
+    const st = await page.evaluate(() => window.__test.state());
+    if (!same(st.finish, { metalness, roughness, clearcoat })) problems.push(tag + f + ' paint is ' + JSON.stringify(st.finish));
+    if (!same(st.rimsFinish, { metalness, roughness })) problems.push(tag + f + ' wheels are ' + JSON.stringify(st.rimsFinish));
+    if (st.paint !== '#1d4596') problems.push(tag + f + ' changed the colour to ' + st.paint);
+    looks.add((await shot(page, { view: 'front34', width: 480, height: 300 })).hash);
+  }
+  if (looks.size !== 4) problems.push(tag + 'the four paint finishes do not give four different pictures');
+  await page.evaluate(() => window.__test.setPick({}, {}, { wrap: 'matte' }));
+  // (counted in pixels, not by hash: after any pick and unpick the Golf redraws with one pixel different out of 144,000)
+  const off = await page.evaluate(async () => {
+    const px = async () => { const i = new Image(); i.src = await window.__test.snapshot({ view: 'side', width: 480, height: 300 }); await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
+    const withFinish = await px(); window.__test.setPick({}); const plain = await px();
+    let n = 0; for (let i = 0; i < plain.length; i += 4) if (Math.abs(plain[i] - withFinish[i]) + Math.abs(plain[i + 1] - withFinish[i + 1]) + Math.abs(plain[i + 2] - withFinish[i + 2]) > 12) n++;
+    return n;
+  });
+  if (off > 5) problems.push(tag + 'a finish with no colour picked changed the standard car (' + off + ' pixels)');
+  await page.evaluate(() => window.__test.setPick({}));
   // the four guided-photo views
   const seen = new Set();
   for (const view of ['front34', 'side', 'rear34', 'wheel']) {

@@ -120,12 +120,14 @@ async function photograph(job, base, shown, baseline) {
     const { page, info, errors } = await open(job.url);
     const opts = Object.fromEntries(info.mods.map(([id, keys]) => [id, keys.filter(k => !info.hide.includes(k))]));
     const outside = info.cats, inside = info.all.filter(id => !outside.includes(id)), all3 = Object.keys(VIEWS);
-    const pick = (p, colours) => page.evaluate(([p, c]) => window.__test.setPick(p, c), [p, colours || {}]);
+    const pick = (p, colours, finishes) => page.evaluate(([p, c, f]) => window.__test.setPick(p, c, f), [p, colours || {}, finishes || {}]);
     const round = async (state, stock) => { for (const v of all3) { await page.evaluate(a => window.__test.setView(...a), VIEWS[v]); await shoot(page, state, v, stock); } };
 
     await pick({}); await round('stock');
     for (const id of outside) for (const key of opts[id]) { await pick({ [id]: key }); await round(key, 'stock'); }
     if (info.model) { await pick({ wrap: 'custom' }, { wrap: CUSTOM }); await round('wrap_custom', 'stock'); }
+    // paint finishes on one wrap colour (gloss is what the wrap shots already show on most cars)
+    for (const f of info.finishes.filter(f => f !== 'gloss')) { await pick({ wrap: 'wrap_deep_blue' }, {}, { wrap: f }); await round('finish_' + f, 'stock'); }
     // the shared wheel catalogue (the first id is the wheel the car came with, which is the stock shot)
     for (const id of info.wheels.slice(1)) { await page.evaluate(id => window.__test.setWheel(id), id); await round('wheel_' + id, 'stock'); }
     if (info.wheels.length) await page.evaluate(id => window.__test.setWheel(id), info.wheels[0]);

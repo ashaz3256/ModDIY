@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { checkManifest, matcher, triangleTest, islandTest, tuningFor, TUNING } from '../public/engine/manifest.js';
-import { CATS, flags } from '../public/engine/mods.js';
+import { CATS, flags, FINISHES } from '../public/engine/mods.js';
 
 const MODELS = new URL('../public/models/', import.meta.url);
 const json = path => JSON.parse(readFileSync(new URL(path, MODELS), 'utf8'));
@@ -137,4 +137,12 @@ test('tuning: a manifest overrides single numbers and keeps the rest of the defa
   assert.equal(t.tint.opacity, TUNING.tint.opacity);
   assert.equal(t.tint.color, null);
   assert.deepEqual(tuningFor({}).seats, TUNING.seats);
+});
+
+test('paint finishes: the menu, the build schema and the engine numbers list the same four', () => {
+  assert.deepEqual(FINISHES.map(f => f[0]), ['gloss', 'metallic', 'satin', 'matte']);
+  assert.deepEqual(Object.keys(TUNING.finish), FINISHES.map(f => f[0]));
+  for (const f of Object.values(TUNING.finish)) for (const k of ['metalness', 'roughness', 'clearcoat']) assert.ok(f[k] >= 0 && f[k] <= 1);
+  assert.ok(TUNING.finish.matte.roughness > TUNING.finish.satin.roughness && TUNING.finish.satin.roughness > TUNING.finish.gloss.roughness);
+  assert.deepEqual(CATS.filter(c => c.finish).map(c => c.id), ['wheels', 'wrap']);
 });

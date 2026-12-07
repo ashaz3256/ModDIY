@@ -2,7 +2,7 @@
 // the manifest names the parts, and every mod works on those parts by role.
 import * as THREE from 'three';
 import { swatch, flags } from './mods.js';
-import { pick, custom } from './state.js';
+import { pick, custom, finish } from './state.js';
 import { run } from './anim.js';
 import { wipeKit, cutBlades, lampKit } from './parts.js';
 import { matcher, triangleTest, islandTest, tuningFor } from './manifest.js';
@@ -244,7 +244,10 @@ export function createCar(root, M) {
     mats('rims').forEach(m => { const f = m.userData.factory; if (!f) return; const w = m.userData.was = { ...f, color: f.color.clone() }; if (B.rims) { w.color.set(B.rims); w.map = null; } });
     const oldPaint = seen(paint), oldRoof = seen(roof);
     const wrap = sw('wrap'), satin = !!opt('wrap').satin;
-    set(paint, wrap, { metalness: T.wrap.metalness, roughness: satin ? T.wrap.satinRoughness : T.wrap.roughness }); paint.forEach(m => { m.clearcoat = satin ? 0 : !wrap && B.finish ? B.finish.clearcoat : 1; });
+    // a finish chosen for the colour wins; otherwise a wrap is gloss or satin as its option says
+    const chosen = id => (sw(id) && T.finish[finish[id]]) || null, wrapFinish = chosen('wrap');
+    set(paint, wrap, wrapFinish || { metalness: T.wrap.metalness, roughness: satin ? T.wrap.satinRoughness : T.wrap.roughness });
+    paint.forEach(m => { m.clearcoat = wrapFinish ? wrapFinish.clearcoat : satin ? 0 : !wrap && B.finish ? B.finish.clearcoat : 1; });
     if (R.roof) {
       const original = T.roof.black === 'original';
       R.roof.cuts.forEach(c => { if (c.slot > 0) c.o.material[c.slot] = pick.roof && original ? c.original : c.mat; });
@@ -255,7 +258,7 @@ export function createCar(root, M) {
         m.color.copy(p.color); m.metalness = p.metalness; m.roughness = p.roughness; if (T.roof.followClearcoat) m.clearcoat = p.clearcoat;
       });
     }
-    set(mats('rims'), sw('wheels'), T.rims); set(mats('calipers'), sw('calipers'), T.calipers);
+    set(mats('rims'), sw('wheels'), chosen('wheels') || T.rims); set(mats('calipers'), sw('calipers'), T.calipers);
     set(mats('seats'), sw('seats'), T.seats); set(mats('stitching'), sw('stitch'), T.stitching);
     set(mats('dashTrim'), sw('dash'), T.dash[opt('dash').finish] || T.dash.other);
     set(mats('trim'), pick.trim ? T.trim.color : null, T.trim);
@@ -283,7 +286,7 @@ export function createCar(root, M) {
     if (first) { ride = rideTo = want; pose(); }
     else {
       if (!seen(paint).equals(oldPaint)) wipeBody(oldPaint); if (!seen(roof).equals(oldRoof)) wipeRoof(oldRoof);
-      if (rimNow !== rimWas) run(600, e => { hubs.forEach(h => { h.rotation.x = h.userData.r0 + e * Math.PI * 2; }); pivots.forEach(q => q.quaternion.setFromAxisAngle(q.userData.axis, e * Math.PI * 2)); });
+      if (rimNow !== rimWas) run(600, e => { const turn = e < 1 ? e * Math.PI * 2 : 0; hubs.forEach(h => { h.rotation.x = h.userData.r0 + turn; }); pivots.forEach(q => q.quaternion.setFromAxisAngle(q.userData.axis, turn)); });   // one full turn ends exactly where it began
       if (want !== rideTo) { const a = ride, id = ++rideId; rideTo = want; run(600, e => { if (id !== rideId) return; ride = a + (want - a) * e; pose(); }); } else pose();
     }
     first = false; rimWas = rimNow;
@@ -304,7 +307,7 @@ export function createCar(root, M) {
     nose() { root.updateMatrixWorld(true); return new THREE.Vector3(0, 0, 1).transformDirection(frame.matrixWorld); },
     wheelBox() { root.updateMatrixWorld(true); return hubs[0] ? new THREE.Box3().setFromObject(hubs[0]) : wheelLocal ? wheelLocal.clone().applyMatrix4(root.matrixWorld) : new THREE.Box3().setFromObject(root); },
     // what is on show, in plain values, for tests
-    state() { const hex = list => list[0] ? '#' + list[0].color.getHexString() : null, g = mats('glassRear')[0]; return { paint: hex(paint), rims: hex(mats('rims')), finish: paint[0] ? { metalness: paint[0].metalness, roughness: paint[0].roughness, clearcoat: paint[0].clearcoat } : null, sinkMm: Math.round(rideTo * 1000), wheel: wheelNow, wheelLowMm: wheelLow(), tinted: !!g && g.opacity !== g.userData.factory.opacity, pick: { ...pick } }; },
+    state() { const hex = list => list[0] ? '#' + list[0].color.getHexString() : null, g = mats('glassRear')[0]; return { paint: hex(paint), rims: hex(mats('rims')), finish: paint[0] ? { metalness: paint[0].metalness, roughness: paint[0].roughness, clearcoat: paint[0].clearcoat } : null, rimsFinish: mats('rims')[0] ? { metalness: mats('rims')[0].metalness, roughness: mats('rims')[0].roughness } : null, sinkMm: Math.round(rideTo * 1000), wheel: wheelNow, wheelLowMm: wheelLow(), tinted: !!g && g.opacity !== g.userData.factory.opacity, pick: { ...pick } }; },
     lights(yes) { lit = yes; apply(); },
     cats: OUT, all: [...OUT, ...IN], hide: mods.hide || [], names: mods.labels || {},
   };

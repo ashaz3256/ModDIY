@@ -73,8 +73,27 @@ Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
   design goes on, differs from every other, sits on the floor, takes a colour and comes off again
   (`test/studio-builds.mjs`); 36 new baseline shots (4 designs, 3 cars, 3 views).
 
+- Backlog 11: paint system. One set of four finishes (gloss, metallic, satin, matte: `FINISHES` in
+  `public/engine/mods.js`, numbers under `finish` in `TUNING`) used three ways: the paint a car arrives with
+  (`paint.finish` in a build record), any wrap or "Any colour" (a Finish row appears in the Wrap tab once a colour
+  is picked), and wheel colours (the same row in the Wheels tab). With no finish chosen a wrap looks as it did
+  before. Tests: the numbers per finish on each car, four finishes give four different pictures, a finish with no
+  colour changes nothing; 27 new baseline shots (3 finishes, 3 cars, 3 views).
+
+## Waiting for one confirming run (backlog 11)
+The run that checks backlog 11 was stopped by the system for low memory on 2026-12-07, part way through, and was not
+started again. What finished: unit tests (63 of 64, the usual PDF one failing), the build test on all three cars
+(PASS), and the 27 new finish shots saved to the baseline. What did not run: the full screenshot comparison and the
+smoke test. Two things in this commit could move existing pictures and are unconfirmed:
+- the finish code path in `apply()` (with no finish chosen it should draw exactly as before);
+- the wheel spin now ends exactly where it began, where before it ended one full turn on (the same picture, but
+  possibly a pixel different on the Golf's wheel shots).
+To confirm, with other programs closed: `node test/studio-baseline.mjs --jobs=2` and `node test/studio-smoke.mjs`.
+If a wheel shot differs by a few pixels, `--update` it; anything else is a bug in backlog 11.
+
 ## In progress
-- Backlog item 11: paint system (gloss, metallic, satin, matte presets).
+- Backlog item 16 (the part that needs no browser): `docs/ENGINE.md`.
+- Backlog items 12 to 15 and 17 all need the browser tests and wait for the run above.
 
 ## Performance (step 7, 2026-12-07)
 | Car | File | Before | After | Before, compressed in transit | After, compressed in transit |
@@ -200,6 +219,13 @@ the "no behaviour change" steps can be checked against an honest baseline.
   for the session that owns that file.
 - **Backlog 10: wheel finish.** Colours exist (gloss black, bronze, silver, any colour); separate finish choices
   (matte, machined face) were left for the paint work in item 11, which sets up the finish presets.
+- **Backlog 11: a finish is not in the build sheet or the AI render request.** Like wheel designs, the list sent to
+  the part finder and the AI render is keyed by mod, and those keys live in `lib/studio/preview.js`. A satin blue
+  wrap is sent as the blue wrap. To carry the finish through, that file needs a way to take it.
+- **Backlog 11: finish numbers are the owner's taste.** They are in one place (`finish` in `TUNING`,
+  `public/engine/manifest.js`); a manifest can override them per car under `tuning.finish`.
+- **Backlog 11: metallic is shine only.** There is no flake texture: it is a more mirror-like, slightly rougher
+  paint under lacquer. Real flake needs a normal map, which would be a new asset.
 - `.claude/settings.json` appeared in the folder during the session. It was not created by this work and is left
   uncommitted.
 

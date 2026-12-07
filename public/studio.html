@@ -234,7 +234,7 @@ window.moddiyAuth = { markScan };
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
 <script type="module">
 import { buildUrl } from "/build-selection.js";
-import { CATS } from './engine/mods.js';
+import { CATS, FINISHES } from './engine/mods.js';
 import { createEngine } from './engine/engine.js';
 import { run } from './engine/anim.js';
 
@@ -256,7 +256,7 @@ if (params.get('prepared') === '1') {
 let carName = params.get('car') || '';
 let car = null;
 const engine = createEngine($('view'), { calm: CALM, show: SHOW, prepared, onMove: () => { $('hint').hidden = true; } });
-const { pick, custom, lamps, moves } = engine;   // pick: the option chosen in each category. custom: a colour the customer chose themselves, per tab
+const { pick, custom, finish, lamps, moves } = engine;   // pick: the option chosen in each category. custom: a colour the customer chose themselves, per tab
 
 // ---------- a customer's scan: one fused shape, shown as it is. Mods are previewed in the render. ----------
 let scan = false;
@@ -404,6 +404,17 @@ function drawOpts() {
     inp.onchange = () => { custom[c.id] = inp.value; pick[c.id] = 'custom'; update(); moves.glideTo(c.id, cat); };
     $('opts').appendChild(b);
   }
+  // the finish of a picked colour: the same four for paint and wheels
+  if (c.finish && car && car.cats && pick[c.id]) {
+    const row = document.createElement('div'); row.className = 'designs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Finish');
+    FINISHES.forEach(([id, label, note]) => {
+      const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.setAttribute('aria-pressed', finish[c.id] === id);
+      b.innerHTML = `<span>${label}</span><small>${note}</small>`;
+      b.onclick = () => { if (finish[c.id] === id) delete finish[c.id]; else finish[c.id] = id; update(); };
+      row.appendChild(b);
+    });
+    $('opts').appendChild(row);
+  }
   // wheel designs: the car's own, and the shared catalogue drawn to its size
   if (c.id === 'wheels' && car && car.wheels && car.wheels.length) {
     const row = document.createElement('div'); row.className = 'designs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Wheel design');
@@ -533,8 +544,8 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
   // Keep these calls working through any engine change; the baseline depends on them.
   window.__test = {
     ready: carReady,
-    info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), wheels: car && car.wheels ? car.wheels.map(w => w.id) : [], bloom: lamps.bloomLoaded, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
-    setPick(next = {}, colours = {}) { Object.assign(custom, colours); for (const id in pick) pick[id] = next[id] || null; update(); },
+    info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), wheels: car && car.wheels ? car.wheels.map(w => w.id) : [], finishes: car && car.cats ? FINISHES.map(f => f[0]) : [], bloom: lamps.bloomLoaded, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
+    setPick(next = {}, colours = {}, finishes = {}) { Object.assign(custom, colours); for (const id in finish) delete finish[id]; Object.assign(finish, finishes); for (const id in pick) pick[id] = next[id] || null; update(); },
     setView(thetaDeg, phiDeg, radius) { $('hint').hidden = true; engine.lookFrom(thetaDeg, phiDeg, radius); },
     // the build interface (test/studio-builds.mjs). The page's menus are redrawn so they show what the build picked
     loadCar: async id => { car = await engine.loadCar(id); scan = false; if (!car.cats.includes(cat)) cat = car.cats[0]; update(); },
