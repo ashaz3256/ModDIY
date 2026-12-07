@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { analysisSize, checkPhoto, framing, LIMITS, pickCar, sharpness, grayFromRGBA } from '../public/scan/photo-check.js';
+import { analysisSize, angle, checkPhoto, framing, LIMITS, pickCar, sharpness, grayFromRGBA } from '../public/scan/photo-check.js';
 
 // Fixtures are greyscale copies of public/demo/golf-*.jpg (already public, plates blanked), scaled to 512 px.
 function fixture(name) {
@@ -91,4 +91,39 @@ test('analysis size keeps the aspect ratio and never upscales', () => {
   assert.deepEqual(analysisSize(4032, 3024), { width: 512, height: 384 });
   assert.deepEqual(analysisSize(3024, 4032), { width: 384, height: 512 });
   assert.deepEqual(analysisSize(300, 200), { width: 300, height: 200 });
+});
+
+test('angle: a side shot from the corner, and a corner shot from the side, are caught (backlog 11)', () => {
+  // the demo boxes measured in Chrome: corner shots 1.04 and 1.17 wide-to-tall, side shots 1.72 and 2.2
+  for (const a of [1.72, 2.2]) assert.deepEqual(angle({ x: 0, y: 0, width: a * 100, height: 100 }, 'side'), []);
+  for (const a of [1.04, 1.17]) assert.deepEqual(angle({ x: 0, y: 0, width: a * 100, height: 100 }, 'front34'), []);
+  assert.deepEqual(angle({ x: 0, y: 0, width: 120, height: 100 }, 'side'), ['angleSide']);
+  assert.deepEqual(angle({ x: 0, y: 0, width: 280, height: 100 }, 'rear34'), ['angleCorner']);
+  assert.deepEqual(angle({ x: 0, y: 0, width: 280, height: 100 }, 'wheel'), []);
+  const r = checkPhoto(front, 'front34', { x: 20, y: 200, width: 344, height: 110 }); // a wide flat box on a corner shot
+  assert.deepEqual(codes(r), ['angleCorner']);
+  assert.match(r.reasons[0].message, /corner/);
+});
+
+test('a car in deep shadow is caught even when the photo is bright overall', () => {
+  // bright sky and ground, black car in the box
+  const img = map(side, (v, i) => v);
+  const box = { x: 60, y: 120, width: 400, height: 200 };
+  for (let y = box.y; y < box.y + box.height; y++)
+    for (let x = box.x; x < box.x + box.width; x++) { const i = (y * img.width + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = Math.round(img.data[i] * 0.12); }
+  const r = checkPhoto(img, 'side', box);
+  assert.ok(codes(r).includes('carDark'), JSON.stringify(r.metrics));
+  assert.ok(!codes(r).includes('dark'));
+  assert.ok(r.metrics.carMean < LIMITS.minCarMean);
+  assert.equal(checkPhoto(side, 'side', box).metrics.carMean > LIMITS.minCarMean, true);
+});
+
+test('measurement script: demo photos pass and their degraded copies are all caught', async () => {
+  const { evaluate, listPhotos, loadForCheck, renderReport } = await import('../scripts/photo-check-eval.mjs');
+  const photos = listPhotos('no-such-folder');
+  assert.deepEqual(photos.map((p) => p.shot), ['front34', 'side', 'rear34']);
+  const r = evaluate(photos, loadForCheck);
+  assert.equal(r.falseRejects, 0);
+  assert.deepEqual(r.catch, { blurred: 1, dark: 1, washedOut: 1 });
+  assert.match(renderReport(r, { date: 'd', setsLabel: 'x' }), /False rejects: \*\*0 of 3\*\*/);
 });

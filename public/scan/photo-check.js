@@ -17,6 +17,10 @@ export const LIMITS = {
   minCarWidth: 0.4, // share of frame width
   minCarArea: 0.15, // share of frame area
   minCarScore: 0.35,
+  // car box width / height. Demo Golf: three-quarter shots 1.04 and 1.17, side shots 1.72 and 2.2 (backlog 11).
+  minSideAspect: 1.45, // narrower than this, a side shot was taken from the corner
+  maxCornerAspect: 2.4, // wider than this, a three-quarter shot was taken from the side
+  minCarMean: 40, // mean luminance inside the car box: below this the car is in deep shadow or against the sun
 };
 
 export const SHOTS = ['front34', 'side', 'rear34', 'wheel'];
@@ -29,6 +33,9 @@ export const MESSAGES = {
   noCar: "We can't find a car in this photo. Fit the whole car inside the outline.",
   cropped: 'Part of the car is cut off. Step back until the whole car fits inside the outline.',
   small: 'The car is too small in this photo. Move closer so it fills the outline.',
+  angleSide: 'This looks like a corner view. Stand level with the middle of the car, side on.',
+  angleCorner: 'This looks like a side view. Walk round to the corner so the front (or back) and side both show.',
+  carDark: 'The car is in deep shadow or against the light. Move so the light falls on the car.',
 };
 
 // Rec. 601 luma, the same weights browsers use for greyscale.
@@ -93,6 +100,24 @@ export function framing(box, width, height) {
   return reasons;
 }
 
+// Shot angle from the car box shape. Only whole-car shots with a box.
+export function angle(box, shot) {
+  if (!box || !box.height) return [];
+  const aspect = box.width / box.height;
+  if (shot === 'side' && aspect < LIMITS.minSideAspect) return ['angleSide'];
+  if ((shot === 'front34' || shot === 'rear34') && aspect > LIMITS.maxCornerAspect) return ['angleCorner'];
+  return [];
+}
+
+// Mean luminance inside the car box (the photo can be bright overall with the car itself black against the sun).
+export function carMean(gray, width, height, box) {
+  const x0 = Math.max(0, Math.floor(box.x)), y0 = Math.max(0, Math.floor(box.y));
+  const x1 = Math.min(width, Math.ceil(box.x + box.width)), y1 = Math.min(height, Math.ceil(box.y + box.height));
+  let sum = 0, n = 0;
+  for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { sum += gray[y * width + x]; n++; }
+  return n ? sum / n : null;
+}
+
 // Largest car-like detection above the score limit, as a plain box, or null.
 export function pickCar(detections) {
   let best = null;
@@ -125,11 +150,21 @@ export function checkPhoto(image, shot, box) {
   else if (ex.mean > LIMITS.maxMean) codes.push('bright');
   if (sharp < LIMITS.minSharpness) codes.push('blurry');
   const framingChecked = WHOLE_CAR.has(shot) && box !== undefined;
-  if (framingChecked) codes.push(...framing(box, image.width, image.height));
+  let inCar = null;
+  if (framingChecked) {
+    const f = framing(box, image.width, image.height);
+    codes.push(...f);
+    // angle and light on the car only make sense once the car is found and in frame
+    if (!f.includes('noCar')) {
+      codes.push(...angle(box, shot));
+      inCar = carMean(gray, image.width, image.height, box);
+      if (!codes.includes('dark') && inCar !== null && inCar < LIMITS.minCarMean) codes.push('carDark');
+    }
+  }
   return {
     ok: codes.length === 0,
     reasons: codes.map((code) => ({ code, message: MESSAGES[code] })),
-    metrics: { mean: Math.round(ex.mean), darkShare: +ex.darkShare.toFixed(3), sharpness: +sharp.toFixed(1), framingChecked, box: box || null },
+    metrics: { mean: Math.round(ex.mean), darkShare: +ex.darkShare.toFixed(3), sharpness: +sharp.toFixed(1), framingChecked, box: box || null, carMean: inCar === null ? null : Math.round(inCar), aspect: box?.height ? +(box.width / box.height).toFixed(2) : null },
   };
 }
 

@@ -90,11 +90,19 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   wheel colour is sampled from the spoke pixels (65th to 85th percentile of brightness over the wheel face). Tests
   in `test/scan-wheels.test.mjs`.
 
+- Backlog 11, photo checks: two new browser checks. Angle uses the car box shape: a side shot narrower than 1.45
+  wide-to-tall was taken from the corner, and a corner shot wider than 2.4 was taken from the side (demo boxes
+  measured in Chrome: corners 1.04 and 1.17, sides 1.72 and 2.2). Car in shadow flags a mean brightness inside the
+  car box under 40 when the photo as a whole is fine. `node scripts/photo-check-eval.mjs` measures false rejects on
+  every photo in the test sets plus the demo photos, and the catch rate on blurred, dark and washed-out copies,
+  written to `docs/PHOTO_CHECKS.md`. Today, demo photos only: 0 of 3 rejected, all degraded copies caught. Framing,
+  angle and shadow need the browser detector and are not in that measurement.
+
 ## In progress
-- Backlog 11: photo checks and false-reject measurement.
+- Backlog 12: robustness variations (night, wet, dirty, partly hidden).
 
 ## Next
-- Backlog 12 to 15 as in docs/prompts/SCAN_SESSION.md.
+- Backlog 13 to 15 as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
 - Commit faa59d4 (backlog 8) went in with one failing test: the ride test used the M5 as its example of an
@@ -175,3 +183,6 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
 - Backlog 10: no factory wheel ids were made up. BUILD_SCHEMA says `wheels.style` is an id from the car's manifest
   wheel list, which the engine owns, so ids the engine doesn't know would break `applyBuild`. Matching works as soon
   as a list is added.
+- Backlog 11: the angle limits are set with a wide margin round the four demo boxes, so they only catch clearly wrong
+  angles. Tighten them once the test sets give real numbers (`minSideAspect` and `maxCornerAspect` in
+  `public/scan/photo-check.js`).
