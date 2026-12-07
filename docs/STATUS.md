@@ -32,29 +32,21 @@ Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
     diffuser and no skirts, so the option switched on an empty part. This was the "looks the same as stock" finding.
 
 ## In progress
-- Nothing. Step 5 is next. **Read "Baseline needs one confirming run" below first.**
+- Step 5: mods in `CATS` operate on manifest roles.
 
-## Baseline needs one confirming run
-The last full refresh of the screenshot baseline (`node test/studio-baseline.mjs --update`) was stopped by the
-system for low memory when it was almost finished, and it was not started again. Where that leaves things:
-- The comparison run before it finished properly and gave the result above (326 the same, 6 explained).
-- `baseline.json` now holds the hashes of the pictures the stopped run did write (319 of 329). Of those, 69 have a
-  different hash from the step 1 baseline while having passed the comparison, so they differ by 30 pixels or fewer
-  out of 400,000: every F20 side view, most M5 side and rear views, one Golf shot. Not yet tracked down; the likely
-  cause is that parts are drawn in a different order (the new loader shares one material copy per role where the
-  old code made one per mesh), which can flip a few edge pixels. How many pixels exactly was not measured.
-- 10 shots were not re-photographed: the 3 M5 "lights on" shots and `golf/prepared__rear34` and the 3 M5
-  "prepared" shots (these 4 hold hashes from the earlier, completed partial update). The M5 "lights on" hashes are
-  still the step 1 ones and may be a few pixels out.
-- `m5/stock__front34`, the first shot taken of that car, came out with a different hash in two runs of the same
-  code. Within tolerance, but the baseline was hash-identical run to run before step 4, so this needs a look.
-- To do when memory allows: close other programs, run `node test/studio-baseline.mjs --update --jobs=2`, then
-  `node test/studio-baseline.mjs --jobs=2` twice and check for PASS both times. The smoke test
-  (`node test/studio-smoke.mjs`) passed on the new loader before the M5 skirts option was removed and has not been
-  run since; that last change was checked with a direct load of all three cars (no errors or warnings).
+## Baseline confirmed after step 4
+The screenshot baseline was regenerated in full on 2026-12-07 with the step 4 code (329 shots) and compared twice
+more: PASS both times. The smoke test passes too.
+- One thing is different from before step 4: the M5's two three-quarter views are not bit-for-bit the same from run
+  to run. In the second comparison 42 M5 shots had a different hash, and in every one of them no pixel moved by more
+  than the per-pixel threshold (12 out of 255), so nothing a person could see. The Golf, the F20 and the fallback car
+  were bit-identical. Cause not tracked down (each M5 run takes nine minutes under software rendering); the likely
+  one is the order parts are drawn in, which depends on the order the model's textures finish loading.
+- The test now prints which shots passed on tolerance and by how many pixels, so drift would show up.
+- Consequence: on a fresh clone without the images on disk, M5 three-quarter shots can fail on hash alone. Regenerate
+  the images first (see "Baseline images are not committed" below).
 
 ## Next
-- Step 5: mods in `CATS` operate on manifest roles.
 - Step 6: `loadCar`, `applyBuild`, `snapshot` with tests.
 - Step 7: performance (model sizes, load time, glTF Transform compression, on-demand loading).
 - Step 8: `scripts/prepare-model.mjs` and `docs/ADD_A_CAR.md`.
@@ -114,7 +106,7 @@ the "no behaviour change" steps can be checked against an honest baseline.
 - **Step 4: per-car finish numbers kept as `tuning` in each manifest** (the Golf's wrap is slightly rougher, the
   F20's tint keeps the glass colour, and so on) so the pictures stayed the same. Step 5 or the paint work in backlog
   item 11 can make them one set of numbers; that will change pictures and is the owner's taste to judge.
-- **The baseline refresh was not restarted** after the system stopped it for low memory; see above.
+- **The baseline refresh was not restarted** after the system stopped it for low memory, until the owner said to run it.
 - `.claude/settings.json` appeared in the folder during the session. It was not created by this work and is left
   uncommitted.
 

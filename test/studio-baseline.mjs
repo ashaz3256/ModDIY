@@ -68,7 +68,7 @@ function compare(tool, a, b) {
 
 // one car, in its own browser, so several cars can be photographed at once
 async function photograph(job, base, shown, baseline) {
-  const t0 = Date.now(), seen = {}, hashes = {}, fromStock = {}, failures = [];
+  const t0 = Date.now(), seen = {}, hashes = {}, fromStock = {}, failures = [], near = [];
   // software rendering, so the pictures do not depend on this machine's graphics card
   const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const context = await browser.newContext({ viewport: SIZE, deviceScaleFactor: 1, reducedMotion: 'reduce' });
@@ -109,7 +109,7 @@ async function photograph(job, base, shown, baseline) {
     if (want === hashes[key]) return;
     let pixels = null, diff = '';
     if (existsSync(file)) { const was = await readFile(file); if (sha(was) === want) ({ pixels, diff } = await compare(tool, dataUrl(was), now)); }
-    if (pixels !== null && pixels >= 0 && pixels <= LIMIT) return;
+    if (pixels !== null && pixels >= 0 && pixels <= LIMIT) { near.push([key, pixels]); return; }
     await mkdir(join(OUT, job.id), { recursive: true });
     await writeFile(join(OUT, job.id, name + '.new.png'), bytes);
     if (diff) await writeFile(join(OUT, job.id, name + '.diff.png'), png(diff));
@@ -156,7 +156,7 @@ async function photograph(job, base, shown, baseline) {
   const version = browser.version();
   await browser.close();
   console.log(`${job.id}: ${Object.keys(hashes).length} shots in ${Math.round((Date.now() - t0) / 1000)} s`);
-  return { id: job.id, hashes, fromStock, failures, version };
+  return { id: job.id, hashes, fromStock, failures, near, version };
 }
 
 async function main() {
@@ -178,6 +178,9 @@ async function main() {
   const failures = results.flatMap(r => r.failures), version = results[0]?.version, shots = results.reduce((n, r) => n + Object.keys(r.hashes).length, 0);
   // a mod that leaves every one of its views looking like stock is a mod that shows nothing
   const blank = results.flatMap(r => Object.entries(r.fromStock).filter(([, d]) => d <= LIMIT).map(([state]) => r.id + '/' + state));
+  // shots that passed on tolerance and not on an exact match: worth knowing, because a growing list means the picture is drifting
+  const near = results.flatMap(r => r.near);
+  if (near.length) console.log(`${near.length} shots differ from the baseline by a few pixels (limit ${LIMIT}): ` + near.map(([k, n]) => k + ' ' + n).join(', '));
   if (blank.length) console.log('These states look the same as stock in every view:\n  ' + blank.join('\n  '));
   if (UPDATE && !failures.length) {
     const next = FULL ? { shots: {}, pixelsChangedFromStock: {} } : baseline;
