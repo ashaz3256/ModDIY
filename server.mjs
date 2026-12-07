@@ -10,6 +10,7 @@ import { createGuides, publicGuide } from './lib/guides.mjs';
 import { createStore } from './lib/store.mjs';
 import { clean } from './lib/sources.mjs';
 import { analyseScan } from './lib/scan/analyse.mjs';
+import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
 const types = {
@@ -126,6 +127,7 @@ export function createApp(catalogue, options = {}) {
   const finder = createFinder(catalogue, providers, store, options);
   const guides = createGuides(providers, store, options);
   const images = new Map();
+  const buildStore = options.buildStore || createBuildStore({ ...supabaseConfig(), fetchImpl: options.fetchImpl });
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -134,6 +136,13 @@ export function createApp(catalogue, options = {}) {
         path = u.pathname,
         params = Object.fromEntries(u.searchParams);
       if (studioApi[path]) return await studio(req, res, u);
+      // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
+      if (path === '/api/builds' || path.startsWith('/api/builds/')) {
+        const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1] || '';
+        const data = req.method === 'POST' ? await body(req, 64000) : null;
+        const out = await buildRoute({ method: req.method, path, body: data, token, store: buildStore });
+        return json(res, out.status, out.data);
+      }
       if (req.method === 'GET') {
         if (path === '/api/config') return json(res, 200, supabaseConfig());
         if (path === '/api/example') {

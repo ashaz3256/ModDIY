@@ -1,0 +1,66 @@
+{
+  "build": {
+    "schema": 1,
+    "car": "vw-golf-mk6",
+    "source": "scan",
+    "paint": {
+      "hex": "#828484",
+      "finish": "metallic"
+    },
+    "wheels": {
+      "style": "aftermarket",
+      "hex": "#2d2924"
+    },
+    "rideOffsetMm": -10,
+    "variants": {
+      "frontBumper": "standard"
+    },
+    "tint": {
+      "rear": true
+    },
+    "mods": [],
+    "confidence": {
+      "car": 0.93,
+      "paint": 0.8,
+      "wheels": 0.55,
+      "rideOffsetMm": 0.55,
+      "variants": 0.8,
+      "tint": 0.7,
+      "mods": 0.6
+    },
+    "confirmedByUser": []
+  },
+  "details": {
+    "car": {
+      "make": "Volkswagen",
+      "model": "Golf",
+      "generation": "Mk6",
+      "bodyStyle": "5-door hatchback"
+    },
+    "wheels": "dark grey twin five-spoke alloys",
+    "paint": {
+      "lab": [
+        55.1,
+        -1.03,
+        -0.37
+      ],
+      "photosUsed": 3
+    },
+    "ride": [
+      {
+        "position": "front",
+        "method": "pixels",
+        "ratio": 0.0913,
+        "mm": -2.1421709894332466
+      },
+      {
+        "position": "rear",
+        "method": "model",
+        "ratio": 0.0608,
+        "mm": -21.432079473155618
+      }
+    ],
+    "notes": "Canned answer for tests, written by hand from the demo photos.",
+    "ms": 0
+  }
+}

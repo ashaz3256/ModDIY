@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { deltaE2000, fromHex, fromLinear, srgbToLab, toHex, toLinear, labToSrgb } from '../lib/scan/colour.mjs';
 import { dominantLab, estimatePaint, whiteBalance } from '../lib/scan/paint.mjs';
-import { findArch, rideOffset } from '../lib/scan/ride.mjs';
+import { findArch, findTyreTop, rideOffset } from '../lib/scan/ride.mjs';
 
 // A synthetic photo: every surface has a true colour (sRGB albedo); the "camera" sees it under a coloured light and
 // an exposure, so the recorded pixel is fromLinear(albedoLinear * light * exposure).
@@ -86,37 +86,46 @@ test('photos that disagree lower the confidence; no body boxes gives no colour',
   assert.equal(dominantLab([]), null);
 });
 
-// side view: body above the arch, dark wheel well, tyre box below
-function sidePhoto(archY, tyre) {
+// side view: body above the arch, dark wheel well, a slightly darker tyre below
+function sidePhoto(archY, tyre, { body = [169, 173, 176], well = [25, 25, 27] } = {}) {
   return scene(160, 160, (x, y) => {
-    if (y < archY) return [169, 173, 176];
-    if (y < tyre.y) return [25, 25, 27];
-    if (y < tyre.y + tyre.height && x >= tyre.x && x < tyre.x + tyre.width) return [30, 30, 30];
+    if (y < archY) return body;
+    if (y < tyre.y) return well;
+    if (y < tyre.y + tyre.height && x >= tyre.x && x < tyre.x + tyre.width) return [20, 20, 20];
     return [100, 100, 100];
   });
 }
-const BODY_LAB = srgbToLab([169, 173, 176]);
 const toBox = (t, w, h) => ({ x0: t.x / w, y0: t.y / h, x1: (t.x + t.width) / w, y1: (t.y + t.height) / h });
 
-test('the arch lip is found in the pixels above the tyre', () => {
+test('the arch lip is found as a lightness step above the tyre', () => {
   const tyre = { x: 40, y: 80, width: 60, height: 60 };
-  assert.equal(findArch(sidePhoto(74, tyre), tyre, BODY_LAB), 73);
-  assert.equal(findArch(sidePhoto(10, tyre), tyre, BODY_LAB), null); // further up than a real arch can be
+  assert.equal(findArch(sidePhoto(74, tyre), tyre, 80), 74);
+  assert.equal(findArch(sidePhoto(10, tyre), tyre, 80), null); // further up than a real arch can be
+  // a black car on a black liner has no clear step
+  assert.equal(findArch(sidePhoto(74, tyre, { body: [30, 30, 32] }), tyre, 80), null);
+});
+
+test('the tyre top snaps up to a clear edge just above the model box, and only near it', () => {
+  // the gap above the tyre is lit (as on the demo Golf): light band, then the black tyre from row 84
+  const lit = scene(160, 160, (x, y) => (y < 70 ? [200, 200, 200] : y < 84 ? [120, 120, 120] : [8, 8, 8]));
+  assert.equal(findTyreTop(lit, { x: 40, y: 87, width: 60, height: 100 }), 84); // box drawn inside the tyre: moves up
+  assert.equal(findTyreTop(lit, { x: 40, y: 81, width: 60, height: 100 }), 81); // box top in the gap: never moves down
+  assert.equal(findTyreTop(lit, { x: 40, y: 60, width: 60, height: 100 }), 60); // edge too far from the box
 });
 
 test('ride offset: standard, lowered, model fallback and unsupported car', () => {
   const tyre = { x: 40, y: 80, width: 60, height: 60 };
   const wheels = (t) => [{ position: 'front', tyreBox: toBox(t, 160, 160), archTopY: 0.4 }, { position: 'rear', tyreBox: toBox(t, 160, 160), archTopY: 0.4 }];
   // gap 6 px of a 60 px tyre = 0.1 x 634 = 63 mm; stock 60 -> about 0 (rounded to 5)
-  let r = rideOffset({ image: sidePhoto(74, tyre), wheels: wheels(tyre), bodyLab: BODY_LAB, carId: 'vw-golf-mk6' });
+  let r = rideOffset({ image: sidePhoto(74, tyre), wheels: wheels(tyre), carId: 'vw-golf-mk6' });
   assert.ok(Math.abs(r.mm) <= 10, JSON.stringify(r));
   assert.equal(r.confidence, 0.75);
-  // gap 1-2 px: lowered by about 40-50 mm
-  r = rideOffset({ image: sidePhoto(78, tyre), wheels: wheels(tyre), bodyLab: BODY_LAB, carId: 'vw-golf-mk6' });
+  // gap 2 px: lowered by about 40 mm
+  r = rideOffset({ image: sidePhoto(78, tyre), wheels: wheels(tyre), carId: 'vw-golf-mk6' });
   assert.ok(r.mm <= -35 && r.mm >= -55, JSON.stringify(r));
-  // no body colour to search for: the model's arch line is used with low confidence
-  r = rideOffset({ image: sidePhoto(74, tyre), wheels: [{ position: 'front', tyreBox: toBox(tyre, 160, 160), archTopY: 74 / 160 }], bodyLab: null, carId: 'vw-golf-mk6' });
+  // no clear edge (black car): the model's arch line is used with low confidence
+  r = rideOffset({ image: sidePhoto(74, tyre, { body: [30, 30, 32] }), wheels: [{ position: 'front', tyreBox: toBox(tyre, 160, 160), archTopY: 74 / 160 }], carId: 'vw-golf-mk6' });
   assert.equal(r.measurements[0].method, 'model');
   assert.equal(r.confidence, 0.35);
-  assert.deepEqual(rideOffset({ image: sidePhoto(74, tyre), wheels: wheels(tyre), bodyLab: BODY_LAB, carId: 'bmw-m5-f90' }), { mm: null, confidence: 0, measurements: [] });
+  assert.deepEqual(rideOffset({ image: sidePhoto(74, tyre), wheels: wheels(tyre), carId: 'bmw-m5-f90' }), { mm: null, confidence: 0, measurements: [] });
 });

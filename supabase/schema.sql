@@ -8,16 +8,17 @@ create table if not exists public.scans (
   scan_id       text not null,                      -- id returned by /api/scan
   car_name      text,
   photo_count   smallint check (photo_count between 1 and 10),
-  status        text not null default 'uploaded' check (status in ('uploaded', 'model_ready', 'failed', 'sample_shown')),
+  status        text not null default 'uploaded' check (status in ('uploaded', 'model_ready', 'failed', 'sample_shown', 'analysed', 'build_saved')),
   created_at    timestamptz not null default now(),
   completed_at  timestamptz,
   unique (user_id, scan_id)
 );
 
 -- 'sample_shown': the user uploaded photos and was shown the sample 3D car (no real scan ran).
--- For a project created before that status existed:
+-- 'analysed': the four photos were analysed into a build record. 'build_saved': the user confirmed and saved it.
+-- For a project created before these statuses existed:
 --   alter table public.scans drop constraint if exists scans_status_check;
---   alter table public.scans add constraint scans_status_check check (status in ('uploaded', 'model_ready', 'failed', 'sample_shown'));
+--   alter table public.scans add constraint scans_status_check check (status in ('uploaded', 'model_ready', 'failed', 'sample_shown', 'analysed', 'build_saved'));
 
 create index if not exists scans_user_idx on public.scans (user_id, created_at desc);
 
@@ -66,3 +67,46 @@ alter table public.letters_of_intent enable row level security;
 grant insert on public.letters_of_intent to anon, authenticated;
 drop policy if exists "anyone can sign" on public.letters_of_intent;
 create policy "anyone can sign" on public.letters_of_intent for insert to anon, authenticated with check (agreed and (user_id is null or user_id = auth.uid()));
+
+-- ---- Builds (docs/BUILD_SCHEMA.md): a base car plus a small JSON record, never a new 3D file ----
+-- Safe to run again: it only creates what is missing.
+
+-- Base cars the 3D engine can load. ids match public/models/cars.json.
+create table if not exists public.cars (
+  id         text primary key check (id ~ '^[a-z0-9-]{2,40}$'),
+  name       text not null,
+  supported  boolean not null default true,
+  created_at timestamptz not null default now()
+);
+insert into public.cars (id, name) values
+  ('vw-golf-mk6', 'VW Golf Mk6'),
+  ('bmw-m5-f90', 'BMW M5 F90'),
+  ('bmw-1-series-f20', 'BMW 1 Series (F20)')
+on conflict (id) do nothing;
+alter table public.cars enable row level security;
+grant select on public.cars to anon, authenticated;
+drop policy if exists "cars: anyone can read" on public.cars;
+create policy "cars: anyone can read" on public.cars for select to anon, authenticated using (true);
+
+-- One row per saved build. The server checks the record against the schema before saving (lib/scan/builds.mjs);
+-- the database keeps the basics true as well.
+create table if not exists public.builds (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  car_id      text references public.cars (id),
+  source      text not null check (source in ('scan', 'studio')),
+  build       jsonb not null check (jsonb_typeof(build) = 'object' and build->>'schema' = '1' and pg_column_size(build) < 16000),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists builds_user_idx on public.builds (user_id, created_at desc);
+alter table public.builds enable row level security;
+grant select, insert, update, delete on public.builds to authenticated;
+drop policy if exists "own builds: read"   on public.builds;
+drop policy if exists "own builds: insert" on public.builds;
+drop policy if exists "own builds: update" on public.builds;
+drop policy if exists "own builds: delete" on public.builds;
+create policy "own builds: read"   on public.builds for select to authenticated using (user_id = auth.uid());
+create policy "own builds: insert" on public.builds for insert to authenticated with check (user_id = auth.uid());
+create policy "own builds: update" on public.builds for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own builds: delete" on public.builds for delete to authenticated using (user_id = auth.uid());

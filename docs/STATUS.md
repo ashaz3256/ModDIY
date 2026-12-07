@@ -27,11 +27,25 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   (synthetic scenes with known paint under colour casts: within ΔE2000 3) and `test/scan-analyse.test.mjs` (demo
   photos, real decoder, canned model answer in `test/fixtures/scan/golf-demo-answer.json`, route validation).
 
+- Step 4: after four photos, "Check my car" runs the analysis and opens a confirm screen. Any field under 0.6 confidence
+  (or a missing paint colour or car) is marked "Please check" and must be confirmed ("Looks right") or corrected
+  before "Save my build" is enabled; `confirmedByUser` records those fields. Logic is in `public/scan/confirm.js`
+  (tested in `test/scan-confirm.test.mjs`). Saving goes to `POST /api/builds`; loading is `GET /api/builds/<id>` and
+  `GET /api/builds` (`lib/scan/builds.mjs`, strict `validateBuild`, Supabase REST with the user's token so row-level
+  security applies, memory store when Supabase is not configured). New `cars` and `builds` tables in
+  `supabase/schema.sql`. Tests in `test/scan-builds.test.mjs`. Checked in Chrome: demo → confirm → check two fields →
+  save → studio opens with the saved colours, and the build loads back from the server.
+  The demo shows a result worked out in advance (`public/demo/golf-build.json`, made by `node scripts/demo-build.mjs`),
+  so it never makes a paid call.
+- Ride height method changed during step 4: lightness edges instead of body-colour matching (the same silver read
+  L 56 in shade and L 80 in light on the demo car), tyre top snapped up to a clear edge only when an arch edge
+  remains above it, and arch search limited to 0.3 of the tyre height.
+
 ## In progress
-- Step 4: confirm screen and saving builds.
+- Step 5: scan eval script.
 
 ## Next
-- Steps 5 to 7 as in docs/prompts/SCAN_SESSION.md.
+- Steps 6 and 7 as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
 - `npm test`: all but one pass on this machine. The failing one is
@@ -43,6 +57,10 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
 ## Test photos
 - `../test-scans/` has a README and `answers.example.json` but no photo sets yet (`example-set/` is empty).
   Until the owner adds sets, scan work is built and tested against synthetic fixtures.
+
+## Needs the owner
+- Run the new part of `supabase/schema.sql` (the `cars` and `builds` tables, and the two new scan statuses with the
+  `alter table` lines in the comment) in the Supabase SQL editor. Until then, saving a build in production fails.
 
 ## Owner must decide or supply
 - Real Golf Mk6 photo sets in `../test-scans/` (four JPEGs each plus answers.json) for the step 5 eval.
@@ -73,3 +91,10 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   every field the scan fills in gets one. The engine can ignore them.
 - Step 3: when no body pixels can be measured, `paint.hex` is `null` with confidence 0, so the confirm screen must ask.
   It never falls back to the model's colour.
+- Step 4: the old "Open my 3D preview" button (typed car name + chosen colours, Talha's demo flow) is kept as a
+  secondary "Quick preview" button next to the new "Check my car", so that flow and `test/scan.py` still work. Remove
+  it once the scan is trusted.
+- Step 4: after saving, the studio is opened through its existing prepared-preview hand-off (sessionStorage
+  `moddiy:prepared` with car file, paint and wheel colours), plus `?build=<id>` and sessionStorage `moddiy:build` for
+  step 7. `public/studio.html` was not changed.
+- Step 4: `vercel.json` now also bundles `public/models/cars.json`, which the scan reads on the server.

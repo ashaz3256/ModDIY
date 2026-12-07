@@ -1,0 +1,21 @@
+// Writes public/demo/golf-build.json: the scan pipeline run on our own demo photos (public/demo/golf-*.jpg) with the
+// hand-written model answer from test/fixtures/scan, so the demo on /scan shows a real result without a paid call.
+// Run: node scripts/demo-build.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import jpeg from 'jpeg-js';
+import { analyseScan } from '../lib/scan/analyse.mjs';
+
+const demo = (n) => readFileSync(new URL('../public/demo/golf-' + n + '.jpg', import.meta.url));
+const url = (buf) => 'data:image/jpeg;base64,' + buf.toString('base64');
+const side = jpeg.decode(demo('left'), { useTArray: true, formatAsRGBA: true });
+const [x0, y0, w, h] = [0.09 * side.width, 0.6 * side.height, 0.27 * side.width, 0.33 * side.height].map(Math.round);
+const crop = Buffer.alloc(w * h * 4);
+for (let y = 0; y < h; y++) crop.set(side.data.subarray(((y0 + y) * side.width + x0) * 4, ((y0 + y) * side.width + x0 + w) * 4), y * w * 4);
+const answer = JSON.parse(readFileSync(new URL('../test/fixtures/scan/golf-demo-answer.json', import.meta.url), 'utf8'));
+const providers = { chat: async () => structuredClone(answer) };
+const photos = { front34: url(demo('front')), side: url(demo('left')), rear34: url(demo('rear')), wheel: url(jpeg.encode({ data: crop, width: w, height: h }, 85).data) };
+const { build, details } = await analyseScan({ photos, carName: 'VW Golf Mk6' }, { providers });
+delete details.usage;
+details.ms = 0;
+writeFileSync(new URL('../public/demo/golf-build.json', import.meta.url), JSON.stringify({ build, details }, null, 2) + '\n');
+console.log(JSON.stringify(build));
