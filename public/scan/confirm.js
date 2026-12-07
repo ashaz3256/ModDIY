@@ -31,12 +31,14 @@ const confirmed = (build, field) => [...new Set([...(build.confirmedByUser || []
 export const confirmField = (build, field) => ({ ...build, confirmedByUser: confirmed(build, field) });
 
 // The user changes a field. value is the new field value (for nested fields, a partial object to merge).
-// Changing the car resets the bumper to standard when the new car has no such variant.
+// Changing the car resets the bumper to standard when the new car has no such variant, and a factory wheel to unknown.
 export function editField(build, field, value) {
   const next = structuredClone(build);
   if (field === 'paint' || field === 'wheels' || field === 'variants' || field === 'tint') next[field] = { ...next[field], ...value };
   else next[field] = value;
   if (field === 'car' && !bumpersFor(value).includes(next.variants?.frontBumper)) next.variants = { frontBumper: 'standard' };
+  // factory wheel ids belong to one car
+  if (field === 'car' && value !== build.car && !['aftermarket', 'unknown'].includes(next.wheels?.style)) next.wheels = { ...next.wheels, style: 'unknown' };
   next.confirmedByUser = confirmed(next, field);
   return next;
 }

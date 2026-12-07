@@ -40,6 +40,11 @@
     "support": {
       "supported": true
     },
+    "wheelOptions": {
+      "vw-golf-mk6": [],
+      "bmw-m5-f90": [],
+      "bmw-1-series-f20": []
+    },
     "wheels": "dark grey twin five-spoke alloys",
     "paint": {
       "lab": [

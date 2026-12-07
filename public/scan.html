@@ -474,7 +474,7 @@ function renderConfirm() {
   const rows = [
     fieldRow('car', b, pending, `<select data-f="car" aria-label="Car">${opts([...CARS.map((c) => [c.id, c.name]), ['', 'Not listed yet']], b.car || '')}</select>`),
     fieldRow('paint', b, pending, `<input type="color" data-f="paint.hex" value="${b.paint.hex || '#888888'}" aria-label="Paint colour"><select data-f="paint.finish" aria-label="Paint finish">${opts([['gloss', 'Gloss'], ['metallic', 'Metallic'], ['satin', 'Satin'], ['matte', 'Matte']], b.paint.finish)}</select>${b.paint.hex ? '' : '<span class="fine" style="margin:0">Pick the colour closest to your car.</span>'}`),
-    fieldRow('wheels', b, pending, `<select data-f="wheels.style" aria-label="Wheel type">${opts([['unknown', 'Factory or not sure'], ['aftermarket', 'Aftermarket']], b.wheels.style === 'aftermarket' ? 'aftermarket' : 'unknown')}</select><input type="color" data-f="wheels.hex" value="${b.wheels.hex || '#303238'}" aria-label="Wheel colour"><span class="fine" style="margin:0">${esc(d.wheels)}</span>`),
+    fieldRow('wheels', b, pending, `<select data-f="wheels.style" aria-label="Wheel type">${opts([['unknown', 'Factory or not sure'], ...(d.wheelOptions?.[b.car] || []).map((w) => [w.id, w.name]), ['aftermarket', 'Aftermarket']], b.wheels.style)}</select><input type="color" data-f="wheels.hex" value="${b.wheels.hex || '#303238'}" aria-label="Wheel colour"><span class="fine" style="margin:0">${esc(d.wheels)}</span>`),
     fieldRow('rideOffsetMm', b, pending, `<input type="range" data-f="rideOffsetMm" min="-100" max="40" step="5" value="${b.rideOffsetMm}" aria-label="Ride height"><output>${rideLabel(b.rideOffsetMm)}</output>`),
     fieldRow('variants', b, pending, `<select data-f="variants.frontBumper" aria-label="Front bumper">${opts(bumpersFor(b.car).map((v) => [v, BUMPER_NAMES[v] || v]), b.variants.frontBumper)}</select>`),
     fieldRow('tint', b, pending, `<label class="chip"><input type="checkbox" data-f="tint.rear"${b.tint.rear ? ' checked' : ''}> Rear windows tinted</label>`),
@@ -501,7 +501,7 @@ $('cBody').addEventListener('input', (e) => {
   let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   if (field === 'rideOffsetMm') v = Number(v);
   if (field === 'car') v = v || null;
-  if (field === 'wheels' && key === 'style') v = v === 'aftermarket' ? 'aftermarket' : 'unknown';
+  if (field === 'wheels' && key === 'style') v = ['aftermarket', ...(result.details?.wheelOptions?.[result.build.car] || []).map((w) => w.id)].includes(v) ? v : 'unknown';
   result.build = editField(result.build, field, key ? { [key]: v } : v);
   // a slider moves continuously: update its label without rebuilding the row under the user's finger
   if (field === 'rideOffsetMm' && e.type === 'input') { e.target.nextElementSibling.textContent = rideLabel(v); $('cSave').disabled = !canSave(result.build); e.target.closest('.field').classList.remove('check'); return; }

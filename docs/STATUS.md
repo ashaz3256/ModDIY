@@ -83,11 +83,18 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   switched on (`GET /api/scan/reg`). Looking up needs a login. The plate is sent only to the lookup service, and is
   never stored, logged or echoed back. Tests in `test/scan-reg.test.mjs`.
 
+- Backlog 10, wheel matching: the model is given the identified car's factory wheel list and names one of its ids,
+  which becomes `wheels.style`. Otherwise the style is "aftermarket" if the model says so, or "unknown". The list is
+  read from `cars.json` (`wheelOptions: [{ id, name, description }]`, cleaned in `wheelOptions()`). Saved builds
+  accept only that car's ids, the confirm screen lists them, and changing the car drops a factory wheel id. The
+  wheel colour is sampled from the spoke pixels (65th to 85th percentile of brightness over the wheel face). Tests
+  in `test/scan-wheels.test.mjs`.
+
 ## In progress
-- Backlog 10: wheel matching.
+- Backlog 11: photo checks and false-reject measurement.
 
 ## Next
-- Backlog 11 to 15 as in docs/prompts/SCAN_SESSION.md.
+- Backlog 12 to 15 as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
 - Commit faa59d4 (backlog 8) went in with one failing test: the ride test used the M5 as its example of an
@@ -104,6 +111,8 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   Until the owner adds sets, scan work is built and tested against synthetic fixtures.
 
 ## Needs the owner
+- Factory wheel lists: no car in `cars.json` has `wheelOptions` yet, so every factory wheel is reported as "unknown"
+  until the engine session (or the owner) adds the list for each car, with ids matching the engine's wheel models.
 - Reg lookup: to switch it on, apply for a free DVLA Vehicle Enquiry Service API key
   (developer-portal.driver-vehicle-licensing.api.gov.uk), then set `REG_LOOKUP=dvla` and `REG_LOOKUP_KEY` in Vercel.
   DVLA gives make, colour, year and fuel only, not the model. A paid service would be needed for the model.
@@ -163,3 +172,6 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   `NEAREST_CAR` when more base models arrive.
 - Backlog 8: the per-model demand counts (`car_request_counts()`) are readable by any signed-in user. They show only
   make, model and counts, never who asked, so the app can later show "N people want this car".
+- Backlog 10: no factory wheel ids were made up. BUILD_SCHEMA says `wheels.style` is an id from the car's manifest
+  wheel list, which the engine owns, so ids the engine doesn't know would break `applyBuild`. Matching works as soon
+  as a list is added.
