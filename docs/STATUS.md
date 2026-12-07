@@ -49,8 +49,39 @@ Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
   `node test/studio-builds.mjs` (`npm run test:builds`, about a minute). How the engine reads a build is written at
   the bottom of `BUILD_SCHEMA.md`.
 
+- Step 7: performance. `scripts/compress-model.mjs` (glTF Transform, MIT) repacks a model without touching its
+  shapes or names; `scripts/measure-load.mjs` reports what each car downloads and how long it takes to appear.
+  Numbers are under "Performance" below.
+
 ## In progress
-- Step 7: performance (model sizes, load time, compression, on-demand loading).
+- Step 8: `scripts/prepare-model.mjs` and `docs/ADD_A_CAR.md`.
+
+## Performance (step 7, 2026-12-07)
+| Car | File | Before | After | Before, compressed in transit | After, compressed in transit |
+| --- | --- | --- | --- | --- | --- |
+| BMW M5 | `m5.glb` | 8,895 KB | 5,748 KB | 6,785 KB | 4,530 KB |
+| BMW 1 Series | `bmw.glb` | 3,528 KB | 1,367 KB | 1,945 KB | 1,165 KB |
+| VW Golf | `golf.glb` + `golf-wheel.glb` | 3,797 KB | unchanged | 2,513 KB | unchanged |
+
+"Compressed in transit" is the gzip size; the live host (Vercel) sends model files compressed, so this is close to
+what a phone downloads. At 10 Mbit/s that is about 5.4 s down to 3.6 s for the M5 and 1.6 s down to 0.9 s for the
+1 Series (arithmetic from the sizes, not measured on a phone).
+- **What was done.** M5: 762,790 corners stored, 426,222 after joining exact duplicates; same 259,936 triangles.
+  All 90 M5 screenshots came out the same. 1 Series: it was not compressed at all; now packed with meshopt and its
+  PNG textures stored as lossless WebP. Its 86 screenshots moved by about 125 pixels each out of 400,000 (single
+  pixels on panel edges, looked at and not visible), so its baseline was refreshed.
+- **What was tried and dropped.** Meshopt's extra filters made the 1 Series 230 KB smaller but shifted paint
+  reflections in every shot (about 1,700 pixels), so they are off for models that did not arrive packed that way.
+  The Golf is already packed and comes out 4% bigger if repacked, so the script leaves it alone.
+- **Time to appear** on this PC (headless Chromium, software rendering, local server, middle of three runs): Golf
+  870 ms before and 892 after, M5 1,023 and 996, 1 Series 886 and 872. No real change: with no network in the way,
+  opening the file is a small part of the second it takes. The gain is the download.
+- **Loading on demand** was already the case and is now measured: the studio fetches only the model of the car on
+  show (see the "files fetched" column of `node scripts/measure-load.mjs`). The M5's file is not touched until the M5
+  is chosen. The Draco decoder is never fetched, since no model uses it.
+- **Where the rest of the M5's size is.** 426,000 corners for 260,000 triangles is still heavy: the model has many
+  hard edges and texture seams. Going further means simplifying shapes, which changes how the car looks; that
+  belongs with the phone work in backlog item 14 (lower-detail versions for small screens).
 
 ## Baseline confirmed after step 4
 The screenshot baseline was regenerated in full on 2026-12-07 with the step 4 code (329 shots) and compared twice
@@ -65,7 +96,6 @@ more: PASS both times. The smoke test passes too.
   the images first (see "Baseline images are not committed" below).
 
 ## Next
-- Step 8: `scripts/prepare-model.mjs` and `docs/ADD_A_CAR.md`.
 - Then the backlog, items 9 to 17.
 
 ## Found while building the baseline (existing behaviour, not changed yet)
@@ -134,6 +164,9 @@ the "no behaviour change" steps can be checked against an honest baseline.
   design per car and no bumper models. Backlog item 10 covers wheels.
 - **Step 6: snapshots have no floor or shadow**, only the car on flat `#e9ebee`, so the car can be cut out or compared
   with a photo easily. To undo: stop hiding the room in `public/engine/snapshot.js`.
+- **Step 7: the original, larger model files are not kept in the folder**, only in git history (commit `4623180`
+  and earlier). To get one back: `git show 4623180:public/models/m5.glb > m5-original.glb`.
+- **Step 7: the 1 Series baseline was refreshed** for the edge-pixel changes described under "Performance".
 - `.claude/settings.json` appeared in the folder during the session. It was not created by this work and is left
   uncommitted.
 
