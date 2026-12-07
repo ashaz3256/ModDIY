@@ -81,20 +81,16 @@ Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
   colour changes nothing; 27 new baseline shots (3 finishes, 3 cars, 3 views).
 
 ## Waiting for one confirming run (backlog 11)
-The run that checks backlog 11 was stopped by the system for low memory on 2026-12-07, part way through, and was not
-started again. What finished: unit tests (63 of 64, the usual PDF one failing), the build test on all three cars
-(PASS), and the 27 new finish shots saved to the baseline. What did not run: the full screenshot comparison and the
-smoke test. Two things in this commit could move existing pictures and are unconfirmed:
-- the finish code path in `apply()` (with no finish chosen it should draw exactly as before);
-- the wheel spin now ends exactly where it began, where before it ended one full turn on (the same picture, but
-  possibly a pixel different on the Golf's wheel shots).
-To confirm, with other programs closed: `node test/studio-baseline.mjs --jobs=2` and `node test/studio-smoke.mjs`.
-If a wheel shot differs by a few pixels, `--update` it; anything else is a bug in backlog 11.
-
-- Backlog 16, the half that needs no browser: `docs/ENGINE.md` explains the engine in plain English (how a car gets
-  on screen, what each module does, the words used, the tests, where to change things). Still to do for item 16:
-  tests for the modules that draw (they use three.js, which only loads in the page, so they are tested through the
-  browser tests; a per-module check list is not written yet).
+The full screenshot comparison for backlog 11 has now been stopped by the system for low memory three times on
+2026-12-07 (once before any result, once after finishing, once part way). What is known:
+- Smoke test: PASS. Build test on all three cars: PASS. Unit tests: 63 of 64 (the usual PDF one).
+- The one completed comparison failed only on the 36 catalogue wheel shots, each by about 41,000 pixels. That was a
+  mistake in the test, not the engine: the new finish shots left a blue matte wrap on, and the wheel shots that
+  follow were taken on a blue car. The test now clears the picks first (`test/studio-baseline.mjs`).
+- Not yet seen: a comparison with that fix in. The earlier output was cut to its last lines, so it is not proven
+  that no other shot failed, though none was listed.
+To confirm, with other programs closed: `node test/studio-baseline.mjs --jobs=1` (slower, about 25 minutes, but uses
+half the memory of `--jobs=2`). It should print PASS 392 shots.
 
 ## In progress
 - Nothing can run until the confirming run above is done.

@@ -128,6 +128,7 @@ async function photograph(job, base, shown, baseline) {
     if (info.model) { await pick({ wrap: 'custom' }, { wrap: CUSTOM }); await round('wrap_custom', 'stock'); }
     // paint finishes on one wrap colour (gloss is what the wrap shots already show on most cars)
     for (const f of info.finishes.filter(f => f !== 'gloss')) { await pick({ wrap: 'wrap_deep_blue' }, {}, { wrap: f }); await round('finish_' + f, 'stock'); }
+    await pick({});
     // the shared wheel catalogue (the first id is the wheel the car came with, which is the stock shot)
     for (const id of info.wheels.slice(1)) { await page.evaluate(id => window.__test.setWheel(id), id); await round('wheel_' + id, 'stock'); }
     if (info.wheels.length) await page.evaluate(id => window.__test.setWheel(id), info.wheels[0]);
