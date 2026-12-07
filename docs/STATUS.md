@@ -59,9 +59,15 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   "View listing", "Open product page" and "Contact the retailer", adds `rel="sponsored"` and a visible disclosure.
   Bad settings or unsafe results (non-https, private address) fall back to the plain link. 9 tests in
   `test/affiliate.test.mjs`; one asserts no affiliate id or network name is in the source. No real ids anywhere.
+- Step 8: guide validation. `lib/guide-schema.mjs` checks `public/guides.json` (steps need a named public https source,
+  kit price must look like a real quoted price, no empty or blank steps) and the saved kit guide in
+  `data/catalogue.json` (every step has a page with a matching source note, steps are in order with unique ids,
+  diagram files exist, diagram keys resolve, alt text present, help topics complete). 15 tests in
+  `test/guides-data.test.mjs` pass on the real files and fail on each kind of break, so a broken guide fails `npm test`.
+  Both real files were already valid; nothing in them was changed.
 
 ## In progress
-- Steps 8 onward.
+- Backlog items 9 onward.
 
 ## Known failing test (not caused by this branch)
 - `test/build.test.mjs` test 11 "missing and mismatched manuals allow an exact link or original PDF with real page
