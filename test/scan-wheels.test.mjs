@@ -70,3 +70,15 @@ test('saved builds only accept this car\'s wheel ids; changing the car drops a f
   assert.equal(editField(base, 'car', 'bmw-m5-f90').wheels.style, 'unknown');
   assert.equal(editField({ ...base, wheels: { style: 'aftermarket', hex: null } }, 'car', 'bmw-m5-f90').wheels.style, 'aftermarket');
 });
+
+test('shared wheel designs (engine backlog 10): named for aftermarket wheels, valid on any car, kept when the car changes', () => {
+  const golf = cars.find((c) => c.id === 'vw-golf-mk6');
+  assert.deepEqual(analysisSchema(['vw-golf-mk6']).properties.wheels.properties.design.enum, ['five-spoke', 'twin-spoke', 'multi-spoke', 'mesh', 'none']);
+  assert.equal(matchWheel({ style: 'aftermarket', design: 'mesh' }, golf), 'mesh');
+  assert.equal(matchWheel({ style: 'aftermarket', design: 'none' }, golf), 'aftermarket');
+  assert.equal(matchWheel({ style: 'aftermarket', design: 'made-up' }, golf), 'aftermarket');
+  assert.equal(matchWheel({ style: 'factory', design: 'mesh' }, golf), 'unknown'); // a design is only for aftermarket wheels
+  const build = { schema: 1, source: 'studio', car: 'bmw-m5-f90', paint: { hex: '#202124', finish: 'gloss' }, wheels: { style: 'twin-spoke', hex: null }, rideOffsetMm: 0, variants: { frontBumper: 'standard' }, tint: { rear: false }, mods: [] };
+  assert.equal(validateBuild(build).wheels.style, 'twin-spoke');
+  assert.equal(editField(build, 'car', 'vw-golf-mk6').wheels.style, 'twin-spoke');
+});

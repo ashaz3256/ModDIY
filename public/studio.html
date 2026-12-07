@@ -371,6 +371,21 @@ function showName() { if (carName) $('carName').innerHTML = esc(carName).replace
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const carReady = loadCar();
 moves.startIntro(carReady);     // the camera sweeps in once the car is there
+// a build saved on /scan (?build=<id>): shown on the car, then checked against the customer's photos. The scan session
+// owns this (public/scan/studio-match.js); this page only lends it the engine and a line under the lead text.
+if (params.get('build')) carReady.then(async () => {
+  const note = document.createElement('p'); note.className = 'mono'; note.id = 'buildMatch'; $('lead').after(note);
+  try {
+    const { openBuild } = await import('/scan/studio-match.js'), { authHeaders } = await import('/auth.js');
+    window.__buildMatch = await openBuild({
+      id: params.get('build'), loaded: car?.manifest?.id ?? null, headers: await authHeaders(),
+      load: async id => { car = await engine.loadCar(id); scan = false; if (!car.cats.includes(cat)) cat = car.cats[0]; },
+      apply: build => { const skipped = engine.applyBuild(build); update(); return skipped; },
+      snapshot: options => engine.snapshot(options),
+      say: (text, poor) => { note.textContent = text; note.style.color = poor ? '#ffb454' : '#8fd6a4'; },
+    });
+  } catch (e) { note.textContent = e.message; }
+});
 
 // ---------- mod UI ----------
 function drawCats() {

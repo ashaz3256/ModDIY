@@ -1,6 +1,6 @@
 {
   "cleanUrls": true,
   "functions": {
-    "server.mjs": { "maxDuration": 300, "includeFiles": "{data,lib}/**,public/index.html,public/models/cars.json" }
+    "server.mjs": { "maxDuration": 300, "includeFiles": "{data,lib}/**,public/index.html,public/models/cars.json,public/models/manifests/**,public/scan/colour.js,public/engine/wheel-designs.js" }
   }
 }

@@ -240,6 +240,8 @@ import { analysisSize, checkPhoto } from "/scan/photo-check.js";
 import { findObjects, loadDetector } from "/scan/detect.js";
 import { toRect, grow, pixelate, fillPlate, carCrop } from "/scan/privacy.js";
 import { authHeaders, recordScan } from "/auth.js";
+import { keepSignatures } from "/scan/studio-match.js";
+import { WHEEL_DESIGNS } from "/engine/wheel-designs.js";
 import { CARS, LABELS, BUMPER_NAMES, bumpersFor, needsConfirm, confirmField, editField, canSave, rideLabel, preparedPreview } from "/scan/confirm.js";
 const $ = id => document.getElementById(id);
 // four guided shots; angle is where to stand, measured round the car from the nose
@@ -497,7 +499,7 @@ function renderConfirm() {
   const rows = [
     fieldRow('car', b, pending, `<select data-f="car" aria-label="Car">${opts([...CARS.map((c) => [c.id, c.name]), ['', 'Not listed yet']], b.car || '')}</select>`),
     fieldRow('paint', b, pending, `<input type="color" data-f="paint.hex" value="${b.paint.hex || '#888888'}" aria-label="Paint colour"><select data-f="paint.finish" aria-label="Paint finish">${opts([['gloss', 'Gloss'], ['metallic', 'Metallic'], ['satin', 'Satin'], ['matte', 'Matte']], b.paint.finish)}</select>${b.paint.hex ? '' : '<span class="fine" style="margin:0">Pick the colour closest to your car.</span>'}`),
-    fieldRow('wheels', b, pending, `<select data-f="wheels.style" aria-label="Wheel type">${opts([['unknown', 'Factory or not sure'], ...(d.wheelOptions?.[b.car] || []).map((w) => [w.id, w.name]), ['aftermarket', 'Aftermarket']], b.wheels.style)}</select><input type="color" data-f="wheels.hex" value="${b.wheels.hex || '#303238'}" aria-label="Wheel colour"><span class="fine" style="margin:0">${esc(d.wheels)}</span>`),
+    fieldRow('wheels', b, pending, `<select data-f="wheels.style" aria-label="Wheel type">${opts([['unknown', 'Factory or not sure'], ...(d.wheelOptions?.[b.car] || []).map((w) => [w.id, w.name]), ...WHEEL_DESIGNS.map((w) => [w.id, 'Aftermarket: ' + w.label.toLowerCase()]), ['aftermarket', 'Aftermarket, other']], b.wheels.style)}</select><input type="color" data-f="wheels.hex" value="${b.wheels.hex || '#303238'}" aria-label="Wheel colour"><span class="fine" style="margin:0">${esc(d.wheels)}</span>`),
     fieldRow('rideOffsetMm', b, pending, `<input type="range" data-f="rideOffsetMm" min="-100" max="40" step="5" value="${b.rideOffsetMm}" aria-label="Ride height"><output>${rideLabel(b.rideOffsetMm)}</output>`),
     fieldRow('variants', b, pending, `<select data-f="variants.frontBumper" aria-label="Front bumper">${opts(bumpersFor(b.car).map((v) => [v, BUMPER_NAMES[v] || v]), b.variants.frontBumper)}</select>`),
     fieldRow('tint', b, pending, `<label class="chip"><input type="checkbox" data-f="tint.rear"${b.tint.rear ? ' checked' : ''}> Rear windows tinted</label>`),
@@ -525,7 +527,7 @@ $('cBody').addEventListener('input', (e) => {
   let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
   if (field === 'rideOffsetMm') v = Number(v);
   if (field === 'car') v = v || null;
-  if (field === 'wheels' && key === 'style') v = ['aftermarket', ...(result.details?.wheelOptions?.[result.build.car] || []).map((w) => w.id)].includes(v) ? v : 'unknown';
+  if (field === 'wheels' && key === 'style') v = ['aftermarket', ...WHEEL_DESIGNS.map((w) => w.id), ...(result.details?.wheelOptions?.[result.build.car] || []).map((w) => w.id)].includes(v) ? v : 'unknown';
   result.build = editField(result.build, field, key ? { [key]: v } : v);
   // a slider moves continuously: update its label without rebuilding the row under the user's finger
   if (field === 'rideOffsetMm' && e.type === 'input') { e.target.nextElementSibling.textContent = rideLabel(v); $('cSave').disabled = !canSave(result.build); e.target.closest('.field').classList.remove('check'); return; }
@@ -543,6 +545,12 @@ $('cSave').onclick = async () => {
     const plates = (result.details?.privacy?.plates || []).filter((p) => p.photo === STEPS[0].id).map((p) => p.box);
     const photo = await keptThumbnail(shots[0], checks[0]?.carShare, plates);
     sessionStorage.setItem('moddiy:prepared', JSON.stringify({ ...preparedPreview(result.build, $('carName').value.trim() || $('cTitle').textContent), photo, count: shots.length }));
+    // step 7: keep only each whole-car photo's outline and body colour, so the studio can check its car against them
+    // (not for the demo: its photos are close-ups from other angles than the guided shots)
+    if (!demo) {
+      $('cErr').textContent = 'Checking the 3D car against your photos…';
+      await keepSignatures(j.id, Object.fromEntries(STEPS.map((s, i) => [s.id, shots[i]])), Object.fromEntries(STEPS.map((s, i) => [s.id, checks[i]]))).catch(() => false);
+    }
     // the full photos are no longer needed: drop them from memory
     shots.fill(null); checks.fill(null);
     sessionStorage.setItem('moddiy:build', JSON.stringify({ id: j.id, build: j.build }));

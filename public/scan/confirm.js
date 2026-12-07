@@ -1,5 +1,6 @@
 // Confirm-screen logic for a scanned build (docs/BUILD_SCHEMA.md). Pure functions, shared by public/scan.html and tests.
 // Any field the scan is less than 60% sure of must be confirmed or corrected by the user before the build is saved.
+import { WHEEL_DESIGNS } from '../engine/wheel-designs.js';
 
 export const CONFIRM_BELOW = 0.6;
 export const FIELDS = ['car', 'paint', 'wheels', 'rideOffsetMm', 'variants', 'tint', 'mods'];
@@ -37,8 +38,8 @@ export function editField(build, field, value) {
   if (field === 'paint' || field === 'wheels' || field === 'variants' || field === 'tint') next[field] = { ...next[field], ...value };
   else next[field] = value;
   if (field === 'car' && !bumpersFor(value).includes(next.variants?.frontBumper)) next.variants = { frontBumper: 'standard' };
-  // factory wheel ids belong to one car
-  if (field === 'car' && value !== build.car && !['aftermarket', 'unknown'].includes(next.wheels?.style)) next.wheels = { ...next.wheels, style: 'unknown' };
+  // factory wheel ids belong to one car; the shared designs fit every car
+  if (field === 'car' && value !== build.car && !['aftermarket', 'unknown', ...WHEEL_DESIGNS.map((d) => d.id)].includes(next.wheels?.style)) next.wheels = { ...next.wheels, style: 'unknown' };
   next.confirmedByUser = confirmed(next, field);
   return next;
 }

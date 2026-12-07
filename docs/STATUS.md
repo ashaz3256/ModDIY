@@ -71,12 +71,27 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   button. Unsupported scans are logged to the new `car_requests` table (`lib/scan/requests.mjs`), and a failed log
   never fails the scan. Tests in `test/scan-coverage.test.mjs`. Checked in Chrome with a modified demo result.
 
-## Blocked
-- Step 7 (integration): needs the engine branch with `loadCar`, `applyBuild` and `snapshot`. Checked 2026-12-07:
-  `origin/engine-rebuild` exists and has reached its step 4 (manifest-driven loader, `createEngine`, `capture`), but
-  `loadCar`, `applyBuild` and `snapshot` are its step 6 and not there yet. Skipped for now. Until then the
-  saved build reaches the studio through the existing prepared-preview hand-off (car, paint, wheel colour), plus
-  `?build=<id>` and sessionStorage `moddiy:build` ready for `applyBuild`.
+- Step 7, integration (2026-12-07, after the engine branch finished its step 6):
+  - `engine-rebuild` merged into this branch (commit 4545690). The code merged cleanly; the doc conflicts were
+    resolved by keeping both sides (details in the merge commit). The engine's status file is `docs/ENGINE_STATUS.md`.
+  - Saving on /scan opens `/studio?prepared=1&build=<id>`. A small hook in `studio.html` calls
+    `public/scan/studio-match.js`, which reads the build (this tab's hand-off, else `GET /api/builds/<id>`), loads its
+    car if another is on show (`engine.loadCar`) and applies it (`engine.applyBuild`).
+  - Match check: just before the scan page drops the photos, it keeps a signature of each whole-car photo: the car's
+    outline as a 48 x 32 grid of cells (from MediaPipe's DeepLab v3 segmenter, in the browser), its width-to-height
+    ratio and one body colour. No photo pixels. The studio makes the same signatures from `engine.snapshot` and compares
+    them (`public/scan/match.js`): outline overlap (the mirror image counts, since a customer may stand on either side),
+    ratio, and colour (CIEDE2000 with lightness counted half). A poor match shows a plain note under the lead text.
+  - Measured in `docs/SCAN_MATCH.md` (`scripts/match-eval.mjs`, synthetic photos, no test sets yet): the right car
+    passes 9 of 9; a taller SUV-like body is flagged on all three base cars; red photos against a silver build are
+    flagged. **It cannot tell the Golf, M5 and F20 apart by outline** (0 of 18): they are too alike at this resolution.
+  - Tests: `test/scan-match.test.mjs` (in `npm test`) and `test/studio-match.mjs` (Chrome, end to end through the real
+    studio page: pass, wrong paint, wrong shape, a build for another car; run with `BROWSER_EXECUTABLE`). The engine's
+    `test/studio-builds.mjs` and `test/studio-smoke.mjs` still pass with the hook in place.
+  - Also from the merge: the colour maths moved to `public/scan/colour.js` (the browser needs it; `lib/scan/colour.mjs`
+    re-exports it). `vercel.json` now ships the car manifests and the engine's wheel designs with the server, which the
+    scan reads. Builds accept the engine's shared wheel designs (`five-spoke`, `twin-spoke`, `multi-spoke`, `mesh`) on
+    any car, and the model names the closest one for aftermarket wheels (BUILD_SCHEMA "Changes", engine backlog 10).
 
 - Backlog 9, reg lookup: an optional number plate box on /scan fills in the make, year and starting paint colour.
   It is behind an interface in `lib/scan/reg.mjs` (`lookup(reg)`), with a mock (`REG_LOOKUP=mock`) and a UK DVLA
@@ -142,7 +157,7 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   "today no car has a list" check now compares each car with its own manifest, so it stays right after the merge.
 
 ## Next
-- All numbered steps and the backlog are done, except step 7, which waits on the engine branch. as in docs/prompts/SCAN_SESSION.md.
+- All numbered steps (0 to 7) and the backlog (8 to 15) are done. What is left needs the owner (below).
 
 ## Known issues
 - Commit faa59d4 (backlog 8) went in with one failing test: the ride test used the M5 as its example of an
@@ -164,16 +179,18 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   `scan_usage` table and `use_scan()` function, and the `car_requests` table and `car_request_counts()` function.
   Until then, saving a build fails, and every scan is refused with 503 because the daily limit fails closed.
   Optionally set `SCAN_DAILY_LIMIT` in Vercel (default 10).
-- Factory wheel lists: on this branch every factory wheel is reported as "unknown". Once `engine-rebuild` is merged,
-  the scan picks up the manifest lists. Those are the engine's labels ("As modelled", "5 spoke"), not real factory
+- Factory wheel lists: the scan now reads the engine manifests' lists. Those are the engine's labels ("As modelled", "5 spoke"), not real factory
   wheel names, so the model can rarely match them from a photo. Real names and short descriptions in the manifests
   would make matching useful.
 - Bumper variants disagree between the two branches. `BUILD_SCHEMA.md` names `gti` and `r` for the Golf and the scan
   can return them, but the engine's Golf manifest lists only `standard` (no alternative bumper models yet). A scanned
-  Golf with an R bumper saves as `r`, and `applyBuild` will have to ignore it until the engine has that model.
+  Golf with an R bumper saves as `r`, and `applyBuild` lists it as skipped until the engine has that model.
   Decide whether the scan should keep reporting them (left as is: easier to undo).
-- Merging `scan-rebuild` and `engine-rebuild`: the code merges cleanly. Six shared files conflict, all docs or setup:
-  `.gitignore`, `README.md`, `THIRD_PARTY.md`, `docs/STATUS.md`, and both session prompts. Keep both sides of each.
+- Merging into `main`: this branch now contains `engine-rebuild` (up to its commit e593e48). Merging this branch alone
+  brings both. If the engine branch moves on, merge it again here first; its `docs/STATUS.md` will conflict with this
+  one each time (both sessions write that path), so keep this file and copy the engine's into `docs/ENGINE_STATUS.md`.
+- Step 7 match limits are set from synthetic photos. Once `../test-scans` has sets, run `node scripts/match-eval.mjs`
+  (free, needs Chrome) and loosen the limits in `public/scan/match.js` if the right car is flagged.
 - Reg lookup: to switch it on, apply for a free DVLA Vehicle Enquiry Service API key
   (developer-portal.driver-vehicle-licensing.api.gov.uk), then set `REG_LOOKUP=dvla` and `REG_LOOKUP_KEY` in Vercel.
   DVLA gives make, colour, year and fuel only, not the model. A paid service would be needed for the model.
@@ -195,6 +212,16 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
 - How exact the model's boxes are (tyre box and arch line) decides the ride height accuracy.
 
 ## Decisions made without the owner
+- Step 7: the match check uses MediaPipe's DeepLab v3 segmenter (Apache 2.0, about 3 MB from the CDN) for the photo
+  outline, because the detector only gives a box. Only a signature (outline grid, ratio, one colour) is kept from the
+  photos, never pixels, and only in this browser tab's sessionStorage. If the segmenter can't load, no signatures are
+  kept and the studio shows the build without a verdict rather than guessing.
+- Step 7: the demo ("Try the demo") does not run the match: its photos are close-ups from other angles than the guided
+  shots and would always be flagged.
+- Step 7: shape is flagged only when 2 of the 3 views are off, and colour on the middle view, so one badly outlined
+  photo does not flag a good build. A view where the car runs off the photo's edge is not judged on shape.
+- Step 7: the merge brought the engine's whole branch into this one rather than copying three functions: the build
+  calls need the engine's loader, manifests and studio changes. Easy to undo (`git revert -m 1 4545690`).
 - Step 2: the car detector (about 10 MB, about 16 s to load on first visit) is loaded from public CDNs, not
   committed. If it is not ready within 6 s of a photo, or cannot load, that photo skips only the framing check and the
   user sees a note asking them to check the framing. Blocking would make the page unusable on slow connections.
