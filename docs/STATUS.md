@@ -21,9 +21,13 @@ Coverage (node `--experimental-test-coverage`, lines / branches / functions, `li
 
 Still uncovered on purpose: `remoteFile` (real network, and it blocks private addresses so a local test server cannot
 be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (needs `pdftoppm`, see below).
+- Step 3: `test/costs.test.mjs` (seeded property tests plus named cases for quantities, unknown/free delivery, owned
+  tools, required extras, bad overrides). **Bug found and fixed:** a row with a missing, fractional, zero or negative
+  `quantity` made `estimate()` return `NaN` for the whole total. Such rows are now "unknown" and the total stays a safe
+  integer (`public/costs.js`, regression test "a corrupt quantity can never produce a NaN total").
 
 ## In progress
-- Steps 3 onward.
+- Steps 4 onward.
 
 ## Known failing test (not caused by this branch)
 - `test/build.test.mjs` test 11 "missing and mismatched manuals allow an exact link or original PDF with real page
