@@ -1007,7 +1007,7 @@ if (!CALM) {
   carReady.then(() => { if (intro) intro.t0 = performance.now(); });
   controls.addEventListener('start', () => { intro = null; });
 }
-renderer.setAnimationLoop(() => {
+const loop = () => {
   if (glide && seat) glide = null;
   if (glide) {
     const t = performance.now() - glide.t0, out = k => 1 - Math.pow(1 - Math.min(1, k), 3), io = k => { k = Math.min(1, k); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
@@ -1031,7 +1031,8 @@ renderer.setAnimationLoop(() => {
   controls.update();
   if (lamp > 0 && kit) kit.beams.forEach(l => { l.intensity = 90 * lamp; });     // apply() sets full beams; keep them on the fade
   if (lamp > 0 && composer) composer.render(); else renderer.render(scene, camera);
-});
+};
+renderer.setAnimationLoop(loop);
 
 // ---------- mod UI ----------
 function drawCats() {
@@ -1203,6 +1204,23 @@ if (SHOW) {
 }
 if (location.hostname === '127.0.0.1') {     // local hooks for recording demo footage
   window.__reveal = img => showResult(capture().sharp, img);
+  // screenshot tests (test/studio-baseline.mjs): a fixed camera, picks set through the same update() the buttons use, one rendered frame.
+  // Keep these four calls working through any engine change; the baseline images depend on them.
+  window.__test = {
+    ready: carReady,
+    info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), bloom: !!composer, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
+    setPick(next = {}, colours = {}) { Object.assign(custom, colours); for (const id in pick) pick[id] = next[id] || null; update(); },
+    setView(thetaDeg, phiDeg, radius) {
+      fly = null; glide = null; intro = null; controls.autoRotate = false; $('hint').hidden = true;
+      camera.position.setFromSpherical(new THREE.Spherical(radius, THREE.MathUtils.degToRad(phiDeg), THREE.MathUtils.degToRad(thetaDeg))).add(controls.target);
+      controls.update();
+    },
+    // stop the camera and the page's own frame loop: from here the test draws each frame itself, so every run draws the same frames
+    // (damping off, because it keeps turning the camera a little for a hundred frames after the slow orbit stops)
+    still() { fly = null; glide = null; intro = null; controls.autoRotate = false; controls.enableDamping = false; controls.update(); renderer.setAnimationLoop(null); },
+    // draw one frame and return the canvas as a PNG
+    frame() { loop(); return renderer.domElement.toDataURL('image/png'); },
+  };
   window.__intro = () => { if (!introPath) return; fly = null; glide = null; controls.autoRotate = false; camera.position.setFromSpherical(introPath.from).add(controls.target); intro = { ...introPath, t0: performance.now() }; };
 }
 $('back').onclick = () => { $('shot').hidden = true; $('shotRow').hidden = true; $('title').hidden = false; };

@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node --watch server.mjs",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "test:studio": "node test/studio-baseline.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.133",
@@ -17,5 +18,8 @@
     "ai": "^7.1.1",
     "cheerio": "^1.0.0",
     "undici": "^6.23.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
   }
 }

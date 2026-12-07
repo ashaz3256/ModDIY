@@ -19,3 +19,6 @@ library-files/
 *.p12
 *.pfx
 .vercel
+.playwright-browsers/
+test/studio-baseline/images/
+test/studio-baseline/_out/

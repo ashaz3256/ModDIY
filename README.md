@@ -107,4 +107,8 @@ The preview preserves the entered car details for **Find all parts**. Starting c
 
 The viewer engine, model decoders and Studio/upload fonts are served locally for demo reliability. Parts searches, AI renders and configured account services still need network access. Third-party licences are included under `public/vendor`; model credits remain visible in the Studio.
 
+## 3D studio screenshot baseline
+
+`node test/studio-baseline.mjs` (or `npm run test:studio`) loads `/studio` for every car in `public/models/cars.json`, plus the hand-built fallback car, and photographs the 3D canvas: stock, each mod the car supports, lights on, a custom colour and the prepared-photo path, from three fixed angles (interior mods from the two seats). It compares each picture with `test/studio-baseline/baseline.json` and exits 1 on any difference, writing the new picture and a diff to `test/studio-baseline/_out/`. `--update` saves a new baseline; `--car=golf` and `--only=wrap` narrow a run. It uses software rendering, so results do not depend on the graphics card, and makes no paid calls. It needs Playwright's Chromium: `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npx playwright install chromium`, or set `BROWSER_EXECUTABLE`. Only the hashes are committed; the images stay on disk in `test/studio-baseline/images/`.
+
 Run `python test/scan.py` for the photo → prepared BMW → multi-mod parts handoff regression (Python Playwright and Chromium required).

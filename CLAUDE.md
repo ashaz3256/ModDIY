@@ -19,3 +19,14 @@ Read README.md first for what the app does and how to run it.
 - Keep `docs/STATUS.md` up to date: done, in progress, next, and anything the owner must decide or supply.
 - Windows machine: use forward slashes in code paths, and do not rely on Linux-only tools (the PDF tools in the README
   are not available here).
+
+## Hands-off running (the owner is away)
+- Do not stop to ask questions. When something is unclear, choose the option that is easiest to undo, write the
+  decision and why in docs/STATUS.md under "Decisions made without the owner", and carry on.
+- Never wait for approval between steps. Plan, build, test, commit, push your branch, go to the next step.
+- When your numbered steps are done, continue with the "Backlog" section at the bottom of your task file, top to bottom.
+- Things that still need the owner go in docs/STATUS.md under "Needs the owner" (keys, photos, licences, anything that
+  costs money). Skip that item and move to the next.
+- Stay inside this repo folder and ../test-scans (read only). Do not install global software, change system settings,
+  or touch other folders on this PC.
+- If the same step fails three times, record it and move on to the next step that does not depend on it.
