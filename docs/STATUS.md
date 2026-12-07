@@ -53,8 +53,17 @@ Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
   shapes or names; `scripts/measure-load.mjs` reports what each car downloads and how long it takes to appear.
   Numbers are under "Performance" below.
 
+- Step 8: `scripts/prepare-model.mjs` now also drafts a manifest from a model (`--draft <id>`) and checks a manifest
+  against its model (`--check`), and `docs/ADD_A_CAR.md` is the step-by-step guide. Tried on the three models we
+  have: each draft gets the scale, the nose direction, the wheel layout and the headlamp places right (within 20 cm
+  of the hand-set ones), loads in the studio, and takes paint, wheel colour, calipers and lowering with no hand
+  edits. The Golf's draft comes up white, because that model has no usable materials of its own and needs the
+  "restyle" look; the guide says what to do. Roof, tint, splitter and skirts need a cut and are left as notes in the
+  draft. Tests: `test/prepare-model.test.mjs`. The script's size readings were wrong for packed models; fixed.
+- All eight numbered steps are done. The backlog is next.
+
 ## In progress
-- Step 8: `scripts/prepare-model.mjs` and `docs/ADD_A_CAR.md`.
+- Backlog item 9: M5 and F20 through the new path only, no car-specific code left.
 
 ## Performance (step 7, 2026-12-07)
 | Car | File | Before | After | Before, compressed in transit | After, compressed in transit |

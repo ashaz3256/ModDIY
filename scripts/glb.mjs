@@ -22,19 +22,26 @@ function local(n) {
 }
 const at = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
 
-// Every drawn piece: { node, parent, mesh, material, verts, tris, min, max } with min/max in the file's own world space
+// whole-number positions (KHR_mesh_quantization) may stand for fractions: the divisor for each number type
+const FRACTION = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
+// three.js changes node names as it loads them (spaces become _, and [ ] . : / go). Manifests match the changed names
+export const loadedName = name => (name || '').replace(/\s/g, '_').replace(/[\[\]\.:\/]/g, '');
+
+// Every drawn piece: { node, parent, path, mesh, material, verts, tris, min, max } with min/max in the file's own world space.
+// path: the names of the node and everything above it, nearest first
 export function listParts(json) {
   const out = [], scene = json.scenes[json.scene || 0];
-  const walk = (i, world, parent) => {
-    const n = json.nodes[i], m = mul(world, local(n));
+  const walk = (i, world, parent, above) => {
+    const n = json.nodes[i], m = mul(world, local(n)), path = [n.name || '', ...above];
     if (n.mesh !== undefined) json.meshes[n.mesh].primitives.forEach(p => {
       const acc = json.accessors[p.attributes.POSITION], idx = p.indices !== undefined ? json.accessors[p.indices] : null;
       const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-      if (acc.min && acc.max) for (let k = 0; k < 8; k++) { const q = at(m, [k & 1 ? acc.max[0] : acc.min[0], k & 2 ? acc.max[1] : acc.min[1], k & 4 ? acc.max[2] : acc.min[2]]); for (let a = 0; a < 3; a++) { min[a] = Math.min(min[a], q[a]); max[a] = Math.max(max[a], q[a]); } }
-      out.push({ node: n.name || '', parent, mesh: json.meshes[n.mesh].name || '', material: p.material !== undefined ? json.materials[p.material].name || '' : '', verts: acc.count, tris: Math.round((idx ? idx.count : acc.count) / 3), min, max });
+      const d = acc.normalized ? FRACTION[acc.componentType] || 1 : 1;
+      if (acc.min && acc.max) for (let k = 0; k < 8; k++) { const q = at(m, [(k & 1 ? acc.max[0] : acc.min[0]) / d, (k & 2 ? acc.max[1] : acc.min[1]) / d, (k & 4 ? acc.max[2] : acc.min[2]) / d]); for (let a = 0; a < 3; a++) { min[a] = Math.min(min[a], q[a]); max[a] = Math.max(max[a], q[a]); } }
+      out.push({ node: n.name || '', parent, path, mesh: json.meshes[n.mesh].name || '', material: p.material !== undefined ? json.materials[p.material].name || '' : '', verts: acc.count, tris: Math.round((idx ? idx.count : acc.count) / 3), min, max });
     });
-    (n.children || []).forEach(c => walk(c, m, n.name || ''));
+    (n.children || []).forEach(c => walk(c, m, n.name || '', path));
   };
-  scene.nodes.forEach(i => walk(i, I, ''));
+  scene.nodes.forEach(i => walk(i, I, '', []));
   return out;
 }

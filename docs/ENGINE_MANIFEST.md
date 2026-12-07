@@ -257,7 +257,8 @@ glass colour. `{ "replace": true }` drops the defaults for one finish so a recol
 
 ## Rules
 - Unknown top-level keys are an error, so a typo is caught when the manifest is loaded, not on screen.
-- A selector that matches nothing is a warning listed by `prepare-model.mjs` and by the engine in the console.
+- A selector that matches nothing is listed by `node scripts/prepare-model.mjs --check <manifest>` (which exits 1)
+  and warned about by the engine in the browser console. Step-by-step use is in `docs/ADD_A_CAR.md`.
 - A manifest never contains code or expressions. If a car needs something the format cannot say, the format grows
   here first, with the reason written under "Changes".
 

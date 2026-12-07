@@ -115,6 +115,8 @@ The viewer engine, model decoders and Studio/upload fonts are served locally for
 
 `node test/studio-builds.mjs` (about a minute) checks the build interface from `docs/BUILD_SCHEMA.md` on the real models: it loads each car with `loadCar`, shows the builds in `test/fixtures/builds.json` with `applyBuild`, checks what was skipped and what the car then looks like, and takes the four `snapshot` views. The same builds are checked without a browser by `npm test` (`test/engine-build.test.mjs`).
 
+To add a car to the studio, follow `docs/ADD_A_CAR.md`: `node scripts/prepare-model.mjs` lists what is in a model, drafts its manifest (`--draft`) and checks a manifest against its model (`--check`).
+
 `node scripts/compress-model.mjs public/models/<file>.glb` makes a model file smaller without changing its shapes or the names a manifest relies on (add `--dry` to see the saving first), and `node scripts/measure-load.mjs` prints what each car downloads and how long it takes to appear. Run the screenshot test after compressing a model.
 
 Run `python test/scan.py` for the photo → prepared BMW → multi-mod parts handoff regression (Python Playwright and Chromium required).
