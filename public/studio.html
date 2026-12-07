@@ -249,7 +249,7 @@ let prepared = null;
 if (params.get('prepared') === '1') {
   try {
     const value = JSON.parse(sessionStorage.getItem('moddiy:prepared'));
-    if (['bmw.glb', 'm5.glb', 'golf.glb'].includes(value?.file) && /^#[0-9a-f]{6}$/i.test(value.paint) && /^#[0-9a-f]{6}$/i.test(value.wheels)) prepared = value;
+    if (/^[\w.-]+\.glb$/.test(value?.file || '') && /^#[0-9a-f]{6}$/i.test(value.paint) && /^#[0-9a-f]{6}$/i.test(value.wheels)) prepared = value;
   } catch {}
 }
 let carName = params.get('car') || '';

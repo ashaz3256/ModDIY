@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { checkManifest, matcher, triangleTest, islandTest, tuningFor, TUNING } from '../public/engine/manifest.js';
-import { CATS } from '../public/engine/mods.js';
+import { CATS, flags } from '../public/engine/mods.js';
 
 const MODELS = new URL('../public/models/', import.meta.url);
 const json = path => JSON.parse(readFileSync(new URL(path, MODELS), 'utf8'));
@@ -22,9 +22,22 @@ test('every car in cars.json has the id the build schema names and a manifest th
   }
 });
 
+test('every category in the mod menu says what part of a car it works on', () => {
+  for (const c of CATS) {
+    assert.ok(c.needs && Object.keys(c.needs).length === 1, c.id + ' needs exactly one thing');
+    assert.ok(['role', 'attach', 'ride', 'lights'].includes(Object.keys(c.needs)[0]), c.id);
+  }
+  assert.deepEqual(flags('wrap', { wrap: 'wrap_satin_black' }), { satin: true });
+  assert.deepEqual(flags('wrap', { wrap: 'wrap_red' }), {});
+  assert.deepEqual(flags('wrap', { wrap: 'custom' }), {});
+  assert.deepEqual(flags('splitter', {}), {});
+  assert.equal(flags('dash', { dash: 'dash_silver' }).finish, 'silver');
+});
+
 test('a manifest only offers mods the studio knows, and has the parts those mods need', () => {
   const known = CATS.map(c => c.id);
   const needs = { wrap: 'paint', wheels: 'rims', calipers: 'calipers', roof: 'roof', tint: 'glassRear', trim: 'trim', lights: 'headlights', seats: 'seats', stitch: 'stitching', dash: 'dashTrim' };
+  for (const [id, role] of Object.entries(needs)) assert.equal(CATS.find(c => c.id === id).needs.role, role, 'the menu and this test agree on what ' + id + ' works on');
   for (const car of cars) {
     const m = json(car.manifest);
     for (const id of [...m.mods.outside, ...(m.mods.inside || [])]) {
@@ -36,6 +49,17 @@ test('a manifest only offers mods the studio knows, and has the parts those mods
       assert.equal(offered, kind !== 'none', car.id + ': ' + part + ' is ' + kind + ' but offered=' + offered);
     }
   }
+});
+
+test('checkManifest refuses a mod the car has no part for', () => {
+  const good = json(cars[0].manifest);
+  const broken = change => { const m = copy(good); change(m); return () => checkManifest(m); };
+  assert.throws(broken(m => { m.mods.outside.push('neon'); }), /"neon" is not a category/);
+  assert.throws(broken(m => { delete m.roles.calipers; }), /"calipers" needs a role "calipers"/);
+  assert.throws(broken(m => { m.attach.skirts.kind = 'none'; }), /"skirts" needs attach\.skirts/);
+  assert.throws(broken(m => { m.ride.loweredMm = 0; }), /"stance" needs ride\.loweredMm/);
+  assert.throws(broken(m => { m.mods.outside.push('front'); }), /"front" needs attach\.bumper/);
+  assert.throws(broken(m => { m.mods.outside.push('rear'); }), /"rear" needs attach\.diffuser/);
 });
 
 test('checkManifest says what is wrong in plain words', () => {

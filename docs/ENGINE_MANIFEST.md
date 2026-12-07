@@ -228,6 +228,26 @@ positions in car space. `glow` lists the parts that light up: `when` is `"lit"` 
 Which mod categories the studio offers for this car, outside and inside. `hide` removes single options, `labels`
 renames one (`"spoiler": ["Boot spoiler", "Carbon lip"]`).
 
+Every category works on one named thing in the manifest, never on a particular car. A manifest that offers a category
+without that thing is refused when it loads, with a message naming what is missing.
+
+| Category | Needs |
+| --- | --- |
+| `wrap` | role `paint` |
+| `roof` | role `roof` |
+| `wheels` | role `rims` |
+| `calipers` | role `calipers` |
+| `trim` | role `trim` |
+| `tint` | role `glassRear` |
+| `lights` | role `headlights` (and usually a `lights.glow` entry with `"when": ["led"]`) |
+| `seats`, `stitch`, `dash` | roles `seats`, `stitching`, `dashTrim` |
+| `splitter`, `skirts`, `spoiler`, `rear` | `attach.splitter`, `attach.skirts`, `attach.spoiler`, `attach.diffuser`, not `"none"` |
+| `stance` | `ride.loweredMm` |
+| `ambient` | `lights.ambient` |
+| `front` | `attach.bumper`, which no model has yet, so no manifest can offer it |
+
+The table lives in code as `needs` on each entry of `CATS` in `public/engine/mods.js`.
+
 ### `tuning`
 The engine has one set of finishes for every car (how glossy a wrap is, how dark the tint is; `TUNING` in
 `public/engine/manifest.js`). A manifest overrides single numbers here when its model needs it: the Golf's paint is
@@ -262,3 +282,5 @@ glass colour. `{ "replace": true }` drops the defaults for one finish so a recol
   - `wheels.positions`, `radius` and `spinAxis` are gone: the engine measures them, and wheels turn about the car's
     side-to-side axis on every car.
   - Added `lights.glow`, `tuning`, `notes`, the `name` selector, `centreY`, `like`, and several roles cutting one mesh.
+- 2026-12-07 (step 5): a manifest is now refused if it offers a mod category without the role, attached part, ride
+  height or lamp that category works on. Before, the mod would have been shown and done nothing.

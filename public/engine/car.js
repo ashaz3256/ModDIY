@@ -1,7 +1,7 @@
 // One car, built from its model file and its manifest (docs/ENGINE_MANIFEST.md). Nothing in here knows a particular car:
 // the manifest names the parts, and every mod works on those parts by role.
 import * as THREE from 'three';
-import { SATIN, swatch } from './mods.js';
+import { swatch, flags } from './mods.js';
 import { pick, custom, session } from './state.js';
 import { run } from './anim.js';
 import { wipeKit, cutBlades, lampKit } from './parts.js';
@@ -168,7 +168,7 @@ export function createCar(root, M) {
   const { beams, glows, cabin, glowIn } = lampParts;
 
   // ---------- 7. the mods ----------
-  const sw = id => swatch(id, pick, custom);
+  const sw = id => swatch(id, pick, custom), opt = id => flags(id, pick);
   // a chosen colour replaces the part's texture; stock puts the texture and finish back
   const set = (list, col, o = {}) => list.forEach(m => {
     const w = m.userData.was, map = col ? null : w.map; if (m.map !== map) { m.map = map; m.needsUpdate = true; }
@@ -187,7 +187,7 @@ export function createCar(root, M) {
 
   function apply() {
     const oldPaint = seen(paint), oldRoof = seen(roof);
-    const wrap = sw('wrap'), satin = SATIN.includes(pick.wrap);
+    const wrap = sw('wrap'), satin = !!opt('wrap').satin;
     set(paint, wrap, { metalness: T.wrap.metalness, roughness: satin ? T.wrap.satinRoughness : T.wrap.roughness }); paint.forEach(m => { m.clearcoat = satin ? 0 : 1; });
     if (R.roof) {
       const original = T.roof.black === 'original';
@@ -201,11 +201,11 @@ export function createCar(root, M) {
     }
     set(mats('rims'), sw('wheels'), T.rims); set(mats('calipers'), sw('calipers'), T.calipers);
     set(mats('seats'), sw('seats'), T.seats); set(mats('stitching'), sw('stitch'), T.stitching);
-    set(mats('dashTrim'), sw('dash'), pick.dash === 'dash_silver' ? T.dash.silver : T.dash.other);
-    set(mats('trim'), pick.trim === 'chrome_delete' ? T.trim.color : null, T.trim);
-    const tint = pick.tint === 'tint_rear';
+    set(mats('dashTrim'), sw('dash'), T.dash[opt('dash').finish] || T.dash.other);
+    set(mats('trim'), pick.trim ? T.trim.color : null, T.trim);
+    const tint = !!pick.tint;
     mats('glassRear').forEach(m => { const w = m.userData.was; m.opacity = tint ? T.tint.opacity : w.opacity; if (tint && T.tint.color) m.color.set(T.tint.color); else m.color.copy(w.color); });
-    const led = pick.lights === 'led_headlights';
+    const led = !!pick.lights;
     glow.forEach(g => {
       const yes = g.when.some(k => k === 'lit' ? lit : k === 'led' ? led : false);
       mats(g.role).forEach(m => {
@@ -219,11 +219,11 @@ export function createCar(root, M) {
     glows.forEach(g => { g.visible = lit; }); beams.forEach(l => { l.intensity = lit ? 90 : 0; });
     const amb = sw('ambient'); glowIn.forEach(l => { l.color.set(amb || '#000000'); l.intensity = amb ? 0.9 : 0; }); cabin.intensity = inside ? (amb ? 0.5 : 1.6) : 0;
     show(own('spoiler'), !!pick.spoiler);
-    show(own('splitter'), !!pick.splitter); on(blades.lip, pick.splitter === 'front_lip'); on(blades.splitter, pick.splitter === 'front_splitter');
-    show(own('skirts'), !!pick.skirts); on(blades.skirts, pick.skirts === 'side_blades');
+    show(own('splitter'), !!pick.splitter); show(own('skirts'), !!pick.skirts);
+    const cut = [opt('splitter').blade, opt('skirts').blade]; Object.entries(blades).forEach(([name, m]) => on(m, cut.includes(name)));
     show(own('diffuser'), !!pick.rear);
     // transitions: paint wipes from nose to tail, wheels turn once, the body eases down
-    const want = pick.stance === 'lowered' ? 1 : 0, rimNow = sw('wheels') || '';
+    const want = pick.stance ? 1 : 0, rimNow = sw('wheels') || '';
     if (first) { ride = rideTo = want; pose(); }
     else {
       if (!seen(paint).equals(oldPaint)) wipeBody(oldPaint); if (!seen(roof).equals(oldRoof)) wipeRoof(oldRoof);

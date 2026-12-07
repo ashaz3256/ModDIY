@@ -1,5 +1,6 @@
 // Reading a car manifest (docs/ENGINE_MANIFEST.md): checking it, and turning its selectors into tests on meshes.
 // No three.js in here, so it can be unit tested in Node.
+import { CATS } from './mods.js';
 
 const TOP = ['schema', 'id', 'name', 'file', 'credit', 'frame', 'cleanup', 'look', 'palette', 'materials', 'fallback', 'roles', 'wheels', 'ride', 'attach', 'variants', 'lights', 'cameras', 'mods', 'tuning', 'notes'];
 const SELECTOR = ['material', 'mesh', 'name', 'parent', 'node', 'not', 'where', 'dropRest', 'palette', 'like', 'set', 'original'];
@@ -49,6 +50,15 @@ export function checkManifest(m) {
   if (m.ride && m.ride.fixed) list(m.ride.fixed, 'ride.fixed');
   const mods = m.mods || {};
   if (!Array.isArray(mods.outside) || !mods.outside.length) bad('mods.outside must list at least one category');
+  // every mod on offer must be one the menu has, and the car must have the part that mod works on
+  for (const id of [...mods.outside, ...(mods.inside || [])]) {
+    const cat = CATS.find(c => c.id === id); if (!cat) bad('mods: "' + id + '" is not a category in the mod menu');
+    const n = cat.needs, where = 'mods: "' + id + '" needs ';
+    if (n.role && !roles[n.role]) bad(where + 'a role "' + n.role + '"');
+    if (n.attach && !(m.attach && m.attach[n.attach] && m.attach[n.attach].kind !== 'none')) bad(where + 'attach.' + n.attach);
+    if (n.ride && !(m.ride && m.ride.loweredMm)) bad(where + 'ride.loweredMm');
+    if (n.lights && !(m.lights && m.lights[n.lights])) bad(where + 'lights.' + n.lights);
+  }
   return m;
 }
 

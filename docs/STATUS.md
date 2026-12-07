@@ -31,8 +31,17 @@ Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
   - M5 "Side skirts" is gone (3 shots removed, 329 left): the M5's carbon kit mesh holds a front lip and a rear
     diffuser and no skirts, so the option switched on an empty part. This was the "looks the same as stock" finding.
 
+- Step 5: every mod works on a named part of the manifest, never on a named car. Each category in `CATS`
+  (`public/engine/mods.js`) now says what it needs (a role, an attached part, a lowered ride height or a lamp), and a
+  manifest that offers a mod without that part is refused at load with a message naming what is missing. What makes
+  one option differ from another (satin wrap, dash finish, which splitter blade) is a flag on the option, so
+  `engine/car.js` contains no option names and no car names. `studio.html` lost its hard-coded list of model files
+  (the /scan path checks the file against `cars.json`). The fallback car's gloss red and gloss white wraps now
+  work. Screenshots: 329 pass; only the fallback car's six red and white wrap shots changed, as intended. Smoke
+  test passes.
+
 ## In progress
-- Step 5: mods in `CATS` operate on manifest roles.
+- Step 6: `loadCar`, `applyBuild`, `snapshot` with tests.
 
 ## Baseline confirmed after step 4
 The screenshot baseline was regenerated in full on 2026-12-07 with the step 4 code (329 shots) and compared twice
@@ -47,7 +56,6 @@ more: PASS both times. The smoke test passes too.
   the images first (see "Baseline images are not committed" below).
 
 ## Next
-- Step 6: `loadCar`, `applyBuild`, `snapshot` with tests.
 - Step 7: performance (model sizes, load time, glTF Transform compression, on-demand loading).
 - Step 8: `scripts/prepare-model.mjs` and `docs/ADD_A_CAR.md`.
 - Then the backlog, items 9 to 17.
@@ -56,10 +64,10 @@ more: PASS both times. The smoke test passes too.
 The baseline records what the studio does today, including these. Each is left alone until the step named, so that
 the "no behaviour change" steps can be checked against an honest baseline.
 - "Lights on" has no bloom halo. `studio.html` loads `three/addons/postprocessing/*` on first use, but those files are
-  not in `public/vendor/three/`, so the request fails and the error is swallowed. Fix when the lighting code moves
-  (step 3 or 5): add the four files and their shaders from three.js (MIT). The `lights_on` shots will change.
-- Fallback car (`public/car.js`): `wrap_red` and `wrap_white` change nothing, because its paint table has no entry
-  for them. Goes away in step 5, when wraps work on the paint role.
+  not in `public/vendor/three/`, so the request fails and the error is swallowed. Not done in steps 3 to 5; planned with
+  the loading work (backlog item 15): add the four files and their shaders from three.js (MIT). The `lights_on` shots will change.
+- Fallback car (`public/car.js`): `wrap_red` and `wrap_white` changed nothing. Fixed in step 5 (two entries added to
+  its paint table). The fallback car itself is still hand-written code; backlog item 9 decides its future.
 - M5: "Side skirts" looked the same as stock. Fixed in step 4 (the model has no skirts; the option is removed).
 - The showcase reel (`/studio?showcase=1`) holds the page for minutes at its second "reveal" under software
   rendering. Same before and after step 4. The smoke test now opens the reel last so it cannot block other checks.
