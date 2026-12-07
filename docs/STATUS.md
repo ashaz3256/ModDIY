@@ -121,11 +121,20 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   `docs/SCAN.md` explains the pipeline in plain English: capture, checks, the one model call, pixel measurements,
   confirm, save, privacy, requests, the measuring scripts, settings and files.
 
-## In progress
-- Backlog 15: cost report.
+- Backlog 15, cost: `node scripts/cost-report.mjs` writes `docs/SCAN_COST.md`, the cost per scan by step. Estimated
+  about $0.064 a scan on Claude Opus 5.5 for four phone photos at 1600 px: photos 64%, instructions 11%, answer 12%,
+  thinking 13%. Everything else is free (phone) or a few hundred ms of server CPU. The figures are estimates (no live
+  calls) and the report shows real usage once the eval has run live. Two ways to cut it:
+  (1) `SCAN_MODEL_PX=1024` sends smaller photos to the model only, while measurements still use the full photos:
+  about $0.040 (38% less). Built, off by default.
+  (2) A cheaper model through the existing `ANTHROPIC_MODEL`: Sonnet 5.5 about $0.032, Haiku 5.5 about $0.002.
+  Both stack, and both need an eval run on real photos before switching. Prices checked against the Claude API
+  reference ($4/$20, $2/$10, $0.10/$0.50 per million tokens).
+- Fixed while doing 15: photos are now decoded before the model call, so an unreadable photo fails before any paid
+  call (it used to fail after).
 
 ## Next
-- Nothing after 15 in the task file. Step 7 waits on the engine branch. as in docs/prompts/SCAN_SESSION.md.
+- All numbered steps and the backlog are done, except step 7, which waits on the engine branch. as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
 - Commit faa59d4 (backlog 8) went in with one failing test: the ride test used the M5 as its example of an
@@ -150,6 +159,7 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
 - Also run the `car_requests` table and `car_request_counts()` function from `supabase/schema.sql`.
 - Also run the `scan_usage` table and `use_scan()` function from `supabase/schema.sql`. Until then every scan in
   production is refused with 503 (the limit fails closed). Optionally set `SCAN_DAILY_LIMIT` in Vercel (default 10).
+- Decide on the two cost levers in `docs/SCAN_COST.md` after the live eval (smaller photos for the model, cheaper model).
 - Photo sets in `../test-scans/` plus `answers.json`, then a live eval run: `node scripts/scan-eval.mjs` with
   `ANTHROPIC_API_KEY` (or `GROQ_API_KEY`) set. At most 40 calls; about $0.06 a scan on Claude Opus 5.5, estimated from
   about 10k input and 1k output tokens (to be confirmed by the run).
@@ -209,3 +219,5 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
 - Backlog 11: the angle limits are set with a wide margin round the four demo boxes, so they only catch clearly wrong
   angles. Tighten them once the test sets give real numbers (`minSideAspect` and `maxCornerAspect` in
   `public/scan/photo-check.js`).
+- Backlog 15: `SCAN_MODEL_PX` is off by default, so behaviour doesn't change until the eval shows the smaller photos
+  keep accuracy. Switching it on is one setting.
