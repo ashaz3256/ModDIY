@@ -36,9 +36,21 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   - A car stating a body style is `conditional` unless the evidence names a body style.
   - Facelift/LCI: a mismatch is rejected when the car says which it is; when the car does not say, the part is
     `conditional` with a "pre-facelift or facelift?" question.
+- Step 5: `test/failures.test.mjs` (18 tests: search provider down for all or one lane, empty results, malformed pages
+  and model answers, extraction quota, time limit, expired product records, HTTP error shapes, heartbeat then failure).
+  **Fixed along the way** (`lib/finder.mjs`, `lib/discovery.mjs`):
+  - A reader returning a malformed page object (null, `{}`, wrong types) threw out of a whole lane and failed the search
+    with a 500. Such pages are now treated as unreadable and one lane failing no longer fails the others.
+  - Raw internal error text (for example a `TypeError` message) could reach the notice shown to the user. Only
+    `WorkshopError` messages are user-visible now; anything else gets a plain fallback.
+  - An empty result had no explanation. It now carries a notice ("No verified listings were found ... try different
+    wording or the direct marketplace searches").
+  - No overall time limit on the one-page-at-a-time extraction loop (a slow model could run past the 300 s function
+    limit and lose everything). New `searchBudgetMs` option (default 240 s): matched products are returned and the
+    notice says the rest was not checked.
 
 ## In progress
-- Steps 5 onward.
+- Steps 6 onward.
 
 ## Known failing test (not caused by this branch)
 - `test/build.test.mjs` test 11 "missing and mismatched manuals allow an exact link or original PDF with real page
