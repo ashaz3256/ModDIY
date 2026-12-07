@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scan your car · ModDIY</title>
-<meta name="description" content="Walk round your car, take five photos, and get a 3D model of it to try mods on.">
+<meta name="description" content="Take four guided photos of your car and try mods on it in 3D.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="/vendor/fonts/fonts.css" rel="stylesheet">
 <style>
@@ -23,12 +23,9 @@
   /* viewfinder */
   .stage { position:relative; flex:1 1 auto; min-height:0; background:#000; overflow:hidden; }
   .stage video, .stage img.still { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-  .guide { position:absolute; inset:24% 5% 12%; pointer-events:none; }
-  .guide i { position:absolute; width:34px; height:34px; border:3px solid var(--accent); }
-  .guide i:nth-child(1) { left:0; top:0; border-right:0; border-bottom:0; }
-  .guide i:nth-child(2) { right:0; top:0; border-left:0; border-bottom:0; }
-  .guide i:nth-child(3) { left:0; bottom:0; border-right:0; border-top:0; }
-  .guide i:nth-child(4) { right:0; bottom:0; border-left:0; border-top:0; }
+  .guide { position:absolute; inset:18% 3% 6%; pointer-events:none; filter:drop-shadow(0 0 2px rgba(0,0,0,.9)); }
+  .guide svg { width:100%; height:100%; }
+  .checking { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); padding:7px 12px; border-radius:3px; background:rgba(0,0,0,.75); font-size:13px; }
   .say { position:absolute; left:0; right:0; top:0; padding:14px 16px 26px; background:linear-gradient(rgba(0,0,0,.78), rgba(0,0,0,0)); }
   .say h1 { margin:2px 0 2px; font:800 30px/1 "Barlow Condensed",sans-serif; text-transform:uppercase; }
   .say p { margin:0; font-size:14px; color:#d5d8dd; max-width:26em; }
@@ -51,7 +48,9 @@
 
   /* controls */
   .dock { flex:none; padding:10px 14px calc(12px + env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--line); }
-  .slots { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; }
+  .slots { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+  .slot.bad { border-color:var(--stop); }
+  .note { color:var(--muted); font-size:12.5px; min-height:1.2em; margin-top:4px; }
   .slot { position:relative; aspect-ratio:4/3; padding:0; border:1px solid var(--line2); border-radius:3px; background:#0f1115; color:var(--muted); font:600 10.5px Inter; overflow:hidden; cursor:pointer; }
   .slot img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .slot.on { border-color:var(--accent); color:var(--ink); }
@@ -108,10 +107,11 @@
 <div class="stage">
   <video id="cam" playsinline muted autoplay hidden></video>
   <img class="still" id="still" alt="" hidden>
-  <div class="guide" id="guide" hidden><i></i><i></i><i></i><i></i></div>
+  <div class="guide" id="guide" hidden></div>
+  <div class="checking" id="checking" role="status" hidden>Checking photo…</div>
   <div class="say" id="say" hidden>
-    <div class="mono" id="stepNo">Photo 1 of 5</div>
-    <h1 id="stepName">Front</h1>
+    <div class="mono" id="stepNo">Photo 1 of 4</div>
+    <h1 id="stepName">Front corner</h1>
     <p id="stepTip"></p>
   </div>
   <svg class="map" id="map" viewBox="-50 -50 100 100" aria-hidden="true" hidden>
@@ -126,8 +126,8 @@
       <h1>Your car.<br><span>Your next look.</span></h1>
       <ol>
         <li>Park somewhere with space to walk round the car.</li>
-        <li>Add 3–5 photos: front, sides and rear work best.</li>
-        <li>Enter your car details, add your photos, then try your mods in 3D.</li>
+        <li>Take four photos, each lined up with the outline on screen: front corner, side, rear corner, and one wheel close up.</li>
+        <li>We check each photo as you take it, so you only need to retake the ones that are blurry, dark or cut off.</li>
       </ol>
       <label class="mono" for="carName">Your car (make, model, year)</label>
       <input type="text" id="carName" maxlength="60" placeholder="e.g. 2014 BMW 1 Series or VW Golf Mk6" autocomplete="off">
@@ -152,6 +152,7 @@
     <button class="btn" id="build" type="button" disabled>Open my 3D preview</button>
   </div>
   <div class="err" id="err" role="alert"></div>
+  <div class="note" id="note" role="status"></div>
 </div>
 <div class="forge" id="forge" role="status" aria-live="polite" hidden>
   <div class="box">
@@ -177,16 +178,16 @@ window.moddiyAuth = { recordScan };
 </script>
 <script type="module">
 import { demoModel } from "/demo-model.js";
+import { STEPS, outline } from "/scan/outlines.js";
+import { analysisSize, checkPhoto } from "/scan/photo-check.js";
+import { findCar, loadDetector } from "/scan/detect.js";
 const $ = id => document.getElementById(id);
-// where to stand for each photo: angle is measured round the car from the nose
-const STEPS = [
-  ['Front', 'Stand in front of the car. Step back until the whole car fits inside the corners.', 0],
-  ['Left side', 'Walk to the side. Keep the whole car inside the corners.', 270],
-  ['Rear', 'Now the back of the car.', 180],
-  ['Right side', 'The other side.', 90],
-  ['Front corner', 'Last one. Stand off a front corner so the front and one side both show.', 40],
-];
+// four guided shots; angle is where to stand, measured round the car from the nose
 const shots = new Array(STEPS.length).fill(null);
+const checks = new Array(STEPS.length).fill(null);
+window.moddiyScan = { STEPS, shots, checks };
+// start downloading the car detector now: it is large and the first photo should not wait for it
+(window.requestIdleCallback || setTimeout)(() => loadDetector());
 let step = 0, stream = null, demo = false;
 $('carName').oninput = () => {
   const model = demoModel($('carName').value);
@@ -195,35 +196,62 @@ $('carName').oninput = () => {
 
 function draw() {
   $('slots').innerHTML = '';
-  STEPS.forEach(([name], i) => {
+  STEPS.forEach(({ name }, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'slot' + (i === step ? ' on' : '');
     b.setAttribute('aria-label', name + (shots[i] ? ', taken. Tap to retake.' : ''));
     b.innerHTML = (shots[i] ? `<img src="${shots[i]}" alt="">` : '') + `<b>${name}</b>`;
     b.onclick = () => { step = i; draw(); };
     $('slots').appendChild(b);
   });
-  const [name, tip, ang] = STEPS[step], taken = shots.filter(Boolean).length;
+  const { name, tip, angle: ang } = STEPS[step], taken = shots.filter(Boolean).length;
+  $('guide').innerHTML = outline(STEPS[step]);
   $('stepNo').textContent = `Photo ${step + 1} of ${STEPS.length}`;
   $('stepName').textContent = name; $('stepTip').textContent = tip;
   const r = ang * Math.PI / 180; $('dot').setAttribute('cx', (Math.sin(r) * 38).toFixed(1)); $('dot').setAttribute('cy', (-Math.cos(r) * 38).toFixed(1));
   // without a live camera, show the photo already in this slot
   $('still').hidden = !!stream || !shots[step]; if (!stream && shots[step]) $('still').src = shots[step];
   $('review').hidden = taken < 1;
-  $('build').disabled = taken < 3;
-  $('build').textContent = taken < 3 ? `${3 - taken} more to go` : 'Open my 3D preview';
+  $('build').disabled = taken < STEPS.length;
+  $('build').textContent = taken < STEPS.length ? `${STEPS.length - taken} more to go` : 'Open my 3D preview';
 }
 
-// shrink every photo to 1024 px on its long side so five of them upload quickly
-function shrink(src, w, h) {
-  const k = Math.min(1, 1024 / Math.max(w, h)), c = document.createElement('canvas');
-  c.width = Math.round(w * k); c.height = Math.round(h * k);
-  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+// shrink every photo to 1600 px on its long side: enough detail for paint and ride height, quick to upload
+function shrink(src, w, h, crop) {
+  const [sx, sy, sw, sh] = crop || [0, 0, w, h];
+  const k = Math.min(1, 1600 / Math.max(sw, sh)), c = document.createElement('canvas');
+  c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  c.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', 0.85);
 }
-function add(dataUrl) {
-  shots[step] = dataUrl;
-  const next = shots.findIndex(s => !s); if (next !== -1) step = next;
-  draw();
+// check a photo in the browser before it is kept: blur, light, and (for whole-car shots) that the car is in frame
+async function inspect(dataUrl, shot) {
+  const img = new Image(); img.src = dataUrl; await img.decode();
+  const { width, height } = analysisSize(img.naturalWidth, img.naturalHeight);
+  const c = document.createElement('canvas'); c.width = width; c.height = height;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, width, height);
+  const box = shot === 'wheel' ? undefined : await findCar(c);
+  return checkPhoto(g.getImageData(0, 0, width, height), shot, box);
+}
+// trusted: our own demo photos, which skip the checks
+async function add(dataUrl, trusted = false) {
+  const at = step, shot = STEPS[at].id;
+  $('err').textContent = ''; $('note').textContent = '';
+  let result = { ok: true, reasons: [], metrics: { framingChecked: true, trusted: true } };
+  if (!trusted) {
+    $('checking').hidden = false;
+    try { result = await inspect(dataUrl, shot); }
+    catch { result = { ok: false, reasons: [{ code: 'unreadable', message: 'Could not read that photo. Try another.' }], metrics: {} }; }
+    finally { $('checking').hidden = true; }
+  }
+  if (!result.ok) {
+    $('err').textContent = STEPS[at].name + ': ' + result.reasons[0].message;
+    step = at; draw(); return false;
+  }
+  shots[at] = dataUrl; checks[at] = result;
+  if (!trusted && shot !== 'wheel' && !result.metrics.framingChecked)
+    $('note').textContent = "We couldn't check the framing on this device. Make sure the whole car is inside the outline.";
+  const next = shots.findIndex(s => !s); step = next === -1 ? at : next;
+  draw(); return true;
 }
 function fromFile(file) {
   return new Promise((ok, no) => { const img = new Image(), url = URL.createObjectURL(file);
@@ -231,7 +259,7 @@ function fromFile(file) {
     img.onerror = () => { URL.revokeObjectURL(url); no(new Error('bad image')); }; img.src = url; });
 }
 
-function show() { $('intro').hidden = true; $('dock').hidden = false; $('say').hidden = false; $('guide').hidden = false; $('map').removeAttribute('hidden'); draw(); }
+function show() { loadDetector(); $('intro').hidden = true; $('dock').hidden = false; $('say').hidden = false; $('guide').hidden = false; $('map').removeAttribute('hidden'); draw(); }
 $('review').onclick = show;
 $('editCar').onclick = () => { $('intro').hidden = false; $('dock').hidden = true; };
 $('open').onclick = async () => {
@@ -242,7 +270,7 @@ $('open').onclick = async () => {
   } catch { stream = null; $('err').textContent = 'No camera access. Tap the round button to take photos with your phone camera instead.'; }
 };
 $('shoot').onclick = () => {
-  $('err').textContent = '';
+  $('err').textContent = ''; $('note').textContent = '';
   const v = $('cam');
   if (stream && v.videoWidth) add(shrink(v, v.videoWidth, v.videoHeight)); else $('snap').click();
 };
@@ -250,16 +278,26 @@ $('snap').onchange = async e => { const f = e.target.files[0]; e.target.value = 
 $('pick').onchange = async e => {
   const files = [...e.target.files].slice(0, STEPS.length); e.target.value = ''; if (!files.length) return;
   show();
-  for (const f of files) try { add(await fromFile(f)); } catch { $('err').textContent = 'Could not read one of the photos.'; }
+  // gallery photos fill the empty slots in order; stop at the first rejected one so its reason stays on screen
+  for (const f of files) {
+    if (shots.every(Boolean)) break;
+    const empty = shots.findIndex(s => !s); step = empty;
+    try { if (!(await add(await fromFile(f)))) break; } catch { $('err').textContent = 'Could not read one of the photos.'; break; }
+  }
 };
 
 // demo: our own car's photos fill the slots, and the studio opens a sample 3D car. Nothing is sent anywhere.
 $('demo').onclick = async () => {
   demo = true; $('carName').value = 'VW Golf Mk6'; show();
-  for (const n of ['front', 'left', 'rear', 'right']) {
-    const img = new Image(); img.src = '/demo/golf-' + n + '.jpg';
-    try { await img.decode(); add(shrink(img, img.naturalWidth, img.naturalHeight)); } catch {}
-  }
+  // our demo set has no corner or wheel shots: the head-on front and rear stand in, and the wheel is cut from the side
+  const load = async n => { const img = new Image(); img.src = '/demo/golf-' + n + '.jpg'; await img.decode(); return img; };
+  try {
+    const [f, l, r] = await Promise.all(['front', 'left', 'rear'].map(load));
+    const W = l.naturalWidth, H = l.naturalHeight;
+    const pics = [shrink(f, f.naturalWidth, f.naturalHeight), shrink(l, W, H), shrink(r, r.naturalWidth, r.naturalHeight),
+      shrink(l, W, H, [W * 0.09, H * 0.6, W * 0.27, H * 0.33])];
+    for (let i = 0; i < pics.length; i++) { step = i; await add(pics[i], true); }
+  } catch {}
   step = 0; draw();
   $('err').textContent = 'Demo photos of our own car. The next step opens a sample 3D car.';
 };
@@ -295,7 +333,7 @@ function forge(images, name) {
   });
 }
 $('build').onclick = async () => {
-  const images = shots.filter(Boolean); if (images.length < 3) return;
+  const images = shots.filter(Boolean); if (images.length < STEPS.length) return;
   $('err').textContent = ''; $('build').disabled = true;
   if (stream) stream.getTracks().forEach(t => t.stop());
   const name = $('carName').value.trim(), model = demoModel(name);

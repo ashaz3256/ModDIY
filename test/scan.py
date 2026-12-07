@@ -14,7 +14,7 @@ with fixture_server('test/comparison-fixture.mjs') as base, sync_playwright() as
  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
  page.locator('#carName').fill('2014 BMW 1 Series F20, 5-door')
  page.locator('#basePaint').fill('#28486c')
- page.locator('#pick').set_input_files([str(Path('public/demo/golf-'+s+'.jpg').resolve()) for s in ['front','left','rear']])
+ page.locator('#pick').set_input_files([str(Path('public/demo/golf-'+s+'.jpg').resolve()) for s in ['front','left','rear','right']])
  expect(page.locator('#build')).to_be_enabled()
  page.locator('#build').click()
  page.wait_for_url('**/studio?prepared=1',timeout=30000)
