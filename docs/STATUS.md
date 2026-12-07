@@ -65,9 +65,19 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   diagram files exist, diagram keys resolve, alt text present, help topics complete). 15 tests in
   `test/guides-data.test.mjs` pass on the real files and fail on each kind of break, so a broken guide fails `npm test`.
   Both real files were already valid; nothing in them was changed.
+- Backlog 9, speed. Every search result now carries `timing {discoveryMs, extractionMs, totalMs}`. Measured on
+  fixtures with scaled live latencies (16 listings, 30 ms model call): one-by-one, extraction was ~84% of the search
+  (724 of 860 ms). The cause is that `find()` made one model call per page strictly in sequence, so latency grew with
+  the page count (up to ~36 pages, one model call of seconds each, in production). Extraction now runs
+  `extractionConcurrency` calls at a time (default 3). Outcomes are applied in page order, so results are identical to
+  one-by-one (tested, including when later calls finish first). A quota, access or configuration error stops new
+  calls; at most the calls already in flight are wasted. Measured: 4 at a time took about 40 to 55% of the one-by-one
+  time. Discovery was already parallel across the three lanes, the queries and the page reads, so it was left alone.
+  Wall-clock timings are printed by `test/speed.test.mjs` but not asserted, because they are unreliable on a busy
+  machine; the tests assert the concurrency limit and result equality instead.
 
 ## In progress
-- Backlog items 9 onward.
+- Backlog items 10 onward.
 
 ## Known failing test (not caused by this branch)
 - `test/build.test.mjs` test 11 "missing and mismatched manuals allow an exact link or original PDF with real page
@@ -88,4 +98,6 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
 ## Decisions made without the owner
 - The Supabase cache is opt-in by presence of the service key, and uses a new table in a new SQL file rather than
   editing `supabase/schema.sql`, so it is easy to remove.
+- Default `extractionConcurrency` is 3, a cautious figure because the Groq free tier rate-limits (429) quickly. With
+  Claude as the model it can go higher; change the default in `lib/finder.mjs` once the real limits are known.
 - Committed tests with the one environmental failure above rather than blocking every commit on it.

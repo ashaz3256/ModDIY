@@ -145,7 +145,7 @@ test('extraction quota exhaustion stops spending calls and reports it', async ()
       },
     }),
   ).search(car, mod);
-  assert.equal(calls, 1, 'stopped after the first exhausted call');
+  assert.ok(calls <= 3, 'at most the calls already in flight were spent, got ' + calls);
   assert.deepEqual(r.products, []);
   assert.match(r.notice, /rate or usage limit/);
   assert.ok(r.sources.some((s) => s.exclusions['extraction unavailable'] >= 1));
