@@ -5,7 +5,8 @@
     "generation": "Mk6",
     "bodyStyle": "5-door hatchback",
     "carId": "vw-golf-mk6",
-    "confidence": 0.93
+    "confidence": 0.93,
+    "bodyShape": "hatchback"
   },
   "paintFinish": {
     "value": "metallic",

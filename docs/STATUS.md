@@ -64,11 +64,24 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   with the user's token), not in memory. Over the limit returns 429 before any model call. If the count can't be
   checked, the scan is refused (503) rather than run unmetered. Tests in `test/scan-privacy.test.mjs`.
 
+- Backlog 8, car coverage: the scan can return any car id in `cars.json` (Golf Mk6, BMW M5 F90, BMW 1 Series F20),
+  each with ride-height figures (`CAR_SPECS` in `lib/scan/ride.mjs`; the BMW stock gaps are estimates). The model also
+  reports a body shape. An unsupported car gets `details.support` with a plain "not supported yet" message and the
+  nearest base shape (`NEAREST_CAR` in `lib/scan/catalogue.mjs`). The confirm screen shows it with a "Use the …"
+  button. Unsupported scans are logged to the new `car_requests` table (`lib/scan/requests.mjs`), and a failed log
+  never fails the scan. Tests in `test/scan-coverage.test.mjs`. Checked in Chrome with a modified demo result.
+
+## Blocked
+- Step 7 (integration): needs the engine branch with `loadCar`, `applyBuild` and `snapshot`. There is no engine branch
+  on the remote yet, and `main` only has an internal `loadCar()` in `studio.html`. Skipped for now. Until then the
+  saved build reaches the studio through the existing prepared-preview hand-off (car, paint, wheel colour), plus
+  `?build=<id>` and sessionStorage `moddiy:build` ready for `applyBuild`.
+
 ## In progress
-- Step 7: integration with the engine (loadCar, applyBuild, snapshot).
+- Backlog 9: reg lookup behind an interface, with a mock.
 
 ## Next
-- The backlog, items 8 to 15 as in docs/prompts/SCAN_SESSION.md.
+- Backlog 10 to 15 as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
 - `npm test`: all but one pass on this machine. The failing one is
@@ -82,6 +95,7 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   Until the owner adds sets, scan work is built and tested against synthetic fixtures.
 
 ## Needs the owner
+- Also run the `car_requests` table and `car_request_counts()` function from `supabase/schema.sql`.
 - Also run the `scan_usage` table and `use_scan()` function from `supabase/schema.sql`. Until then every scan in
   production is refused with 503 (the limit fails closed). Optionally set `SCAN_DAILY_LIMIT` in Vercel (default 10).
 - Photo sets in `../test-scans/` plus `answers.json`, then a live eval run: `node scripts/scan-eval.mjs` with
@@ -132,3 +146,8 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   characters can be recovered. Plates in the four photos sent for analysis are not hidden, because the model needs a
   white reference for the paint colour. Those photos are never stored.
 - Step 6: the daily limit counts a scan only once the request is well formed, so a bad upload doesn't use up a scan.
+- Backlog 8: nearest shape for unsupported cars. Hatchbacks, SUVs, MPVs, vans and anything unknown go to the Golf;
+  saloons, estates, coupés, convertibles and pickups go to the M5 (the only long-bodied base model). Change
+  `NEAREST_CAR` when more base models arrive.
+- Backlog 8: the per-model demand counts (`car_request_counts()`) are readable by any signed-in user. They show only
+  make, model and counts, never who asked, so the app can later show "N people want this car".

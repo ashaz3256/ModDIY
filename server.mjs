@@ -11,6 +11,7 @@ import { createStore } from './lib/store.mjs';
 import { clean } from './lib/sources.mjs';
 import { analyseScan, validateInput } from './lib/scan/analyse.mjs';
 import { useScan } from './lib/scan/limit.mjs';
+import { logUnsupported } from './lib/scan/requests.mjs';
 import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
@@ -223,8 +224,11 @@ export function createApp(catalogue, options = {}) {
           // per-user daily limit, counted in Supabase only once the request is known to be well formed
           validateInput(data);
           const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1];
-          await useScan({ token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch });
-          return json(res, 200, await analyseScan(data, { providers }));
+          const auth = { token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch };
+          await useScan(auth);
+          const result = await analyseScan(data, { providers });
+          await logUnsupported(result.details, auth);
+          return json(res, 200, result);
         }
         if (path === '/api/search') {
           // JSON whitespace heartbeats prevent idle reverse proxies from discarding a live search.

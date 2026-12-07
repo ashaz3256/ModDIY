@@ -147,3 +147,41 @@ end;
 $$;
 revoke all on function public.use_scan(integer) from public, anon;
 grant execute on function public.use_scan(integer) to authenticated;
+
+-- Car requests (backlog 8 and 13): cars scanned or asked for that have no base model yet. source 'scan' is logged
+-- automatically when a scan finds an unsupported car; 'request' comes from the "Request my car" form.
+create table if not exists public.car_requests (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  make        text not null check (char_length(make) between 1 and 40),
+  model       text not null check (char_length(model) between 1 and 60),
+  generation  text check (char_length(generation) <= 40),
+  body_shape  text not null default 'other' check (body_shape in ('hatchback','saloon','estate','coupe','convertible','suv','mpv','pickup','van','other')),
+  year        smallint check (year between 1950 and 2100),
+  source      text not null default 'request' check (source in ('scan', 'request')),
+  created_at  timestamptz not null default now()
+);
+create index if not exists car_requests_model_idx on public.car_requests (lower(make), lower(model));
+alter table public.car_requests enable row level security;
+grant select, insert on public.car_requests to authenticated;
+drop policy if exists "own car requests: read"   on public.car_requests;
+drop policy if exists "own car requests: insert" on public.car_requests;
+create policy "own car requests: read"   on public.car_requests for select to authenticated using (user_id = auth.uid());
+create policy "own car requests: insert" on public.car_requests for insert to authenticated with check (user_id = auth.uid());
+
+-- Demand per model, counting each person once (no user ids or names leave the database). Anyone signed in may read it.
+create or replace function public.car_request_counts()
+returns table (make text, model text, people bigint, requests bigint, last_at timestamptz)
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select initcap(lower(make)), initcap(lower(model)), count(distinct user_id), count(*), max(created_at)
+  from public.car_requests
+  group by lower(make), lower(model), initcap(lower(make)), initcap(lower(model))
+  order by count(distinct user_id) desc, max(created_at) desc
+  limit 200;
+$$;
+revoke all on function public.car_request_counts() from public, anon;
+grant execute on function public.car_request_counts() to authenticated;

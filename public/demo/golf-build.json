@@ -37,6 +37,9 @@
       "generation": "Mk6",
       "bodyStyle": "5-door hatchback"
     },
+    "support": {
+      "supported": true
+    },
     "wheels": "dark grey twin five-spoke alloys",
     "paint": {
       "lab": [

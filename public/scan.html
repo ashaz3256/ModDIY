@@ -475,12 +475,17 @@ function renderConfirm() {
     fieldRow('tint', b, pending, `<label class="chip"><input type="checkbox" data-f="tint.rear"${b.tint.rear ? ' checked' : ''}> Rear windows tinted</label>`),
     fieldRow('mods', b, pending, b.mods.length ? b.mods.map((m) => `<button class="chip" type="button" data-drop="${esc(m)}" aria-label="Remove ${esc(MOD_NAMES[m] || m)}">${esc(MOD_NAMES[m] || m)} ✕</button>`).join('') : '<span class="fine" style="margin:0">No aftermarket parts seen.</span>'),
   ];
-  $('cBody').innerHTML = rows.join('');
+  const sup = d.support;
+  const notice = sup && sup.supported === false
+    ? `<div class="field check" data-field="support"><div class="top"><b>Not supported yet</b></div><p class="fine" style="margin:0 0 8px">${esc(sup.message)}</p>${b.car ? '' : `<button class="ok" type="button" data-nearest="${esc(sup.nearest)}" style="margin-left:0">Use the ${esc(CARS.find((c) => c.id === sup.nearest)?.name || 'nearest shape')}</button>`}</div>`
+    : '';
+  $('cBody').innerHTML = notice + rows.join('');
   $('cSave').disabled = !canSave(b);
 }
 $('cBody').addEventListener('click', (e) => {
-  const ok = e.target.closest('[data-ok]'), drop = e.target.closest('[data-drop]');
-  if (ok) result.build = confirmField(result.build, ok.dataset.ok);
+  const ok = e.target.closest('[data-ok]'), drop = e.target.closest('[data-drop]'), near = e.target.closest('[data-nearest]');
+  if (near) result.build = editField(result.build, 'car', near.dataset.nearest);
+  else if (ok) result.build = confirmField(result.build, ok.dataset.ok);
   else if (drop) result.build = editField(result.build, 'mods', result.build.mods.filter((m) => m !== drop.dataset.drop));
   else return;
   renderConfirm();
