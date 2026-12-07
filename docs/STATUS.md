@@ -115,11 +115,17 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   `test/scan-requests.test.mjs`. Checked in Chrome.
   The owner can also see demand in the Supabase SQL editor: `select * from car_request_counts();`.
 
+- Backlog 14: every scan module now has direct tests. `test/scan-modules.test.mjs` covers the helpers that were
+  only reached indirectly: colour space round trips, pixel sampling, catalogue helpers, the limit setting, input caps,
+  outlines and the detector-unavailable path. The suite has 119 tests: 118 pass, plus the known PDF one.
+  `docs/SCAN.md` explains the pipeline in plain English: capture, checks, the one model call, pixel measurements,
+  confirm, save, privacy, requests, the measuring scripts, settings and files.
+
 ## In progress
-- Backlog 14: unit tests for every scan module and docs/SCAN.md.
+- Backlog 15: cost report.
 
 ## Next
-- Backlog 15 as in docs/prompts/SCAN_SESSION.md.
+- Nothing after 15 in the task file. Step 7 waits on the engine branch. as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
 - Commit faa59d4 (backlog 8) went in with one failing test: the ride test used the M5 as its example of an
