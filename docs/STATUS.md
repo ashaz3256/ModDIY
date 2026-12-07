@@ -77,13 +77,22 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   saved build reaches the studio through the existing prepared-preview hand-off (car, paint, wheel colour), plus
   `?build=<id>` and sessionStorage `moddiy:build` ready for `applyBuild`.
 
+- Backlog 9, reg lookup: an optional number plate box on /scan fills in the make, year and starting paint colour.
+  It is behind an interface in `lib/scan/reg.mjs` (`lookup(reg)`), with a mock (`REG_LOOKUP=mock`) and a UK DVLA
+  Vehicle Enquiry Service adapter (`REG_LOOKUP=dvla` plus `REG_LOOKUP_KEY`). The box is hidden unless a lookup is
+  switched on (`GET /api/scan/reg`). Looking up needs a login. The plate is sent only to the lookup service, and is
+  never stored, logged or echoed back. Tests in `test/scan-reg.test.mjs`.
+
 ## In progress
-- Backlog 9: reg lookup behind an interface, with a mock.
+- Backlog 10: wheel matching.
 
 ## Next
-- Backlog 10 to 15 as in docs/prompts/SCAN_SESSION.md.
+- Backlog 11 to 15 as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
+- Commit faa59d4 (backlog 8) went in with one failing test: the ride test used the M5 as its example of an
+  unsupported car, and the M5 is now supported. Fixed in the next commit by using a car that is still unsupported
+  (same check). Commits are now gated on the test log, not on a piped grep.
 - `npm test`: all but one pass on this machine. The failing one is
   `test/build.test.mjs` "missing and mismatched manuals ... original PDF with real page numbers". It needs the
   poppler tools (`pdfinfo` as well as `pdftotext`) that `lib/guides.mjs` runs. Git Bash on this PC has `pdftotext`
@@ -95,6 +104,9 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   Until the owner adds sets, scan work is built and tested against synthetic fixtures.
 
 ## Needs the owner
+- Reg lookup: to switch it on, apply for a free DVLA Vehicle Enquiry Service API key
+  (developer-portal.driver-vehicle-licensing.api.gov.uk), then set `REG_LOOKUP=dvla` and `REG_LOOKUP_KEY` in Vercel.
+  DVLA gives make, colour, year and fuel only, not the model. A paid service would be needed for the model.
 - Also run the `car_requests` table and `car_request_counts()` function from `supabase/schema.sql`.
 - Also run the `scan_usage` table and `use_scan()` function from `supabase/schema.sql`. Until then every scan in
   production is refused with 503 (the limit fails closed). Optionally set `SCAN_DAILY_LIMIT` in Vercel (default 10).

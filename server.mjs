@@ -12,6 +12,7 @@ import { clean } from './lib/sources.mjs';
 import { analyseScan, validateInput } from './lib/scan/analyse.mjs';
 import { useScan } from './lib/scan/limit.mjs';
 import { logUnsupported } from './lib/scan/requests.mjs';
+import { createRegLookup } from './lib/scan/reg.mjs';
 import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
@@ -130,6 +131,7 @@ export function createApp(catalogue, options = {}) {
   const guides = createGuides(providers, store, options);
   const images = new Map();
   const buildStore = options.buildStore || createBuildStore({ ...supabaseConfig(), fetchImpl: options.fetchImpl });
+  const regLookup = options.regLookup !== undefined ? options.regLookup : createRegLookup({ fetchImpl: options.fetchImpl });
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -144,6 +146,17 @@ export function createApp(catalogue, options = {}) {
         const data = req.method === 'POST' ? await body(req, 64000) : null;
         const out = await buildRoute({ method: req.method, path, body: data, token, store: buildStore });
         return json(res, out.status, out.data);
+      }
+      // Optional number plate lookup (lib/scan/reg.mjs): GET says whether it is on; POST {reg} looks one up.
+      if (path === '/api/scan/reg') {
+        if (req.method === 'GET') return json(res, 200, { available: !!regLookup });
+        if (req.method !== 'POST') fail(405, 'Method unavailable.');
+        if (!regLookup) fail(404, 'Number plate lookup is not switched on.');
+        await requireSignedIn(req);
+        const data = await body(req, 2000);
+        const vehicle = await regLookup.lookup(data.reg);
+        if (!vehicle) fail(404, 'No car found for that number plate. Type your car instead.');
+        return json(res, 200, { vehicle });
       }
       if (req.method === 'GET') {
         if (path === '/api/config') return json(res, 200, supabaseConfig());

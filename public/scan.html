@@ -149,6 +149,11 @@
       <label class="mono" for="carName">Your car (make, model, year)</label>
       <input type="text" id="carName" maxlength="60" placeholder="e.g. 2014 BMW 1 Series or VW Golf Mk6" autocomplete="off">
       <p id="modelMatch" class="fine" role="status">Type your car details to set up the preview.</p>
+      <div id="regBox" hidden>
+        <label class="mono" for="reg">Or your number plate (optional)</label>
+        <div style="display:flex;gap:8px"><input type="text" id="reg" maxlength="10" placeholder="AB12 CDE" autocomplete="off" style="text-transform:uppercase"><button class="btn ghost" id="regGo" type="button" style="flex:none">Look up</button></div>
+        <p id="regOut" class="fine" role="status">Fills in the make, year and colour. Your plate is not saved.</p>
+      </div>
       <div class="setup"><label>Starting paint<input id="basePaint" type="color" value="#b4b8bd"></label><label>Starting wheels<input id="baseWheels" type="color" value="#303238"></label></div>
       <p class="demo-note">Demo preview · Uses a prepared 3D model with your chosen colours. Photos are your visual reference; trim and geometry may differ.</p>
       <button class="btn ghost" id="review" type="button" hidden style="margin-bottom:8px">Continue with my photos</button>
@@ -519,6 +524,26 @@ $('cSave').onclick = async () => {
     sessionStorage.setItem('moddiy:build', JSON.stringify({ id: j.id, build: j.build }));
     location.href = '/studio?prepared=1&build=' + encodeURIComponent(j.id);
   } catch (e) { $('cErr').textContent = e.message; $('cSave').disabled = false; }
+};
+
+// ---- optional number plate lookup (only shown when the server has one switched on) ----
+fetch('/api/scan/reg').then((r) => r.json()).then((j) => { $('regBox').hidden = !j.available; }).catch(() => {});
+$('regGo').onclick = async () => {
+  const reg = $('reg').value.trim(); if (!reg) return;
+  $('regGo').disabled = true; $('regOut').textContent = 'Looking up…';
+  try {
+    const r = await fetch('/api/scan/reg', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ reg }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Lookup failed. Type your car instead.');
+    const v = j.vehicle;
+    $('carName').value = [v.year, v.make].filter(Boolean).join(' ') + ' ';
+    $('carName').dispatchEvent(new Event('input', { bubbles: true }));
+    if (v.colourHex) $('basePaint').value = v.colourHex;
+    $('regOut').textContent = `${[v.year, v.colour, v.make].filter(Boolean).join(' ')}. Add the model to the box above.`;
+    $('reg').value = ''; // the plate is not kept on the page either
+    $('carName').focus();
+  } catch (e) { $('regOut').textContent = e.message; }
+  finally { $('regGo').disabled = false; }
 };
 </script>
 </body>
