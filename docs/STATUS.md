@@ -91,8 +91,13 @@ smoke test. Two things in this commit could move existing pictures and are uncon
 To confirm, with other programs closed: `node test/studio-baseline.mjs --jobs=2` and `node test/studio-smoke.mjs`.
 If a wheel shot differs by a few pixels, `--update` it; anything else is a bug in backlog 11.
 
+- Backlog 16, the half that needs no browser: `docs/ENGINE.md` explains the engine in plain English (how a car gets
+  on screen, what each module does, the words used, the tests, where to change things). Still to do for item 16:
+  tests for the modules that draw (they use three.js, which only loads in the page, so they are tested through the
+  browser tests; a per-module check list is not written yet).
+
 ## In progress
-- Backlog item 16 (the part that needs no browser): `docs/ENGINE.md`.
+- Nothing can run until the confirming run above is done.
 - Backlog items 12 to 15 and 17 all need the browser tests and wait for the run above.
 
 ## Performance (step 7, 2026-12-07)
