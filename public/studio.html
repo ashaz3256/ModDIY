@@ -233,46 +233,11 @@ window.moddiyAuth = { markScan };
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
 <script type="module">
 import { buildUrl } from "/build-selection.js";
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { Reflector } from 'three/addons/objects/Reflector.js';
-import { buildCar } from './car.js';
+import { CATS } from './engine/mods.js';
+import { createEngine } from './engine/engine.js';
+import { run } from './engine/anim.js';
 
-// ---------- mods (same keys as /api/preview; zones describe fitting complexity) ----------
-const CATS = [
-  { id:'front', label:'Front', zone:['z-amb','Fitter'], opts:[
-    ['bumper_gti_style','Hot-hatch bumper','Honeycomb grille, red line','#c0392b'],
-    ['bumper_r_style','Performance bumper','Big black intakes, splitter','#111'] ] },
-  { id:'wheels', label:'Wheels', any:true, zone:['z-amb','Fitter'], opts:[
-    ['wheels_gloss_black','Gloss black','Same wheels, new colour','#0b0b0b'], ['wheels_bronze','Bronze','Same wheels, new colour','#8c6a3c'], ['wheels_silver','Silver','Same wheels, new colour','#c9ccd1'] ] },
-  { id:'wrap', label:'Wrap', any:true, zone:['z-amb','Pro job'], opts:[
-    ['wrap_satin_black','Satin black','Vinyl wrap','#1b1b1b'], ['wrap_nardo_grey','Flat grey','Vinyl wrap','#8a8d8f'], ['wrap_deep_blue','Deep blue','Gloss vinyl','#1d4596'], ['wrap_british_green','Racing green','Gloss vinyl','#0f4a31'], ['wrap_red','Gloss red','Gloss vinyl','#b3121b'], ['wrap_white','Gloss white','Gloss vinyl','#e9eaec'] ] },
-  { id:'roof', label:'Roof', live:true, zone:['z-amb','Pro job'], opts:[ ['roof_black','Black roof','Gloss black vinyl','#0a0a0b'] ] },
-  { id:'calipers', label:'Calipers', live:true, any:true, zone:['z-amb','Advanced'], law:'Check whether the kit paints existing calipers or replaces brake components. Follow its exact instructions.', opts:[
-    ['calipers_red','Red','Painted calipers','#c8141b'], ['calipers_yellow','Yellow','Painted calipers','#f2c21a'], ['calipers_blue','Blue','Painted calipers','#1f55c4'] ] },
-  { id:'rear', label:'Rear', zone:['z-amb','Fitter'], opts:[ ['diffuser','Diffuser','Gloss black, twin tips','#222'] ] },
-  { id:'spoiler', label:'Spoiler', zone:['z-amb','Fitter'], opts:[ ['spoiler','Roof spoiler','Body colour','#777'] ] },
-  { id:'splitter', label:'Splitter', live:true, zone:['z-amb','Fitter'], opts:[
-    ['front_lip','Front lip','Slim, gloss black','#111'], ['front_splitter','Splitter','Wide, with end plates','#111'] ] },
-  { id:'skirts', label:'Skirts', live:true, zone:['z-amb','Fitter'], opts:[ ['side_blades','Side blades','Gloss black','#111'] ] },
-  { id:'seats', label:'Seats', live:true, any:true, zone:['z-amb','Pro job'], opts:[
-    ['seats_tan','Tan leather','Retrim','#a8763f'], ['seats_red','Red leather','Retrim','#8e1418'], ['seats_cream','Cream leather','Retrim','#d9cfbd'] ] },
-  { id:'stitch', label:'Stitching', live:true, any:true, zone:['z-amb','Pro job'], opts:[
-    ['stitch_red','Red','Contrast stitching','#d0161d'], ['stitch_blue','Blue','Contrast stitching','#2a63d8'], ['stitch_yellow','Yellow','Contrast stitching','#f0c419'] ] },
-  { id:'ambient', label:'Ambient', live:true, any:true, zone:['z-diy','DIY'], opts:[
-    ['ambient_white','Warm white','Footwell and door LEDs','#ffe9c4'], ['ambient_blue','Ice blue','Footwell and door LEDs','#4aa8ff'], ['ambient_purple','Purple','Footwell and door LEDs','#a24dff'] ] },
-  { id:'dash', label:'Dash trim', live:true, any:true, zone:['z-amb','Fitter'], opts:[
-    ['dash_silver','Brushed silver','Trim wrap','#b9bdc2'], ['dash_red','Gloss red','Trim wrap','#b3121b'] ] },
-  { id:'lights', label:'Lights', zone:['z-amb','Advanced'], law:'Exterior lights must be road legal and correctly aimed.', opts:[ ['led_headlights','LED headlights','Smoked, white DRL','#e8f4ff'] ] },
-  { id:'stance', label:'Stance', zone:['z-amb','Advanced'], law:'Check vehicle compatibility, required tools and alignment requirements in the kit instructions.', opts:[ ['lowered','Lowered','Tighter arch gap','#555'] ] },
-  { id:'trim', label:'Trim', zone:['z-diy','DIY'], opts:[ ['chrome_delete','Chrome delete','Gloss black trim','#000'] ] },
-  { id:'tint', label:'Tint', zone:['z-amb','Fitter'], law:'UK law: front side windows must let 70% of light through and the windscreen 75%. We only tint rear glass.', opts:[ ['tint_rear','Rear tint','Rear glass only','#222'] ] },
-];
-const pick = Object.fromEntries(CATS.map(c => [c.id, null]));
-const custom = {};   // a colour the customer chose themselves, per tab
+// This script is the page: buttons, text and the hand-off to the parts finder. Everything drawn in 3D is in /engine/.
 let cat = CATS[0].id;
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -280,10 +245,6 @@ const params = new URLSearchParams(location.search);
 // ?showcase=1 is an explicit autoplay reel, so it plays too
 const SHOW = params.get('showcase') === '1';
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches && params.get('motion') !== '1' && !SHOW;
-// timed animations: run(ms, step) calls step(0..1, eased out) every frame until done. With reduced motion it jumps straight to the end
-const anims = [];
-// The clock starts on the second frame, so a slow first frame (a material rebuilding its shader) doesn't swallow the animation
-function run(ms, step) { if (CALM) return step(1); step(0); anims.push({ n: 0, t0: 0, ms, step }); }
 let prepared = null;
 if (params.get('prepared') === '1') {
   try {
@@ -291,592 +252,39 @@ if (params.get('prepared') === '1') {
     if (['bmw.glb', 'm5.glb', 'golf.glb'].includes(value?.file) && /^#[0-9a-f]{6}$/i.test(value.paint) && /^#[0-9a-f]{6}$/i.test(value.wheels)) prepared = value;
   } catch {}
 }
-const MODEL_URL = params.get('model') || '/models/golf.glb';
 let carName = params.get('car') || '';
 let car = null;
-
-// ---------- scene ----------
-const view = $('view');
-const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-view.appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x08090b);
-scene.fog = new THREE.Fog(0x08090b, 9, 22);
-// Studio lighting for reflections: a dark room with soft-box panels, like a car photo studio.
-// The long panels are what draw the bright streaks along the car's paint and glass.
-function studioEnv() {
-  const env = new THREE.Scene();
-  env.add(new THREE.Mesh(new THREE.BoxGeometry(40, 20, 40), new THREE.MeshBasicMaterial({ color:0x030304, side:THREE.BackSide })));
-  const panel = (w, h, x, y, z, rx, ry, power, tint = [1, 1, 1]) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color:new THREE.Color(tint[0] * power, tint[1] * power, tint[2] * power), side:THREE.DoubleSide }));
-    m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m);
-  };
-  panel(9, 1.1, 0, 6, 0, Math.PI / 2, 0, 9);            // main overhead soft box
-  panel(9, 0.5, 0, 6, -2.6, Math.PI / 2, 0, 6);          // overhead strips either side
-  panel(9, 0.5, 0, 6, 2.6, Math.PI / 2, 0, 6);
-  panel(7, 1.6, -9, 2.6, 0, 0, Math.PI / 2, 3.2);        // side fill
-  panel(7, 1.6, 9, 2.6, 0, 0, -Math.PI / 2, 2.2);
-  panel(5, 1.2, 0, 2.2, -9, 0, 0, 2.6, [1, 0.86, 0.62]); // warm panel behind
-  panel(14, 0.25, 0, 0.5, 9, 0, Math.PI, 1.6);           // low front strip for the sills
-  return env;
-}
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(studioEnv(), 0.03).texture;
-scene.environmentIntensity = 1.5;
-
-const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 100);
-camera.position.set(7.4, 2.3, 7.6);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0.55, 0); controls.enableDamping = true; controls.dampingFactor = 0.06;
-controls.minDistance = 5; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.49; controls.minPolarAngle = Math.PI * 0.18;
-controls.enablePan = false; controls.autoRotate = true; controls.autoRotateSpeed = 0.6;
-controls.addEventListener('start', () => { controls.autoRotate = false; $('hint').hidden = true; });
-
-// soft gradient textures (drawn once on a canvas) for glows and the contact shadow
-function gradTex(stops, radial = true, w = 256, h = 256) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
-  const gr = radial ? g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2) : g.createLinearGradient(0, 0, 0, h);
-  stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-const flat = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; scene.add(m); return m; };
-
-// floor: a mirror underneath, with dark polished concrete laid over it at ~80% so reflections stay soft
-const mirror = new Reflector(new THREE.CircleGeometry(30, 64), { clipBias:0.003, textureWidth:Math.min(1024, innerWidth), textureHeight:Math.min(1024, innerHeight), color:0x8a8f99 });
-mirror.rotation.x = -Math.PI / 2; mirror.position.y = -0.002; scene.add(mirror);
-const floor = flat(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ color:0x0c0d10, roughness:0.7, metalness:0, transparent:true, opacity:0.86 }), 0);
-floor.receiveShadow = true;
-// pool of light on the floor under the overhead soft box
-flat(new THREE.PlaneGeometry(13, 13), new THREE.MeshBasicMaterial({ map:gradTex([[0, 'rgba(190,196,210,.20)'], [0.45, 'rgba(120,126,140,.07)'], [1, 'rgba(0,0,0,0)']]), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }), 0.003);
-// turntable: thin lit ring with a soft glow
-flat(new THREE.RingGeometry(3.16, 3.19, 128), new THREE.MeshBasicMaterial({ color:0xffcf33, transparent:true, opacity:0.9 }), 0.006);
-flat(new THREE.RingGeometry(2.7, 3.7, 128, 1), new THREE.MeshBasicMaterial({ map:gradTex([[0, 'rgba(255,207,51,0)'], [0.84, 'rgba(255,207,51,0)'], [0.92, 'rgba(255,207,51,.22)'], [1, 'rgba(255,207,51,0)']]), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }), 0.005);
-// contact shadow: sized to the car in place()
-const contact = flat(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map:gradTex([[0, 'rgba(0,0,0,.85)'], [0.55, 'rgba(0,0,0,.55)'], [1, 'rgba(0,0,0,0)']]), transparent:true, depthWrite:false }), 0.004);
-
-// overhead soft box and strips (visible in the floor reflection and when you look up)
-const lightMat = new THREE.MeshBasicMaterial({ color:new THREE.Color(2.4, 2.35, 2.2) });
-const box = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.04, 0.9), lightMat); box.position.set(0, 5.4, 0); scene.add(box);
-for (const z of [-2.4, 2.4]) { const st = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.04, 0.16), lightMat); st.position.set(0, 5.4, z); scene.add(st); }
-
-// back wall: dark panels, vertical light slats, and a warm wash along the base
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(44, 10), new THREE.MeshStandardMaterial({ color:0x0b0c0f, roughness:0.85 }));
-wall.position.set(0, 5, -9); scene.add(wall);
-for (let i = -7; i <= 7; i++) {
-  const lit = i % 3 === 0;
-  const sl = new THREE.Mesh(new THREE.BoxGeometry(lit ? 0.05 : 0.03, 6.5, 0.05), new THREE.MeshBasicMaterial({ color: lit ? new THREE.Color(1.5, 1.45, 1.3) : 0x16181c }));
-  sl.position.set(i * 1.4, 3.25, -8.9); scene.add(sl);
-  if (lit) { const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 7), new THREE.MeshBasicMaterial({ map:gradTex([[0, 'rgba(255,240,210,.16)'], [1, 'rgba(0,0,0,0)']]), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); gl.position.set(i * 1.4, 3.25, -8.85); scene.add(gl); }
-}
-const wash = new THREE.Mesh(new THREE.PlaneGeometry(44, 3.2), new THREE.MeshBasicMaterial({ map:gradTex([[0, 'rgba(0,0,0,0)'], [1, 'rgba(255,196,120,.16)']], false), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }));
-wash.position.set(0, 1.6, -8.8); scene.add(wash);
-
-// lights: soft key from the overhead box, cool fill, warm rim from behind
-const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(2.5, 8, 2.5); key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
-Object.assign(key.shadow.camera, { left:-4, right:4, top:4, bottom:-4, near:1, far:20 }); scene.add(key);
-const fill = new THREE.DirectionalLight(0xcfdcff, 1.1); fill.position.set(5, 2.5, 7); scene.add(fill);
-const back = new THREE.DirectionalLight(0xdfe6ff, 0.9); back.position.set(-7, 3, 3); scene.add(back);
-const rim = new THREE.SpotLight(0xffd9a0, 30, 24, Math.PI / 6, 0.8); rim.position.set(-5, 5, -6); rim.target.position.set(0, 0.6, 0); scene.add(rim, rim.target);
-const rim2 = new THREE.SpotLight(0xdfe8ff, 35, 24, Math.PI / 5, 0.7); rim2.position.set(6, 3.5, -5); rim2.target.position.set(0, 0.6, 0); scene.add(rim2, rim2.target);
-const hemi = new THREE.HemisphereLight(0x8fa0b8, 0x08090b, 0.3); scene.add(hemi);
-// ---------- "Lights on": the room dims and the headlights fade up with a bloom halo. The bloom pass only loads and runs while the lights are on ----------
-const ROOM = [key, fill, back, rim, rim2, hemi].map(l => [l, l.intensity]);
-let lamp = 0, lampId = 0, composer = null, bloom = null;
-function lampLevel(k) {
-  lamp = k; ROOM.forEach(([l, i]) => { l.intensity = i * (1 - 0.78 * k); }); scene.environmentIntensity = 1.5 * (1 - 0.7 * k);
-  if (kit) { kit.beams.forEach(l => { l.intensity = 90 * k; }); kit.glowMat.opacity = k; }
-  if (bloom) bloom.strength = 0.8 * k;
-}
-async function loadBloom() {
-  if (composer) return;
-  const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all(['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass'].map(n => import(`three/addons/postprocessing/${n}.js`)));
-  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const c = new EffectComposer(renderer, new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 }));
-  bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.8 * lamp, 0.55, 1.25);
-  c.addPass(new RenderPass(scene, camera)); c.addPass(bloom); c.addPass(new OutputPass()); composer = c;
-}
-function setLamps(on) {
-  const id = ++lampId, from = lamp;
-  if (on) { loadBloom().catch(() => {}); if (car && car.lights) car.lights(true); }
-  run(on ? 1100 : 700, e => { if (id !== lampId) return; lampLevel(from + ((on ? 1 : 0) - from) * e); if (e === 1 && !on && car && car.lights) car.lights(false); });
-}
-
-// ---------- car ----------
-const carGroup = new THREE.Group(); scene.add(carGroup);
-
-function place(obj) {
-  // centre on the pad, sit on the floor, scale to roughly 4.2 m long
-  obj.position.set(0, 0, 0); obj.scale.setScalar(1); obj.rotation.set(0, 0, 0); obj.updateMatrixWorld(true);
-  const s0 = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
-  // lay the long side along the car's length, then apply any quarter turns the user asked for
-  obj.rotation.y = (s0.z > s0.x ? Math.PI / 2 : 0) + scanTurn * Math.PI / 2; obj.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
-  const k = 4.2 / Math.max(size.x, size.z); obj.scale.setScalar(k); obj.updateMatrixWorld(true);
-  const b2 = new THREE.Box3().setFromObject(obj), c = b2.getCenter(new THREE.Vector3());
-  obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= b2.min.y;
-  obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  carGroup.clear(); carGroup.add(obj);
-  const fin = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
-  contact.scale.set(fin.x * 1.35, fin.z * 1.5, 1);
-}
+const engine = createEngine($('view'), { calm: CALM, show: SHOW, prepared, onMove: () => { $('hint').hidden = true; } });
+const { pick, custom, lamps, moves } = engine;   // pick: the option chosen in each category. custom: a colour the customer chose themselves, per tab
 
 // ---------- a customer's scan: one fused shape, shown as it is. Mods are previewed in the render. ----------
-let scan = false, scanTurn = 0, scanObj = null;
-const scanLoader = new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('/vendor/three/examples/jsm/libs/draco/gltf/')).setMeshoptDecoder(MeshoptDecoder);
+let scan = false;
 async function useScan(url, turn = 0) {
-  const gltf = await scanLoader.loadAsync(url);
-  scanObj = gltf.scene; scanTurn = turn; scan = true; car = null;
-  place(scanObj);
+  await engine.showScan(url, turn); scan = true; car = null;
   $('carMeta').textContent = 'Your scan'; $('turn').hidden = false;
   $('lead').textContent = 'This is your scanned car. Pick mods below, then render to see them on it.';
   update();
 }
-// ---------- pieces both kinds of model car share. Everything here works in metres, front of the car towards +z ----------
-const PM = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, metalness: 0, ...o });
-// colour wipe: a new paint colour sweeps from nose to tail instead of switching. The old colour is kept in the shader behind a moving edge
-function wipeKit(mats) {
-  const u = { wipeOld: { value: new THREE.Color() }, wipeEdge: { value: -99 } }; let turn = 0;
-  mats.forEach(m => {
-    m.onBeforeCompile = sh => {
-      sh.uniforms.wipeOld = u.wipeOld; sh.uniforms.wipeEdge = u.wipeEdge;
-      sh.vertexShader = 'varying float vWipe;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWipe = (modelMatrix * vec4(transformed, 1.0)).x;');
-      sh.fragmentShader = 'uniform vec3 wipeOld; uniform float wipeEdge; varying float vWipe;\n' + sh.fragmentShader.replace('#include <color_fragment>',
-        '#include <color_fragment>\n float wq = smoothstep(wipeEdge - 0.14, wipeEdge + 0.14, vWipe); diffuseColor.rgb = mix(wipeOld, diffuseColor.rgb, wq) + vec3(0.5) * (1.0 - abs(wq * 2.0 - 1.0));');
-    };
-    m.customProgramCacheKey = () => 'wipe'; m.needsUpdate = true;
-  });
-  return old => { const id = ++turn; u.wipeOld.value.copy(old); u.wipeEdge.value = 2.7; run(650, e => { if (id === turn) u.wipeEdge.value = e === 1 ? -99 : 2.7 - 5.4 * e; }); };
-}
-// bolt-on blades, cut to the car's own outline so they follow the bumper and sills
-function cutBlades(front, side, zF, zR) {
-  const black = PM(0x050506, { roughness: 0.18, metalness: 0.3, clearcoat: 1 }), parts = {};
-  // the outline: for each slice along `a`, the furthest point along `b`
-  const outline = (pts, a, b, sign, from, to, step) => {
-    const n = Math.round((to - from) / step) + 1, far = new Array(n).fill(null), low = new Array(n).fill(Infinity), at = new Array(n).fill(0);
-    pts.forEach(p => { const i = Math.round((p[a] - from) / step); if (i < 0 || i >= n) return; if (far[i] === null || p[b] * sign > far[i] * sign) { far[i] = p[b]; at[i] = p.y; } });
-    pts.forEach(p => { const i = Math.round((p[a] - from) / step); if (i >= 0 && i < n && far[i] !== null && Math.abs(p[b] - far[i]) < 0.1) low[i] = Math.min(low[i], p.y); });
-    const out = []; for (let i = 0; i < n; i++) if (far[i] !== null) out.push({ a: from + i * step, b: far[i], y: low[i], at: at[i] });
-    return out.map((q, i) => { const w = out.slice(Math.max(0, i - 2), i + 3); return { ...q, b: w.reduce((t, k) => t + k.b, 0) / w.length }; });
-  };
-  // a flat blade between the outline pushed out by `out` and pulled in by `inn`
-  const blade = (line, a, sign, out, inn, y, thick = 0.014) => {
-    const pt = (q, d) => a === 'x' ? new THREE.Vector2(q.a, q.b + d * sign) : new THREE.Vector2(q.b + d * sign, q.a);
-    const shape = new THREE.Shape([...line.map(q => pt(q, out)), ...line.slice().reverse().map(q => pt(q, -inn))]);
-    const g = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false }); g.rotateX(Math.PI / 2);
-    const m = new THREE.Mesh(g, black); m.position.y = y; m.castShadow = true; return m;
-  };
-  const floor = pts => { const ys = pts.map(q => q.y).filter(isFinite).sort((p, q) => p - q); return ys[Math.floor(ys.length / 2)]; };
-  const fl = outline(front, 'x', 'z', 1, -0.8, 0.8, 0.04).map((q, i, all) => ({ ...q, b: (q.b + all[all.length - 1 - i].b) / 2 }));
-  if (fl.length > 8) {
-    const y = floor(fl);
-    parts.lip = blade(fl, 'x', 1, 0.022, 0.12, y);
-    parts.splitter = new THREE.Group(); parts.splitter.add(blade(fl, 'x', 1, 0.065, 0.14, y));
-    [fl[0], fl[fl.length - 1]].forEach(q => { const fin = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.07, 0.2), black); fin.position.set(q.a, y + 0.022, q.b - 0.03); parts.splitter.add(fin); });
-  }
-  parts.skirts = new THREE.Group();
-  [1, -1].forEach(sg => { const sl = outline(side.filter(p => p.x * sg > 0), 'z', 'x', sg, zR + 0.55, zF - 0.55, 0.06); if (sl.length > 8) parts.skirts.add(blade(sl, 'z', sg, 0.035, 0.1, floor(sl))); });
-  Object.values(parts).forEach(m => { m.visible = false; });
-  return parts;
-}
-// headlight beams and a soft glow in each lamp, and the cabin lamp and ambient LEDs
-let kit = null;
-function lampKit(extras, x, y, z, cab, leds) {
-  const beams = [-x, x].map(q => { const l = new THREE.SpotLight(0xfff0d0, 0, 11, 0.5, 0.7, 1.2); l.position.set(q, y, z + 0.02); l.target.position.set(q * 1.3, 0, z + 5); extras.add(l, l.target); return l; });
-  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(64, 64, 2, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,244,214,.75)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
-  const glowMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false });
-  const glows = [-x, x].map(q => { const g = new THREE.Sprite(glowMat); g.position.set(q * 0.96, y, z); g.scale.setScalar(0.38); g.visible = false; extras.add(g); return g; });
-  const cabin = new THREE.PointLight(0xfff3e0, 0, 4, 1.4); cabin.position.set(...cab); extras.add(cabin);
-  const glowIn = leds.map(q => { const l = new THREE.PointLight(0x000000, 0, 1.6, 1.5); l.position.set(...q); extras.add(l); return l; });
-  kit = { beams, glowMat };
-  return { beams, glows, cabin, glowIn };
-}
-// ---------- a parts-based model: every material is named, so paint, wheels, glass and trim change live ----------
-function modelCar(root) {
-  const P = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, metalness: 0, ...o });
-  const paint = P(prepared?.paint || 0xb4b8bd, { metalness: 0.7, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08 });
-  const rims = P(prepared?.wheels || 0x2b2d31, { metalness: 0.45, roughness: 0.35 });
-  const roof = paint.clone(), calipers = P(0x1c1d20, { metalness: 0.5, roughness: 0.4 });
-  const trim = P(0xe6e9ed, { metalness: 1, roughness: 0.14 });
-  const glassR = P(0x1a2229, { transparent: true, opacity: 0.5, roughness: 0.05, metalness: 0.3 });
-  const glassF = P(0x1a2229, { transparent: true, opacity: 0.4, roughness: 0.05, metalness: 0.3 });
-  const lens = P(0x07090c, { transparent: true, opacity: 0.6, roughness: 0.05, clearcoat: 1 });   // smoked headlights
-  const badge = P(0x08090b, { roughness: 0.25, metalness: 0.4 });
-  const led = P(0x9aa0a6, { emissive: 0xffffff, emissiveIntensity: 0, metalness: 0.8, roughness: 0.2 });
-  const chrome = P(0xdfe3e8, { metalness: 1, roughness: 0.15 }), dark = P(0x101114, { roughness: 0.7 });
-  const tailR = P(0xc2161d, { metalness: 0.7, roughness: 0.28, emissive: 0xff1a1a, emissiveIntensity: 0.15 });
-  const tailLens = P(0x5c0509, { transparent: true, opacity: 0.74, roughness: 0.04, clearcoat: 1, emissive: 0xff1010, emissiveIntensity: 0 });
-  const bowl = P(0x4a4d52, { metalness: 1, roughness: 0.35, emissive: 0xfff1cc, emissiveIntensity: 0 });
-  // cabin: each surface gets its own finish, so a retrim or trim wrap shows
-  const leather = P(0x17181b, { roughness: 0.5 }), stitch = P(0x6f7278, { roughness: 0.8 }), dashTrim = P(0x050506, { roughness: 0.12, clearcoat: 1 });
-  const CABIN = [
-    [/^seate_leather$/, leather], [/^stitches/, stitch], [/^piano_black$/, dashTrim],
-    [/^alcantara$/, P(0x1d1e22, { roughness: 0.97 })], [/^headliner$/, P(0x35373b, { roughness: 0.97 })], [/^carpet$/, P(0x0b0b0c, { roughness: 1 })],
-    [/^plastic_smooth_int$/, P(0x1a1b1f, { roughness: 0.55 })], [/^plastic_rough_int$/, P(0x131417, { roughness: 0.88 })], [/^dash_main$/, P(0x16171a, { roughness: 0.75 })],
-    [/^(swheel_leather|swheel_fakeleather|poked_leather)$/, P(0x141518, { roughness: 0.6 })], [/^carbon$/, P(0x0c0d0f, { roughness: 0.3, clearcoat: 1 })],
-    [/^(chrome_satin|int_chrome)$/, P(0xaeb2b8, { metalness: 1, roughness: 0.35 })], [/^seatbelts$/, P(0x202124, { roughness: 0.9 })],
-    [/^(int_emissive|ac_emissive)$/, P(0x202225, { emissive: 0xdfe8ff, emissiveIntensity: 0.6 })], [/^int_red$/, P(0x9a1016, { roughness: 0.4 })],
-  ];
-  const RULES = [...CABIN,
-    [/^Paint_roof$/, roof], [/^Material_337$/, calipers], [/^Paint/, paint], [/^wheel_badge_black$/, rims], [/^(chrome_ext|window_borders)$/, trim],
-    [/^GlassDarkMtl$/, glassR], [/^GlassMtl$/, glassF], [/^(angeleye|light_led)$/, led],
-    [/^(EXT_Tyre|Tire)$/, P(0x0c0c0d, { roughness: 0.9 })],
-    // tail lights: a dark cherry lens over red reflectors, so they have depth
-    [/^Glasstail$/, tailLens],
-    [/chrome_lights_red|reflector_tail/, tailR], [/^silver_satin_headlights$/, bowl],
-    [/^(indicators|Material_274)$/, P(0xd9811e, { roughness: 0.3 })],
-    [/^licplate_front$/, P(0xecece8)], [/^licplate_rear$/, P(0xe8c428)],
-    [/brakediscs|wheel_nuts|exhaust|tailpipes$|silver_satin|reverse_glass/, P(0x9a9da2, { metalness: 1, roughness: 0.4 })],
-    [/chrome|mirrors/, chrome],
-  ];
-  const HIDE = /^(GlassInt|rlogo|apr_logo1|r_logo_dash|stickers)$/;
-  root.traverse(o => {
-    if (!o.isMesh) return;
-    const n = o.material.name || '';
-    if (HIDE.test(n)) { o.visible = false; return; }
-    o.material = /Rim_a_Badges/.test(o.name) ? chrome : /Rim_a_/.test(o.name) ? rims : /headlight/i.test(o.name) && n === 'GlassMtl' ? lens : (RULES.find(r => r[0].test(n)) || [0, dark])[1];
-  });
-  // all the badges are one piece: keep only the centre emblem (blacked out) and drop the model lettering
-  const logos = root.getObjectByName('ext_chrome');
-  if (logos) logos.traverse(o => {
-    if (!o.isMesh || !o.geometry.index) return;
-    o.updateWorldMatrix(true, false);
-    const pos = o.geometry.attributes.position, idx = o.geometry.index, v = new THREE.Vector3(), keep = [];
-    const side = i => Math.abs(v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).x);
-    for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2); if (Math.max(side(a), side(b), side(c)) < 0.13) keep.push(a, b, c); }
-    o.geometry = o.geometry.clone(); o.geometry.setIndex(keep); o.material = badge;
-  });
-  // the body drops on its wheels: everything except the wheels and brake discs moves down
-  const hub = root.getObjectByName('WHEEL_LF'), body = hub ? hub.parent.children.filter(c => !/^(WHEEL|DISC)_/.test(c.name)) : [];
-  root.updateMatrixWorld(true);
-  const down = hub ? new THREE.Vector3(0, -1, 0).transformDirection(hub.parent.matrixWorld.clone().invert()) : new THREE.Vector3();
-  body.forEach(c => { c.userData.p0 = c.position.clone(); });
-  const spoiler = root.getObjectByName('spoiler');
-  // ---- bolt-on blades, cut to the car's own outline so they follow the bumper, sills and spoiler ----
-  const extras = new THREE.Group(); root.add(extras);
-  let parts = {};
-  const { beams, glows, cabin, glowIn } = lampKit(extras, 0.58, 0.5, 1.93, [0, 1.12, -0.1], [[-0.42, 0.32, 0.75], [0.42, 0.32, 0.75], [-0.7, 0.55, 0.1], [0.7, 0.55, 0.1], [0, 0.3, -0.5]]);
-  let lit = false, inside = false;
-  function lights(on) { lit = on; apply(); }
-  const OUT = ['wrap', 'wheels', 'calipers', 'roof', 'splitter', 'skirts', 'spoiler', 'tint', 'trim', 'lights', 'stance'], IN = ['seats', 'stitch', 'ambient', 'dash'];
-  function sit(on) { inside = on; me.cats = on ? IN : OUT; apply(); }
-  if (hub) {
-    root.updateMatrixWorld(true);
-    const wheelBox = new THREE.Box3().setFromObject(hub), ground = wheelBox.min.y;
-    const zF = hub.getWorldPosition(new THREE.Vector3()).z, zR = root.getObjectByName('WHEEL_LR').getWorldPosition(new THREE.Vector3()).z;
-    const front = [], side = [], v = new THREE.Vector3();
-    const each = (obj, fn) => obj.traverse(o => { if (!o.isMesh || !o.visible || o.material !== paint) return; const pos = o.geometry.attributes.position; for (let i = 0; i < pos.count; i++) fn(v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld)); });
-    body.forEach(c => each(c, p => {
-      if (p.y > ground + 0.24) return;
-      if (p.z > zF + 0.45) front.push(p.clone()); else if (p.z < zF - 0.5 && p.z > zR + 0.5) side.push(p.clone());
-    }));
-    parts = cutBlades(front, side, zF, zR); Object.values(parts).forEach(m => extras.add(m));
-  }
-  const sw = id => { if (pick[id] === 'custom') return custom[id]; const o = CATS.find(c => c.id === id).opts.find(o => o[0] === pick[id]); return o && o[3]; };
-  // transitions: paint wipes, wheels turn once, the body eases down
-  const wipeBody = wipeKit([paint]), wipeRoof = wipeKit([roof]), hubs = ['WHEEL_LF', 'WHEEL_RF', 'WHEEL_LR', 'WHEEL_RR'].map(n => root.getObjectByName(n)).filter(Boolean);
-  hubs.forEach(h => { h.userData.r0 = h.rotation.x; });
-  let first = true, ride = 0, rideTo = 0, rideId = 0;
-  const pose = () => { extras.position.y = -0.045 * ride; body.forEach(c => { c.position.copy(c.userData.p0).addScaledVector(down, 0.045 * ride); }); };
-  function apply() {
-    const oldPaint = paint.color.clone(), oldRoof = roof.color.clone(), oldRim = rims.color.getHex();
-    paint.color.set(sw('wrap') || '#b4b8bd');
-    const satin = pick.wrap === 'wrap_satin_black' || pick.wrap === 'wrap_nardo_grey';
-    paint.metalness = sw('wrap') ? 0.2 : 0.7; paint.roughness = satin ? 0.5 : 0.3; paint.clearcoat = satin ? 0 : 1;
-    roof.copy(paint); if (pick.roof) { roof.color.set(0x0a0a0b); roof.metalness = 0.3; roof.roughness = 0.2; roof.clearcoat = 1; }
-    calipers.color.set(sw('calipers') || '#1c1d20'); calipers.metalness = pick.calipers ? 0.2 : 0.5;
-    rims.color.set(sw('wheels') || '#2b2d31');
-    leather.color.set(sw('seats') || '#17181b'); stitch.color.set(sw('stitch') || '#6f7278');
-    dashTrim.color.set(sw('dash') || '#050506'); dashTrim.metalness = pick.dash === 'dash_silver' ? 0.9 : 0; dashTrim.roughness = pick.dash === 'dash_silver' ? 0.4 : 0.12;
-    const amb = sw('ambient'); glowIn.forEach(l => { l.color.set(amb || '#000000'); l.intensity = amb ? 0.9 : 0; }); cabin.intensity = inside ? (amb ? 0.5 : 1.6) : 0;
-    const del = pick.trim === 'chrome_delete'; trim.color.set(del ? 0x07080a : 0xe6e9ed); trim.metalness = del ? 0.3 : 1; trim.roughness = del ? 0.22 : 0.14;
-    glassR.opacity = pick.tint === 'tint_rear' ? 0.93 : 0.5; glassR.color.set(pick.tint === 'tint_rear' ? 0x030405 : 0x1a2229);
-    led.emissiveIntensity = pick.lights === 'led_headlights' || lit ? 2.5 : 0;
-    bowl.emissiveIntensity = lit ? 2.2 : 0; lens.opacity = lit ? 0.22 : 0.6; tailR.emissiveIntensity = lit ? 1.6 : 0.15; tailLens.emissiveIntensity = lit ? 1.1 : 0; glows.forEach(g => { g.visible = lit; }); beams.forEach(l => { l.intensity = lit ? 90 : 0; });
-    if (spoiler) spoiler.visible = !!pick.spoiler;
-    const on = (m, yes) => { if (m) m.visible = yes; };
-    on(parts.lip, pick.splitter === 'front_lip'); on(parts.splitter, pick.splitter === 'front_splitter');
-    on(parts.skirts, pick.skirts === 'side_blades');
-    const want = pick.stance === 'lowered' ? 1 : 0;
-    if (first) { ride = rideTo = want; pose(); }
-    else {
-      if (!paint.color.equals(oldPaint)) wipeBody(oldPaint); if (!roof.color.equals(oldRoof)) wipeRoof(oldRoof);
-      if (rims.color.getHex() !== oldRim) run(600, e => hubs.forEach(h => { h.rotation.x = h.userData.r0 + e * Math.PI * 2; }));
-      if (want !== rideTo) { const a = ride, id = ++rideId; rideTo = want; run(600, e => { if (id !== rideId) return; ride = a + (want - a) * e; pose(); }); } else pose();
-    }
-    first = false;
-  }
-  const me = { group: root, apply, lights, sit, tick() {}, cats: OUT, all: [...OUT, ...IN], seats: { front: [[-0.36, 1.05, -0.16], [-0.2, 0.84, 0.9]], back: [[0, 1.04, -1.0], [0, 0.8, 0.9]] } };
-  return me;
-}
-// ---------- a textured model that keeps its own look (the M5): mods recolour its parts or switch its own carbon parts on ----------
-function simpleCar(root) {
-  const stray = []; root.traverse(o => { if (/gauge_emissive/.test(o.name)) stray.push(o); }); stray.forEach(o => o.removeFromParent());   // a part far from the car that throws its size off
-  root.updateMatrixWorld(true);
-  const meshes = []; root.traverse(o => { if (o.isMesh) meshes.push(o); });
-  const by = re => meshes.filter(o => re.test(o.name) || re.test(o.parent.name));   // the loader renames a mesh that shares its parent's name
-  const v = new THREE.Vector3(), W = (o, i) => v.fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld);
-  // cut one mesh into parts by a test on each triangle, so each part can take its own finish or be hidden
-  const split = (o, mats, pickPart) => {
-    const idx = o.geometry.index, parts = mats.map(() => []), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
-    for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i), b = idx.getX(i + 1), c = idx.getX(i + 2); A.copy(W(o, a)); B.copy(W(o, b)); C.copy(W(o, c)); parts[pickPart(A, B, C)].push(a, b, c); }
-    o.geometry = o.geometry.clone(); o.geometry.setIndex(parts.flat()); o.geometry.clearGroups(); let at = 0; parts.forEach((q, k) => { o.geometry.addGroup(at, q.length, k); at += q.length; });
-    o.material = mats;
-  };
-  const own = list => list.map(o => (o.material = o.material.clone()));
-  const paint = own(by(/_Carpaint_0$/)), rims = own(by(/M_Rim_Main_Max_0$|rimsiulver|_137_Rim_Blurred_0$/)), calipers = own(by(/Brake_Caliper/));
-  const leather = own(by(/INT_LEATHER|INT_TOPLEATHER|_int_seat_0$/)), stitch = own(by(/_stiches_0$/)), dash = own(by(/int_ao2_pianoblack|INT_CARBON_3/));
-  const white = own(by(/_384_/)), red = own(by(/rearligh3|reartail|_redg_0|rearred/));
-  // roof: carbon as built. It starts in body colour so the black roof mod has something to change
-  const roofMesh = by(/_EXT_CARBON_0$/)[0]; let carbon = null;
-  const roofPaint = paint[0] ? paint[0].clone() : PM(0); roofPaint.map = null;
-  if (roofMesh) { carbon = roofMesh.material; split(roofMesh, [carbon, roofPaint], (A, B, C) => Math.min(A.y, B.y, C.y) > 1.3 && Math.max(Math.abs(A.z), Math.abs(B.z), Math.abs(C.z)) < 0.85 ? 1 : 0); }
-  // rear glass: cut from the one glass mesh so the tint leaves the front alone
-  const glassMesh = by(/EXt_GLASS/)[0]; let rearGlass = null;
-  if (glassMesh) { rearGlass = glassMesh.material.clone(); split(glassMesh, [glassMesh.material, rearGlass], (A, B, C) => Math.max(A.x, B.x, C.x) < -0.25 && Math.min(A.y, B.y, C.y) > 0.9 ? 1 : 0); }
-  // the car's own carbon kit is one mesh: front lip, side skirts and rear diffuser become three switchable parts
-  const kitMesh = by(/_126_/)[0]; let kit = [];
-  if (kitMesh) { kit = [0, 1, 2].map(() => kitMesh.material.clone()); split(kitMesh, kit, (A, B, C) => { const x = (A.x + B.x + C.x) / 3; return x > 1.55 ? 0 : x < -1.6 ? 2 : 1; }); }
-  const lipSpoiler = by(/_125_diffuser/);
-  const all = [...paint, ...rims, ...calipers, ...leather, ...stitch, ...dash, ...(rearGlass ? [rearGlass] : [])];
-  all.forEach(m => { m.userData.was = { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness, opacity: m.opacity, map: m.map }; });
-  [...white, ...red].forEach(m => { m.userData.was = { e: m.emissive.clone(), i: m.emissiveIntensity, em: m.emissiveMap }; });
-  // the four wheels are one mesh per finish: cut each into four, hung on a pivot at its wheel's centre, so the wheels can turn
-  const pivots = [], tyre = by(/EXT_Tyre/)[0];
-  if (tyre) {
-    const tb = new THREE.Box3().setFromObject(tyre), midX = (tb.min.x + tb.max.x) / 2, quad = p => (p.x > midX ? 0 : 1) + (p.z > 0 ? 0 : 2);
-    const boxes = [0, 1, 2, 3].map(() => new THREE.Box3()); for (let i = 0; i < tyre.geometry.attributes.position.count; i++) { const p = W(tyre, i); boxes[quad(p)].expandByPoint(p); }
-    const centres = boxes.map(b => b.getCenter(new THREE.Vector3()));
-    by(/EXT_Tyre|M_Rim|_137_Rim_Blurred|rimsiulver/).forEach(o => {
-      const idx = o.geometry.index, parts = [[], [], [], []], inv = o.parent.matrixWorld.clone().invert();
-      for (let i = 0; i < idx.count; i += 3) parts[quad(W(o, idx.getX(i)))].push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
-      parts.forEach((ids, q) => {
-        if (!ids.length) return;
-        const g = new THREE.BufferGeometry(); for (const n in o.geometry.attributes) g.setAttribute(n, o.geometry.attributes[n]); g.setIndex(ids);
-        const piv = new THREE.Group(), c = centres[q].clone().applyMatrix4(inv); piv.position.copy(c); o.parent.add(piv);
-        const m = new THREE.Mesh(g, o.material); m.position.copy(o.position).sub(c); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); piv.add(m);
-        piv.userData.axis = new THREE.Vector3(0, 0, 1).transformDirection(inv); pivots.push(piv);
-      });
-      o.visible = false;
-    });
-  }
-  const wipe = wipeKit([...paint, roofPaint]), shown = new THREE.Color(0x050506);
-  let first = true, wrapWas = '', rimWas = '', ride = 0, rideTo = 0, rideId = 0;
-  // the four wheels are one piece per finish, so the body drops by moving every other piece down
-  const wheel = /EXT_Tyre|M_Rim|_137_Rim_Blurred|rimsiulver|Brake_|logo_bmw_m_001|metal_003/, body = [];
-  meshes.forEach(o => { if (!wheel.test(o.name)) { body.push(o); o.userData.p0 = o.position.clone(); o.userData.down = new THREE.Vector3(0, -1, 0).transformDirection(o.parent.matrixWorld.clone().invert()); o.userData.k = 1 / o.parent.getWorldScale(new THREE.Vector3()).y; } });
-  // lamps and cabin lights sit in a frame turned so its front is +z, like the shared kit expects (this car's nose points along +x)
-  const frame = new THREE.Group(); frame.rotation.y = Math.PI / 2; root.add(frame); const extras = new THREE.Group(); frame.add(extras);
-  const { beams, glows, cabin, glowIn } = lampKit(extras, 0.62, 0.7, 2.2, [0, 1.25, 0], [[-0.4, 0.4, 0.6], [0.4, 0.4, 0.6], [-0.7, 0.6, 0], [0.7, 0.6, 0], [0, 0.4, -0.8]]);
-  let lit = false, inside = false;
-  const sw = id => { if (pick[id] === 'custom') return custom[id]; const o = CATS.find(c => c.id === id).opts.find(o => o[0] === pick[id]); return o && o[3]; };
-  // a chosen colour replaces the part's texture; stock puts the texture and finish back
-  const set = (list, col, o = {}) => list.forEach(m => { const w = m.userData.was, map = col ? null : w.map; if (m.map !== map) { m.map = map; m.needsUpdate = true; } if (col) m.color.set(col); else m.color.copy(w.color); m.metalness = col && o.metalness !== undefined ? o.metalness : w.metalness; m.roughness = col && o.roughness !== undefined ? o.roughness : w.roughness; });
-  const glow = (list, on, col, k) => list.forEach(m => { const w = m.userData.was; if (on) { m.emissive.set(col); m.emissiveMap = m.map || w.em; m.emissiveIntensity = k; } else { m.emissive.copy(w.e); m.emissiveMap = w.em; m.emissiveIntensity = w.i; } m.needsUpdate = true; });
-  function apply() {
-    const satin = pick.wrap === 'wrap_satin_black' || pick.wrap === 'wrap_nardo_grey';
-    set(paint, sw('wrap'), { metalness: 0.2, roughness: satin ? 0.5 : 0.15 }); paint.forEach(m => { if ('clearcoat' in m) m.clearcoat = satin ? 0 : 1; });
-    if (sw('wrap')) { roofPaint.color.copy(paint[0].color); roofPaint.metalness = paint[0].metalness; roofPaint.roughness = paint[0].roughness; } else { roofPaint.color.set(0x030304); roofPaint.metalness = 0.6; roofPaint.roughness = 0.12; }
-    if (roofMesh) roofMesh.material[1] = pick.roof ? carbon : roofPaint;
-    set(rims, sw('wheels'), { metalness: 0.5, roughness: 0.3 }); set(calipers, sw('calipers'), { metalness: 0.2, roughness: 0.4 });
-    set(leather, sw('seats'), { metalness: 0, roughness: 0.55 }); set(stitch, sw('stitch'), { metalness: 0, roughness: 0.8 });
-    set(dash, sw('dash'), pick.dash === 'dash_silver' ? { metalness: 0.9, roughness: 0.4 } : { metalness: 0, roughness: 0.12 });
-    if (rearGlass) { const t = pick.tint === 'tint_rear', w = rearGlass.userData.was; rearGlass.opacity = t ? 0.94 : w.opacity; rearGlass.transparent = true; if (t) rearGlass.color.set(0x030405); else rearGlass.color.copy(w.color); }
-    if (kit.length) { kit[0].visible = !!pick.splitter; kit[1].visible = !!pick.skirts; }
-    lipSpoiler.forEach(o => { o.visible = !!pick.spoiler; });
-    glow(white, lit || pick.lights === 'led_headlights', 0xffffff, 3); glow(red, lit, 0xff2a1a, 2.5);
-    glows.forEach(g => { g.visible = lit; }); beams.forEach(l => { l.intensity = lit ? 90 : 0; });
-    const amb = sw('ambient'); glowIn.forEach(l => { l.color.set(amb || '#000000'); l.intensity = amb ? 0.9 : 0; }); cabin.intensity = inside ? (amb ? 0.5 : 1.6) : 0;
-    const want = pick.stance === 'lowered' ? 1 : 0, wrapNow = sw('wrap') || '', rimNow = sw('wheels') || '';
-    if (first) { ride = rideTo = want; pose(); }
-    else {
-      if (wrapNow !== wrapWas) wipe(shown);
-      if (rimNow !== rimWas) run(600, e => pivots.forEach(q => q.quaternion.setFromAxisAngle(q.userData.axis, -e * Math.PI * 2)));
-      if (want !== rideTo) { const a = ride, id = ++rideId; rideTo = want; run(600, e => { if (id !== rideId) return; ride = a + (want - a) * e; pose(); }); } else pose();
-    }
-    if (wrapNow) shown.set(wrapNow); else shown.set(0x050506);
-    first = false; wrapWas = wrapNow; rimWas = rimNow;
-  }
-  const pose = () => { extras.position.y = -0.04 * ride; body.forEach(o => { o.position.copy(o.userData.p0).addScaledVector(o.userData.down, 0.04 * ride * o.userData.k); }); };
-  const OUT = ['wrap', 'wheels', 'calipers', 'roof', 'spoiler', 'splitter', 'skirts', 'tint', 'lights', 'stance'], IN = ['seats', 'stitch', 'ambient', 'dash'];
-  const me = { group: root, apply, lights(on) { lit = on; apply(); }, sit(on) { inside = on; me.cats = on ? IN : OUT; apply(); }, tick() {}, cats: OUT, all: [...OUT, ...IN],
-    seats: { front: [[-0.22, 1.13, -0.36], [1.0, 0.92, -0.3]], back: [[-0.95, 1.08, 0], [1.0, 0.85, 0]] }, hide: ['front_splitter'],
-    names: { spoiler: ['Boot spoiler', 'Carbon lip'], roof_black: ['Carbon roof', 'Gloss carbon'], front_lip: ['Front lip', 'Gloss carbon'], side_blades: ['Side skirts', 'Gloss carbon'] } };
-  return me;
-}
-// ---------- the 1 Series (F20): a 1/100-size file with named materials and the four wheels in one piece ----------
-function f20Car(root) {
-  root.updateMatrixWorld(true);
-  const K = 100, toM = new THREE.Matrix4().makeScale(K, K, K);            // the file is 1/100 size: work in metres
-  const mats = {}, meshes = []; root.traverse(o => { if (o.isMesh) { meshes.push(o); mats[o.material.name] = o.material; if (o.material.transmission) o.material.transmission = 0; } });
-  const find = re => Object.keys(mats).filter(n => re.test(n)).map(n => mats[n]);
-  const paint = find(/^iBody1$/), rims = find(/^iRim/), calipers = find(/^iCalipers/), chrome = find(/^iChrome/);
-  const white = find(/^iWhite_Glow/), red = find(/^iRed_Glow/);
-  const v = new THREE.Vector3(), W = (o, i) => v.fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld).multiplyScalar(K);
-  // split one mesh in two by a test on each triangle, so the second part can take its own finish
-  const split = (o, mat, test) => {
-    const idx = o.geometry.index, a = [], b = [];
-    for (let i = 0; i < idx.count; i += 3) (test(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)) ? b : a).push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
-    o.geometry = o.geometry.clone(); o.geometry.setIndex([...a, ...b]); o.geometry.clearGroups(); o.geometry.addGroup(0, a.length, 0); o.geometry.addGroup(a.length, b.length, 1);
-    o.material = [o.material, mat];
-  };
-  // roof: the top skin of the body
-  const bodyMesh = meshes.find(o => o.material === paint[0]), roof = paint[0].clone();
-  if (bodyMesh) {
-    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), nrm = new THREE.Vector3();
-    split(bodyMesh, roof, (i, j, k) => { A.copy(W(bodyMesh, i)); B.copy(W(bodyMesh, j)); C.copy(W(bodyMesh, k)); if (Math.min(A.y, B.y, C.y) < 1.3 || Math.min(A.z, B.z, C.z) < -3.02) return false; return Math.abs(nrm.crossVectors(B.sub(A), C.sub(A)).normalize().y) > 0.55; });
-  }
-  // seats: the cabin is one mesh, but the seats are separate shells inside it
-  const cabinMesh = meshes.find(o => /^iInterior/.test(o.material.name)), leather = cabinMesh ? cabinMesh.material.clone() : PM(0);
-  if (cabinMesh) {
-    cabinMesh.material.color.set(0x24262a); cabinMesh.material.metalness = 0; cabinMesh.material.roughness = 0.7; leather.copy(cabinMesh.material); leather.color.set(0x17181b); leather.roughness = 0.5;
-    const pos = cabinMesh.geometry.attributes.position, n = pos.count, key = new Map(), id = new Int32Array(n), P = [];
-    for (let i = 0; i < n; i++) { const q = W(cabinMesh, i).clone(); P.push(q); const k = Math.round(q.x * 500) + ',' + Math.round(q.y * 500) + ',' + Math.round(q.z * 500); if (!key.has(k)) key.set(k, key.size); id[i] = key.get(k); }
-    const par = Int32Array.from({ length: key.size }, (_, i) => i), top = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
-    const idx = cabinMesh.geometry.index; for (let i = 0; i < idx.count; i += 3) { const a = top(id[idx.getX(i)]); par[top(id[idx.getX(i + 1)])] = a; par[top(id[idx.getX(i + 2)])] = a; }
-    const box = new Map(); for (let i = 0; i < n; i++) { const g = top(id[i]); if (!box.has(g)) box.set(g, { n: 0, b: new THREE.Box3() }); const e = box.get(g); e.n++; e.b.expandByPoint(P[i]); }
-    const seatish = new Set([...box].filter(([, e]) => { const c = e.b.getCenter(new THREE.Vector3()); return e.n >= 100 && e.n < 2000 && c.z > -2.8 && c.z < -1.3 && e.b.max.y < 1.25; }).map(([g]) => g));
-    split(cabinMesh, leather, i => seatish.has(top(id[i])));
-  }
-  // rear glass is its own piece; give it its own material so the tint leaves the front glass alone
-  const rearGlass = meshes.filter(o => /Glass_Black/.test(o.parent.name)).map(o => (o.material = o.material.clone()));
-  const all = [...paint, roof, leather, ...rims, ...calipers, ...chrome, ...rearGlass];
-  all.forEach(m => { m.userData.was = { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness, opacity: m.opacity }; });
-  [...white, ...red].forEach(m => { m.emissive.copy(m.color); m.emissiveIntensity = 0; });
-  // the four wheels are one piece, so the body drops by moving every other piece down
-  const wheel = /_(Rim|Tyres|Break|Calipers)$/, body = [];
-  meshes.forEach(o => { if (!wheel.test(o.parent.name)) { body.push(o); o.userData.p0 = o.position.clone(); o.userData.down = new THREE.Vector3(0, -1, 0).transformDirection(o.parent.matrixWorld.clone().invert()); o.userData.k = 1 / o.parent.getWorldScale(new THREE.Vector3()).y / K; } });
-  // blades, lamps and cabin lights live in a metre-sized group
-  const frame = new THREE.Group(); frame.scale.setScalar(1 / K); root.add(frame); const extras = new THREE.Group(); frame.add(extras);
-  const tyre = meshes.find(o => /_Tyres$/.test(o.parent.name)); let parts = {};
-  if (tyre && bodyMesh) {
-    const tb = new THREE.Box3().setFromObject(tyre), r = (tb.max.y - tb.min.y) * K / 2, ground = tb.min.y * K, zF = tb.max.z * K - r, zR = tb.min.z * K + r, front = [], side = [];
-    meshes.filter(o => !wheel.test(o.parent.name) && /^i(Body|Black)/.test((o.material[0] || o.material).name)).forEach(o => { const c = o.geometry.attributes.position.count; for (let i = 0; i < c; i++) { const p = W(o, i); if (p.y > ground + 0.3) continue; if (p.z > zF + 0.45) front.push(p.clone()); else if (p.z < zF - 0.5 && p.z > zR + 0.5) side.push(p.clone()); } });
-    parts = cutBlades(front, side, zF, zR); Object.values(parts).forEach(m => extras.add(m));
-  }
-  const { beams, glows, cabin, glowIn } = lampKit(extras, 0.61, 0.66, 0.6, [0, 1.25, -1.7], [[-0.4, 0.4, -1.0], [0.4, 0.4, -1.0], [-0.7, 0.6, -1.6], [0.7, 0.6, -1.6], [0, 0.4, -2.3]]);
-  let lit = false, inside = false, first = true, wrapWas = '', rimWas = '', ride = 0, rideTo = 0, rideId = 0;
-  // cut the one-piece wheels into four, each on a pivot at its own centre, so they can turn
-  const pivots = [];
-  if (tyre) {
-    const R = (o, i) => new THREE.Vector3().fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld);
-    const tb = new THREE.Box3().setFromObject(tyre), midZ = (tb.min.z + tb.max.z) / 2, quad = p => (p.x > 0 ? 0 : 1) + (p.z > midZ ? 0 : 2);
-    const boxes = [0, 1, 2, 3].map(() => new THREE.Box3()); for (let i = 0; i < tyre.geometry.attributes.position.count; i++) { const p = R(tyre, i); boxes[quad(p)].expandByPoint(p); }
-    const centres = boxes.map(b => b.getCenter(new THREE.Vector3()));
-    meshes.filter(o => /_(Rim|Tyres)$/.test(o.parent.name)).forEach(o => {
-      const idx = o.geometry.index, cut = [[], [], [], []], inv = o.parent.matrixWorld.clone().invert();
-      for (let i = 0; i < idx.count; i += 3) cut[quad(R(o, idx.getX(i)))].push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
-      cut.forEach((ids, q) => {
-        if (!ids.length) return;
-        const g = new THREE.BufferGeometry(); for (const n in o.geometry.attributes) g.setAttribute(n, o.geometry.attributes[n]); g.setIndex(ids);
-        const piv = new THREE.Group(), c = centres[q].clone().applyMatrix4(inv); piv.position.copy(c); o.parent.add(piv);
-        const w = new THREE.Mesh(g, o.material); w.castShadow = true; w.position.copy(o.position).sub(c); w.quaternion.copy(o.quaternion); w.scale.copy(o.scale); piv.add(w);
-        piv.userData.axis = new THREE.Vector3(1, 0, 0).transformDirection(inv); pivots.push(piv);
-      });
-      o.visible = false;
-    });
-  }
-  const wipe = wipeKit([...paint, roof]), STOCK = paint[0] ? paint[0].color.getHex() : 0x888888, shown = new THREE.Color(STOCK);
-  const pose = () => { extras.position.y = -0.045 * ride; body.forEach(o => { o.position.copy(o.userData.p0).addScaledVector(o.userData.down, 0.045 * ride * o.userData.k); }); };
-  const sw = id => { if (pick[id] === 'custom') return custom[id]; const o = CATS.find(c => c.id === id).opts.find(o => o[0] === pick[id]); return o && o[3]; };
-  const set = (list, col, o = {}) => list.forEach(m => { const w = m.userData.was; if (col) m.color.set(col); else m.color.copy(w.color); m.metalness = col && o.metalness !== undefined ? o.metalness : w.metalness; m.roughness = col && o.roughness !== undefined ? o.roughness : w.roughness; });
-  function apply() {
-    const satin = pick.wrap === 'wrap_satin_black' || pick.wrap === 'wrap_nardo_grey', wrap = { metalness: 0.2, roughness: satin ? 0.5 : 0.15 };
-    set(paint, sw('wrap'), wrap); paint.forEach(m => { m.clearcoat = satin ? 0 : 1; });
-    if (pick.roof) set([roof], '#0a0a0b', { metalness: 0.3, roughness: 0.2 }); else set([roof], sw('wrap'), wrap); roof.clearcoat = pick.roof || !satin ? 1 : 0;
-    set(rims, sw('wheels'), { metalness: 0.5, roughness: 0.3 }); set(calipers, sw('calipers'), { metalness: 0.2 });
-    set([leather], sw('seats'), { metalness: 0, roughness: 0.55 });
-    set(chrome, pick.trim === 'chrome_delete' ? '#07080a' : null, { metalness: 0.3, roughness: 0.22 });
-    rearGlass.forEach(m => { m.opacity = pick.tint === 'tint_rear' ? 0.93 : m.userData.was.opacity; });
-    white.forEach(m => { m.emissiveIntensity = lit || pick.lights === 'led_headlights' ? 2.5 : 0; }); red.forEach(m => { m.emissiveIntensity = lit ? 2 : 0; });
-    glows.forEach(g => { g.visible = lit; }); beams.forEach(l => { l.intensity = lit ? 90 : 0; });
-    const amb = sw('ambient'); glowIn.forEach(l => { l.color.set(amb || '#000000'); l.intensity = amb ? 0.9 : 0; }); cabin.intensity = inside ? (amb ? 0.5 : 1.6) : 0;
-    const on = (m, yes) => { if (m) m.visible = yes; };
-    on(parts.lip, pick.splitter === 'front_lip'); on(parts.splitter, pick.splitter === 'front_splitter'); on(parts.skirts, pick.skirts === 'side_blades');
-    const want = pick.stance === 'lowered' ? 1 : 0, wrapNow = sw('wrap') || '', rimNow = sw('wheels') || '';
-    if (first) { ride = rideTo = want; pose(); }
-    else {
-      if (wrapNow !== wrapWas) wipe(shown);
-      if (rimNow !== rimWas) run(600, e => pivots.forEach(q => q.quaternion.setFromAxisAngle(q.userData.axis, e * Math.PI * 2)));
-      if (want !== rideTo) { const a = ride, id = ++rideId; rideTo = want; run(600, e => { if (id !== rideId) return; ride = a + (want - a) * e; pose(); }); } else pose();
-    }
-    shown.set(wrapNow || STOCK); first = false; wrapWas = wrapNow; rimWas = rimNow;
-  }
-  const OUT = ['wrap', 'wheels', 'calipers', 'roof', 'splitter', 'skirts', 'tint', 'trim', 'lights', 'stance'], IN = ['seats', 'ambient'];
-  const m = v => v.map(q => q / K);
-  const me = { group: root, apply, lights(on) { lit = on; apply(); }, sit(on) { inside = on; me.cats = on ? IN : OUT; apply(); }, tick() {}, cats: OUT, all: [...OUT, ...IN],
-    seats: { front: [m([-0.36, 1.14, -1.72]), m([-0.3, 0.9, -0.5])], back: [m([0, 1.1, -2.45]), m([0, 0.85, -0.8])] } };
-  return me;
-}
-// swap in a different wheel design: one wheel file, fitted to each hub at the size of the wheel it replaces
-function fitWheels(root, wheel) {
-  root.updateMatrixWorld(true);
-  const size = new THREE.Box3().setFromObject(wheel).getSize(new THREE.Vector3());
-  ['WHEEL_LF', 'WHEEL_RF', 'WHEEL_LR', 'WHEEL_RR'].forEach(name => {
-    const hub = root.getObjectByName(name); if (!hub) return;
-    const box = new THREE.Box3().setFromObject(hub), c = box.getCenter(new THREE.Vector3()), old = box.getSize(new THREE.Vector3());
-    const w = wheel.clone(true), k = old.y / size.y;
-    const world = new THREE.Matrix4().compose(c, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), c.x < 0 ? Math.PI : 0), new THREE.Vector3(k, k, k));
-    hub.clear(); hub.add(w);
-    w.matrix.copy(hub.matrixWorld).invert().multiply(world); w.matrix.decompose(w.position, w.quaternion, w.scale);
-  });
-}
+// ---------- a parts-based model: the mods change it live ----------
 async function useModel(url, turn = 0, wheels = '') {
-  const gltf = await scanLoader.loadAsync(url);
-  if (wheels) try { fitWheels(gltf.scene, (await scanLoader.loadAsync(wheels)).scene); } catch {}
-  if (prepared) gltf.scene.traverse(o => {
-    if (!o.isMesh) return;
-    for (const m of (Array.isArray(o.material) ? o.material : [o.material])) {
-      if (/^iBody1$|_Carpaint_0$/.test(m.name)) { m.color.set(prepared.paint); m.map = null; }
-      if (/^iRim|M_Rim_Main_Max_0$|rimsiulver|_137_Rim_Blurred_0$/.test(m.name)) { m.color.set(prepared.wheels); m.map = null; }
-    }
-  });
-  if (seat) $('inside').onclick();
-  scan = false; scanObj = gltf.scene; scanTurn = turn;
-  let f20 = false; gltf.scene.traverse(o => { if (o.isMesh && o.material.name === 'iBody1') f20 = true; });
-  car = gltf.scene.getObjectByName('WHEEL_LF') ? modelCar(gltf.scene) : f20 ? f20Car(gltf.scene) : simpleCar(gltf.scene);
-  place(scanObj); $('turn').hidden = true;
+  const next = await engine.showModel(url, turn, wheels, () => { if (moves.seated) $('inside').onclick(); });   // step out of the old car first
+  scan = false; car = next; $('turn').hidden = true;
   if (!car.cats.includes(cat)) cat = car.cats[0];
   $('inside').hidden = !car.sit; $('inside').setAttribute('aria-pressed', 'false'); $('inside').textContent = 'Sit inside';
-  $('lamps').hidden = false; $('lamps').setAttribute('aria-pressed', 'false'); $('lamps').textContent = 'Lights on'; lampId++; lampLevel(0);
+  $('lamps').hidden = false; $('lamps').setAttribute('aria-pressed', 'false'); $('lamps').textContent = 'Lights on'; lamps.off();
   update();
 }
-// ---------- inside view: the camera sits between the front seats and turns like a head ----------
-let seat = null;
-// two places to sit: the driver's seat (dash, wheel, stitching up close) and the back seat (whole cabin)
-function sitAt() {
-  seat.back = !seat.back;
-  const [e, l] = seat.back ? car.seats.back : car.seats.front;
-  const eye = car.group.localToWorld(new THREE.Vector3(...e)), look = car.group.localToWorld(new THREE.Vector3(...l));
-  camera.position.copy(eye); controls.target.copy(eye).add(look.sub(eye).normalize().multiplyScalar(0.05)); controls.update();
-  $('seatPos').textContent = seat.back ? "Driver's seat" : 'Back seat';
-}
-$('seatPos').onclick = () => { if (seat) sitAt(); };
+// ---------- inside view: two places to sit, the driver's seat (dash, wheel, stitching up close) and the back seat (whole cabin) ----------
+$('seatPos').onclick = () => { if (moves.seated) $('seatPos').textContent = moves.swapSeat(car) ? "Driver's seat" : 'Back seat'; };
 $('inside').onclick = () => {
   if (!car || !car.sit) return;
-  const on = !seat; controls.autoRotate = false; $('hint').hidden = true; fly = null;
-  if (on) {
-    seat = { pos: camera.position.clone(), target: controls.target.clone(), fov: camera.fov };
-    seat.back = true; sitAt();
-    controls.minDistance = controls.maxDistance = 0.05; controls.minPolarAngle = Math.PI * 0.25; controls.maxPolarAngle = Math.PI * 0.72; controls.rotateSpeed = -0.35;
-    camera.near = 0.02; camera.fov = 72;
-  } else {
-    camera.position.copy(seat.pos); controls.target.copy(seat.target); camera.fov = seat.fov; camera.near = 0.1;
-    controls.minDistance = 5; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.49; controls.minPolarAngle = Math.PI * 0.18; controls.rotateSpeed = 1;
-    seat = null;
-  }
-  camera.updateProjectionMatrix(); controls.update();
+  const on = moves.toggleSeat(car);
+  if (on) $('seatPos').textContent = 'Back seat';
   $('seatPos').hidden = !on;
   $('inside').setAttribute('aria-pressed', on); $('inside').textContent = on ? 'Back outside' : 'Sit inside';
   car.sit(on); cat = car.cats[0]; update();
 };
-$('lamps').onclick = () => { const on = $('lamps').getAttribute('aria-pressed') !== 'true'; $('lamps').setAttribute('aria-pressed', on); $('lamps').textContent = on ? 'Lights off' : 'Lights on'; setLamps(on); };
+$('lamps').onclick = () => { const on = $('lamps').getAttribute('aria-pressed') !== 'true'; $('lamps').setAttribute('aria-pressed', on); $('lamps').textContent = on ? 'Lights off' : 'Lights on'; lamps.set(on); };
 $('scanFile').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   $('err').textContent = ''; const url = URL.createObjectURL(f);
@@ -884,7 +292,7 @@ $('scanFile').onchange = async (e) => {
   finally { URL.revokeObjectURL(url); e.target.value = ''; }
 };
 // scans arrive facing any way: one tap turns the car a quarter turn so the nose points along the front views
-$('turn').onclick = () => { if (scanObj) { scanTurn = (scanTurn + 1) % 4; place(scanObj); } };
+$('turn').onclick = () => engine.turn();
 
 // a scan started on /scan: show the stand-in car now, swap the customer's own car in when it is ready. Picked mods carry over.
 async function waitForScan(id) {
@@ -952,9 +360,7 @@ async function loadCar() {
       return;
     }
     // no scan: use the editable car, where every mod is a real part
-    car = buildCar(); car.apply(pick);
-    carGroup.clear(); carGroup.add(car.group);
-    contact.scale.set(car.length * 1.3, car.width * 1.45, 1);
+    car = engine.showFallback();
     $('carMeta').textContent = '3D editor · live mods';
   }
   showName();
@@ -962,77 +368,7 @@ async function loadCar() {
 function showName() { if (carName) $('carName').innerHTML = esc(carName).replace(/^(\S+\s+\S+)\s*/, '$1<br><span>') + '</span>'; }
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const carReady = loadCar();
-
-// keep the whole car in view on tall phone screens: widen the lens as the screen narrows, and lift the car clear of the controls
-const HALF = 0.36;
-function fit() {
-  const a = innerWidth / innerHeight; camera.aspect = a;
-  camera.fov = seat ? 72 : a < 1.25 ? THREE.MathUtils.radToDeg(2 * Math.atan(HALF / a)) : 32;
-  if (a < 1) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.06, innerWidth, innerHeight); else camera.clearViewOffset();
-  camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (composer) composer.setSize(innerWidth, innerHeight);
-}
-addEventListener('resize', fit); fit();
-// ---------- camera moves: each mod category swings round to the part it changes ----------
-const VIEWS = { front:[58, 80, 7.2], wheels:[22, 83, 7.2], wrap:[44, 74, 8.6], rear:[-52, 80, 7.2], spoiler:[-58, 68, 7.4], lights:[70, 82, 6.6], stance:[6, 86, 7.8], trim:[28, 78, 7.4], tint:[-30, 76, 7.6] };
-let fly = null;
-function flyTo(id) {
-  const v = VIEWS[id]; if (!v || seat) return;
-  glide = null; controls.autoRotate = false; $('hint').hidden = true;
-  const sph = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-  let dTheta = THREE.MathUtils.degToRad(v[0]) - sph.theta; dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta));
-  fly = { t0: performance.now(), from: sph, dTheta, dPhi: THREE.MathUtils.degToRad(v[1]) - sph.phi, dR: v[2] - sph.radius };
-}
-controls.addEventListener('start', () => { fly = null; glide = null; });
-// ---------- picking a mod: the camera glides in on the part that changed, holds, then returns to where it was ----------
-const CLOSE = { front:[66, 80, 5.6], wheels:[38, 86, 5.2], wrap:[50, 70, 7.8], roof:[35, 52, 6.6], calipers:[40, 87, 5], rear:[-60, 80, 5.6], spoiler:[-70, 66, 5.6], splitter:[78, 84, 5.2], skirts:[5, 86, 5.6], lights:[82, 82, 5.4], stance:[0, 88, 6.4], trim:[28, 78, 6], tint:[-40, 74, 6] };
-const sphOf = v => new THREE.Spherical(v[2], THREE.MathUtils.degToRad(v[1]), THREE.MathUtils.degToRad(v[0]));
-const mixSph = (a, b, e) => { const d = Math.atan2(Math.sin(b.theta - a.theta), Math.cos(b.theta - a.theta)); return new THREE.Spherical(a.radius + (b.radius - a.radius) * e, a.phi + (b.phi - a.phi) * e, a.theta + d * e); };
-const IN = 700, HOLD = SHOW ? 350 : 900, OUT = 800;
-let glide = null;
-function glideTo(id) {
-  const v = CLOSE[id]; if (!v || seat || CALM) return;
-  const now = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-  // come back to where the camera was heading: the earlier glide's home, or the view a tab click is still flying to
-  const home = glide ? glide.home : fly && VIEWS[cat] ? sphOf(VIEWS[cat]) : now.clone();
-  fly = null; intro = null; controls.autoRotate = false; $('hint').hidden = true;
-  glide = { t0: performance.now(), from: now, to: sphOf(v), home };
-}
-// ---------- intro: the camera sweeps in from high behind the car, then the slow orbit takes over. Any input stops both ----------
-let intro = null, introPath = null;
-if (!CALM) {
-  const to = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-  const from = new THREE.Spherical(13.5, Math.PI * 0.27, to.theta - 2.2);
-  camera.position.setFromSpherical(from).add(controls.target); controls.autoRotate = false;     // wait at the start pose until the car is in
-  intro = { from, to, t0: 0 }; introPath = { from, to };
-  carReady.then(() => { if (intro) intro.t0 = performance.now(); });
-  controls.addEventListener('start', () => { intro = null; });
-}
-const loop = () => {
-  if (glide && seat) glide = null;
-  if (glide) {
-    const t = performance.now() - glide.t0, out = k => 1 - Math.pow(1 - Math.min(1, k), 3), io = k => { k = Math.min(1, k); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
-    const s = t < IN + HOLD ? mixSph(glide.from, glide.to, out(t / IN)) : mixSph(glide.to, glide.home, io((t - IN - HOLD) / OUT));
-    camera.position.setFromSpherical(s).add(controls.target);
-    if (t >= IN + HOLD + OUT) glide = null;
-  }
-  if (intro && (fly || seat)) intro = null;
-  if (intro && intro.t0) {
-    const k = Math.min(1, (performance.now() - intro.t0) / 2600), e = 1 - Math.pow(1 - k, 3), a = intro.from, b = intro.to;
-    camera.position.setFromSpherical(new THREE.Spherical(a.radius + (b.radius - a.radius) * e, a.phi + (b.phi - a.phi) * e, a.theta + (b.theta - a.theta) * e)).add(controls.target);
-    if (k === 1) { intro = null; controls.autoRotate = !SHOW; }
-  }
-  if (fly) {
-    const k = Math.min(1, (performance.now() - fly.t0) / 900), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    camera.position.setFromSpherical(new THREE.Spherical(fly.from.radius + fly.dR * e, fly.from.phi + fly.dPhi * e, fly.from.theta + fly.dTheta * e)).add(controls.target);
-    if (k === 1) fly = null;
-  }
-  if (anims.length) { const now = performance.now(); for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; if (a.n++ < 2) a.t0 = now; const k = Math.min(1, (now - a.t0) / a.ms); a.step(1 - Math.pow(1 - k, 3)); if (k === 1) anims.splice(i, 1); } }
-  if (car) car.tick();
-  controls.update();
-  if (lamp > 0 && kit) kit.beams.forEach(l => { l.intensity = 90 * lamp; });     // apply() sets full beams; keep them on the fade
-  if (lamp > 0 && composer) composer.render(); else renderer.render(scene, camera);
-};
-renderer.setAnimationLoop(loop);
+moves.startIntro(carReady);     // the camera sweeps in once the car is there
 
 // ---------- mod UI ----------
 function drawCats() {
@@ -1040,7 +376,7 @@ function drawCats() {
   CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).forEach(c => {
     const b = document.createElement('button'); b.className = 'cat'; b.role = 'tab';
     b.setAttribute('aria-selected', c.id === cat); b.innerHTML = c.label + (pick[c.id] ? '<sup>●</sup>' : '');
-    b.onclick = () => { cat = c.id; drawCats(); drawOpts(); flyTo(c.id); };
+    b.onclick = () => { cat = c.id; drawCats(); drawOpts(); moves.flyTo(c.id); };
     $('cats').appendChild(b);
   });
 }
@@ -1050,12 +386,12 @@ function drawOpts() {
   const c = CATS.find(x => x.id === cat);
   $('opts').innerHTML = '';
   const none = document.createElement('button'); none.className = 'chip off'; none.textContent = 'Stock';
-  none.setAttribute('aria-pressed', !pick[c.id]); none.onclick = () => { pick[c.id] = null; update(); glideTo(c.id); };
+  none.setAttribute('aria-pressed', !pick[c.id]); none.onclick = () => { pick[c.id] = null; update(); moves.glideTo(c.id, cat); };
   $('opts').appendChild(none);
   c.opts.filter(o => !(car && car.hide && car.hide.includes(o[0]))).map(named).forEach(([k, l, sub, col]) => {
     const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', pick[c.id] === k);
     b.innerHTML = `<span class="sw" style="background:${col}"></span><span>${l}</span><small>${sub}</small><span class="z ${c.zone[0]}" style="align-self:flex-start">${c.zone[1]}</span>`;
-    b.onclick = () => { pick[c.id] = pick[c.id] === k ? null : k; update(); glideTo(c.id); };
+    b.onclick = () => { pick[c.id] = pick[c.id] === k ? null : k; update(); moves.glideTo(c.id, cat); };
     $('opts').appendChild(b);
   });
   if (c.any && car && car.cats) {
@@ -1063,7 +399,7 @@ function drawOpts() {
     b.innerHTML = `<span class="sw" style="background:conic-gradient(#e33,#ec3,#3c6,#3cf,#36e,#c3e,#e33)"></span><span>Any colour</span><small>Pick your own</small><input type="color" value="${custom[c.id] || '#c8141b'}" style="position:absolute;opacity:0;width:0;height:0">`;
     const inp = b.querySelector('input');
     inp.oninput = () => { custom[c.id] = inp.value; pick[c.id] = 'custom'; if (car) car.apply(pick); };   // live while dragging
-    inp.onchange = () => { custom[c.id] = inp.value; pick[c.id] = 'custom'; update(); glideTo(c.id); };
+    inp.onchange = () => { custom[c.id] = inp.value; pick[c.id] = 'custom'; update(); moves.glideTo(c.id, cat); };
     $('opts').appendChild(b);
   }
   $('law').textContent = c.law || '';
@@ -1126,32 +462,7 @@ update();
 fetch('/api/example').then(r => { if (r.ok && /json/.test(r.headers.get('content-type') || '')) { FINDER = true; document.body.classList.add('finder'); update(); } }).catch(() => {});
 
 // ---------- render this angle ----------
-function capture() {
-  renderer.render(scene, camera);
-  // crop a 16:10 window around the car so it fills the frame
-  const src = renderer.domElement;
-  const lens = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect, tall = camera.aspect < 1;
-  let cw = src.width * Math.min(1, 0.334 / lens), ch = cw / 1.6;
-  if (ch > src.height * 0.8) { ch = src.height * 0.8; cw = ch * 1.6; }
-  const cx = (src.width - cw) / 2, cy = Math.max(0, Math.min(src.height - ch, src.height * (tall ? 0.40 : 0.46) - ch / 2));
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 640;
-  c.getContext('2d').drawImage(src, cx, cy, cw, ch, 0, 0, c.width, c.height);
-  const sharp = c.toDataURL('image/jpeg', 0.88);
-  // the AI gets a soft, low-detail copy so it has to draw the real car instead of tracing our model
-  const SOFT = +(params.get('soft') || 400);
-  if (SOFT >= 1024) return { sharp, draft: sharp };
-  const sm = document.createElement('canvas'); sm.width = SOFT; sm.height = Math.round(SOFT * 0.625);
-  sm.getContext('2d').drawImage(c, 0, 0, sm.width, sm.height);
-  const d = document.createElement('canvas'); d.width = 1024; d.height = 640; const g = d.getContext('2d');
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(sm, 0, 0, 1024, 640);
-  return { sharp, draft: d.toDataURL('image/jpeg', 0.85) };
-}
-// where the camera is relative to the car (0 = straight ahead of the nose, 180 = straight behind), and which way the nose points on screen
-function viewOf() {
-  const c = camera.position.clone().sub(controls.target), dir = c.clone().negate().normalize();
-  const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0));
-  return { a: Math.round(THREE.MathUtils.radToDeg(Math.atan2(c.z, c.x))), nose: right.x >= 0 ? 'right' : 'left', up: Math.round(THREE.MathUtils.radToDeg(Math.atan2(c.y, Math.hypot(c.x, c.z)))) };
-}
+const capture = () => engine.capture(+(params.get('soft') || 400)), viewOf = engine.viewOf;
 $('render').onclick = async () => {
   $('err').textContent = '';
   const { sharp: shot, draft } = capture();
@@ -1188,40 +499,35 @@ if (SHOW) {
   const REEL = [['wrap', 'wrap_deep_blue'], ['wheels', 'wheels_bronze'], ['stance', 'lowered']], RENDER = '/demo/showcase-render.jpg';
   new Image().src = RENDER;
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const mod = (id, k) => { cat = id; flyTo(id); pick[id] = k; update(); glideTo(id); };     // the same steps as a tab click then an option click
+  const mod = (id, k) => { cat = id; moves.flyTo(id); pick[id] = k; update(); moves.glideTo(id, cat); };     // the same steps as a tab click then an option click
   carReady.then(async () => {
     for (;;) {
       await wait(2700);                                             // the fly-in
       for (const [id, k] of REEL) { mod(id, k); await wait(1900); }
-      setLamps(true); await wait(1500);
+      lamps.set(true); await wait(1500);
       showResult(capture().sharp, RENDER); await wait(2600);
       // back to the start for the next loop
       $('shot').hidden = true; for (const id in pick) pick[id] = null; update();
-      lampId++; lampLevel(0); if (car && car.lights) car.lights(false);
-      fly = null; glide = null; camera.position.setFromSpherical(introPath.from).add(controls.target); intro = { ...introPath, t0: performance.now() };
+      lamps.off(); if (car && car.lights) car.lights(false);
+      moves.replayIntro();
     }
   });
 }
 if (location.hostname === '127.0.0.1') {     // local hooks for recording demo footage
   window.__reveal = img => showResult(capture().sharp, img);
+  window.__intro = () => { if (moves.replayIntro()) engine.stage.controls.autoRotate = false; };
   // screenshot tests (test/studio-baseline.mjs): a fixed camera, picks set through the same update() the buttons use, one rendered frame.
-  // Keep these four calls working through any engine change; the baseline images depend on them.
+  // Keep these calls working through any engine change; the baseline depends on them.
   window.__test = {
     ready: carReady,
-    info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), bloom: !!composer, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
+    info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), bloom: lamps.bloomLoaded, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
     setPick(next = {}, colours = {}) { Object.assign(custom, colours); for (const id in pick) pick[id] = next[id] || null; update(); },
-    setView(thetaDeg, phiDeg, radius) {
-      fly = null; glide = null; intro = null; controls.autoRotate = false; $('hint').hidden = true;
-      camera.position.setFromSpherical(new THREE.Spherical(radius, THREE.MathUtils.degToRad(phiDeg), THREE.MathUtils.degToRad(thetaDeg))).add(controls.target);
-      controls.update();
-    },
+    setView(thetaDeg, phiDeg, radius) { $('hint').hidden = true; engine.lookFrom(thetaDeg, phiDeg, radius); },
     // stop the camera and the page's own frame loop: from here the test draws each frame itself, so every run draws the same frames
-    // (damping off, because it keeps turning the camera a little for a hundred frames after the slow orbit stops)
-    still() { fly = null; glide = null; intro = null; controls.autoRotate = false; controls.enableDamping = false; controls.update(); renderer.setAnimationLoop(null); },
+    still() { engine.still(); },
     // draw one frame and return the canvas as a PNG
-    frame() { loop(); return renderer.domElement.toDataURL('image/png'); },
+    frame() { engine.loop(); return engine.stage.renderer.domElement.toDataURL('image/png'); },
   };
-  window.__intro = () => { if (!introPath) return; fly = null; glide = null; controls.autoRotate = false; camera.position.setFromSpherical(introPath.from).add(controls.target); intro = { ...introPath, t0: performance.now() }; };
 }
 $('back').onclick = () => { $('shot').hidden = true; $('shotRow').hidden = true; $('title').hidden = false; };
 // tap the small picture to swap between the AI render and your 3D build

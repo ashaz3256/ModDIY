@@ -1,0 +1,104 @@
+// The 3D engine behind the Build Studio: one room, one car on show, the mods applied to it, and the camera.
+// studio.html owns the buttons and text; everything drawn in 3D is here and in the modules beside this file.
+import * as THREE from 'three';
+import { buildCar } from '../car.js';
+import { pick, custom, session } from './state.js';
+import { tickAnims } from './anim.js';
+import { createStage } from './stage.js';
+import { createLamps } from './lamps.js';
+import { createMoves } from './camera.js';
+import { loader, loadModel, makeCar } from './loader.js';
+import { capture, viewOf } from './capture.js';
+
+// view: the element the canvas goes in. calm: reduced motion. show: the showcase reel. prepared: colours from a /scan photo session.
+// onMove: called when the camera stops its slow orbit because a person or a move took over
+export function createEngine(view, { calm = false, show = false, prepared = null, onMove = () => {} } = {}) {
+  session.calm = calm; session.prepared = prepared;
+  const stage = createStage(view), { renderer, scene, camera, controls, contact } = stage;
+  controls.addEventListener('start', () => { controls.autoRotate = false; onMove(); });
+  let car = null;                                   // the car the mods work on; null while a plain scan is on show
+  const lamps = createLamps(stage, () => car);
+  const moves = createMoves(stage, { calm, show, onMove });
+
+  // ---------- car ----------
+  const carGroup = new THREE.Group(); scene.add(carGroup);
+  let turns = 0, shown = null;                      // quarter turns asked for, and the model on the pad
+  function place(obj) {
+    // centre on the pad, sit on the floor, scale to roughly 4.2 m long
+    obj.position.set(0, 0, 0); obj.scale.setScalar(1); obj.rotation.set(0, 0, 0); obj.updateMatrixWorld(true);
+    const s0 = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+    // lay the long side along the car's length, then apply any quarter turns the user asked for
+    obj.rotation.y = (s0.z > s0.x ? Math.PI / 2 : 0) + turns * Math.PI / 2; obj.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
+    const k = 4.2 / Math.max(size.x, size.z); obj.scale.setScalar(k); obj.updateMatrixWorld(true);
+    const b2 = new THREE.Box3().setFromObject(obj), c = b2.getCenter(new THREE.Vector3());
+    obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= b2.min.y;
+    obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    carGroup.clear(); carGroup.add(obj);
+    const fin = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+    contact.scale.set(fin.x * 1.35, fin.z * 1.5, 1);
+  }
+  // a customer's scan: one fused shape, shown as it is. Mods are previewed in the render
+  async function showScan(url, turn = 0) {
+    const gltf = await loader.loadAsync(url);
+    shown = gltf.scene; turns = turn; car = null;
+    place(shown);
+  }
+  // a parts-based model the mods work on. beforeSwap runs once the file is in, just before the old car is replaced
+  async function showModel(url, turn = 0, wheels = '', beforeSwap = () => {}) {
+    const root = await loadModel(url, wheels);
+    beforeSwap();
+    shown = root; turns = turn;
+    car = makeCar(root);
+    place(shown);
+    return car;
+  }
+  // no model file: the hand-built car, where every mod is a real part
+  function showFallback() {
+    car = buildCar(); car.apply(pick);
+    carGroup.clear(); carGroup.add(car.group);
+    contact.scale.set(car.length * 1.3, car.width * 1.45, 1);
+    return car;
+  }
+  // scans arrive facing any way: turn the model on the pad a quarter turn
+  function turn() { if (shown) { turns = (turns + 1) % 4; place(shown); } }
+
+  // keep the whole car in view on tall phone screens: widen the lens as the screen narrows, and lift the car clear of the controls
+  const HALF = 0.36;
+  function fit() {
+    const a = innerWidth / innerHeight; camera.aspect = a;
+    camera.fov = moves.seated ? 72 : a < 1.25 ? THREE.MathUtils.radToDeg(2 * Math.atan(HALF / a)) : 32;
+    if (a < 1) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.06, innerWidth, innerHeight); else camera.clearViewOffset();
+    camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); lamps.resize(innerWidth, innerHeight);
+  }
+  addEventListener('resize', fit); fit();
+
+  // one frame
+  const loop = () => {
+    moves.step();
+    tickAnims();
+    if (car) car.tick();
+    controls.update();
+    lamps.render();
+  };
+  renderer.setAnimationLoop(loop);
+
+  // put the camera at a fixed place round the car: degrees round from the side, degrees down from straight above, metres away
+  function lookFrom(thetaDeg, phiDeg, radius) {
+    moves.stop(); controls.autoRotate = false;
+    camera.position.setFromSpherical(new THREE.Spherical(radius, THREE.MathUtils.degToRad(phiDeg), THREE.MathUtils.degToRad(thetaDeg))).add(controls.target);
+    controls.update();
+  }
+  // for tests: stop the camera and the page's own frame loop, so the caller draws each frame itself with loop() and every run draws the same frames
+  // (damping off, because it keeps turning the camera a little for a hundred frames after the slow orbit stops)
+  function still() { moves.stop(); controls.autoRotate = false; controls.enableDamping = false; controls.update(); renderer.setAnimationLoop(null); }
+
+  return {
+    stage, pick, custom, lamps, moves, loop, lookFrom, still,
+    get car() { return car; },
+    showScan, showModel, showFallback, turn, fit,
+    apply() { if (car) car.apply(pick); },
+    capture: soft => capture(stage, soft),
+    viewOf: () => viewOf(stage),
+  };
+}

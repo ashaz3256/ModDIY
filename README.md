@@ -42,7 +42,7 @@ Without the two keys, the pages stay open and nothing is recorded. Each scan row
 The viewer now lives in this app. Open [the studio](http://localhost:3000/studio), pick mods on a demo car, and select **Find all parts** to search the complete build. All categories can be searched; installation steps depend on the selected kit and its source instructions.
 
 - Pages: `/studio` (3D editor), `/scan` (photos to 3D) and `/garage` (mods on a photo). Add `?showcase=1` to `/studio` for the looping demo reel, which uses a saved render and makes no paid calls.
-- Files: `public/studio.html`, `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
+- Files: `public/studio.html` (the page), `public/engine/` (everything drawn in 3D), `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
 - AI render (`POST /api/preview`) and photo scan (`/api/scan`) are in `lib/studio/` and load on first use, so the finder and its tests run without them. Renders need `AI_GATEWAY_API_KEY` (Vercel AI Gateway) or `PREVIEW_PROVIDER=google` with `GOOGLE_GENERATIVE_AI_API_KEY`. Scans need `FAL_KEY`. Both cost money per call. They need Node.js 22 or later.
 - Demo car models are labelled "Demo car" with a credit line. The Golf and M5 models are for the demo only and should be replaced before any public launch.
 
@@ -110,5 +110,7 @@ The viewer engine, model decoders and Studio/upload fonts are served locally for
 ## 3D studio screenshot baseline
 
 `node test/studio-baseline.mjs` (or `npm run test:studio`) loads `/studio` for every car in `public/models/cars.json`, plus the hand-built fallback car, and photographs the 3D canvas: stock, each mod the car supports, lights on, a custom colour and the prepared-photo path, from three fixed angles (interior mods from the two seats). It compares each picture with `test/studio-baseline/baseline.json` and exits 1 on any difference, writing the new picture and a diff to `test/studio-baseline/_out/`. `--update` saves a new baseline; `--car=golf` and `--only=wrap` narrow a run. It uses software rendering, so results do not depend on the graphics card, and makes no paid calls. It needs Playwright's Chromium: `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npx playwright install chromium`, or set `BROWSER_EXECUTABLE`. Only the hashes are committed; the images stay on disk in `test/studio-baseline/images/`.
+
+`node test/studio-smoke.mjs` is the quick companion (about two minutes): it clicks through tabs, options, seats, lights, the showcase reel and a scan file with animation on, and fails on any page error.
 
 Run `python test/scan.py` for the photo → prepared BMW → multi-mod parts handoff regression (Python Playwright and Chromium required).

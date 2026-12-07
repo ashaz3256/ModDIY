@@ -10,11 +10,17 @@ Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
   12 minutes, compared hash for hash with `test/studio-baseline/baseline.json`. How to run it is in the README.
 - Step 2: `docs/ENGINE_MANIFEST.md`, the per-car manifest format. `THIRD_PARTY.md` started.
 
+- Step 3: the 3D code is out of `studio.html` (1,233 lines down to 539) and in ES modules under `public/engine/`:
+  `engine.js` (the room, the car on show, the frame loop), `stage.js`, `camera.js`, `lamps.js`, `parts.js`,
+  `loader.js`, `wheels.js`, `capture.js`, `anim.js`, `state.js`, `mods.js`, and the three car functions in `cars/`.
+  All 332 baseline shots are identical. New `test/studio-smoke.mjs` clicks through tabs, options, seats, lights,
+  the showcase reel and the scan path with animation on, since the baseline runs with animation off.
+  `scripts/prepare-model.mjs` (lists a model's materials and pieces) was started early because step 4 needs it.
+
 ## In progress
-- Step 3: move the 3D code from `studio.html` into ES modules under `public/engine/`, no behaviour change.
+- Step 4: manifests for the Golf, M5 and F20; one manifest-driven loader; `id` on each `cars.json` entry.
 
 ## Next
-- Step 4: manifests for the Golf, M5 and F20; one manifest-driven loader; `id` on each `cars.json` entry.
 - Step 5: mods in `CATS` operate on manifest roles.
 - Step 6: `loadCar`, `applyBuild`, `snapshot` with tests.
 - Step 7: performance (model sizes, load time, glTF Transform compression, on-demand loading).
@@ -61,6 +67,7 @@ the "no behaviour change" steps can be checked against an honest baseline.
   Slower (about 2 to 5 seconds a shot) but the same on every run.
 - **Paid endpoints are blocked in the test** (`/api/preview`, `/api/scan`, `/api/search` are aborted), so a mistake
   cannot spend money.
+- **Dead code dropped in step 3:** the unused `MODEL_URL` constant in `studio.html`.
 - **4x4builder could not be read.** The repository named in the task is gone from GitHub; the one copy found has no
   licence, so by the licence rule it was not read. The manifest design leans on the three existing car functions
   and the three.js example (MIT) instead.
