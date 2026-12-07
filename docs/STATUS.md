@@ -151,20 +151,20 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   Until the owner adds sets, scan work is built and tested against synthetic fixtures.
 
 ## Needs the owner
+- Most urgent, before this branch reaches production: run the new parts of `supabase/schema.sql` in the Supabase SQL
+  editor. That is the `cars` and `builds` tables, the two new scan statuses (`alter table` lines in the comment), the
+  `scan_usage` table and `use_scan()` function, and the `car_requests` table and `car_request_counts()` function.
+  Until then, saving a build fails, and every scan is refused with 503 because the daily limit fails closed.
+  Optionally set `SCAN_DAILY_LIMIT` in Vercel (default 10).
 - Factory wheel lists: no car in `cars.json` has `wheelOptions` yet, so every factory wheel is reported as "unknown"
   until the engine session (or the owner) adds the list for each car, with ids matching the engine's wheel models.
 - Reg lookup: to switch it on, apply for a free DVLA Vehicle Enquiry Service API key
   (developer-portal.driver-vehicle-licensing.api.gov.uk), then set `REG_LOOKUP=dvla` and `REG_LOOKUP_KEY` in Vercel.
   DVLA gives make, colour, year and fuel only, not the model. A paid service would be needed for the model.
-- Also run the `car_requests` table and `car_request_counts()` function from `supabase/schema.sql`.
-- Also run the `scan_usage` table and `use_scan()` function from `supabase/schema.sql`. Until then every scan in
-  production is refused with 503 (the limit fails closed). Optionally set `SCAN_DAILY_LIMIT` in Vercel (default 10).
 - Decide on the two cost levers in `docs/SCAN_COST.md` after the live eval (smaller photos for the model, cheaper model).
 - Photo sets in `../test-scans/` plus `answers.json`, then a live eval run: `node scripts/scan-eval.mjs` with
   `ANTHROPIC_API_KEY` (or `GROQ_API_KEY`) set. At most 40 calls; about $0.06 a scan on Claude Opus 5.5, estimated from
   about 10k input and 1k output tokens (to be confirmed by the run).
-- Run the new part of `supabase/schema.sql` (the `cars` and `builds` tables, and the two new scan statuses with the
-  `alter table` lines in the comment) in the Supabase SQL editor. Until then, saving a build in production fails.
 
 ## Owner must decide or supply
 - Real Golf Mk6 photo sets in `../test-scans/` (four JPEGs each plus answers.json) for the step 5 eval.
