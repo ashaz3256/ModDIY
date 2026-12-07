@@ -107,11 +107,19 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   fine (2.5 ΔE). Left open: wet paint reads 7.6 ΔE off at 0.62 (just above the threshold), and an obstacle in every
   photo relies on the model marking panels away from it. Tests in `test/scan-robustness.test.mjs`.
 
+- Backlog 13, "Request my car": a form on /scan (the "Car not listed? Request it" link, and a "Request my car" button
+  on the not-supported notice, filled in from the scan) saves make, model, generation, year and body shape to
+  `car_requests` (`POST /api/car-requests`, needs a login with accounts on). `GET /api/car-requests/counts` returns
+  demand per model, counting each person once, via `car_request_counts()`. Without Supabase both use an in-memory
+  store for local work. Scans of unsupported cars are logged to the same table (source "scan"). Tests in
+  `test/scan-requests.test.mjs`. Checked in Chrome.
+  The owner can also see demand in the Supabase SQL editor: `select * from car_request_counts();`.
+
 ## In progress
-- Backlog 13: "Request my car" flow.
+- Backlog 14: unit tests for every scan module and docs/SCAN.md.
 
 ## Next
-- Backlog 14 and 15 as in docs/prompts/SCAN_SESSION.md.
+- Backlog 15 as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
 - Commit faa59d4 (backlog 8) went in with one failing test: the ride test used the M5 as its example of an

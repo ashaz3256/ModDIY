@@ -11,7 +11,7 @@ import { createStore } from './lib/store.mjs';
 import { clean } from './lib/sources.mjs';
 import { analyseScan, validateInput } from './lib/scan/analyse.mjs';
 import { useScan } from './lib/scan/limit.mjs';
-import { logUnsupported } from './lib/scan/requests.mjs';
+import { carRequestRoute, logUnsupported, memoryRequestStore } from './lib/scan/requests.mjs';
 import { createRegLookup } from './lib/scan/reg.mjs';
 import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 
@@ -131,6 +131,7 @@ export function createApp(catalogue, options = {}) {
   const guides = createGuides(providers, store, options);
   const images = new Map();
   const buildStore = options.buildStore || createBuildStore({ ...supabaseConfig(), fetchImpl: options.fetchImpl });
+  const requestMemory = memoryRequestStore();
   const regLookup = options.regLookup !== undefined ? options.regLookup : createRegLookup({ fetchImpl: options.fetchImpl });
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -145,6 +146,13 @@ export function createApp(catalogue, options = {}) {
         const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1] || '';
         const data = req.method === 'POST' ? await body(req, 64000) : null;
         const out = await buildRoute({ method: req.method, path, body: data, token, store: buildStore });
+        return json(res, out.status, out.data);
+      }
+      // "Request my car" (lib/scan/requests.mjs): POST /api/car-requests, GET /api/car-requests/counts.
+      if (path === '/api/car-requests' || path === '/api/car-requests/counts') {
+        const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1] || '';
+        const data = req.method === 'POST' ? await body(req, 4000) : null;
+        const out = await carRequestRoute({ method: req.method, path, body: data, auth: { token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch }, memory: requestMemory });
         return json(res, out.status, out.data);
       }
       // Optional number plate lookup (lib/scan/reg.mjs): GET says whether it is on; POST {reg} looks one up.

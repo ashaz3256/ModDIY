@@ -107,6 +107,8 @@
   .field .row2 { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
   .field select, .field input[type=color] { height:40px; background:#14171c; color:var(--ink); border:1px solid var(--line2); border-radius:4px; font:500 15px Inter; padding:0 8px; }
   .field input[type=color] { width:56px; padding:2px; }
+  .field input[type=text], .field input[type=number] { height:42px; width:100%; background:#14171c; color:var(--ink); border:1px solid var(--line2); border-radius:4px; font:500 16px Inter; padding:0 10px; }
+  .field label.mono { margin-top:6px; }
   .field input[type=range] { flex:1; min-width:160px; accent-color:var(--accent); }
   .field .ok { margin-left:auto; border:1px solid var(--accent); background:transparent; color:var(--accent); border-radius:3px; padding:8px 12px; font:700 13px Inter; cursor:pointer; }
   .chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line2); border-radius:14px; padding:5px 10px; font-size:13px; background:transparent; color:var(--ink); cursor:pointer; }
@@ -149,6 +151,7 @@
       <label class="mono" for="carName">Your car (make, model, year)</label>
       <input type="text" id="carName" maxlength="60" placeholder="e.g. 2014 BMW 1 Series or VW Golf Mk6" autocomplete="off">
       <p id="modelMatch" class="fine" role="status">Type your car details to set up the preview.</p>
+      <p class="fine" style="margin-top:4px"><button type="button" class="chip" id="reqOpen">Car not listed? Request it</button></p>
       <div id="regBox" hidden>
         <label class="mono" for="reg">Or your number plate (optional)</label>
         <div style="display:flex;gap:8px"><input type="text" id="reg" maxlength="10" placeholder="AB12 CDE" autocomplete="off" style="text-transform:uppercase"><button class="btn ghost" id="regGo" type="button" style="flex:none">Look up</button></div>
@@ -186,6 +189,26 @@
     <button class="btn" id="cSave" type="button" disabled style="width:100%;margin-top:6px">Save my build</button>
     <button class="btn ghost" id="cBack" type="button" style="width:100%;margin-top:8px">Back to photos</button>
     <div class="err" id="cErr" role="alert"></div>
+  </div>
+</div>
+<div class="confirm" id="request" hidden style="z-index:45">
+  <div class="card">
+    <div class="mono">Request my car</div>
+    <h1>Which car?</h1>
+    <p class="fine">We build new cars in the order people ask for them. You will be able to scan it once it is added.</p>
+    <div class="field"><div class="row2" style="flex-direction:column;align-items:stretch">
+      <label class="mono" for="rqMake">Make</label><input type="text" id="rqMake" maxlength="40" placeholder="e.g. Ford" autocomplete="off">
+      <label class="mono" for="rqModel">Model</label><input type="text" id="rqModel" maxlength="60" placeholder="e.g. Focus" autocomplete="off">
+      <label class="mono" for="rqGen">Generation (optional)</label><input type="text" id="rqGen" maxlength="40" placeholder="e.g. Mk3" autocomplete="off">
+      <label class="mono" for="rqYear">Year (optional)</label><input type="number" id="rqYear" min="1950" max="2100" inputmode="numeric">
+      <label class="mono" for="rqShape">Body shape</label><select id="rqShape">
+        <option value="hatchback">Hatchback</option><option value="saloon">Saloon</option><option value="estate">Estate</option><option value="coupe">Coupé</option>
+        <option value="convertible">Convertible</option><option value="suv">SUV</option><option value="mpv">MPV</option><option value="pickup">Pickup</option><option value="van">Van</option><option value="other" selected>Other</option>
+      </select>
+    </div></div>
+    <button class="btn" id="rqSend" type="button" style="width:100%">Send request</button>
+    <button class="btn ghost" id="rqClose" type="button" style="width:100%;margin-top:8px">Close</button>
+    <p class="fine" id="rqOut" role="status" aria-live="polite"></p>
   </div>
 </div>
 <div class="forge" id="forge" role="status" aria-live="polite" hidden>
@@ -482,13 +505,14 @@ function renderConfirm() {
   ];
   const sup = d.support;
   const notice = sup && sup.supported === false
-    ? `<div class="field check" data-field="support"><div class="top"><b>Not supported yet</b></div><p class="fine" style="margin:0 0 8px">${esc(sup.message)}</p>${b.car ? '' : `<button class="ok" type="button" data-nearest="${esc(sup.nearest)}" style="margin-left:0">Use the ${esc(CARS.find((c) => c.id === sup.nearest)?.name || 'nearest shape')}</button>`}</div>`
+    ? `<div class="field check" data-field="support"><div class="top"><b>Not supported yet</b></div><p class="fine" style="margin:0 0 8px">${esc(sup.message)}</p><div class="row2">${b.car ? '' : `<button class="ok" type="button" data-nearest="${esc(sup.nearest)}" style="margin-left:0">Use the ${esc(CARS.find((c) => c.id === sup.nearest)?.name || 'nearest shape')}</button>`}<button class="chip" type="button" data-request>Request my car</button></div></div>`
     : '';
   $('cBody').innerHTML = notice + rows.join('');
   $('cSave').disabled = !canSave(b);
 }
 $('cBody').addEventListener('click', (e) => {
   const ok = e.target.closest('[data-ok]'), drop = e.target.closest('[data-drop]'), near = e.target.closest('[data-nearest]');
+  if (e.target.closest('[data-request]')) { const d = result.details || {}; return openRequest({ ...d.car, bodyShape: d.support?.bodyShape }); }
   if (near) result.build = editField(result.build, 'car', near.dataset.nearest);
   else if (ok) result.build = confirmField(result.build, ok.dataset.ok);
   else if (drop) result.build = editField(result.build, 'mods', result.build.mods.filter((m) => m !== drop.dataset.drop));
@@ -544,6 +568,26 @@ $('regGo').onclick = async () => {
     $('carName').focus();
   } catch (e) { $('regOut').textContent = e.message; }
   finally { $('regGo').disabled = false; }
+};
+
+// ---- "Request my car" ----
+function openRequest(pre = {}) {
+  $('rqMake').value = pre.make || ''; $('rqModel').value = pre.model || ''; $('rqGen').value = pre.generation || '';
+  $('rqShape').value = pre.bodyShape && [...$('rqShape').options].some((o) => o.value === pre.bodyShape) ? pre.bodyShape : 'other';
+  $('rqOut').textContent = ''; $('rqSend').disabled = false; $('request').hidden = false; $('rqMake').focus();
+}
+$('reqOpen').onclick = () => openRequest();
+$('rqClose').onclick = () => { $('request').hidden = true; };
+$('rqSend').onclick = async () => {
+  const year = Number($('rqYear').value);
+  const body = { make: $('rqMake').value, model: $('rqModel').value, generation: $('rqGen').value, bodyShape: $('rqShape').value, ...(Number.isInteger(year) && year ? { year } : {}) };
+  $('rqSend').disabled = true; $('rqOut').textContent = 'Sending…';
+  try {
+    const r = await fetch('/api/car-requests', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Could not send the request. Try again.');
+    $('rqOut').textContent = `Thanks. We have noted the ${j.make} ${j.model}.`;
+  } catch (e) { $('rqOut').textContent = e.message; $('rqSend').disabled = false; }
 };
 </script>
 </body>
