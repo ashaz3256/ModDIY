@@ -43,7 +43,7 @@ The viewer now lives in this app. Open [the studio](http://localhost:3000/studio
 
 - Pages: `/studio` (3D editor), `/scan` (photos to 3D) and `/garage` (mods on a photo). Add `?showcase=1` to `/studio` for the looping demo reel, which uses a saved render and makes no paid calls.
 - Files: `public/studio.html`, `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
-- AI render (`POST /api/preview`) and photo scan (`/api/scan`) are in `lib/studio/` and load on first use, so the finder and its tests run without them. Renders need `AI_GATEWAY_API_KEY` (Vercel AI Gateway) or `PREVIEW_PROVIDER=google` with `GOOGLE_GENERATIVE_AI_API_KEY`. Scans need `FAL_KEY`. Both cost money per call. They need Node.js 22 or later.
+- AI render (`POST /api/preview`) and photo scan (`/api/scan`) are in `lib/studio/` and load on first use, so the finder and its tests run without them. Renders need `AI_GATEWAY_API_KEY` (Vercel AI Gateway) or `PREVIEW_PROVIDER=google` with `GOOGLE_GENERATIVE_AI_API_KEY`. Scans need `FAL_KEY`. Both cost money per call. `SCAN_MODE` picks the scan: `configure` (the default) turns four photos into a build record for a shared base car (`POST /api/scan/analyse`, see `docs/BUILD_SCHEMA.md`); `reconstruct` switches the old fal photo-to-3D route at `/api/scan` back on, which otherwise answers 404. They need Node.js 22 or later.
 - Demo car models are labelled "Demo car" with a credit line. The Golf and M5 models are for the demo only and should be replaced before any public launch.
 
 ## Viewer handoff

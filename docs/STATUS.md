@@ -4,12 +4,16 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
 
 ## Done
 - Step 0: committed the setup files (CLAUDE.md, docs/BUILD_SCHEMA.md, docs/prompts/).
+- Step 1: `/api/scan` (fal photo-to-3D) only runs with `SCAN_MODE=reconstruct`. The default is `configure`, where it
+  answers 404 and points to `/api/scan/analyse`. Tests in `test/scan-mode.test.mjs`.
+  Note for the owner: production on Vercel has no `SCAN_MODE` set, so once this reaches `main` the old route is off.
+  The studio's old scan polling in `public/studio.html` then gets a 404; the demo flow on `/scan` does not call it.
 
 ## In progress
-- Step 1: put the fal reconstruct route behind SCAN_MODE=reconstruct; new default SCAN_MODE=configure.
+- Step 2: guided four-shot capture on /scan with in-browser photo checks.
 
 ## Next
-- Steps 2 to 7 as in docs/prompts/SCAN_SESSION.md.
+- Steps 3 to 7 as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
 - `npm test`: 40 of 41 pass on this machine. The failing one is
