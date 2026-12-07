@@ -25,9 +25,20 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   tools, required extras, bad overrides). **Bug found and fixed:** a row with a missing, fractional, zero or negative
   `quantity` made `estimate()` return `NaN` for the whole total. Such rows are now "unknown" and the total stays a safe
   integer (`public/costs.js`, regression test "a corrupt quantity can never produce a NaN total").
+- Step 4: `test/fitment.test.mjs` (11 tests, run end to end through `createFinder` with a model that always claims
+  "listed"). **Gaps found and fixed** (`lib/discovery.mjs`, `lib/finder.mjs`):
+  - A Mk7 listing could be shown as a confirmed fit for a car typed as "Golf Mk6" (no year), because the quote named
+    "golf". Generation codes (Mk numbers, BMW/MINI chassis codes like F20) that differ are now a conflict.
+  - A car with a generation could be confirmed by a listing that names no generation. Now only `conditional`, with a
+    question, unless a year window in the evidence covers the car.
+  - Three-door cars were not protected from five-door listings (only the reverse). Door counts are now compared both
+    ways, including "five door" words and "3/5 door".
+  - A car stating a body style is `conditional` unless the evidence names a body style.
+  - Facelift/LCI: a mismatch is rejected when the car says which it is; when the car does not say, the part is
+    `conditional` with a "pre-facelift or facelift?" question.
 
 ## In progress
-- Steps 4 onward.
+- Steps 5 onward.
 
 ## Known failing test (not caused by this branch)
 - `test/build.test.mjs` test 11 "missing and mismatched manuals allow an exact link or original PDF with real page
