@@ -36,6 +36,7 @@
   <nav aria-label="Main"><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
+<p class="notice" id="deleted" role="status" hidden><strong>Your account has been deleted.</strong> Your login, scans and any letters or car requests made with your email are gone.</p>
 <section class="hero">
   <span class="mono tag">Early demo</span>
   <h1>Mod your car. <span>Know what fits.</span></h1>
@@ -87,5 +88,6 @@
   </div>
 </footer>
 
+<script>if (new URLSearchParams(location.search).get('deleted') === '1') document.getElementById('deleted').hidden = false;</script>
 </body>
 </html>
