@@ -9,6 +9,7 @@ import { createFinder, productCard, costSheet } from './lib/finder.mjs';
 import { createGuides, publicGuide } from './lib/guides.mjs';
 import { createStore } from './lib/store.mjs';
 import { clean } from './lib/sources.mjs';
+import { createSiteApi } from './lib/site/routes.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
 const types = {
@@ -23,11 +24,15 @@ const types = {
   '.txt': 'text/plain',
   '.jpg': 'image/jpeg',
   '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.svg': 'image/svg+xml',
   '.glb': 'model/gltf-binary',
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html' };
+const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/request-car': '/request-car.html', '/stats': '/stats.html' };
+// '/' is the landing page; the product finder is /demo and /build.
+const finderPaths = ['/demo', '/build'];
 // The studio's AI render and photo-scan endpoints are web-standard handlers (Request in, Response out).
 // They load on first use, so the product finder starts and its tests run without their packages or keys.
 // The paths are written out in full so a bundler can see which packages these need.
@@ -50,11 +55,14 @@ async function requireSignedIn(req) {
   }).catch(() => null);
   if (!r || !r.ok) fail(401, 'Your session has ended. Log in again to scan your car.');
 }
-async function studio(req, res, u) {
+async function studio(req, res, u, site) {
   const handler = (await studioApi[u.pathname]())[req.method];
   if (!handler) fail(405, 'Method unavailable.');
   // Photo scans cost money per call: when accounts are switched on, only signed-in users can start one.
-  if (u.pathname === '/api/scan' && req.method === 'POST') await requireSignedIn(req);
+  if (u.pathname === '/api/scan' && req.method === 'POST') {
+    await requireSignedIn(req);
+    await site.record(req, 'scan_started', '/scan');
+  }
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
   if (!headers.has('x-forwarded-for')) headers.set('x-forwarded-for', req.socket.remoteAddress || 'unknown');
@@ -78,6 +86,20 @@ async function studio(req, res, u) {
   );
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
+}
+// A browser asking for a page gets a proper HTML 404/500 page. API calls and everything else keep the JSON error.
+async function errorPage(req, res, status) {
+  const file = status === 404 ? '404.html' : status >= 500 ? 'error.html' : '';
+  const asksForPage = req.method === 'GET' && req.headers.accept?.includes('text/html') && !String(req.url).startsWith('/api/');
+  if (!file || !asksForPage) return false;
+  try {
+    const data = await readFile(new URL('./public/' + file, import.meta.url));
+    res.writeHead(status, { 'Content-Type': types['.html'], 'Cache-Control': 'no-store' });
+    res.end(data);
+    return true;
+  } catch {
+    return false;
+  }
 }
 function json(res, status, data) {
   res.writeHead(status, {
@@ -125,6 +147,7 @@ export function createApp(catalogue, options = {}) {
   const finder = createFinder(catalogue, providers, store, options);
   const guides = createGuides(providers, store, options);
   const images = new Map();
+  const site = options.site || createSiteApi();
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -132,7 +155,8 @@ export function createApp(catalogue, options = {}) {
       const u = new URL(req.url, 'http://localhost'),
         path = u.pathname,
         params = Object.fromEntries(u.searchParams);
-      if (studioApi[path]) return await studio(req, res, u);
+      if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body }))) return;
+      if (studioApi[path]) return await studio(req, res, u, site);
       if (req.method === 'GET') {
         if (path === '/api/config') return json(res, 200, supabaseConfig());
         if (path === '/api/example') {
@@ -264,10 +288,9 @@ export function createApp(catalogue, options = {}) {
       }
       if (path.startsWith('/api/')) fail(404, 'Unknown API request.');
       if (!['GET', 'HEAD'].includes(req.method)) fail(405, 'Method unavailable.');
-      const entry = ['/', '/demo', '/build'].includes(path);
       const file = resolve(
         publicRoot,
-        '.' + (entry ? '/index.html' : studioPages[path] || decodeURIComponent(path)),
+        '.' + (finderPaths.includes(path) ? '/finder.html' : studioPages[path] || decodeURIComponent(path)),
       );
       if (!file.startsWith(resolve(publicRoot) + sep) || !types[extname(file)])
         fail(404, 'File unavailable.');
@@ -276,6 +299,8 @@ export function createApp(catalogue, options = {}) {
       res.end(req.method === 'HEAD' ? undefined : data);
     } catch (e) {
       if (res.headersSent || res.destroyed) return;
+      const status = e instanceof WorkshopError ? e.status : e.code === 'ENOENT' || e.code === 'EISDIR' ? 404 : e instanceof URIError ? 400 : 500;
+      if (await errorPage(req, res, status)) return;
       if (e instanceof WorkshopError)
         return json(res, e.status, { error: e.message, code: e.code, provider: e.provider });
       if (e.code === 'ENOENT' || e.code === 'EISDIR')

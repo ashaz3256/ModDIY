@@ -4,72 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Letter of intent · ModDIY</title>
-<meta name="description" content="Back ModDIY with a short, non-binding letter of intent.">
+<meta name="description" content="Back ModDIY with a short, non-binding letter of intent. Drivers, garages, parts shops and car clubs welcome.">
+<link rel="canonical" href="https://moddiy.vercel.app/loi">
+<meta property="og:title" content="Letter of intent · ModDIY"><meta property="og:description" content="Tell us you would use ModDIY. Short, non-binding, no sign-up needed."><meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
 <style>
-  :root { --bg:#08090b; --panel:#0d0f13; --line:#24272e; --line2:#33373f; --ink:#f2f3f5; --muted:#8b919c; --accent:#ffcf33; --stop:#ff6b5b; --go:#5bd68a; --paper:#f6f3ea; }
-  * { box-sizing:border-box; }
-  [hidden] { display:none !important; }
-  html, body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Inter, system-ui, sans-serif; }
-  body { min-height:100dvh; background:radial-gradient(900px 500px at 85% -10%, rgba(255,207,51,.10), transparent 60%), var(--bg); }
-  a { color:inherit; }
-  .mono { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
-  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); }
-  .brand { font:800 22px "Barlow Condensed"; letter-spacing:.02em; text-decoration:none; text-transform:uppercase; }
-  .brand span { color:var(--accent); }
-  nav { display:flex; gap:16px; } nav a { color:var(--muted); text-decoration:none; font:600 13px Inter; } nav a:hover { color:var(--ink); }
-  main { max-width:1040px; margin:0 auto; padding:30px 18px 60px; display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start; }
-  h1 { margin:6px 0 8px; font:800 50px/.92 "Barlow Condensed"; text-transform:uppercase; }
-  h1 span { color:var(--accent); }
-  .lede { color:#c9ccd2; margin:0 0 22px; max-width:32em; }
+  main.page { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start; max-width:1040px; }
+  h1 { font-size:clamp(40px, 7vw, 54px); }
   form { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:22px; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .field { margin-bottom:14px; }
-  .field label { display:block; margin-bottom:6px; }
-  input, select, textarea { width:100%; padding:12px; background:#0f1115; color:var(--ink); border:1px solid var(--line2); border-radius:3px; font:500 15px Inter; }
-  textarea { min-height:78px; resize:vertical; }
-  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--accent); }
-  [aria-invalid=true] { border-color:var(--stop); }
-  .hint { color:var(--stop); font-size:12.5px; min-height:1.1em; margin-top:4px; }
-  .check { display:flex; gap:10px; align-items:flex-start; font-size:13.5px; color:#c9ccd2; margin:4px 0 16px; cursor:pointer; }
-  .check input { width:18px; height:18px; flex:none; margin-top:2px; accent-color:var(--accent); }
-  .btn { width:100%; display:flex; justify-content:center; border:0; border-radius:3px; padding:15px 12px; background:var(--accent); color:#0b0b0b; font:800 18px "Barlow Condensed"; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; text-decoration:none; }
-  .btn:disabled { opacity:.5; cursor:progress; }
-  .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line2); font:600 14px Inter; letter-spacing:0; text-transform:none; }
-  .status { margin-top:12px; font-size:13.5px; min-height:1.3em; } .status.err { color:var(--stop); }
-
+  .check a { color:var(--accent); }
   /* the letter itself, updating live */
-  .paper { position:sticky; top:18px; background:var(--paper); color:#1b1c1f; border-radius:3px; padding:34px 34px 30px; box-shadow:0 20px 60px rgba(0,0,0,.45); font:15px/1.6 Georgia, "Times New Roman", serif; }
+  .paper { position:sticky; top:18px; background:#f6f3ea; color:#1b1c1f; border-radius:3px; padding:34px 34px 30px; box-shadow:0 20px 60px rgba(0,0,0,.45); font:15px/1.6 Georgia, "Times New Roman", serif; }
   .paper .head { display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid #1b1c1f; padding-bottom:10px; margin-bottom:18px; }
   .paper .logo { font:800 24px "Barlow Condensed", sans-serif; text-transform:uppercase; letter-spacing:.02em; }
-  .paper .logo span { color:#c99700; }
+  .paper .logo span { color:#8a6600; }
   .paper .date { font:500 12px "JetBrains Mono", monospace; color:#555; }
-  .paper h2 { margin:0 0 12px; font:700 20px Georgia, serif; }
-  .paper p { margin:0 0 12px; }
+  .paper h2 { margin:0 0 12px; font:700 20px Georgia, serif; text-transform:none; letter-spacing:0; }
+  .paper p { margin:0 0 12px; color:#1b1c1f; }
   .paper b { background:rgba(255,207,51,.35); padding:0 3px; font-weight:600; }
   .paper .sig { margin-top:22px; padding-top:12px; border-top:1px solid #bbb; display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:13px; color:#444; }
   .paper .sig .name { font:italic 26px "Brush Script MT", "Segoe Script", cursive; color:#1b1c1f; min-height:1.3em; }
-  .paper .fine { font-size:11.5px; color:#666; margin-top:16px; }
+  .paper .fine { font-size:11.5px; color:#555; margin-top:16px; }
   .done { text-align:center; padding:30px 10px; }
   .done h2 { font:800 40px/.95 "Barlow Condensed"; text-transform:uppercase; margin:6px 0 10px; } .done h2 span { color:var(--accent); }
   .done p { color:#c9ccd2; }
-  .row { display:grid; gap:10px; margin-top:18px; }
-  @media (max-width:860px) { main { grid-template-columns:1fr; } .paper { position:static; } }
-  @media (max-width:520px) { nav { display:none; } .two { grid-template-columns:1fr; } h1 { font-size:40px; } .paper { padding:24px 20px; } }
+  .done .row { display:grid; }
+  @media (max-width:860px) { main.page { grid-template-columns:1fr; } .paper { position:static; } }
+  @media (max-width:520px) { .two { grid-template-columns:1fr; } .paper { padding:24px 20px; } }
   @media print {
-    body { background:#fff; } header, form, .intro, .done .row { display:none !important; }
-    main { display:block; padding:0; } .paper { box-shadow:none; position:static; }
+    body { background:#fff; } .site-header, .site-footer, form, .intro, .done .row, .skip-link, .site-banner { display:none !important; }
+    main.page { display:block; padding:0; } .paper { box-shadow:none; position:static; }
   }
 </style>
+<script src="/site.js" defer></script>
 </head>
 <body>
-<header>
-  <a class="brand" href="/">Mod<span>DIY</span></a>
-  <nav><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/loi" aria-current="page" style="color:var(--accent)">Letter of intent</a><a href="/launch">Launch video</a></nav>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi" aria-current="page">Letter of intent</a><a href="/profile">Account</a></nav>
 </header>
 
-<main>
+<main id="content" class="page" tabindex="-1">
   <section>
     <div class="intro">
       <div class="mono">Back ModDIY</div>
@@ -111,14 +91,15 @@
       </div>
       <div class="field"><label class="mono" for="notes">What would you use it for? (optional)</label><textarea id="notes" maxlength="1000" placeholder="e.g. Seeing wheels and a wrap on my car before I buy, quoting customers with a 3D preview…"></textarea><div class="hint"></div></div>
       <div class="field"><label class="mono" for="signature">Sign by typing your full name</label><input id="signature" required autocomplete="off"><div class="hint"></div></div>
-      <label class="check"><input type="checkbox" id="agreed"> I confirm these details are true and I agree ModDIY can show this letter (name, role and organisation) as proof of demand, including to the A:ME judges. My email and phone are only used to contact me about it.</label>
+      <label class="check"><input type="checkbox" id="agreed"> I confirm these details are true and I agree ModDIY can show this letter (name, role and organisation) as proof of demand, including to the A:ME judges. My email and phone are only used to contact me about it. I have read the <a href="/privacy">privacy notice</a>.</label>
+      <div class="trap" aria-hidden="true"><label>Website <input id="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn" type="submit" id="submit">Sign letter</button>
       <div class="status" id="status" role="status" aria-live="polite"></div>
     </form>
 
     <div class="done" id="done" hidden>
       <div class="mono">Signed</div>
-      <h2>Thank <span>you</span></h2>
+      <h2 tabindex="-1">Thank <span>you</span></h2>
       <p>Your letter of intent is saved. It really helps.</p>
       <div class="row">
         <button class="btn" type="button" id="print">Save a copy (PDF)</button>
@@ -145,7 +126,7 @@
 </main>
 
 <script type="module">
-import { supabase, isConfigured, getUser } from '/auth.js';
+import { getUser, authHeaders } from '/auth.js';
 const $ = (id) => document.getElementById(id);
 const F = ['full_name', 'role', 'organisation', 'email', 'phone', 'customer_type', 'intent', 'price_gbp', 'price_period', 'notes', 'signature'];
 const today = new Date();
@@ -173,8 +154,10 @@ F.forEach((id) => $(id).addEventListener('input', paint)); F.forEach((id) => $(i
 paint();
 
 function flag(id, msg) { $(id).setAttribute('aria-invalid', 'true'); $(id).parentElement.querySelector('.hint').textContent = msg; return false; }
+function clearFlags() { F.forEach((id) => { $(id).removeAttribute('aria-invalid'); const h = $(id).parentElement.querySelector('.hint'); if (h) h.textContent = ''; }); $('agreed').removeAttribute('aria-invalid'); }
+const say = (msg, kind = 'err') => { $('status').textContent = msg; $('status').className = 'status' + (kind ? ' ' + kind : ''); };
 function validate() {
-  F.forEach((id) => { $(id).removeAttribute('aria-invalid'); const h = $(id).parentElement.querySelector('.hint'); if (h) h.textContent = ''; });
+  clearFlags(); say('', '');
   let ok = true;
   if (v('full_name').length < 2) ok = flag('full_name', 'Enter your full name.');
   if (v('role').length < 2) ok = flag('role', 'Enter your role.');
@@ -182,29 +165,35 @@ function validate() {
   if (v('phone') && !/^[+()\d\s-]{7,20}$/.test(v('phone'))) ok = flag('phone', 'Enter a valid phone number.');
   if (v('price_gbp') && !(parseFloat(v('price_gbp')) >= 0)) ok = flag('price_gbp', 'Enter an amount in pounds.');
   if (v('signature').toLowerCase().replace(/\s+/g, ' ') !== v('full_name').toLowerCase().replace(/\s+/g, ' ')) ok = flag('signature', 'Type your full name exactly as above.');
-  if (!$('agreed').checked) { ok = false; $('status').textContent = 'Tick the box to confirm.'; $('status').className = 'status err'; }
+  if (!$('agreed').checked) { ok = false; $('agreed').setAttribute('aria-invalid', 'true'); say('Tick the box to confirm.'); }
   if (!ok) document.querySelector('[aria-invalid=true]')?.focus();
   return ok;
 }
 
+const opened = Date.now();
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  $('status').textContent = ''; $('status').className = 'status';
   if (!validate()) return;
-  if (!isConfigured()) { $('status').textContent = 'Letters cannot be saved yet: the database keys are not set on the server.'; $('status').className = 'status err'; return; }
   const btn = $('submit'); btn.disabled = true; btn.textContent = 'Signing…';
-  const row = {
-    full_name: v('full_name'), role: v('role'), organisation: v('organisation') || null,
-    email: v('email'), phone: v('phone') || null, customer_type: v('customer_type'), intent: v('intent'),
-    price_gbp: v('price_gbp') ? Number(v('price_gbp')) : null, price_period: v('price_gbp') ? v('price_period') : null,
-    notes: v('notes') || null, signature: v('signature'), agreed: true,
-    source: new URLSearchParams(location.search).get('ref') || null,
+  const body = {
+    full_name: v('full_name'), role: v('role'), organisation: v('organisation'), email: v('email'), phone: v('phone'),
+    customer_type: v('customer_type'), intent: v('intent'), price_gbp: v('price_gbp'), price_period: v('price_period'),
+    notes: $('notes').value, signature: v('signature'), agreed: $('agreed').checked,
+    source: new URLSearchParams(location.search).get('ref') || '',
+    website: $('website').value, elapsed: Date.now() - opened,
   };
-  const { error } = await supabase.from('letters_of_intent').insert(row);
-  btn.disabled = false; btn.textContent = 'Sign letter';
-  if (error) { $('status').textContent = 'Could not save your letter: ' + error.message; $('status').className = 'status err'; return; }
+  try {
+    const r = await fetch('/api/loi', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 422 && j.fields) {
+      for (const [k, msg] of Object.entries(j.fields)) if ($(k)) flag(k, msg);
+      say(j.error || 'Check the highlighted fields.'); document.querySelector('[aria-invalid=true]')?.focus(); return;
+    }
+    if (!r.ok) { say(j.error || 'Your letter could not be saved. Please try again in a minute.'); return; }
+  } catch { say('Could not reach the server. Check your connection and try again.'); return; }
+  finally { btn.disabled = false; btn.textContent = 'Sign letter'; }
   $('lRef').textContent = 'Signed online at ' + location.host + ' on ' + today.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' }) + '.';
-  $('form').hidden = true; $('done').hidden = false; scrollTo({ top: 0, behavior: 'smooth' });
+  $('form').hidden = true; $('done').hidden = false; $('done').querySelector('h2').focus(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 });
 $('print').onclick = () => print();
 $('share').onclick = async () => {

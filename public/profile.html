@@ -5,51 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Your profile · ModDIY</title>
 <meta name="description" content="Your ModDIY account: your details and the cars you have scanned.">
+<meta name="robots" content="noindex">
 <link rel="icon" href="/assets/pitlane.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
 <style>
-  /* same look as /loi, /login and /launch */
-  :root { --bg:#08090b; --panel:#0d0f13; --line:#24272e; --line2:#33373f; --ink:#f2f3f5; --muted:#8b919c; --accent:#ffcf33; --stop:#ff6b5b; --go:#5bd68a; }
-  * { box-sizing:border-box; }
-  [hidden] { display:none !important; }
-  html, body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Inter, system-ui, sans-serif; }
-  body { min-height:100dvh; background:radial-gradient(900px 500px at 85% -10%, rgba(255,207,51,.10), transparent 60%), var(--bg); }
-  a { color:inherit; }
-  .mono { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
-  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid var(--line); }
-  .brand { font:800 22px "Barlow Condensed"; letter-spacing:.02em; text-decoration:none; text-transform:uppercase; }
-  .brand span { color:var(--accent); }
-  nav { display:flex; gap:16px; flex-wrap:wrap; justify-content:flex-end; } nav a { color:var(--muted); text-decoration:none; font:600 13px Inter; } nav a:hover { color:var(--ink); }
-  main { max-width:1040px; margin:0 auto; padding:30px 18px 60px; }
-  h1 { margin:6px 0 8px; font:800 clamp(40px, 7vw, 56px)/.92 "Barlow Condensed"; text-transform:uppercase; overflow-wrap:anywhere; }
-  h1 span { color:var(--accent); }
-  .lede { color:#c9ccd2; margin:0 0 22px; max-width:38em; }
   .grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); gap:20px; align-items:start; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:22px; }
-  .field { margin-bottom:16px; } .field p { margin:0; overflow-wrap:anywhere; }
-  input { width:100%; padding:12px; background:#0f1115; color:var(--ink); border:1px solid var(--line2); border-radius:3px; font:500 15px Inter; }
-  input:focus { outline:none; border-color:var(--accent); }
-  .btn { display:inline-flex; justify-content:center; border:0; border-radius:3px; padding:13px 20px; background:var(--accent); color:#0b0b0b; font:800 17px "Barlow Condensed"; letter-spacing:.06em; text-transform:uppercase; text-decoration:none; cursor:pointer; }
-  .btn:disabled { opacity:.5; cursor:progress; }
-  .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line2); }
-  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:6px; }
-  .status { font-size:13.5px; min-height:1.3em; margin:10px 0 0; } .status.err { color:var(--stop); } .status.ok { color:var(--go); }
-  ul { list-style:none; margin:0 0 16px; padding:0; }
-  li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .field p { margin:0; overflow-wrap:anywhere; }
+  .mono { margin:0 0 6px; }
+  ul.scans { list-style:none; margin:0 0 16px; padding:0; }
+  ul.scans li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
   li b { font-weight:600; overflow-wrap:anywhere; } li small { display:block; color:var(--muted); font-size:12.5px; }
   .tag { flex:none; font:500 10.5px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; padding:3px 7px; border:1px solid var(--line2); border-radius:2px; color:var(--muted); }
   .tag.ready { color:var(--go); border-color:var(--go); } .tag.failed { color:var(--stop); border-color:var(--stop); }
   .empty { color:var(--muted); margin:0 0 16px; }
+  .danger { margin-top:20px; border-color:#5a2a26; }
+  .btn.warn { background:transparent; color:var(--stop); border:1px solid var(--stop); }
   @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
 </style>
+<script src="/site.js" defer></script>
 </head>
 <body>
-<header>
-  <a class="brand" href="/">Mod<span>DIY</span></a>
-  <nav><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/loi">Letter of intent</a><a href="/profile" aria-current="page" style="color:var(--accent)">Profile</a></nav>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile" aria-current="page">Account</a></nav>
 </header>
-<main>
+<main id="content" class="page" tabindex="-1">
   <p class="mono">Your account</p>
   <h1 id="title">Your <span>profile</span></h1>
   <p class="lede" id="lede">Loading your account…</p>
@@ -67,19 +50,33 @@
         <div class="field"><p class="mono">Email</p><p id="email"></p></div>
         <div class="field"><p class="mono">Member since</p><p id="since"></p></div>
         <div class="row"><button class="btn" id="save" type="submit">Save name</button><button class="btn ghost" id="out" type="button">Log out</button></div>
-        <p class="status" id="status" role="status"></p>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
       </form>
     </section>
     <section class="card" aria-labelledby="carsHead">
       <p class="mono" id="carsHead">Your cars</p>
       <p class="empty" id="scanNote">Loading your scans…</p>
-      <ul id="scans"></ul>
+      <ul id="scans" class="scans"></ul>
       <div class="row"><a class="btn" href="/scan">Scan my car</a><a class="btn ghost" href="/studio">Open the 3D studio</a></div>
+    </section>
+    <section class="card" aria-labelledby="pwHead">
+      <p class="mono" id="pwHead">Password</p>
+      <p class="empty">We will email you a link to choose a new password.</p>
+      <button class="btn ghost" id="pwReset" type="button">Email me a reset link</button>
+      <p class="status" id="pwStatus" role="status" aria-live="polite"></p>
+    </section>
+    <section class="card danger" aria-labelledby="delHead">
+      <p class="mono" id="delHead">Delete my account</p>
+      <p class="empty">This removes your login, your scans, and any letters of intent or car requests made with your email. It cannot be undone. See the <a href="/privacy">privacy notice</a>.</p>
+      <div class="field"><label class="mono" for="delConfirm">Type DELETE to confirm</label><input id="delConfirm" autocomplete="off" autocapitalize="characters"></div>
+      <button class="btn warn" id="delGo" type="button" disabled>Delete my account</button>
+      <p class="status" id="delStatus" role="status" aria-live="polite"></p>
     </section>
   </div>
 </main>
 <script type="module">
-import { supabase, isConfigured, requireUser, displayName, signOut } from '/auth.js';
+import { supabase, isConfigured, requireUser, displayName, signOut, authHeaders } from '/auth.js';
+import { createAccountActions, friendlyError, deleteAccount } from '/auth-forms.js';
 
 const $ = (id) => document.getElementById(id);
 const day = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -90,6 +87,7 @@ if (!isConfigured()) {
   $('lede').textContent = 'Accounts are not switched on yet, so there is no profile to show. You can still use the studio and the parts finder.';
   $('off').hidden = false;
 } else {
+  const actions = createAccountActions(supabase, { origin: location.origin });
   const user = await requireUser();   // signed-out visitors go to /login and come back here afterwards
   const paint = (u) => {
     $('title').innerHTML = 'Hi, <span></span>';
@@ -108,11 +106,21 @@ if (!isConfigured()) {
     const s = $('status'), name = $('name').value.trim();
     if (!name) { s.className = 'status err'; s.textContent = 'Enter your name.'; return $('name').focus(); }
     $('save').disabled = true; s.className = 'status'; s.textContent = 'Saving…';
-    const { data, error } = await supabase.auth.updateUser({ data: { name } });
+    try { paint(await actions.updateName(name)); s.className = 'status ok'; s.textContent = 'Name saved.'; }
+    catch (err) { s.className = 'status err'; s.textContent = 'Your name was not saved. ' + friendlyError(err); }
     $('save').disabled = false;
-    if (error) { s.className = 'status err'; s.textContent = 'Your name was not saved. Try again.'; return; }
-    paint(data.user); s.className = 'status ok'; s.textContent = 'Name saved.';
   });
+  $('pwReset').onclick = async () => {
+    const p = $('pwStatus'); p.className = 'status'; p.textContent = 'Sending…';
+    try { await actions.requestReset(user.email); p.className = 'status ok'; p.textContent = 'Check your inbox for the reset link.'; }
+    catch (err) { p.className = 'status err'; p.textContent = friendlyError(err); }
+  };
+  $('delConfirm').addEventListener('input', () => { $('delGo').disabled = $('delConfirm').value.trim() !== 'DELETE'; });
+  $('delGo').onclick = async () => {
+    const d = $('delStatus'); $('delGo').disabled = true; d.className = 'status'; d.textContent = 'Deleting…';
+    try { await deleteAccount(fetch, await authHeaders()); await supabase.auth.signOut().catch(() => {}); location.assign('/?deleted=1'); }
+    catch (err) { d.className = 'status err'; d.textContent = err.message; $('delGo').disabled = false; }
+  };
 
   // The scans table is protected by row-level security, so this only ever returns the signed-in user's own rows.
   const { data: rows, error } = await supabase.from('scans')

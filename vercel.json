@@ -1,6 +1,6 @@
 {
   "cleanUrls": true,
   "functions": {
-    "server.mjs": { "maxDuration": 300, "includeFiles": "{data,lib}/**,public/index.html" }
+    "server.mjs": { "maxDuration": 300, "includeFiles": "{data,lib}/**,public/finder.html,public/404.html,public/error.html" }
   }
 }

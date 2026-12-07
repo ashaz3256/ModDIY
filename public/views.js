@@ -254,6 +254,7 @@ export function stepView(p, g, index, showHelp, history) {
       .map((c) => `<p class="step-caution">${icon('warning-circle')}<span>${esc(c)}</span></p>`)
       .join('')}
     ${count ? `<details class="cautions" ${index === 0 && count <= 2 ? 'open' : ''}><summary>${icon('warning-circle')}Fitting cautions (${count}) ${icon('caret-down')}</summary><ul>${g.cautions.map((c) => `<li>${esc(c)}</li>`).join('')}${listing.map((c) => `<li>${esc(c)} ${link(p.url, 'Product page')}</li>`).join('')}</ul></details>` : ''}
+    <p class="guide-disclaimer">This guide is guidance only. Follow the instructions that come with your kit, and use a qualified fitter if unsure. Tell your insurer about modifications.</p>
     <div class="source-row">${diagram ? `<button class="diagram-button" data-action="diagram"><img src="${esc(diagram.image)}" alt="">View diagram ${icon('arrows-out')}</button>` : ''}<div><small>${esc(s.reference)}</small>${link(s.sourceUrl || g.url, 'Original fitting guide')}</div></div>
     <div class="step-nav"><button class="btn secondary" data-action="prev">${icon('arrow-left')}Back</button><button class="btn primary" data-action="next">${index === total - 1 ? 'Finish guide' : 'Next'} ${icon('arrow-right')}</button></div></div>
     <div class="help-section"><button data-action="help" class="help-toggle" aria-expanded="${showHelp}">${icon('chat-circle-dots')}I’m stuck ${icon(showHelp ? 'minus' : 'plus')}</button>
