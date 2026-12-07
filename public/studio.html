@@ -266,8 +266,9 @@ async function useScan(url, turn = 0) {
   update();
 }
 // ---------- a parts-based model: the mods change it live ----------
-async function useModel(url, turn = 0, wheels = '') {
-  const next = await engine.showModel(url, turn, wheels, () => { if (moves.seated) $('inside').onclick(); });   // step out of the old car first
+// entry: one car from /models/cars.json. Its manifest tells the engine which part is which
+async function useModel(entry) {
+  const next = await engine.showModel(entry, () => { if (moves.seated) $('inside').onclick(); });   // step out of the old car first
   scan = false; car = next; $('turn').hidden = true;
   if (!car.cats.includes(cat)) cat = car.cats[0];
   $('inside').hidden = !car.sit; $('inside').setAttribute('aria-pressed', 'false'); $('inside').textContent = 'Sit inside';
@@ -322,8 +323,8 @@ async function loadCar() {
       if (!prepared) throw new Error('Your photo session has expired. Add your photos again.');
       const templates = await (await fetch('/models/cars.json')).json();
       const template = templates.find(c => c.file === prepared.file);
-      if (!template) throw new Error('Preview model unavailable.');
-      await useModel('/models/' + template.file, template.turn || 0, template.wheels ? '/models/' + template.wheels : '');
+      if (!template || !template.manifest) throw new Error('Preview model unavailable.');
+      await useModel(template);
       carName = String(prepared.name).slice(0,180); showName(); update();
       $('carMeta').textContent = 'Your photo build · Demo preview';
       $('lead').textContent = 'Prepared model · Your chosen colours. Pick a mod below to build your look.';
@@ -343,7 +344,7 @@ async function loadCar() {
       const have = (await Promise.all(list.map(async c => (await fetch('/models/' + c.file, { method:'HEAD' })).ok ? c : null))).filter(Boolean);
       if (!have.length) throw new Error('no demo cars');
       const show = async (c) => {
-        if (c.live) await useModel('/models/' + c.file, c.turn || 0, c.wheels ? '/models/' + c.wheels : ''); else await useScan('/models/' + c.file, c.turn || 0);
+        if (c.live && c.manifest) await useModel(c); else await useScan('/models/' + c.file, c.turn || 0);
         carName = c.name; showName(); $('carMeta').textContent = c.label || 'Demo car';
         $('lead').textContent = 'This is a demo car. Pick mods below to see them on it.';
         $('credit').textContent = c.credit || ''; $('credit').hidden = !c.credit;

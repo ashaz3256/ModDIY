@@ -55,17 +55,18 @@ for (let i = 0; i < cars.length; i++) {
   await page.close();
   console.log('ok ' + cars[i].file);
 }
-{ // the reel: fly-in, three mods, lights, reveal, then round again
-  const page = await open('/studio?showcase=1');
-  await page.waitForFunction(() => !document.getElementById('shot').hidden, null, { timeout: 60000 });
-  await page.waitForFunction(() => document.getElementById('shot').hidden, null, { timeout: 60000 });
-  await page.close(); console.log('ok showcase');
-}
 { // a scan file: shown as it is, with the turn button
   const page = await open('/studio?model=/models/golf-wheel.glb');
   if (await page.locator('#turn').isHidden()) problems.push('scan: no turn button');
   await moved(page, 'scan: turn', () => page.locator('#turn').dispatchEvent('click'));
   await page.close(); console.log('ok scan');
+}
+{ // last, because under software rendering the reel's second reveal holds the browser for minutes and nothing else can open
+  // the reel: fly-in, three mods, lights, reveal, then round again
+  const page = await open('/studio?showcase=1');
+  await page.waitForFunction(() => !document.getElementById('shot').hidden, null, { timeout: 60000 });
+  await page.waitForFunction(() => document.getElementById('shot').hidden, null, { timeout: 60000 });
+  await page.close(); console.log('ok showcase');
 }
 await browser.close(); server.close();
 if (problems.length) { console.log('FAIL\n  ' + problems.join('\n  ')); process.exit(1); }

@@ -17,8 +17,41 @@ Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
   the showcase reel and the scan path with animation on, since the baseline runs with animation off.
   `scripts/prepare-model.mjs` (lists a model's materials and pieces) was started early because step 4 needs it.
 
+- Step 4: one manifest-driven loader. `public/models/manifests/` holds a manifest each for the Golf, M5 and F20;
+  `public/engine/car.js` builds any car from its model and manifest and `public/engine/manifest.js` checks the
+  manifest and reads its selectors. The three hand-written car functions (`engine/cars/*.js`) are deleted. Each
+  `cars.json` entry has the `id` from `BUILD_SCHEMA.md` and a `manifest` path; the Golf's replacement wheel moved
+  from `cars.json` into its manifest. `docs/ENGINE_MANIFEST.md` was brought in line with the real format (reasons
+  under its "Changes"). New unit tests: `test/engine-manifest.test.mjs`.
+  Screenshot result, new loader against the step 1 baseline: 326 of 332 shots the same. The differences, all
+  intended:
+  - Golf and M5 "prepared" shots (6): the customer's paint and wheel colours from /scan now show. Before, the Golf
+    took the colours and lost them on the first redraw, and the M5 never took them (the old code looked for
+    material names that are mesh names in that file), so both showed stock colours.
+  - M5 "Side skirts" is gone (3 shots removed, 329 left): the M5's carbon kit mesh holds a front lip and a rear
+    diffuser and no skirts, so the option switched on an empty part. This was the "looks the same as stock" finding.
+
 ## In progress
-- Step 4: manifests for the Golf, M5 and F20; one manifest-driven loader; `id` on each `cars.json` entry.
+- Nothing. Step 5 is next. **Read "Baseline needs one confirming run" below first.**
+
+## Baseline needs one confirming run
+The last full refresh of the screenshot baseline (`node test/studio-baseline.mjs --update`) was stopped by the
+system for low memory when it was almost finished, and it was not started again. Where that leaves things:
+- The comparison run before it finished properly and gave the result above (326 the same, 6 explained).
+- `baseline.json` now holds the hashes of the pictures the stopped run did write (319 of 329). Of those, 69 have a
+  different hash from the step 1 baseline while having passed the comparison, so they differ by 30 pixels or fewer
+  out of 400,000: every F20 side view, most M5 side and rear views, one Golf shot. Not yet tracked down; the likely
+  cause is that parts are drawn in a different order (the new loader shares one material copy per role where the
+  old code made one per mesh), which can flip a few edge pixels. How many pixels exactly was not measured.
+- 10 shots were not re-photographed: the 3 M5 "lights on" shots and `golf/prepared__rear34` and the 3 M5
+  "prepared" shots (these 4 hold hashes from the earlier, completed partial update). The M5 "lights on" hashes are
+  still the step 1 ones and may be a few pixels out.
+- `m5/stock__front34`, the first shot taken of that car, came out with a different hash in two runs of the same
+  code. Within tolerance, but the baseline was hash-identical run to run before step 4, so this needs a look.
+- To do when memory allows: close other programs, run `node test/studio-baseline.mjs --update --jobs=2`, then
+  `node test/studio-baseline.mjs --jobs=2` twice and check for PASS both times. The smoke test
+  (`node test/studio-smoke.mjs`) passed on the new loader before the M5 skirts option was removed and has not been
+  run since; that last change was checked with a direct load of all three cars (no errors or warnings).
 
 ## Next
 - Step 5: mods in `CATS` operate on manifest roles.
@@ -35,13 +68,14 @@ the "no behaviour change" steps can be checked against an honest baseline.
   (step 3 or 5): add the four files and their shaders from three.js (MIT). The `lights_on` shots will change.
 - Fallback car (`public/car.js`): `wrap_red` and `wrap_white` change nothing, because its paint table has no entry
   for them. Goes away in step 5, when wraps work on the paint role.
-- M5: "Side skirts" (`side_blades`) looks the same as stock from all three angles. To be looked at in step 4, when
-  the M5's carbon kit cut is written into its manifest.
+- M5: "Side skirts" looked the same as stock. Fixed in step 4 (the model has no skirts; the option is removed).
+- The showcase reel (`/studio?showcase=1`) holds the page for minutes at its second "reveal" under software
+  rendering. Same before and after step 4. The smoke test now opens the reel last so it cannot block other checks.
 - The M5 and F20 are `hidden` in `cars.json`, so the M5 cannot be reached from any page today (the F20 only through
   `/scan`). The test un-hides them for itself.
 
 ## Known test state on this machine
-- `npm test`: 40 of 41 pass. The one failure was there before this branch changed anything:
+- `npm test`: 47 of 48 pass. The one failure was there before this branch changed anything:
   `test/build.test.mjs:217` ("missing and mismatched manuals allow an exact link or original PDF with real page
   numbers") returns 422 on the PDF upload. It needs Poppler's `pdftoppm`, which is not installed on this Windows
   machine (`pdftotext` is present through Git for Windows, `pdftoppm` is not). The test is unchanged.
@@ -71,6 +105,16 @@ the "no behaviour change" steps can be checked against an honest baseline.
 - **4x4builder could not be read.** The repository named in the task is gone from GitHub; the one copy found has no
   licence, so by the licence rule it was not read. The manifest design leans on the three existing car functions
   and the three.js example (MIT) instead.
+- **Step 4: the two "prepared" colour bugs were fixed, not reproduced.** The task said to reproduce the old car
+  functions and to explain or fix differences. Showing the customer's own colours is what that path is for, so the
+  manifest loader applies them on every car. To undo: remove the "colours the customer gave" lines in
+  `public/engine/car.js`.
+- **Step 4: M5 "Side skirts" option removed**, because the model has no skirt part to show. To undo: put `skirts`
+  back in `mods.outside` in `public/models/manifests/bmw-m5-f90.json`.
+- **Step 4: per-car finish numbers kept as `tuning` in each manifest** (the Golf's wrap is slightly rougher, the
+  F20's tint keeps the glass colour, and so on) so the pictures stayed the same. Step 5 or the paint work in backlog
+  item 11 can make them one set of numbers; that will change pictures and is the owner's taste to judge.
+- **The baseline refresh was not restarted** after the system stopped it for low memory; see above.
 - `.claude/settings.json` appeared in the folder during the session. It was not created by this work and is left
   uncommitted.
 

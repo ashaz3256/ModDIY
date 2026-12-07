@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 
 // swap in a different wheel design: one wheel file, fitted to each hub at the size of the wheel it replaces
-export function fitWheels(root, wheel) {
+// hubs: the names of the four hub nodes, from the manifest
+export function fitWheels(root, wheel, hubs) {
   root.updateMatrixWorld(true);
   const size = new THREE.Box3().setFromObject(wheel).getSize(new THREE.Vector3());
-  ['WHEEL_LF', 'WHEEL_RF', 'WHEEL_LR', 'WHEEL_RR'].forEach(name => {
+  hubs.forEach(name => {
     const hub = root.getObjectByName(name); if (!hub) return;
     const box = new THREE.Box3().setFromObject(hub), c = box.getCenter(new THREE.Vector3()), old = box.getSize(new THREE.Vector3());
     const w = wheel.clone(true), k = old.y / size.y;

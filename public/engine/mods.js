@@ -29,3 +29,7 @@ export const CATS = [
   { id:'trim', label:'Trim', zone:['z-diy','DIY'], opts:[ ['chrome_delete','Chrome delete','Gloss black trim','#000'] ] },
   { id:'tint', label:'Tint', zone:['z-amb','Fitter'], law:'UK law: front side windows must let 70% of light through and the windscreen 75%. We only tint rear glass.', opts:[ ['tint_rear','Rear tint','Rear glass only','#222'] ] },
 ];
+// wraps with a satin finish (no clearcoat, rougher). The rest are gloss
+export const SATIN = ['wrap_satin_black', 'wrap_nardo_grey'];
+// the swatch colour of what is picked in a category: the option's own, or the customer's colour. Undefined when nothing is picked
+export function swatch(id, pick, custom) { if (pick[id] === 'custom') return custom[id]; const o = CATS.find(c => c.id === id).opts.find(o => o[0] === pick[id]); return o && o[3]; }

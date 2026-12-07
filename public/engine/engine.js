@@ -7,7 +7,8 @@ import { tickAnims } from './anim.js';
 import { createStage } from './stage.js';
 import { createLamps } from './lamps.js';
 import { createMoves } from './camera.js';
-import { loader, loadModel, makeCar } from './loader.js';
+import { loader, loadModel } from './loader.js';
+import { createCar } from './car.js';
 import { capture, viewOf } from './capture.js';
 
 // view: the element the canvas goes in. calm: reduced motion. show: the showcase reel. prepared: colours from a /scan photo session.
@@ -45,11 +46,12 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     place(shown);
   }
   // a parts-based model the mods work on. beforeSwap runs once the file is in, just before the old car is replaced
-  async function showModel(url, turn = 0, wheels = '', beforeSwap = () => {}) {
-    const root = await loadModel(url, wheels);
+  // entry: the car's line in /models/cars.json ({ manifest, turn })
+  async function showModel(entry, beforeSwap = () => {}) {
+    const { root, manifest } = await loadModel(entry.manifest);
     beforeSwap();
-    shown = root; turns = turn;
-    car = makeCar(root);
+    shown = root; turns = entry.turn || 0;
+    car = createCar(root, manifest);
     place(shown);
     return car;
   }

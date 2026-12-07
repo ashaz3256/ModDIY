@@ -1,0 +1,250 @@
+// One car, built from its model file and its manifest (docs/ENGINE_MANIFEST.md). Nothing in here knows a particular car:
+// the manifest names the parts, and every mod works on those parts by role.
+import * as THREE from 'three';
+import { SATIN, swatch } from './mods.js';
+import { pick, custom, session } from './state.js';
+import { run } from './anim.js';
+import { wipeKit, cutBlades, lampKit } from './parts.js';
+import { matcher, triangleTest, islandTest, tuningFor } from './manifest.js';
+
+const PROPS = ['metalness', 'roughness', 'clearcoat', 'clearcoatRoughness', 'opacity', 'emissiveIntensity', 'transparent'];
+// the finishes a manifest may set on a material
+function setProps(m, set) {
+  if (set.color !== undefined && set.color !== null) m.color.set(set.color);
+  if (set.emissive !== undefined) { if (set.emissive === 'color') m.emissive.copy(m.color); else m.emissive.set(set.emissive); }
+  for (const k of PROPS) if (set[k] !== undefined) m[k] = set[k];
+}
+// model axes to car space (metres, nose towards +z, the car's left towards +x) and back, as exact swaps so no rounding creeps in
+const AXES = {
+  '+z': { toCar: (v, K) => [v.x * K, v.y * K, v.z * K], forward: [0, 0, 1], left: [1, 0, 0], turn: 0 },
+  '-z': { toCar: (v, K) => [-v.x * K, v.y * K, -v.z * K], forward: [0, 0, -1], left: [-1, 0, 0], turn: Math.PI },
+  '+x': { toCar: (v, K) => [-v.z * K, v.y * K, v.x * K], forward: [1, 0, 0], left: [0, 0, -1], turn: Math.PI / 2 },
+  '-x': { toCar: (v, K) => [v.z * K, v.y * K, -v.x * K], forward: [-1, 0, 0], left: [0, 0, 1], turn: -Math.PI / 2 },
+};
+
+export function createCar(root, M) {
+  const T = tuningFor(M), K = (M.frame && M.frame.scale) || 1, axes = AXES[(M.frame && M.frame.forward) || '+z'];
+  const forward = new THREE.Vector3(...axes.forward), left = new THREE.Vector3(...axes.left), v = new THREE.Vector3();
+  const warn = text => console.warn('[' + M.id + '] ' + text);
+
+  // ---------- 1. tidy the model, then list its meshes ----------
+  const describe = o => { const path = []; for (let p = o; p && p !== root.parent; p = p.parent) path.push(p.name || ''); return { o, name: o.name || '', parent: o.parent ? o.parent.name || '' : '', material: o.material && !Array.isArray(o.material) ? o.material.name || '' : '', path }; };
+  for (const sel of (M.cleanup && M.cleanup.remove) || []) { const test = matcher(sel), gone = []; root.traverse(o => { if (o !== root && test(describe(o))) gone.push(o); }); gone.forEach(o => o.removeFromParent()); }
+  root.updateMatrixWorld(true);
+  const infos = []; root.traverse(o => { if (o.isMesh) infos.push(describe(o)); });
+  const find = sel => { const test = matcher(sel); return infos.filter(test); };
+  if (M.cleanup && M.cleanup.noTransmission) infos.forEach(i => { if (i.o.material.transmission) i.o.material.transmission = 0; });
+  const carPoint = (o, i) => axes.toCar(v.fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld), K);
+
+  // ---------- 2. materials: either our own palette (restyle) or the model's, with a few corrections ----------
+  const palette = {};
+  if (M.palette) {
+    for (const [name, def] of Object.entries(M.palette)) if (!def.like) palette[name] = new THREE.MeshPhysicalMaterial({ roughness: 0.5, metalness: 0, ...def });
+    for (const [name, def] of Object.entries(M.palette)) if (def.like) palette[name] = palette[def.like].clone();
+  }
+  const hide = ((M.cleanup && M.cleanup.hide) || []).map(matcher), rules = (M.materials || []).map(r => ({ test: matcher(r.match), ...r }));
+  for (const info of infos) {
+    if (hide.some(t => t(info))) { info.o.visible = false; info.hidden = true; continue; }
+    const rule = rules.find(r => r.test(info));
+    if (M.look === 'restyle') info.o.material = palette[rule ? rule.use : M.fallback];
+    else if (rule && rule.set) setProps(info.o.material, rule.set);
+  }
+
+  // ---------- 3. roles: the named sets of parts that mods work on ----------
+  // mats: the materials to recolour. meshes: whole meshes (shown or hidden as one). cuts: parts carved out of a shared mesh
+  const R = {}, pending = new Map(), claimed = new Map();
+  for (const [name, defs] of Object.entries(M.roles || {})) {
+    const role = R[name] = { name, mats: [], meshes: [], cuts: [] }, clones = new Map();
+    for (const def of defs) {
+      const selects = ['material', 'mesh', 'name', 'parent', 'node'].some(k => def[k] !== undefined);
+      if (!selects) { if (def.palette) role.mats.push(palette[def.palette]); continue; }
+      const hits = find(def).filter(i => !i.hidden);
+      if (!hits.length) warn('role "' + name + '": nothing matches ' + JSON.stringify(def));
+      for (const info of hits) {
+        if (def.where) { if (!pending.has(info.o)) pending.set(info.o, []); pending.get(info.o).push({ role, def }); continue; }
+        const o = info.o;
+        // a model that keeps its own look gets its own copy of each material for the role, so recolouring it cannot leak onto other parts
+        if (M.look === 'own' && !claimed.has(o)) { if (!clones.has(o.material)) clones.set(o.material, o.material.clone()); o.material = clones.get(o.material); claimed.set(o, role); }
+        if (def.set) setProps(o.material, def.set);
+        if (!role.mats.includes(o.material)) role.mats.push(o.material);
+        role.meshes.push(o);
+      }
+    }
+    // colours the customer gave on /scan become this car's standard paint and wheels
+    const mine = session.prepared && { paint: session.prepared.paint, rims: session.prepared.wheels }[name];
+    if (mine) role.mats.forEach(m => { m.color.set(mine); m.map = null; });
+  }
+  // cuts: split a mesh's triangles between its roles. The first role whose test passes takes the triangle; the rest stay as they were
+  for (const [o, cuts] of pending) {
+    const idx = o.geometry.index; if (!idx) { warn('cannot cut "' + o.name + '": it has no index'); continue; }
+    const n = o.geometry.attributes.position.count, points = new Array(n), index = Array.from(idx.array);
+    for (let i = 0; i < n; i++) points[i] = carPoint(o, i);
+    const tests = cuts.map(({ def }) => { const tri = triangleTest(def.where), isle = def.where.islands ? islandTest(points, index, def.where.islands) : null; return (a, b, c) => (!isle || isle(a)) && tri(points[a], points[b], points[c]); });
+    const rest = [], taken = cuts.map(() => []);
+    for (let i = 0; i < index.length; i += 3) { const a = index[i], b = index[i + 1], c = index[i + 2], k = tests.findIndex(t => t(a, b, c)); (k < 0 ? rest : taken[k]).push(a, b, c); }
+    taken.forEach((q, k) => { if (!q.length) warn('role "' + cuts[k].role.name + '": the cut takes nothing from "' + o.name + '"'); });
+    const original = o.material, mats = cuts.map(({ role, def }, k) => {
+      const m = def.palette ? palette[def.palette] : def.like ? R[def.like].mats[0].clone() : original.clone();
+      if (def.like) m.map = null;
+      if (def.set) setProps(m, def.set);
+      if (!role.mats.includes(m)) role.mats.push(m);
+      role.cuts.push({ o, slot: k + 1, mat: m, original });
+      return m;
+    });
+    o.geometry = o.geometry.clone();
+    if (cuts.length === 1 && cuts[0].def.dropRest) { o.geometry.setIndex(taken[0]); o.material = mats[0]; cuts[0].role.cuts[cuts[0].role.cuts.length - 1].slot = -1; continue; }
+    o.geometry.setIndex([...rest, ...taken.flat()]); o.geometry.clearGroups();
+    let at = 0; [rest, ...taken].forEach((q, k) => { o.geometry.addGroup(at, q.length, k); at += q.length; });
+    o.material = [original, ...mats];
+  }
+  const mats = name => R[name] ? R[name].mats : [];
+  // what "Stock" goes back to
+  Object.values(R).forEach(role => role.mats.forEach(m => { m.userData.was = { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness, opacity: m.opacity, map: m.map, emissive: m.emissive ? m.emissive.clone() : null, emissiveIntensity: m.emissiveIntensity, emissiveMap: m.emissiveMap }; }));
+  const glow = (M.lights && M.lights.glow) || [];
+  glow.forEach(g => { if (g.init) mats(g.role).forEach(m => setProps(m, g.init)); });
+
+  // ---------- 4. wheels: four hubs, or one mesh for all four that is cut into four so each can turn ----------
+  const W = M.wheels || {}, hubs = [], pivots = [];
+  let tyreBox = null;
+  if (W.layout === 'hubs') ['FL', 'FR', 'RL', 'RR'].forEach(k => { const h = root.getObjectByName(W.hubs[k]); if (h) { h.userData.r0 = h.rotation.x; hubs.push(h); } else warn('no wheel hub "' + W.hubs[k] + '"'); });
+  if (W.layout === 'merged') {
+    const tyre = (find(W.merged.tyres)[0] || {}).o;
+    if (!tyre) warn('wheels.merged.tyres matches nothing');
+    else {
+      const P = (o, i) => new THREE.Vector3().fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld);
+      tyreBox = new THREE.Box3().setFromObject(tyre);
+      const mid = tyreBox.getCenter(new THREE.Vector3()).dot(forward), quad = p => (p.dot(left) > 0 ? 0 : 1) + (p.dot(forward) > mid ? 0 : 2);
+      const boxes = [0, 1, 2, 3].map(() => new THREE.Box3()); for (let i = 0; i < tyre.geometry.attributes.position.count; i++) { const p = P(tyre, i); boxes[quad(p)].expandByPoint(p); }
+      const centres = boxes.map(b => b.getCenter(new THREE.Vector3())), spin = W.merged.spin.map(matcher);
+      infos.filter(i => spin.some(t => t(i))).forEach(({ o }) => {
+        const idx = o.geometry.index, cut = [[], [], [], []], inv = o.parent.matrixWorld.clone().invert();
+        for (let i = 0; i < idx.count; i += 3) cut[quad(P(o, idx.getX(i)))].push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
+        cut.forEach((ids, q) => {
+          if (!ids.length) return;
+          const g = new THREE.BufferGeometry(); for (const n in o.geometry.attributes) g.setAttribute(n, o.geometry.attributes[n]); g.setIndex(ids);
+          const piv = new THREE.Group(), c = centres[q].clone().applyMatrix4(inv); piv.position.copy(c); o.parent.add(piv);
+          const w = new THREE.Mesh(g, o.material); w.castShadow = true; w.position.copy(o.position).sub(c); w.quaternion.copy(o.quaternion); w.scale.copy(o.scale); piv.add(w);
+          piv.userData.axis = left.clone().transformDirection(inv); pivots.push(piv);
+        });
+        o.visible = false;
+      });
+    }
+  }
+
+  // ---------- 5. ride height: everything except the wheels moves down, so the wheels stay on the ground ----------
+  const fixed = ((M.ride && M.ride.fixed) || []).map(matcher), isFixed = info => fixed.some(t => t(info));
+  const drop = Math.abs((M.ride && M.ride.loweredMm) || 0) / 1000, body = [];
+  infos.forEach(info => {
+    if (isFixed(info)) return;
+    const o = info.o; body.push(o); o.userData.p0 = o.position.clone();
+    // one metre straight down, in this mesh's own parent's units
+    o.userData.down = new THREE.Vector3(0, -1 / K, 0).applyMatrix3(new THREE.Matrix3().setFromMatrix4(o.parent.matrixWorld.clone().invert()));
+  });
+
+  // ---------- 6. bolt-on parts, lamps and cabin lights, in a metre-sized frame that faces the way the car does ----------
+  const frame = new THREE.Group(); frame.scale.setScalar(1 / K); frame.rotation.y = axes.turn; root.add(frame);
+  const extras = new THREE.Group(); frame.add(extras);
+  const A = M.attach || {}, generated = ['splitter', 'skirts'].filter(k => A[k] && A[k].kind === 'generated');
+  let blades = {};
+  const L = M.lights || {};
+  const bladesNow = () => {
+    // blades cut to the car's own outline, low down ahead of the front wheels and along the sills
+    let ground, zF, zR;
+    const fwd = p => p.dot(forward) * K;
+    if (W.layout === 'hubs' && hubs.length === 4) { ground = new THREE.Box3().setFromObject(hubs[0]).min.y * K; zF = fwd(hubs[0].getWorldPosition(new THREE.Vector3())); zR = fwd(hubs[2].getWorldPosition(new THREE.Vector3())); }
+    else if (tyreBox) { const r = (tyreBox.max.y - tyreBox.min.y) * K / 2, a = fwd(tyreBox.min), b = fwd(tyreBox.max); ground = tyreBox.min.y * K; zF = Math.max(a, b) - r; zR = Math.min(a, b) + r; }
+    else return warn('generated parts need wheels to measure from');
+    const from = T.blades.from.map(matcher), front = [], side = [];
+    infos.filter(i => !isFixed(i) && i.o.visible && from.some(t => t(i))).forEach(({ o }) => {
+      const n = o.geometry.attributes.position.count;
+      for (let i = 0; i < n; i++) { const p = carPoint(o, i); if (p[1] > ground + T.blades.below) continue; if (p[2] > zF + 0.45) front.push(new THREE.Vector3(...p)); else if (p[2] < zF - 0.5 && p[2] > zR + 0.5) side.push(new THREE.Vector3(...p)); }
+    });
+    blades = cutBlades(front, side, zF, zR); Object.values(blades).forEach(m => extras.add(m));
+  };
+  const lampsNow = () => lampKit(extras, L.headlamps.x, L.headlamps.y, L.headlamps.z, L.cabin, L.ambient);
+  // (the order the two are made in is kept from the hand-written cars; it only decides which is drawn first)
+  let lampParts;
+  if (T.blades && T.blades.first) { if (generated.length) bladesNow(); lampParts = lampsNow(); } else { lampParts = lampsNow(); if (generated.length) bladesNow(); }
+  const { beams, glows, cabin, glowIn } = lampParts;
+
+  // ---------- 7. the mods ----------
+  const sw = id => swatch(id, pick, custom);
+  // a chosen colour replaces the part's texture; stock puts the texture and finish back
+  const set = (list, col, o = {}) => list.forEach(m => {
+    const w = m.userData.was, map = col ? null : w.map; if (m.map !== map) { m.map = map; m.needsUpdate = true; }
+    if (col) m.color.set(col); else m.color.copy(w.color);
+    m.metalness = col && o.metalness !== undefined ? o.metalness : w.metalness; m.roughness = col && o.roughness !== undefined ? o.roughness : w.roughness;
+  });
+  const show = (role, yes) => { if (!role) return; role.meshes.forEach(o => { o.visible = yes; }); role.cuts.forEach(c => { c.mat.visible = yes; }); };
+  const own = part => A[part] && A[part].kind === 'own' ? R[A[part].role] : null;
+  const on = (m, yes) => { if (m) m.visible = yes; };
+  const paint = mats('paint'), roof = mats('roof');
+  const wipeBody = wipeKit(paint), wipeRoof = wipeKit(roof);
+  // the colour a part shows, for the wipe to start from. A textured part has no single colour, so the manifest may name one
+  const seen = list => list[0] ? (list[0].map && T.wipeFrom ? new THREE.Color(T.wipeFrom) : list[0].color.clone()) : new THREE.Color();
+  let lit = false, inside = false, first = true, rimWas = '', ride = 0, rideTo = 0, rideId = 0;
+  const pose = () => { extras.position.y = -drop * ride; body.forEach(o => { o.position.copy(o.userData.p0).addScaledVector(o.userData.down, drop * ride); }); };
+
+  function apply() {
+    const oldPaint = seen(paint), oldRoof = seen(roof);
+    const wrap = sw('wrap'), satin = SATIN.includes(pick.wrap);
+    set(paint, wrap, { metalness: T.wrap.metalness, roughness: satin ? T.wrap.satinRoughness : T.wrap.roughness }); paint.forEach(m => { m.clearcoat = satin ? 0 : 1; });
+    if (R.roof) {
+      const original = T.roof.black === 'original';
+      R.roof.cuts.forEach(c => { if (c.slot > 0) c.o.material[c.slot] = pick.roof && original ? c.original : c.mat; });
+      if (pick.roof && !original) roof.forEach(m => setProps(m, T.roof.black));
+      else if (!pick.roof) roof.forEach(m => {
+        if (!wrap && T.roof.unwrapped) return setProps(m, T.roof.unwrapped);
+        const p = paint[0]; if (!p) return;
+        m.color.copy(p.color); m.metalness = p.metalness; m.roughness = p.roughness; if (T.roof.followClearcoat) m.clearcoat = p.clearcoat;
+      });
+    }
+    set(mats('rims'), sw('wheels'), T.rims); set(mats('calipers'), sw('calipers'), T.calipers);
+    set(mats('seats'), sw('seats'), T.seats); set(mats('stitching'), sw('stitch'), T.stitching);
+    set(mats('dashTrim'), sw('dash'), pick.dash === 'dash_silver' ? T.dash.silver : T.dash.other);
+    set(mats('trim'), pick.trim === 'chrome_delete' ? T.trim.color : null, T.trim);
+    const tint = pick.tint === 'tint_rear';
+    mats('glassRear').forEach(m => { const w = m.userData.was; m.opacity = tint ? T.tint.opacity : w.opacity; if (tint && T.tint.color) m.color.set(T.tint.color); else m.color.copy(w.color); });
+    const led = pick.lights === 'led_headlights';
+    glow.forEach(g => {
+      const yes = g.when.some(k => k === 'lit' ? lit : k === 'led' ? led : false);
+      mats(g.role).forEach(m => {
+        const w = m.userData.was;
+        if (yes) { setProps(m, g.on); if (g.on.emissiveMap === 'map') m.emissiveMap = m.map || w.emissiveMap; }
+        else if (g.off === 'restore') { m.emissive.copy(w.emissive); m.emissiveMap = w.emissiveMap; m.emissiveIntensity = w.emissiveIntensity; }
+        else setProps(m, g.off);
+        if (g.refresh) m.needsUpdate = true;
+      });
+    });
+    glows.forEach(g => { g.visible = lit; }); beams.forEach(l => { l.intensity = lit ? 90 : 0; });
+    const amb = sw('ambient'); glowIn.forEach(l => { l.color.set(amb || '#000000'); l.intensity = amb ? 0.9 : 0; }); cabin.intensity = inside ? (amb ? 0.5 : 1.6) : 0;
+    show(own('spoiler'), !!pick.spoiler);
+    show(own('splitter'), !!pick.splitter); on(blades.lip, pick.splitter === 'front_lip'); on(blades.splitter, pick.splitter === 'front_splitter');
+    show(own('skirts'), !!pick.skirts); on(blades.skirts, pick.skirts === 'side_blades');
+    show(own('diffuser'), !!pick.rear);
+    // transitions: paint wipes from nose to tail, wheels turn once, the body eases down
+    const want = pick.stance === 'lowered' ? 1 : 0, rimNow = sw('wheels') || '';
+    if (first) { ride = rideTo = want; pose(); }
+    else {
+      if (!seen(paint).equals(oldPaint)) wipeBody(oldPaint); if (!seen(roof).equals(oldRoof)) wipeRoof(oldRoof);
+      if (rimNow !== rimWas) run(600, e => { hubs.forEach(h => { h.rotation.x = h.userData.r0 + e * Math.PI * 2; }); pivots.forEach(q => q.quaternion.setFromAxisAngle(q.userData.axis, e * Math.PI * 2)); });
+      if (want !== rideTo) { const a = ride, id = ++rideId; rideTo = want; run(600, e => { if (id !== rideId) return; ride = a + (want - a) * e; pose(); }); } else pose();
+    }
+    first = false; rimWas = rimNow;
+  }
+
+  // ---------- 8. what the page needs to know ----------
+  const mods = M.mods, OUT = mods.outside, IN = mods.inside || [], cams = M.cameras || {};
+  frame.updateMatrix();
+  const local = p => new THREE.Vector3(...p).applyMatrix4(frame.matrix).toArray();     // car space to the model's own space
+  const me = {
+    group: root, manifest: M, apply, tick() {},
+    lights(yes) { lit = yes; apply(); },
+    cats: OUT, all: [...OUT, ...IN], hide: mods.hide || [], names: mods.labels || {},
+  };
+  if (cams.driver && cams.backSeat && IN.length) {
+    me.seats = { front: [local(cams.driver.eye), local(cams.driver.look)], back: [local(cams.backSeat.eye), local(cams.backSeat.look)] };
+    me.sit = yes => { inside = yes; me.cats = yes ? IN : OUT; apply(); };
+  }
+  return me;
+}

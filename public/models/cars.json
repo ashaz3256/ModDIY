@@ -1,29 +1,34 @@
 [
   {
+    "id": "vw-golf-mk6",
     "name": "VW Golf Mk6",
     "file": "golf.glb",
     "label": "Demo car",
     "live": true,
     "turn": 0,
     "credit": "3D model: Volkswagen Golf R MK6, wheels from Volkswagen Golf MK 6, both by DR1KING100K on Sketchfab, CC BY 4.0, recoloured.",
-    "wheels": "golf-wheel.glb"
+    "manifest": "manifests/vw-golf-mk6.json"
   },
   {
+    "id": "bmw-m5-f90",
     "name": "BMW M5 F90",
     "file": "m5.glb",
     "label": "Demo car",
     "live": true,
     "turn": 0,
     "credit": "3D model: 2018 BMW M5 F90 by Res1n on Sketchfab, CC BY 4.0, recoloured.",
-    "hidden": true
+    "hidden": true,
+    "manifest": "manifests/bmw-m5-f90.json"
   },
   {
+    "id": "bmw-1-series-f20",
     "name": "BMW 1 Series (F20)",
     "file": "bmw.glb",
     "label": "Demo car",
     "live": true,
     "turn": 0,
     "credit": "3D model: 2018 BMW M140i by Ddiaz Design on Sketchfab, CC BY 4.0, recoloured.",
-    "hidden": true
+    "hidden": true,
+    "manifest": "manifests/bmw-1-series-f20.json"
   }
 ]
