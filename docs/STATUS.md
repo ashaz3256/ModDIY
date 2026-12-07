@@ -52,9 +52,16 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   environment switch), `supabase/finder-cache.sql`, `server.mjs` now builds its store with `createConfiguredStore`.
   12 tests in `test/store-supabase.test.mjs` run against an in-memory mock of the REST API. Off by default; the `/tmp`
   store remains the fallback and the only store when the two variables are absent.
+- Step 7: affiliate-ready links. `lib/affiliate.mjs` reads `AFFILIATE_LINKS` (JSON, env only, off when unset). Per
+  retailer host or lane (`ebay`, `aliexpress`) it takes either a URL template (`{url}`, `{rawUrl}`, `{tag}`, `{host}`)
+  or a query parameter to add. The product's real `url` and id never change; a separate `outboundUrl` plus
+  `affiliate: true` is added to product cards (search results and `/api/products/:id`). `public/views.js` uses it for
+  "View listing", "Open product page" and "Contact the retailer", adds `rel="sponsored"` and a visible disclosure.
+  Bad settings or unsafe results (non-https, private address) fall back to the plain link. 9 tests in
+  `test/affiliate.test.mjs`; one asserts no affiliate id or network name is in the source. No real ids anywhere.
 
 ## In progress
-- Steps 7 onward.
+- Steps 8 onward.
 
 ## Known failing test (not caused by this branch)
 - `test/build.test.mjs` test 11 "missing and mismatched manuals allow an exact link or original PDF with real page
@@ -63,6 +70,10 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   Not weakened or deleted.
 
 ## Needs the owner
+- Affiliate links: once you join a programme (eBay Partner Network, AliExpress, Awin and so on), set `AFFILIATE_LINKS`
+  in Vercel. Example shape is documented at the top of `lib/affiliate.mjs`. The programme terms may require a
+  disclosure wording or a privacy-policy update; the page currently says "ModDIY may earn a commission if you buy, at
+  no extra cost to you." Check that against the programme's rules.
 - To turn on the Supabase cache in production: run `supabase/finder-cache.sql` in the Supabase SQL Editor, then add
   `SUPABASE_SERVICE_ROLE_KEY` (Project Settings, API, `service_role`) to the Vercel project as a server-only variable.
   `SUPABASE_URL` is already set. Until then the cache behaves as before. This was not tested against a real Supabase

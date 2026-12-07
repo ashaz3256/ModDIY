@@ -20,8 +20,12 @@ const stamp = (v, saved) =>
     ...(saved ? {} : { hour: '2-digit', minute: '2-digit' }),
     timeZone: 'Europe/London',
   }).format(new Date(v));
-const link = (url, label, cls = 'text-link') =>
-  `<a class="${cls}" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(label)} ${icon('arrow-up-right')}</a>`;
+const link = (url, label, cls = 'text-link', sponsored = false) =>
+  `<a class="${cls}" target="_blank" rel="${sponsored ? 'sponsored ' : ''}noopener noreferrer" href="${esc(url)}">${esc(label)} ${icon('arrow-up-right')}</a>`;
+// Listing links use the tagged address only when the server supplied one (optional affiliate setting).
+const listingLink = (p, label, cls) => link(p.outboundUrl || p.url, label, cls, Boolean(p.affiliate));
+const affiliateNote = (p) =>
+  p.affiliate ? '<p class="small affiliate-note">Affiliate link: ModDIY may earn a commission if you buy, at no extra cost to you.</p>' : '';
 export function searchShell(car, mod, mods = null) {
   return `<header class="page-heading finder-heading"><p class="eyebrow">MODDIY / PARTS FINDER</p><h1>Your build. <span>Real parts.</span></h1><p class="finder-intro">Add your modifications once. Find matching parts for the whole build.</p></header>
     <form id="search-form" class="search-form" data-build="${Boolean(mods)}" data-mods="${esc(JSON.stringify(mods || []))}">
@@ -197,7 +201,7 @@ export function productView(p, compact = false) {
     ${p.method ? `<div class="method">${icon('wrench')}<span>${esc(p.methodSummary || p.method)}</span></div>` : ''}
     ${live ? `<dl class="offer-reasons"><div><dt>Why choose it</dt><dd>${esc(p.whyChoose || 'Check the exact product with the seller.')}</dd></div><div><dt>Trade-off</dt><dd>${esc(p.tradeOff || 'Delivery and kit details need confirming.')}</dd></div></dl>${p.sellerFeedback ? `<p class="seller-feedback">${esc(reputation)}</p>` : ''}<details class="seller-terms"><summary>Seller reputation &amp; terms ${icon('caret-down')}</summary>${p.sellerFeedback ? '' : `<p>${esc(reputation)}</p>`}<small>Seller feedback describes the seller’s service, not the quality of this product.</small><p>${esc(p.returns || 'Returns terms not stated.')}</p><p>${esc(p.warranty || 'Warranty not stated.')}</p></details>` : ''}
     ${compact ? '</details>' : ''}
-    <div class="actions">${link(p.url, live ? 'View listing' : 'View at retailer', 'btn secondary')}<button class="btn primary" data-action="install">${icon('book-open')}Installation guide</button></div></div></div>
+    <div class="actions">${listingLink(p, live ? 'View listing' : 'View at retailer', 'btn secondary')}<button class="btn primary" data-action="install">${icon('book-open')}Installation guide</button></div>${affiliateNote(p)}</div></div>
     <button class="cost-toggle" data-action="costs" aria-expanded="false">${icon('receipt')}Cost details ${icon('plus')}</button><div class="cost-slot" hidden></div></article>`;
 }
 export { fitBlock };
@@ -213,7 +217,7 @@ export function costsView(p, sheet, prefs) {
     )
     .join('');
   return `<div class="cost-content"><div class="cost-columns"><div><h4>In the box</h4>${sheet.contents.length ? `<ul class="included">${sheet.contents.map((c) => `<li>${icon('check')}${esc(c)}</li>`).join('')}</ul>` : '<p class="muted">Confirm the box contents with the retailer.</p>'}
-    <h4>Retailer evidence</h4>${p.priceEvidence ? `<p class="listed-price">Listed price · ${esc(p.priceEvidence)}</p>` : ''}<p class="evidence">${esc(p.fit.evidence || p.fit.why)}</p>${link(p.url, 'Open product page')}
+    <h4>Retailer evidence</h4>${p.priceEvidence ? `<p class="listed-price">Listed price · ${esc(p.priceEvidence)}</p>` : ''}<p class="evidence">${esc(p.fit.evidence || p.fit.why)}</p>${listingLink(p, 'Open product page')}${affiliateNote(p)}
     <p class="checked">Checked ${esc(stamp(sheet.checkedAt, p.saved))}</p></div>
     <div><h4>Shopping breakdown</h4><ul class="cost-lines">${rows}</ul>
     <div class="total"><span>${sheet.complete ? 'Estimated total' : 'Known subtotal'}</span><strong data-total>${sheet.knownTotal == null ? 'Pending' : money(sheet.knownTotal)}</strong></div>
@@ -229,7 +233,7 @@ export function guideHeader(p) {
 }
 export function manualForm(check, p) {
   return `<section class="manual-panel"><div class="section-icon">${icon('book-open')}</div><h2>Find the matching manual</h2><p>${esc(check)}</p>
-    <div class="manual-sources">${link(p.url, 'Contact the retailer')}${p.sourceManual ? link(p.sourceManual, 'Manual linked by retailer') : ''}</div>
+    <div class="manual-sources">${listingLink(p, 'Contact the retailer')}${p.sourceManual ? link(p.sourceManual, 'Manual linked by retailer') : ''}</div>
     <form id="manual-form"><label for="manual-url">Manufacturer’s guide or product page</label><div class="manual-row"><input class="input" id="manual-url" type="url" required placeholder="https://…"><button class="btn secondary">Check link ${icon('arrow-right')}</button></div></form>
     <div class="file-row"><label class="file-button">${icon('upload-simple')}Upload a PDF booklet<input id="booklet" type="file" accept="application/pdf,.pdf"></label><small>PDF up to 12 MB</small></div>
     <p class="form-status" id="manual-status" role="status"></p><button data-action="retry-guide" class="inline">Retry guide lookup ${icon('arrow-clockwise')}</button></section>`;
