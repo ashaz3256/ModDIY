@@ -113,4 +113,6 @@ The viewer engine, model decoders and Studio/upload fonts are served locally for
 
 `node test/studio-smoke.mjs` is the quick companion (about two minutes): it clicks through tabs, options, seats, lights, the showcase reel and a scan file with animation on, and fails on any page error.
 
+`node test/studio-builds.mjs` (about a minute) checks the build interface from `docs/BUILD_SCHEMA.md` on the real models: it loads each car with `loadCar`, shows the builds in `test/fixtures/builds.json` with `applyBuild`, checks what was skipped and what the car then looks like, and takes the four `snapshot` views. The same builds are checked without a browser by `npm test` (`test/engine-build.test.mjs`).
+
 Run `python test/scan.py` for the photo → prepared BMW → multi-mod parts handoff regression (Python Playwright and Chromium required).

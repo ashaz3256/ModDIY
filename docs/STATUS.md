@@ -40,8 +40,17 @@ Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
   work. Screenshots: 329 pass; only the fallback car's six red and white wrap shots changed, as intended. Smoke
   test passes.
 
+- Step 6: the three calls from `BUILD_SCHEMA.md` are on the engine: `loadCar(carId)`, `applyBuild(build)` and
+  `snapshot({ view, width, height })`. `public/engine/build.js` reads a build record against a manifest and lists
+  everything the car cannot show with a reason; `public/engine/snapshot.js` takes the four guided-photo views on a
+  plain background. A build's paint, wheel colour, ride height and tint become that customer's "Stock". The /scan
+  "prepared" colours now go through the same code. Tests: six builds per car in `test/fixtures/builds.json`, read
+  without a browser by `test/engine-build.test.mjs` (in `npm test`) and shown on the real models by
+  `node test/studio-builds.mjs` (`npm run test:builds`, about a minute). How the engine reads a build is written at
+  the bottom of `BUILD_SCHEMA.md`.
+
 ## In progress
-- Step 6: `loadCar`, `applyBuild`, `snapshot` with tests.
+- Step 7: performance (model sizes, load time, compression, on-demand loading).
 
 ## Baseline confirmed after step 4
 The screenshot baseline was regenerated in full on 2026-12-07 with the step 4 code (329 shots) and compared twice
@@ -56,7 +65,6 @@ more: PASS both times. The smoke test passes too.
   the images first (see "Baseline images are not committed" below).
 
 ## Next
-- Step 7: performance (model sizes, load time, glTF Transform compression, on-demand loading).
 - Step 8: `scripts/prepare-model.mjs` and `docs/ADD_A_CAR.md`.
 - Then the backlog, items 9 to 17.
 
@@ -115,6 +123,17 @@ the "no behaviour change" steps can be checked against an honest baseline.
   F20's tint keeps the glass colour, and so on) so the pictures stayed the same. Step 5 or the paint work in backlog
   item 11 can make them one set of numbers; that will change pictures and is the owner's taste to judge.
 - **The baseline refresh was not restarted** after the system stopped it for low memory, until the owner said to run it.
+- **Step 6: ride height and "lowered" do not add up.** A build may give `rideOffsetMm` and also list the `lowered`
+  mod. The car sits at the lower of the two, because a scan that sees a lowered car is likely to report both. To
+  undo: change the `want` line in `apply()` in `public/engine/car.js` to add them.
+- **Step 6: ride height is held between -80 and +40 mm** (`RIDE` in `public/engine/build.js`), a guess at where
+  wheels start to cut through arches on these models. Backlog item 12 (stance) should measure it per car.
+- **Step 6: paint finish numbers are first guesses** (`finish` in `TUNING`, `public/engine/manifest.js`): gloss,
+  metallic, satin and matte each set metalness, roughness and clearcoat. Backlog item 11 (paint) refines them.
+- **Step 6: wheel designs and bumper variants in a build are reported as skipped**, not shown: there is one wheel
+  design per car and no bumper models. Backlog item 10 covers wheels.
+- **Step 6: snapshots have no floor or shadow**, only the car on flat `#e9ebee`, so the car can be cut out or compared
+  with a photo easily. To undo: stop hiding the room in `public/engine/snapshot.js`.
 - `.claude/settings.json` appeared in the folder during the session. It was not created by this work and is left
   uncommitted.
 

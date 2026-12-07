@@ -1,0 +1,93 @@
+// The build interface on the real models, in a real browser: loadCar, applyBuild and snapshot (docs/BUILD_SCHEMA.md).
+// Shows every build in test/fixtures/builds.json on its car and checks what was skipped, what the car then looks like,
+// and that the four snapshot views come back as plain-background PNGs of the size asked for. No paid calls.
+//   node test/studio-builds.mjs            all cars
+//   node test/studio-builds.mjs --car=bmw-m5-f90
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createApp } from '../server.mjs';
+import { readCatalogue } from '../lib/builds.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(join(ROOT, '.playwright-browsers'))) process.env.PLAYWRIGHT_BROWSERS_PATH = join(ROOT, '.playwright-browsers');
+const { chromium } = await import('playwright');
+
+const ONLY = (process.argv.find(a => a.startsWith('--car=')) || '').slice(6);
+const cars = JSON.parse(await readFile(join(ROOT, 'public/models/cars.json'), 'utf8')).map(c => ({ ...c, hidden: false }));
+const builds = JSON.parse(await readFile(join(ROOT, 'test/fixtures/builds.json'), 'utf8'));
+const server = createApp(await readCatalogue(), { providers: {} });
+await new Promise(done => server.listen(0, '127.0.0.1', done));
+const base = 'http://127.0.0.1:' + server.address().port;
+const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const context = await browser.newContext({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+await context.route('**/api/config', r => r.fulfill({ json: {} }));
+for (const paid of ['**/api/preview', '**/api/scan**', '**/api/search']) await context.route(paid, r => r.abort());
+await context.route('https://**', r => r.abort());
+await context.route('**/models/cars.json', r => r.fulfill({ json: cars }));
+
+const problems = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// a snapshot, measured in the page: its real size, the colour of its top left corner, and a hash of the whole picture
+const shot = (page, options) => page.evaluate(async options => {
+  const url = await window.__test.snapshot(options);
+  const img = new Image(); img.src = url; await img.decode();
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const corner = [...g.getImageData(2, 2, 1, 1).data];
+  let hash = 0; for (let i = 0; i < url.length; i += 5) hash = (hash * 31 + url.charCodeAt(i)) | 0;
+  return { png: url.startsWith('data:image/png;base64,'), width: img.width, height: img.height, corner, hash };
+}, options);
+
+for (const car of cars) {
+  if (ONLY && car.id !== ONLY) continue;
+  const t0 = Date.now(), page = await context.newPage(), tag = car.id + ': ';
+  page.on('pageerror', e => problems.push(tag + e));
+  page.on('console', m => { if (m.type() === 'warning' && m.text().startsWith('[' + car.id + ']')) problems.push(tag + m.text()); });
+  await page.goto(base + '/studio?demo=' + cars.indexOf(car), { waitUntil: 'commit', timeout: 120000 });
+  await page.waitForFunction(() => window.__test, null, { timeout: 120000 });
+  await page.evaluate(() => window.__test.ready);
+  await page.evaluate(() => window.__test.still());
+  await page.evaluate(id => window.__test.loadCar(id), car.id);
+
+  const standard = (await shot(page, { view: 'side', width: 480, height: 300 })).hash;
+  for (const b of builds[car.id]) {
+    const skipped = await page.evaluate(build => window.__test.applyBuild(build), b.build);
+    if (!same(skipped.map(s => s.field), b.skipped)) problems.push(tag + b.name + ': skipped ' + JSON.stringify(skipped.map(s => s.field)) + ', expected ' + JSON.stringify(b.skipped));
+    const state = await page.evaluate(() => window.__test.state());
+    for (const [k, want] of Object.entries(b.state)) if (!same(state[k], want)) problems.push(tag + b.name + ': ' + k + ' is ' + JSON.stringify(state[k]) + ', expected ' + JSON.stringify(want));
+    for (const [id, key] of Object.entries(state.pick)) if ((b.pick[id] || null) !== key) problems.push(tag + b.name + ': ' + id + ' is ' + key + ', expected ' + (b.pick[id] || null));
+    const look = (await shot(page, { view: 'side', width: 480, height: 300 })).hash;
+    // a build that sets nothing must look like the standard car again (so one build never leaks into the next); the rest must not
+    if (!!b.looksStandard !== (look === standard)) problems.push(tag + b.name + (b.looksStandard ? ': does not look like the standard car' : ': looks the same as the standard car'));
+  }
+  // the four guided-photo views
+  const seen = new Set();
+  for (const view of ['front34', 'side', 'rear34', 'wheel']) {
+    const s = await shot(page, { view, width: 512, height: 320 });
+    if (!s.png || s.width !== 512 || s.height !== 320) problems.push(tag + view + ': not a 512 x 320 PNG');
+    if (!same(s.corner, [233, 235, 238, 255])) problems.push(tag + view + ': the background is not plain (corner is ' + s.corner + ')');
+    seen.add(s.hash);
+  }
+  if (seen.size !== 4) problems.push(tag + 'the four views are not four different pictures');
+  const tall = await shot(page, { view: 'side', width: 300, height: 600 });
+  if (tall.width !== 300 || tall.height !== 600) problems.push(tag + 'a tall snapshot came back ' + tall.width + ' x ' + tall.height);
+  // the page's own canvas is the size it was, and still draws
+  const canvas = await page.evaluate(() => { window.__test.frame(); const c = document.querySelector('#view canvas'); return [c.width, c.height]; });
+  if (!same(canvas, [640, 400])) problems.push(tag + 'the canvas is ' + canvas + ' after a snapshot, not 640 x 400');
+  for (const bad of [{ view: 'top' }, {}]) if (bad.view) { const err = await page.evaluate(o => window.__test.snapshot(o).then(() => '', e => e.message), bad); if (!/view must be one of/.test(err)) problems.push(tag + 'an unknown view was not refused'); }
+  const wrong = await page.evaluate(id => { try { window.__test.applyBuild({ schema: 1, car: id + '-x' }); return ''; } catch (e) { return e.message; } }, car.id);
+  if (!/but the car loaded is/.test(wrong)) problems.push(tag + 'a build for another car was not refused');
+  await page.close();
+  console.log(`ok ${car.id}: ${builds[car.id].length} builds in ${Math.round((Date.now() - t0) / 1000)} s`);
+}
+{ // an id that is not in cars.json
+  const page = await context.newPage();
+  await page.goto(base + '/studio', { waitUntil: 'commit', timeout: 120000 });
+  await page.waitForFunction(() => window.__test, null, { timeout: 120000 });
+  const err = await page.evaluate(() => window.__test.loadCar('no-such-car').then(() => '', e => e.message));
+  if (!/there is no car "no-such-car"/.test(err)) problems.push('loadCar: an unknown id was not refused (' + err + ')');
+  await page.close();
+}
+await browser.close(); server.close();
+if (problems.length) { console.log('FAIL\n  ' + problems.join('\n  ')); process.exit(1); }
+console.log('PASS'); process.exit(0);

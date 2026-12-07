@@ -127,6 +127,8 @@ export const TUNING = {
   dash: { silver: { metalness: 0.9, roughness: 0.4 }, other: { metalness: 0, roughness: 0.12 } },
   trim: { color: '#07080a', metalness: 0.3, roughness: 0.22 },
   tint: { opacity: 0.93, color: '#030405' },
+  // the paint a car arrives with (paint.finish in a build record)
+  finish: { gloss: { metalness: 0.2, roughness: 0.15, clearcoat: 1 }, metallic: { metalness: 0.7, roughness: 0.3, clearcoat: 1 }, satin: { metalness: 0.2, roughness: 0.5, clearcoat: 0 }, matte: { metalness: 0, roughness: 0.9, clearcoat: 0 } },
   wipeFrom: null,
   blades: null,
 };

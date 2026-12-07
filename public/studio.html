@@ -524,6 +524,11 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
     info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), bloom: lamps.bloomLoaded, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
     setPick(next = {}, colours = {}) { Object.assign(custom, colours); for (const id in pick) pick[id] = next[id] || null; update(); },
     setView(thetaDeg, phiDeg, radius) { $('hint').hidden = true; engine.lookFrom(thetaDeg, phiDeg, radius); },
+    // the build interface (test/studio-builds.mjs). The page's menus are redrawn so they show what the build picked
+    loadCar: async id => { car = await engine.loadCar(id); scan = false; if (!car.cats.includes(cat)) cat = car.cats[0]; update(); },
+    applyBuild(build) { const skipped = engine.applyBuild(build); update(); return skipped; },
+    snapshot: options => engine.snapshot(options),
+    state: () => car.state(),
     // stop the camera and the page's own frame loop: from here the test draws each frame itself, so every run draws the same frames
     still() { engine.still(); },
     // draw one frame and return the canvas as a PNG

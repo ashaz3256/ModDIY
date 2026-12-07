@@ -10,6 +10,8 @@ import { createMoves } from './camera.js';
 import { loader, loadModel } from './loader.js';
 import { createCar } from './car.js';
 import { capture, viewOf } from './capture.js';
+import { planBuild } from './build.js';
+import { snap } from './snapshot.js';
 
 // view: the element the canvas goes in. calm: reduced motion. show: the showcase reel. prepared: colours from a /scan photo session.
 // onMove: called when the camera stops its slow orbit because a person or a move took over
@@ -52,8 +54,37 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     beforeSwap();
     shown = root; turns = entry.turn || 0;
     car = createCar(root, manifest);
+    // colours the customer gave on /scan become this car's standard paint and wheels
+    if (session.prepared) car.base({ paint: { hex: session.prepared.paint }, wheels: { hex: session.prepared.wheels } });
     place(shown);
     return car;
+  }
+
+  // ---------- the three calls the scan and tests rely on (docs/BUILD_SCHEMA.md) ----------
+  let catalogue = null;
+  // carId: an id from /models/cars.json. Loads the base model and its manifest and puts the car on the pad
+  async function loadCar(carId) {
+    catalogue = catalogue || await (await fetch('/models/cars.json')).json();
+    const entry = catalogue.find(c => c.id === carId);
+    if (!entry || !entry.manifest) throw new Error('loadCar: there is no car "' + carId + '"');
+    for (const id in pick) pick[id] = null;
+    const next = await showModel(entry); next.apply(pick);
+    return next;
+  }
+  // Shows a build record on the loaded car: its paint, wheels, ride height, tint and fitted mods. The record is the whole
+  // car, so anything it leaves out goes back to standard. Returns [{ field, why }] for what this car cannot show
+  function applyBuild(build) {
+    if (!car || !car.base) throw new Error('applyBuild: load a car first');
+    const plan = planBuild(build, car.manifest);
+    for (const id in pick) pick[id] = plan.pick[id] || null;
+    for (const id in custom) delete custom[id];
+    car.base(plan.base); car.apply(pick);
+    return plan.skipped;
+  }
+  // A PNG data URL of the car on a plain background. view: front34, side, rear34 or wheel (the four guided photos)
+  async function snapshot(options = {}) {
+    if (!car || !car.nose) throw new Error('snapshot: load a car first');
+    return snap(stage, carGroup, car, options);
   }
   // no model file: the hand-built car, where every mod is a real part
   function showFallback() {
@@ -99,6 +130,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     stage, pick, custom, lamps, moves, loop, lookFrom, still,
     get car() { return car; },
     showScan, showModel, showFallback, turn, fit,
+    loadCar, applyBuild, snapshot,
     apply() { if (car) car.apply(pick); },
     capture: soft => capture(stage, soft),
     viewOf: () => viewOf(stage),

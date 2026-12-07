@@ -1,0 +1,610 @@
+{
+ "vw-golf-mk6": [
+  {
+   "name": "standard car, nothing set",
+   "build": {
+    "schema": 1,
+    "car": "vw-golf-mk6",
+    "source": "studio"
+   },
+   "skipped": [],
+   "pick": {},
+   "state": {
+    "sinkMm": 0,
+    "tinted": false
+   },
+   "looksStandard": true
+  },
+  {
+   "name": "a scan: silver metallic, silver wheels, every field present",
+   "build": {
+    "schema": 1,
+    "car": "vw-golf-mk6",
+    "source": "scan",
+    "paint": {
+     "hex": "#A9ADB0",
+     "finish": "metallic"
+    },
+    "wheels": {
+     "style": "unknown",
+     "hex": "#c9ccd1"
+    },
+    "rideOffsetMm": 0,
+    "variants": {
+     "frontBumper": "standard"
+    },
+    "tint": {
+     "rear": false
+    },
+    "mods": [],
+    "confidence": {
+     "car": 0.9,
+     "paint": 0.8,
+     "wheels": 0.5,
+     "rideOffsetMm": 0.4,
+     "variants": 0.3
+    },
+    "confirmedByUser": [
+     "paint"
+    ]
+   },
+   "skipped": [],
+   "pick": {},
+   "state": {
+    "paint": "#a9adb0",
+    "rims": "#c9ccd1",
+    "sinkMm": 0,
+    "tinted": false,
+    "finish": {
+     "metalness": 0.7,
+     "roughness": 0.3,
+     "clearcoat": 1
+    }
+   }
+  },
+  {
+   "name": "blue, already lowered a little, rear tint, three mods fitted",
+   "build": {
+    "schema": 1,
+    "car": "vw-golf-mk6",
+    "source": "scan",
+    "paint": {
+     "hex": "#1d4596",
+     "finish": "gloss"
+    },
+    "rideOffsetMm": -30,
+    "tint": {
+     "rear": true
+    },
+    "mods": [
+     "wheels_bronze",
+     "calipers_red",
+     "lowered"
+    ]
+   },
+   "skipped": [],
+   "pick": {
+    "wheels": "wheels_bronze",
+    "calipers": "calipers_red",
+    "stance": "lowered"
+   },
+   "state": {
+    "paint": "#1d4596",
+    "rims": "#8c6a3c",
+    "sinkMm": 45,
+    "tinted": true
+   }
+  },
+  {
+   "name": "things no car can show yet, and a ride height past the limit",
+   "build": {
+    "schema": 1,
+    "car": "vw-golf-mk6",
+    "source": "scan",
+    "wheels": {
+     "style": "aftermarket"
+    },
+    "rideOffsetMm": -200,
+    "variants": {
+     "frontBumper": "gti"
+    },
+    "mods": [
+     "diffuser",
+     "bumper_r_style",
+     "not_a_mod",
+     "wrap_red",
+     "wrap_white",
+     "wrap_red"
+    ]
+   },
+   "skipped": [
+    "wheels.style",
+    "rideOffsetMm",
+    "variants.frontBumper",
+    "mods.diffuser",
+    "mods.bumper_r_style",
+    "mods.not_a_mod",
+    "mods.wrap_white"
+   ],
+   "pick": {
+    "wrap": "wrap_red"
+   },
+   "state": {
+    "paint": "#b3121b",
+    "sinkMm": 80,
+    "tinted": false
+   }
+  },
+  {
+   "name": "bad values are skipped, not guessed at",
+   "build": {
+    "schema": 1,
+    "car": "vw-golf-mk6",
+    "source": "scan",
+    "paint": {
+     "hex": "red",
+     "finish": "shiny"
+    },
+    "wheels": {
+     "hex": "#12"
+    },
+    "rideOffsetMm": "low",
+    "mods": "lowered"
+   },
+   "skipped": [
+    "paint.hex",
+    "paint.finish",
+    "wheels.hex",
+    "rideOffsetMm",
+    "mods"
+   ],
+   "pick": {},
+   "state": {
+    "sinkMm": 0,
+    "tinted": false
+   },
+   "looksStandard": true
+  },
+  {
+   "name": "raised, the wheels the model came with, parts only this car has",
+   "build": {
+    "schema": 1,
+    "car": "vw-golf-mk6",
+    "source": "studio",
+    "wheels": {
+     "style": "stock"
+    },
+    "rideOffsetMm": 25,
+    "mods": [
+     "side_blades",
+     "spoiler",
+     "chrome_delete",
+     "seats_tan"
+    ]
+   },
+   "skipped": [
+    "wheels.style"
+   ],
+   "pick": {
+    "skirts": "side_blades",
+    "spoiler": "spoiler",
+    "trim": "chrome_delete",
+    "seats": "seats_tan"
+   },
+   "state": {
+    "sinkMm": -25,
+    "tinted": false
+   }
+  }
+ ],
+ "bmw-m5-f90": [
+  {
+   "name": "standard car, nothing set",
+   "build": {
+    "schema": 1,
+    "car": "bmw-m5-f90",
+    "source": "studio"
+   },
+   "skipped": [],
+   "pick": {},
+   "state": {
+    "sinkMm": 0,
+    "tinted": false
+   },
+   "looksStandard": true
+  },
+  {
+   "name": "a scan: silver metallic, silver wheels, every field present",
+   "build": {
+    "schema": 1,
+    "car": "bmw-m5-f90",
+    "source": "scan",
+    "paint": {
+     "hex": "#A9ADB0",
+     "finish": "metallic"
+    },
+    "wheels": {
+     "style": "unknown",
+     "hex": "#c9ccd1"
+    },
+    "rideOffsetMm": 0,
+    "variants": {
+     "frontBumper": "standard"
+    },
+    "tint": {
+     "rear": false
+    },
+    "mods": [],
+    "confidence": {
+     "car": 0.9,
+     "paint": 0.8,
+     "wheels": 0.5,
+     "rideOffsetMm": 0.4,
+     "variants": 0.3
+    },
+    "confirmedByUser": [
+     "paint"
+    ]
+   },
+   "skipped": [],
+   "pick": {},
+   "state": {
+    "paint": "#a9adb0",
+    "rims": "#c9ccd1",
+    "sinkMm": 0,
+    "tinted": false,
+    "finish": {
+     "metalness": 0.7,
+     "roughness": 0.3,
+     "clearcoat": 1
+    }
+   }
+  },
+  {
+   "name": "blue, already lowered a little, rear tint, three mods fitted",
+   "build": {
+    "schema": 1,
+    "car": "bmw-m5-f90",
+    "source": "scan",
+    "paint": {
+     "hex": "#1d4596",
+     "finish": "gloss"
+    },
+    "rideOffsetMm": -30,
+    "tint": {
+     "rear": true
+    },
+    "mods": [
+     "wheels_bronze",
+     "calipers_red",
+     "lowered"
+    ]
+   },
+   "skipped": [],
+   "pick": {
+    "wheels": "wheels_bronze",
+    "calipers": "calipers_red",
+    "stance": "lowered"
+   },
+   "state": {
+    "paint": "#1d4596",
+    "rims": "#8c6a3c",
+    "sinkMm": 40,
+    "tinted": true
+   }
+  },
+  {
+   "name": "things no car can show yet, and a ride height past the limit",
+   "build": {
+    "schema": 1,
+    "car": "bmw-m5-f90",
+    "source": "scan",
+    "wheels": {
+     "style": "aftermarket"
+    },
+    "rideOffsetMm": -200,
+    "variants": {
+     "frontBumper": "gti"
+    },
+    "mods": [
+     "diffuser",
+     "bumper_r_style",
+     "not_a_mod",
+     "wrap_red",
+     "wrap_white",
+     "wrap_red"
+    ]
+   },
+   "skipped": [
+    "wheels.style",
+    "rideOffsetMm",
+    "variants.frontBumper",
+    "mods.diffuser",
+    "mods.bumper_r_style",
+    "mods.not_a_mod",
+    "mods.wrap_white"
+   ],
+   "pick": {
+    "wrap": "wrap_red"
+   },
+   "state": {
+    "paint": "#b3121b",
+    "sinkMm": 80,
+    "tinted": false
+   }
+  },
+  {
+   "name": "bad values are skipped, not guessed at",
+   "build": {
+    "schema": 1,
+    "car": "bmw-m5-f90",
+    "source": "scan",
+    "paint": {
+     "hex": "red",
+     "finish": "shiny"
+    },
+    "wheels": {
+     "hex": "#12"
+    },
+    "rideOffsetMm": "low",
+    "mods": "lowered"
+   },
+   "skipped": [
+    "paint.hex",
+    "paint.finish",
+    "wheels.hex",
+    "rideOffsetMm",
+    "mods"
+   ],
+   "pick": {},
+   "state": {
+    "sinkMm": 0,
+    "tinted": false
+   },
+   "looksStandard": true
+  },
+  {
+   "name": "matte, and mods this car hides or does not offer",
+   "build": {
+    "schema": 1,
+    "car": "bmw-m5-f90",
+    "source": "studio",
+    "paint": {
+     "finish": "matte"
+    },
+    "mods": [
+     "front_splitter",
+     "side_blades",
+     "chrome_delete",
+     "roof_black",
+     "stitch_red"
+    ]
+   },
+   "skipped": [
+    "mods.front_splitter",
+    "mods.side_blades",
+    "mods.chrome_delete"
+   ],
+   "pick": {
+    "roof": "roof_black",
+    "stitch": "stitch_red"
+   },
+   "state": {
+    "sinkMm": 0,
+    "tinted": false,
+    "finish": {
+     "metalness": 0,
+     "roughness": 0.9,
+     "clearcoat": 0
+    }
+   }
+  }
+ ],
+ "bmw-1-series-f20": [
+  {
+   "name": "standard car, nothing set",
+   "build": {
+    "schema": 1,
+    "car": "bmw-1-series-f20",
+    "source": "studio"
+   },
+   "skipped": [],
+   "pick": {},
+   "state": {
+    "sinkMm": 0,
+    "tinted": false
+   },
+   "looksStandard": true
+  },
+  {
+   "name": "a scan: silver metallic, silver wheels, every field present",
+   "build": {
+    "schema": 1,
+    "car": "bmw-1-series-f20",
+    "source": "scan",
+    "paint": {
+     "hex": "#A9ADB0",
+     "finish": "metallic"
+    },
+    "wheels": {
+     "style": "unknown",
+     "hex": "#c9ccd1"
+    },
+    "rideOffsetMm": 0,
+    "variants": {
+     "frontBumper": "standard"
+    },
+    "tint": {
+     "rear": false
+    },
+    "mods": [],
+    "confidence": {
+     "car": 0.9,
+     "paint": 0.8,
+     "wheels": 0.5,
+     "rideOffsetMm": 0.4,
+     "variants": 0.3
+    },
+    "confirmedByUser": [
+     "paint"
+    ]
+   },
+   "skipped": [],
+   "pick": {},
+   "state": {
+    "paint": "#a9adb0",
+    "rims": "#c9ccd1",
+    "sinkMm": 0,
+    "tinted": false,
+    "finish": {
+     "metalness": 0.7,
+     "roughness": 0.3,
+     "clearcoat": 1
+    }
+   }
+  },
+  {
+   "name": "blue, already lowered a little, rear tint, three mods fitted",
+   "build": {
+    "schema": 1,
+    "car": "bmw-1-series-f20",
+    "source": "scan",
+    "paint": {
+     "hex": "#1d4596",
+     "finish": "gloss"
+    },
+    "rideOffsetMm": -30,
+    "tint": {
+     "rear": true
+    },
+    "mods": [
+     "wheels_bronze",
+     "calipers_red",
+     "lowered"
+    ]
+   },
+   "skipped": [],
+   "pick": {
+    "wheels": "wheels_bronze",
+    "calipers": "calipers_red",
+    "stance": "lowered"
+   },
+   "state": {
+    "paint": "#1d4596",
+    "rims": "#8c6a3c",
+    "sinkMm": 45,
+    "tinted": true
+   }
+  },
+  {
+   "name": "things no car can show yet, and a ride height past the limit",
+   "build": {
+    "schema": 1,
+    "car": "bmw-1-series-f20",
+    "source": "scan",
+    "wheels": {
+     "style": "aftermarket"
+    },
+    "rideOffsetMm": -200,
+    "variants": {
+     "frontBumper": "gti"
+    },
+    "mods": [
+     "diffuser",
+     "bumper_r_style",
+     "not_a_mod",
+     "wrap_red",
+     "wrap_white",
+     "wrap_red"
+    ]
+   },
+   "skipped": [
+    "wheels.style",
+    "rideOffsetMm",
+    "variants.frontBumper",
+    "mods.diffuser",
+    "mods.bumper_r_style",
+    "mods.not_a_mod",
+    "mods.wrap_white"
+   ],
+   "pick": {
+    "wrap": "wrap_red"
+   },
+   "state": {
+    "paint": "#b3121b",
+    "sinkMm": 80,
+    "tinted": false
+   }
+  },
+  {
+   "name": "bad values are skipped, not guessed at",
+   "build": {
+    "schema": 1,
+    "car": "bmw-1-series-f20",
+    "source": "scan",
+    "paint": {
+     "hex": "red",
+     "finish": "shiny"
+    },
+    "wheels": {
+     "hex": "#12"
+    },
+    "rideOffsetMm": "low",
+    "mods": "lowered"
+   },
+   "skipped": [
+    "paint.hex",
+    "paint.finish",
+    "wheels.hex",
+    "rideOffsetMm",
+    "mods"
+   ],
+   "pick": {},
+   "state": {
+    "sinkMm": 0,
+    "tinted": false
+   },
+   "looksStandard": true
+  },
+  {
+   "name": "satin green, and mods this car does not offer",
+   "build": {
+    "schema": 1,
+    "car": "bmw-1-series-f20",
+    "source": "studio",
+    "paint": {
+     "hex": "#556b2f",
+     "finish": "satin"
+    },
+    "mods": [
+     "spoiler",
+     "stitch_red",
+     "dash_silver",
+     "seats_red",
+     "ambient_blue",
+     "front_lip"
+    ]
+   },
+   "skipped": [
+    "mods.spoiler",
+    "mods.stitch_red",
+    "mods.dash_silver"
+   ],
+   "pick": {
+    "seats": "seats_red",
+    "ambient": "ambient_blue",
+    "splitter": "front_lip"
+   },
+   "state": {
+    "paint": "#556b2f",
+    "sinkMm": 0,
+    "tinted": false,
+    "finish": {
+     "metalness": 0.2,
+     "roughness": 0.5,
+     "clearcoat": 0
+    }
+   }
+  }
+ ]
+}
