@@ -48,9 +48,13 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   - No overall time limit on the one-page-at-a-time extraction loop (a slow model could run past the 300 s function
     limit and lose everything). New `searchBudgetMs` option (default 240 s): matched products are returned and the
     notice says the rest was not checked.
+- Step 6: Supabase-backed cache. `lib/store-supabase.mjs` (remote store, layered store with a circuit breaker,
+  environment switch), `supabase/finder-cache.sql`, `server.mjs` now builds its store with `createConfiguredStore`.
+  12 tests in `test/store-supabase.test.mjs` run against an in-memory mock of the REST API. Off by default; the `/tmp`
+  store remains the fallback and the only store when the two variables are absent.
 
 ## In progress
-- Steps 6 onward.
+- Steps 7 onward.
 
 ## Known failing test (not caused by this branch)
 - `test/build.test.mjs` test 11 "missing and mismatched manuals allow an exact link or original PDF with real page
@@ -59,7 +63,12 @@ be used), Poppler PDF reading and scanned-page transcription in `guides.mjs` (ne
   Not weakened or deleted.
 
 ## Needs the owner
-- Nothing yet.
+- To turn on the Supabase cache in production: run `supabase/finder-cache.sql` in the Supabase SQL Editor, then add
+  `SUPABASE_SERVICE_ROLE_KEY` (Project Settings, API, `service_role`) to the Vercel project as a server-only variable.
+  `SUPABASE_URL` is already set. Until then the cache behaves as before. This was not tested against a real Supabase
+  project (no keys here); it is tested against a mock of the REST API.
 
 ## Decisions made without the owner
+- The Supabase cache is opt-in by presence of the service key, and uses a new table in a new SQL file rather than
+  editing `supabase/schema.sql`, so it is easy to remove.
 - Committed tests with the one environmental failure above rather than blocking every commit on it.

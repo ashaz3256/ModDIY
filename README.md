@@ -21,7 +21,7 @@ To use Claude instead of Groq, set `ANTHROPIC_API_KEY`: every model call (extrac
 
 ## Live deployment
 
-The combined app runs at <https://moddiy.vercel.app> on Vercel. `server.mjs` has a default export that Vercel serves, and `vercel.json` sets the time limit and bundled files. Every push to `main` deploys automatically; other branches get a preview link. Live search needs `TAVILY_API_KEY` and `GROQ_API_KEY` set in the Vercel project, and photo scan needs `FAL_KEY`. Poppler is not available there, so PDF booklet reading only works when run locally. The cache is in `/tmp` and is not kept between cold starts.
+The combined app runs at <https://moddiy.vercel.app> on Vercel. `server.mjs` has a default export that Vercel serves, and `vercel.json` sets the time limit and bundled files. Every push to `main` deploys automatically; other branches get a preview link. Live search needs `TAVILY_API_KEY` and `GROQ_API_KEY` set in the Vercel project, and photo scan needs `FAL_KEY`. Poppler is not available there, so PDF booklet reading only works when run locally. The cache is in `/tmp` and is not kept between cold starts, unless the optional Supabase cache is on: run `supabase/finder-cache.sql` once and set `SUPABASE_SERVICE_ROLE_KEY` (server only) next to `SUPABASE_URL`.
 
 ## Accounts and database
 

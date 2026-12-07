@@ -7,7 +7,7 @@ import { answerInstall, validPhoto } from './lib/fit-help.mjs';
 import { createProviders, remoteFile, WorkshopError } from './lib/providers.mjs';
 import { createFinder, productCard, costSheet } from './lib/finder.mjs';
 import { createGuides, publicGuide } from './lib/guides.mjs';
-import { createStore } from './lib/store.mjs';
+import { createConfiguredStore } from './lib/store-supabase.mjs';
 import { clean } from './lib/sources.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
@@ -121,7 +121,7 @@ function booklet(data) {
 }
 export function createApp(catalogue, options = {}) {
   const providers = options.providers || createProviders(options);
-  const store = options.store || createStore(options.cacheDir);
+  const store = options.store || createConfiguredStore(options.cacheDir);
   const finder = createFinder(catalogue, providers, store, options);
   const guides = createGuides(providers, store, options);
   const images = new Map();

@@ -86,5 +86,16 @@ After a search the browser works with one product at a time:
 | `search-sources-v2` | store | 24 h by time stamp | re-read known listing URLs next search |
 | `guide`, `guide-index-v4`, `booklet` | store | 24 h index | matched guides and uploads |
 
-The store is `lib/store.mjs`. On Vercel the directory is `/tmp`, which is lost on cold starts (step 6 of the finder
-session adds a Supabase-backed store behind the same interface).
+The store is `lib/store.mjs` (memory plus files in `PITLANE_CACHE_DIR`, `/tmp/pitlane-cache` on Vercel).
+
+**Supabase cache (optional).** `lib/store-supabase.mjs` layers a Supabase table (`public.finder_cache`, created by
+`supabase/finder-cache.sql`) behind the same `get`/`put` interface. It switches on only when both `SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY` are set in the server environment; otherwise nothing changes.
+
+- Reads check local memory/files first, then Supabase, and copy a Supabase hit back into the local store.
+- Writes go to the local store first, then to Supabase on a best-effort basis. A Supabase error never reaches the
+  user. After three failures in a row Supabase is skipped for one minute.
+- Records carry an expiry (product and guide 7 days, listing URLs and guide index 2 days).
+- PDF booklets and values over 900 kB stay local only.
+- The table has row-level security on and no policies: only the server's service-role key can touch it. That key
+  must never be given to a browser or put in `public/`.
