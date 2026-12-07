@@ -43,5 +43,34 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
   `"front34"`, `"side"`, `"rear34"`, `"wheel"`. These match the four guided photos, so a snapshot can be compared with
   the user's photo.
 
+### How the engine reads a build (added by the engine session, see "Changes")
+`engine` is what `createEngine(element)` returns from `public/engine/engine.js`.
+- `applyBuild` returns a list of `{ "field": "wheels.style", "why": "plain English reason" }`, empty when everything
+  was shown. `field` is the path in the build (`paint.hex`, `rideOffsetMm`, `variants.frontBumper`, `tint.rear`) or
+  `mods.<key>` for one mod. A bad value (a colour that is not `#rrggbb`, a ride height that is not a number) is
+  skipped and listed the same way, never guessed at.
+- It throws, instead of skipping, only when the record cannot be for this car at all: it is not an object, `schema`
+  is not 1, or `car` is not the id of the car that is loaded. Call `loadCar(build.car)` first.
+- A build is the whole car. Anything it leaves out goes back to standard, so applying two builds in a row never mixes
+  them. `confidence`, `confirmedByUser` and `source` are not read by the engine.
+- `paint`, `wheels.hex`, `rideOffsetMm` and `tint.rear` describe the car as it stands, so in the studio they become
+  what "Stock" means for that customer. `mods` are shown as picked options on top.
+- `rideOffsetMm` is held between -80 and +40; past that the result is listed as skipped with the limit used. If the
+  build also lists `lowered`, the car sits at whichever is lower, the offset or the car's lowered height; they do not
+  add up.
+- `wheels.style`: `"unknown"` and the car's fitted design are shown as they are. A design from the shared catalogue
+  (`five-spoke`, `twin-spoke`, `multi-spoke`, `mesh`; the list is `WHEEL_DESIGNS` in
+  `public/engine/wheel-designs.js`) is drawn on any car. `"aftermarket"` and anything else is listed as skipped and
+  the fitted wheels are shown. `wheels.hex` colours whichever wheels are on.
+- `variants.frontBumper`: only `"standard"` can be shown today. No model has `gti` or `r` bumper parts, so those are
+  listed as skipped.
+- `snapshot` defaults to `front34` at 1024 x 640; width and height are held between 64 and 2048. The background is
+  flat `#e9ebee`, the room and floor are not drawn, and the car fills the frame. `wheel` is the front left wheel
+  from the side. An unknown `view` is an error.
+
 ## Changes
-(none yet)
+- 2026-12-07 (engine session, step 6): added the section "How the engine reads a build". Nothing in the record or in
+  the three calls changed; the section writes down what the implementation does where the contract was silent (the
+  shape of the skipped list, when it throws, limits, and what cannot be shown yet), so the scan session can rely on it.
+- 2026-12-07 (engine session, backlog 10): `wheels.style` may now also be a design from the shared wheel catalogue,
+  which every car has. The scan can return the nearest catalogue design instead of `"aftermarket"` when it can tell.

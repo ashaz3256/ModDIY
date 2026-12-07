@@ -1,0 +1,62 @@
+{
+ "schema": 1,
+ "id": "bmw-1-series-f20",
+ "name": "BMW 1 Series (F20)",
+ "file": "bmw.glb",
+ "credit": "3D model: 2018 BMW M140i by Ddiaz Design on Sketchfab, CC BY 4.0, recoloured.",
+ "notes": "The file is 1/100 size. Parts are found by material name. The roof is cut from the body, the seats from the one-piece cabin. The four wheels are one mesh.",
+ "frame": {"scale": 100, "forward": "+z"},
+ "cleanup": {"noTransmission": true},
+ "look": "own",
+ "materials": [{"match": {"material": "^iInterior"}, "set": {"color": "#24262a", "metalness": 0, "roughness": 0.7}}],
+ "roles": {
+  "paint": [{"material": "^iBody1$"}],
+  "rims": [{"material": "^iRim"}],
+  "calipers": [{"material": "^iCalipers"}],
+  "trim": [{"material": "^iChrome"}],
+  "headlights": [{"material": "^iWhite_Glow"}],
+  "taillights": [{"material": "^iRed_Glow"}],
+  "glassRear": [{"parent": "Glass_Black"}],
+  "roof": [{"material": "^iBody1$", "where": {"minY": 1.3, "minZ": -3.02, "normalUp": 0.55}}],
+  "seats": [
+   {
+    "material": "^iInterior",
+    "where": {"islands": {"minVerts": 100, "maxVerts": 2000, "centreZ": [-2.8, -1.3], "maxY": 1.25}},
+    "set": {"color": "#17181b", "roughness": 0.5}
+   }
+  ]
+ },
+ "wheels": {
+  "layout": "merged",
+  "merged": {"tyres": {"parent": "_Tyres$"}, "spin": [{"parent": "_(Rim|Tyres)$"}]},
+  "options": [{"id": "stock", "label": "As modelled"}],
+  "default": "stock"
+ },
+ "ride": {"standardMm": 0, "loweredMm": -45, "minMm": -60, "maxMm": 20, "fixed": [{"parent": "_(Rim|Tyres|Break|Calipers)$"}]},
+ "attach": {"splitter": {"kind": "generated"}, "skirts": {"kind": "generated"}, "spoiler": {"kind": "none"}, "diffuser": {"kind": "none"}},
+ "variants": {"frontBumper": [{"id": "standard", "label": "Standard"}]},
+ "lights": {
+  "headlamps": {"x": 0.61, "y": 0.66, "z": 0.6},
+  "cabin": [0, 1.25, -1.7],
+  "ambient": [[-0.4, 0.4, -1.0], [0.4, 0.4, -1.0], [-0.7, 0.6, -1.6], [0.7, 0.6, -1.6], [0, 0.4, -2.3]],
+  "glow": [
+   {
+    "role": "headlights",
+    "init": {"emissive": "color", "emissiveIntensity": 0},
+    "when": ["lit", "led"],
+    "on": {"emissiveIntensity": 2.5},
+    "off": {"emissiveIntensity": 0}
+   },
+   {
+    "role": "taillights",
+    "init": {"emissive": "color", "emissiveIntensity": 0},
+    "when": ["lit"],
+    "on": {"emissiveIntensity": 2},
+    "off": {"emissiveIntensity": 0}
+   }
+  ]
+ },
+ "cameras": {"driver": {"eye": [-0.36, 1.14, -1.72], "look": [-0.3, 0.9, -0.5]}, "backSeat": {"eye": [0, 1.1, -2.45], "look": [0, 0.85, -0.8]}},
+ "mods": {"outside": ["wrap", "wheels", "calipers", "roof", "splitter", "skirts", "tint", "trim", "lights", "stance"], "inside": ["seats", "ambient"]},
+ "tuning": {"tint": {"color": null}, "blades": {"from": [{"material": "^i(Body|Black)"}], "below": 0.3, "first": true}}
+}
