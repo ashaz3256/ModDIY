@@ -209,7 +209,8 @@ window.moddiyAuth = { recordScan };
 import { demoModel } from "/demo-model.js";
 import { STEPS, outline } from "/scan/outlines.js";
 import { analysisSize, checkPhoto } from "/scan/photo-check.js";
-import { findCar, loadDetector } from "/scan/detect.js";
+import { findObjects, loadDetector } from "/scan/detect.js";
+import { toRect, grow, pixelate, fillPlate, carCrop } from "/scan/privacy.js";
 import { authHeaders, recordScan } from "/auth.js";
 import { CARS, LABELS, BUMPER_NAMES, bumpersFor, needsConfirm, confirmField, editField, canSave, rideLabel, preparedPreview } from "/scan/confirm.js";
 const $ = id => document.getElementById(id);
@@ -262,8 +263,38 @@ async function inspect(dataUrl, shot) {
   const { width, height } = analysisSize(img.naturalWidth, img.naturalHeight);
   const c = document.createElement('canvas'); c.width = width; c.height = height;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, width, height);
-  const box = shot === 'wheel' ? undefined : await findCar(c);
-  return checkPhoto(g.getImageData(0, 0, width, height), shot, box);
+  const { car, people } = await findObjects(c);
+  const result = checkPhoto(g.getImageData(0, 0, width, height), shot, shot === 'wheel' ? undefined : car);
+  // boxes as shares of the frame, so they apply to the full-size photo
+  const share = (b) => ({ x0: b.x / width, y0: b.y / height, x1: (b.x + b.width) / width, y1: (b.y + b.height) / height });
+  result.people = (people || []).map(share);
+  result.carShare = car ? share(car) : null;
+  return result;
+}
+// Privacy: pixelate any person (and so any face) before the photo is kept or uploaded. They are never needed.
+async function hidePeople(dataUrl, boxes) {
+  if (!boxes?.length) return dataUrl;
+  const img = new Image(); img.src = dataUrl; await img.decode();
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const im = g.getImageData(0, 0, c.width, c.height);
+  for (const b of boxes) pixelate(im, grow(toRect(b, c.width, c.height), 0.1, c.width, c.height));
+  g.putImageData(im, 0, 0);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+// The one picture the app keeps after a scan (the studio thumbnail): cropped to the car, plates filled in.
+async function keptThumbnail(dataUrl, carShare, plates) {
+  const img = new Image(); img.src = dataUrl; await img.decode();
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const full = document.createElement('canvas'); full.width = W; full.height = H;
+  const g = full.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const im = g.getImageData(0, 0, W, H);
+  for (const p of plates || []) fillPlate(im, grow(toRect(p, W, H), 0.08, W, H));
+  g.putImageData(im, 0, 0);
+  const r = carCrop(carShare, W, H);
+  const c = document.createElement('canvas'); c.width = 360; c.height = Math.max(1, Math.round(360 * r.height / r.width));
+  c.getContext('2d').drawImage(full, r.x, r.y, r.width, r.height, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.7);
 }
 // trusted: our own demo photos, which skip the checks
 async function add(dataUrl, trusted = false) {
@@ -280,6 +311,7 @@ async function add(dataUrl, trusted = false) {
     $('err').textContent = STEPS[at].name + ': ' + result.reasons[0].message;
     step = at; draw(); return false;
   }
+  if (result.people?.length) dataUrl = await hidePeople(dataUrl, result.people);
   shots[at] = dataUrl; checks[at] = result;
   if (!trusted && shot !== 'wheel' && !result.metrics.framingChecked)
     $('note').textContent = "We couldn't check the framing on this device. Make sure the whole car is inside the outline.";
@@ -474,10 +506,11 @@ $('cSave').onclick = async () => {
     if (!r.ok) throw new Error(j.error || 'Could not save your build. Try again.');
     if (scanId) recordScan({ scanId, carName: $('carName').value.trim(), photoCount: shots.length, status: 'build_saved' });
     // the studio's existing prepared-preview hand-off shows the saved colours on the base car
-    const ref = new Image(); ref.src = shots[0]; await ref.decode();
-    const c = document.createElement('canvas'); c.width = 360; c.height = Math.round(360 * ref.height / ref.width);
-    c.getContext('2d').drawImage(ref, 0, 0, c.width, c.height);
-    sessionStorage.setItem('moddiy:prepared', JSON.stringify({ ...preparedPreview(result.build, $('carName').value.trim() || $('cTitle').textContent), photo: c.toDataURL('image/jpeg', .7), count: shots.length }));
+    const plates = (result.details?.privacy?.plates || []).filter((p) => p.photo === STEPS[0].id).map((p) => p.box);
+    const photo = await keptThumbnail(shots[0], checks[0]?.carShare, plates);
+    sessionStorage.setItem('moddiy:prepared', JSON.stringify({ ...preparedPreview(result.build, $('carName').value.trim() || $('cTitle').textContent), photo, count: shots.length }));
+    // the full photos are no longer needed: drop them from memory
+    shots.fill(null); checks.fill(null);
     sessionStorage.setItem('moddiy:build', JSON.stringify({ id: j.id, build: j.build }));
     location.href = '/studio?prepared=1&build=' + encodeURIComponent(j.id);
   } catch (e) { $('cErr').textContent = e.message; $('cSave').disabled = false; }

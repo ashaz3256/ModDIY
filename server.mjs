@@ -9,7 +9,8 @@ import { createFinder, productCard, costSheet } from './lib/finder.mjs';
 import { createGuides, publicGuide } from './lib/guides.mjs';
 import { createStore } from './lib/store.mjs';
 import { clean } from './lib/sources.mjs';
-import { analyseScan } from './lib/scan/analyse.mjs';
+import { analyseScan, validateInput } from './lib/scan/analyse.mjs';
+import { useScan } from './lib/scan/limit.mjs';
 import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
@@ -218,7 +219,13 @@ export function createApp(catalogue, options = {}) {
           req,
           path === '/api/guide' ? 17 * 1024 * 1024 : path === '/api/scan/analyse' ? 16 * 1024 * 1024 : path === '/api/help' ? 5 * 1024 * 1024 : 32000,
         );
-        if (path === '/api/scan/analyse') return json(res, 200, await analyseScan(data, { providers }));
+        if (path === '/api/scan/analyse') {
+          // per-user daily limit, counted in Supabase only once the request is known to be well formed
+          validateInput(data);
+          const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1];
+          await useScan({ token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch });
+          return json(res, 200, await analyseScan(data, { providers }));
+        }
         if (path === '/api/search') {
           // JSON whitespace heartbeats prevent idle reverse proxies from discarding a live search.
           const heartbeat = setInterval(() => {

@@ -110,3 +110,40 @@ create policy "own builds: read"   on public.builds for select to authenticated 
 create policy "own builds: insert" on public.builds for insert to authenticated with check (user_id = auth.uid());
 create policy "own builds: update" on public.builds for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own builds: delete" on public.builds for delete to authenticated using (user_id = auth.uid());
+
+-- Daily scan limit (step 6). Scans cost money per call, so each user gets a number per day (SCAN_DAILY_LIMIT on the
+-- server, default 10). The count is changed only by use_scan(), which counts one scan for the calling user and
+-- returns how many they have used today, or -1 when the limit is reached (nothing is counted then).
+-- Users can read their own count; they cannot write it directly.
+create table if not exists public.scan_usage (
+  user_id  uuid not null references auth.users (id) on delete cascade,
+  day      date not null default (now() at time zone 'utc')::date,
+  count    integer not null default 0 check (count >= 0),
+  primary key (user_id, day)
+);
+alter table public.scan_usage enable row level security;
+grant select on public.scan_usage to authenticated;
+drop policy if exists "own scan usage: read" on public.scan_usage;
+create policy "own scan usage: read" on public.scan_usage for select to authenticated using (user_id = auth.uid());
+
+create or replace function public.use_scan(day_limit integer)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  uid uuid := auth.uid();
+  today date := (now() at time zone 'utc')::date;
+  used integer;
+begin
+  if uid is null then raise exception 'not signed in' using errcode = '28000'; end if;
+  insert into public.scan_usage (user_id, day, count) values (uid, today, 0) on conflict (user_id, day) do nothing;
+  update public.scan_usage set count = count + 1
+    where user_id = uid and day = today and count < greatest(day_limit, 0)
+    returning count into used;
+  return coalesce(used, -1);
+end;
+$$;
+revoke all on function public.use_scan(integer) from public, anon;
+grant execute on function public.use_scan(integer) to authenticated;

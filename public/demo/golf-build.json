@@ -61,6 +61,9 @@
       }
     ],
     "notes": "Canned answer for tests, written by hand from the demo photos.",
+    "privacy": {
+      "plates": []
+    },
     "ms": 0
   }
 }

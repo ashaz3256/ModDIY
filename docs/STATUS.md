@@ -49,11 +49,26 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   temporary set made from the demo photos and a fake model. The first run (dry) found no photo sets.
   Not yet run live: there are no photo sets, and running it costs money (the owner's call, with a key in `.env`).
 
+- Step 6, privacy:
+  - The server keeps no photos. `/api/scan/analyse` reads them, measures, and returns a build; nothing is written.
+  - People (and so faces) are pixelated in the browser before a photo is kept on the page or uploaded (MediaPipe now
+    also returns `person` boxes; `public/scan/privacy.js`, `pickPeople` in `photo-check.js`).
+  - The one picture kept after a scan, the studio thumbnail in sessionStorage, is cropped to the car (dropping the
+    street and houses around it), and plates found by the model (`regions.plates`) are filled with the plate colour.
+    The full photos are cleared from the page after saving.
+  - The model is told never to write plate characters or describe people or places, and any plate-like text in its
+    free-text fields is replaced with `[plate]` (`scrubText`).
+  - The `scans` table holds only id, car name, photo count and status. Builds hold no photos.
+- Step 6, limits: scans need a login when accounts are on (as before), and each user gets `SCAN_DAILY_LIMIT` scans a
+  day (default 10). The count is in Supabase (`scan_usage` table, changed only by the `use_scan()` function, called
+  with the user's token), not in memory. Over the limit returns 429 before any model call. If the count can't be
+  checked, the scan is refused (503) rather than run unmetered. Tests in `test/scan-privacy.test.mjs`.
+
 ## In progress
-- Step 6: privacy (plates, faces, backgrounds) and a per-user daily scan limit in Supabase.
+- Step 7: integration with the engine (loadCar, applyBuild, snapshot).
 
 ## Next
-- Step 7 (needs the engine branch), then the backlog as in docs/prompts/SCAN_SESSION.md.
+- The backlog, items 8 to 15 as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
 - `npm test`: all but one pass on this machine. The failing one is
@@ -67,6 +82,8 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   Until the owner adds sets, scan work is built and tested against synthetic fixtures.
 
 ## Needs the owner
+- Also run the `scan_usage` table and `use_scan()` function from `supabase/schema.sql`. Until then every scan in
+  production is refused with 503 (the limit fails closed). Optionally set `SCAN_DAILY_LIMIT` in Vercel (default 10).
 - Photo sets in `../test-scans/` plus `answers.json`, then a live eval run: `node scripts/scan-eval.mjs` with
   `ANTHROPIC_API_KEY` (or `GROQ_API_KEY`) set. At most 40 calls; about $0.06 a scan on Claude Opus 5.5, estimated from
   about 10k input and 1k output tokens (to be confirmed by the run).
@@ -109,3 +126,9 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   `moddiy:prepared` with car file, paint and wheel colours), plus `?build=<id>` and sessionStorage `moddiy:build` for
   step 7. `public/studio.html` was not changed.
 - Step 4: `vercel.json` now also bundles `public/models/cars.json`, which the scan reads on the server.
+- Step 6: the daily limit fails closed (503 when Supabase can't count), because each scan costs money. Easy to flip in
+  `lib/scan/limit.mjs` if the owner prefers scans to keep working when the count is down.
+- Step 6: plates are filled with the plate colour rather than blurred, so a kept thumbnail looks natural and no
+  characters can be recovered. Plates in the four photos sent for analysis are not hidden, because the model needs a
+  white reference for the paint colour. Those photos are never stored.
+- Step 6: the daily limit counts a scan only once the request is well formed, so a bad upload doesn't use up a scan.

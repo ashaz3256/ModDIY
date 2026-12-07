@@ -156,7 +156,8 @@
         },
         "archTopY": 0.46
       }
-    ]
+    ],
+    "plates": []
   },
   "notes": "Canned answer for tests, written by hand from the demo photos."
 }

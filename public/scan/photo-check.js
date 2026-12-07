@@ -105,6 +105,14 @@ export function pickCar(detections) {
   return best;
 }
 
+// People to pixelate before a photo is kept or uploaded (faces of bystanders are never needed), as plain boxes.
+export const PERSON_SCORE = 0.3;
+export function pickPeople(detections) {
+  return (detections || [])
+    .filter((d) => d.boundingBox && (d.categories || []).some((c) => c.categoryName === 'person' && c.score >= PERSON_SCORE))
+    .map(({ boundingBox: b }) => ({ x: b.originX, y: b.originY, width: b.width, height: b.height }));
+}
+
 // image: { data, width, height } RGBA. shot: one of SHOTS. box: car box, null (none found) or undefined (not checked).
 // Returns { ok, reasons: [{ code, message }], metrics }. The first reason is the one to show.
 export function checkPhoto(image, shot, box) {

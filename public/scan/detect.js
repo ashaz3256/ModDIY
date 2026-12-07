@@ -3,7 +3,7 @@
 // The first load downloads about 10 MB and took about 16 s on a desktop connection, so the page starts it early.
 // If it cannot load (offline, blocked) or is not ready within a few seconds of a photo, findCar returns undefined and
 // that photo's framing check is skipped; later photos get it once loading finishes.
-import { pickCar } from './photo-check.js';
+import { pickCar, pickPeople } from './photo-check.js';
 
 const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite';
@@ -18,8 +18,8 @@ export function loadDetector(timeoutMs = 60000) {
         baseOptions: { modelAssetPath: MODEL, delegate: 'CPU' },
         runningMode: 'IMAGE',
         scoreThreshold: 0.3,
-        maxResults: 5,
-        categoryAllowlist: ['car', 'truck'],
+        maxResults: 10,
+        categoryAllowlist: ['car', 'truck', 'person'],
       });
     })();
     const timeout = new Promise((_, fail) => setTimeout(() => fail(new Error('detector timeout')), timeoutMs));
@@ -31,14 +31,17 @@ export function loadDetector(timeoutMs = 60000) {
   return ready;
 }
 
-// canvas: the photo scaled to analysis size. Returns a box in canvas pixels, null (no car) or undefined (not checked).
-export async function findCar(canvas, waitMs = 6000) {
+// canvas: the photo scaled to analysis size. Returns { car, people } in canvas pixels. car is a box, null (no car) or
+// undefined (not checked); people is a list of boxes, or undefined when the detector was not available.
+export async function findObjects(canvas, waitMs = 6000) {
   const detector = await Promise.race([loadDetector(), new Promise((ok) => setTimeout(() => ok(null), waitMs))]);
-  if (!detector) return undefined;
+  if (!detector) return { car: undefined, people: undefined };
   try {
-    return pickCar(detector.detect(canvas).detections);
+    const { detections } = detector.detect(canvas);
+    return { car: pickCar(detections), people: pickPeople(detections) };
   } catch (e) {
-    console.warn('Car detection failed:', e.message);
-    return undefined;
+    console.warn('Detection failed:', e.message);
+    return { car: undefined, people: undefined };
   }
 }
+export const findCar = async (canvas, waitMs) => (await findObjects(canvas, waitMs)).car;
