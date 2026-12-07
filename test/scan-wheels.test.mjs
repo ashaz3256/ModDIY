@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { analyseScan, analysisSchema, matchWheel } from '../lib/scan/analyse.mjs';
 import { validateBuild } from '../lib/scan/builds.mjs';
-import { readCars, wheelOptions } from '../lib/scan/catalogue.mjs';
+import { readCars, readManifest, wheelOptions } from '../lib/scan/catalogue.mjs';
 import { editField } from '../public/scan/confirm.js';
 
 // A catalogue as it will look once the engine adds factory wheel lists to cars.json (names here are test values).
@@ -14,11 +14,30 @@ const answer = JSON.parse(readFileSync(new URL('./fixtures/scan/golf-demo-answer
 const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('../public/demo/golf-' + n + '.jpg', import.meta.url)).toString('base64');
 const photos = { front34: jpg('front'), side: jpg('left'), rear34: jpg('rear'), wheel: jpg('right') };
 
-test('wheel lists from cars.json are cleaned; today no car has one', () => {
+test('wheel lists from cars.json are cleaned; each car has the list from its manifest, or none', () => {
   assert.deepEqual(cars.find((c) => c.id === 'vw-golf-mk6').wheelOptions.map((w) => w.id), ['golf-wheel-a', 'golf-wheel-b']);
-  for (const c of readCars()) assert.deepEqual(c.wheelOptions, [], c.id);
+  const listed = new URL('../public/models/cars.json', import.meta.url);
+  for (const entry of JSON.parse(readFileSync(listed, 'utf8'))) {
+    const car = readCars().find((c) => c.name === entry.name);
+    const expected = (readManifest(entry.manifest, listed)?.wheels?.options || []).map((w) => w.id).filter((id) => /^[a-z0-9-]{1,40}$/.test(id) && id !== 'aftermarket' && id !== 'unknown');
+    assert.deepEqual(car.wheelOptions.map((w) => w.id), entry.wheelOptions ? car.wheelOptions.map((w) => w.id) : expected, entry.name);
+  }
   assert.deepEqual(analysisSchema(['vw-golf-mk6']).properties.wheels.properties.factoryWheel.enum, ['none']);
   assert.deepEqual(analysisSchema(['vw-golf-mk6'], undefined, ['a', 'b', 'a']).properties.wheels.properties.factoryWheel.enum, ['a', 'b', 'none']);
+});
+
+test('wheel lists come from the engine manifest (wheels.options), cars.json wheelOptions first', () => {
+  const fixture = readCars(new URL('./fixtures/scan/models/cars.json', import.meta.url));
+  const golf = fixture.find((c) => c.id === 'vw-golf-mk6');
+  assert.deepEqual(golf.wheelOptions, [{ id: 'stock', name: 'As modelled', description: '' }, { id: 'golf-5-spoke', name: '5 spoke', description: '' }]);
+  assert.deepEqual(fixture.find((c) => c.id === 'bmw-m5-f90').wheelOptions, []); // manifest file missing
+  assert.deepEqual(fixture.find((c) => c.id === 'bmw-1-series-f20').wheelOptions.map((w) => w.id), ['f20-style-a']);
+  assert.equal(readManifest(undefined, import.meta.url), null);
+  assert.equal(readManifest('../../../../etc/none.json', import.meta.url), null);
+  // a build naming a manifest wheel passes; one the manifest doesn't list is refused
+  const build = { schema: 1, source: 'scan', car: 'vw-golf-mk6', paint: { hex: '#a9adb0', finish: 'metallic' }, wheels: { style: 'golf-5-spoke', hex: null }, rideOffsetMm: 0, variants: { frontBumper: 'standard' }, tint: { rear: false }, mods: [] };
+  assert.equal(validateBuild(build, { cars: fixture }).wheels.style, 'golf-5-spoke');
+  assert.throws(() => validateBuild({ ...build, wheels: { style: 'golf-wheel-a', hex: null } }, { cars: fixture }));
 });
 
 test('matching: a listed factory wheel, else aftermarket, else unknown', () => {

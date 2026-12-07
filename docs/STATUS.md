@@ -72,8 +72,9 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   never fails the scan. Tests in `test/scan-coverage.test.mjs`. Checked in Chrome with a modified demo result.
 
 ## Blocked
-- Step 7 (integration): needs the engine branch with `loadCar`, `applyBuild` and `snapshot`. There is no engine branch
-  on the remote yet, and `main` only has an internal `loadCar()` in `studio.html`. Skipped for now. Until then the
+- Step 7 (integration): needs the engine branch with `loadCar`, `applyBuild` and `snapshot`. Checked 2026-12-07:
+  `origin/engine-rebuild` exists and has reached its step 4 (manifest-driven loader, `createEngine`, `capture`), but
+  `loadCar`, `applyBuild` and `snapshot` are its step 6 and not there yet. Skipped for now. Until then the
   saved build reaches the studio through the existing prepared-preview hand-off (car, paint, wheel colour), plus
   `?build=<id>` and sessionStorage `moddiy:build` ready for `applyBuild`.
 
@@ -85,7 +86,8 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
 
 - Backlog 10, wheel matching: the model is given the identified car's factory wheel list and names one of its ids,
   which becomes `wheels.style`. Otherwise the style is "aftermarket" if the model says so, or "unknown". The list is
-  read from `cars.json` (`wheelOptions: [{ id, name, description }]`, cleaned in `wheelOptions()`). Saved builds
+  read from the car's engine manifest (`wheels.options: [{ id, label }]`, as on `engine-rebuild`), or from a
+  `wheelOptions` list in `cars.json` if one is there (both cleaned in `wheelOptions()`). Saved builds
   accept only that car's ids, the confirm screen lists them, and changing the car drops a factory wheel id. The
   wheel colour is sampled from the spoke pixels (65th to 85th percentile of brightness over the wheel face). Tests
   in `test/scan-wheels.test.mjs`.
@@ -133,6 +135,12 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
 - Fixed while doing 15: photos are now decoded before the model call, so an unreadable photo fails before any paid
   call (it used to fail after).
 
+- Engine manifests (2026-12-07): the scan now reads each car's wheel list from its manifest, the place
+  `BUILD_SCHEMA.md` names, as the engine branch has put it. On this branch no manifests exist yet, so nothing changes
+  until the branches merge. Checked against the engine branch's real files: the Golf gets `stock` and
+  `golf-5-spoke`, and the M5 and F20 get `stock`. Test with a fixture manifest in `test/scan-wheels.test.mjs`; the
+  "today no car has a list" check now compares each car with its own manifest, so it stays right after the merge.
+
 ## Next
 - All numbered steps and the backlog are done, except step 7, which waits on the engine branch. as in docs/prompts/SCAN_SESSION.md.
 
@@ -156,8 +164,16 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   `scan_usage` table and `use_scan()` function, and the `car_requests` table and `car_request_counts()` function.
   Until then, saving a build fails, and every scan is refused with 503 because the daily limit fails closed.
   Optionally set `SCAN_DAILY_LIMIT` in Vercel (default 10).
-- Factory wheel lists: no car in `cars.json` has `wheelOptions` yet, so every factory wheel is reported as "unknown"
-  until the engine session (or the owner) adds the list for each car, with ids matching the engine's wheel models.
+- Factory wheel lists: on this branch every factory wheel is reported as "unknown". Once `engine-rebuild` is merged,
+  the scan picks up the manifest lists. Those are the engine's labels ("As modelled", "5 spoke"), not real factory
+  wheel names, so the model can rarely match them from a photo. Real names and short descriptions in the manifests
+  would make matching useful.
+- Bumper variants disagree between the two branches. `BUILD_SCHEMA.md` names `gti` and `r` for the Golf and the scan
+  can return them, but the engine's Golf manifest lists only `standard` (no alternative bumper models yet). A scanned
+  Golf with an R bumper saves as `r`, and `applyBuild` will have to ignore it until the engine has that model.
+  Decide whether the scan should keep reporting them (left as is: easier to undo).
+- Merging `scan-rebuild` and `engine-rebuild`: the code merges cleanly. Six shared files conflict, all docs or setup:
+  `.gitignore`, `README.md`, `THIRD_PARTY.md`, `docs/STATUS.md`, and both session prompts. Keep both sides of each.
 - Reg lookup: to switch it on, apply for a free DVLA Vehicle Enquiry Service API key
   (developer-portal.driver-vehicle-licensing.api.gov.uk), then set `REG_LOOKUP=dvla` and `REG_LOOKUP_KEY` in Vercel.
   DVLA gives make, colour, year and fuel only, not the model. A paid service would be needed for the model.
