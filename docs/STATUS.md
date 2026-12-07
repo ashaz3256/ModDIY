@@ -41,11 +41,19 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   L 56 in shade and L 80 in light on the demo car), tyre top snapped up to a clear edge only when an arch edge
   remains above it, and arch search limited to 0.3 of the tyre height.
 
+- Step 5: `node scripts/scan-eval.mjs` runs every set in `../test-scans/` against `answers.json` and writes
+  `docs/SCAN_EVAL.md`: per-field accuracy (paint and wheel colour within a ΔE2000 tolerance, ride height within
+  15 mm), mean errors, how many wrong answers the confirm screen would have flagged, and time and estimated cost per
+  scan. Live mode makes at most 40 model calls per run (hard cap, cannot be raised); `--dry` uses only cached answers
+  (`.scan-eval-cache/`, git-ignored because it is derived from real photos). Tests in `test/scan-eval.test.mjs` use a
+  temporary set made from the demo photos and a fake model. The first run (dry) found no photo sets.
+  Not yet run live: there are no photo sets, and running it costs money (the owner's call, with a key in `.env`).
+
 ## In progress
-- Step 5: scan eval script.
+- Step 6: privacy (plates, faces, backgrounds) and a per-user daily scan limit in Supabase.
 
 ## Next
-- Steps 6 and 7 as in docs/prompts/SCAN_SESSION.md.
+- Step 7 (needs the engine branch), then the backlog as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
 - `npm test`: all but one pass on this machine. The failing one is
@@ -59,6 +67,9 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   Until the owner adds sets, scan work is built and tested against synthetic fixtures.
 
 ## Needs the owner
+- Photo sets in `../test-scans/` plus `answers.json`, then a live eval run: `node scripts/scan-eval.mjs` with
+  `ANTHROPIC_API_KEY` (or `GROQ_API_KEY`) set. At most 40 calls; about $0.06 a scan on Claude Opus 5.5, estimated from
+  about 10k input and 1k output tokens (to be confirmed by the run).
 - Run the new part of `supabase/schema.sql` (the `cars` and `builds` tables, and the two new scan statuses with the
   `alter table` lines in the comment) in the Supabase SQL editor. Until then, saving a build in production fails.
 

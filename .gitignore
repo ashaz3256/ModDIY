@@ -19,3 +19,6 @@ library-files/
 *.p12
 *.pfx
 .vercel
+
+# scan eval: cached model answers derived from the real test photos in ../test-scans (never commit)
+.scan-eval-cache/
