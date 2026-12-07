@@ -98,11 +98,20 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   written to `docs/PHOTO_CHECKS.md`. Today, demo photos only: 0 of 3 rejected, all degraded copies caught. Framing,
   angle and shadow need the browser detector and are not in that measurement.
 
+- Backlog 12, robustness: `node scripts/robustness-eval.mjs` makes night, wet, dirty and partly hidden versions of
+  the photos (`lib/scan/variations.mjs`) and reports paint, wheel colour, ride height and photo checks for each in
+  `docs/SCAN_ROBUSTNESS.md`. It costs nothing: the clean photos' model answer is reused, so it tests our pixel steps,
+  not the model. It found two confidently wrong cases, both fixed. At night the paint was 24 ΔE off at 0.86
+  confidence: white balance now reports light it couldn't fully correct, which lowers paint confidence (0.31, so the
+  user is asked). Something in front of the car in one photo: wrong paint now comes with 0.07 confidence. Dirt is
+  fine (2.5 ΔE). Left open: wet paint reads 7.6 ΔE off at 0.62 (just above the threshold), and an obstacle in every
+  photo relies on the model marking panels away from it. Tests in `test/scan-robustness.test.mjs`.
+
 ## In progress
-- Backlog 12: robustness variations (night, wet, dirty, partly hidden).
+- Backlog 13: "Request my car" flow.
 
 ## Next
-- Backlog 13 to 15 as in docs/prompts/SCAN_SESSION.md.
+- Backlog 14 and 15 as in docs/prompts/SCAN_SESSION.md.
 
 ## Known issues
 - Commit faa59d4 (backlog 8) went in with one failing test: the ride test used the M5 as its example of an
