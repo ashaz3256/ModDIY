@@ -69,11 +69,18 @@ Task list: `AUTOTASK.md`. Last updated 2026-12-08. The earlier engine session's 
   - Tests: `test/engine-loading.test.mjs` (6 tests); four scenarios in the smoke test (slow, missing, dropped then
     retried, failed change of car).
 
+- **6. One source for mods.** `data/mods-catalogue.json` is now the list the engine reads. `public/engine/mods.js`
+  holds no labels, notes, colours or legal text any more: it fetches the file (`GET /api/mods-catalogue`, new in
+  `server.mjs`; straight from disk in Node) and adds the engine-only fields from a small map (`ENGINE`). The menu it
+  builds is identical, field for field, to the hand-written one it replaces. If the data does not arrive the page
+  says the studio could not start and offers a reload. Tests: five new ones in `test/mods.test.mjs`, and a
+  "no menu data" case in the smoke test. `npm test` 363 of 363.
+
 ## In progress
-- 6. One source for mods.
+- 7. Screenshot baseline.
 
 ## Next
-- 7 to 9 in `AUTOTASK.md`, in order.
+- 8 and 9 in `AUTOTASK.md`.
 
 ## Phone performance (item 4, 2026-12-08)
 Measured with `node scripts/measure-phone.mjs`: a 412 x 915 screen at 2.625 device pixels per CSS pixel, touch,
@@ -143,6 +150,13 @@ drawn" column stands in for. Car seen from outside, three-quarter view.
   `TUNING.finish` if the owner prefers the earlier balance.
 - **The browser tests can use the graphics card** (`STUDIO_GPU=1`): software rendering on this machine draws about
   two frames a second. The screenshot baseline still uses software rendering so its pictures stay comparable.
+
+- **No built-in copy of the mod list for when the catalogue cannot be fetched** (`docs/MODS_CATALOGUE.md` suggested
+  one). A second copy is exactly what item 6 removes, so instead the page says it could not start. To undo: have
+  `readCatalogue` in `public/engine/mods.js` fall back to a bundled copy.
+- **Left for later in item 6's area:** the AI render prompts (`lib/studio/preview.js`) still have their own list,
+  kept in step by the existing drift test, and "Find all parts" still searches by option label rather than the
+  catalogue's finder phrase. The task named only the engine's list.
 
 ## Needs the owner
 - Nothing new from item 1. If a 15 to 30 mm drop is too subtle for the demo, say so: the options are above.

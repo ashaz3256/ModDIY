@@ -124,6 +124,15 @@ for (let i = 0; i < cars.length; i++) {
   c = await card(page);
   if (!c.bad || !c.retry || /standard car/.test(c.text)) problems.push('change of car: card ' + JSON.stringify(c));
   if (await pad(page) !== 'car' || await named() !== before || !/golf/i.test(before)) problems.push('change of car: the car that was showing did not stay');
+  await page.close();
+
+  // 5. the mod menu's data does not arrive, so the studio's script cannot start: the page says so and offers a reload
+  page = await context.newPage();                     // (page errors are expected here: that is the case being tested)
+  await page.route('**/api/mods-catalogue', r => r.abort('connectionfailed'));
+  await page.goto(base + '/studio?demo=' + golf, { waitUntil: 'commit', timeout: 120000 });
+  await page.waitForFunction(() => !document.getElementById('loading').hidden, null, { timeout: 60000 }).catch(() => problems.push('no menu data: the page said nothing'));
+  const dead = await page.evaluate(() => ({ text: document.getElementById('loadingText').textContent, button: document.getElementById('loadingRetry').textContent, hidden: document.getElementById('loadingRetry').hidden, started: !!window.__studio }));
+  if (dead.started || dead.hidden || dead.button !== 'Reload' || !/^The studio could not start\./.test(dead.text)) problems.push('no menu data: ' + JSON.stringify(dead));
   await page.close(); console.log('ok loading');
 }
 { // last, because under software rendering the reel's second reveal holds the browser for minutes and nothing else can open

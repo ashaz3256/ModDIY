@@ -10,7 +10,7 @@ Tick an item when it is finished, tested, committed and pushed. Work top to bott
 - [x] 4. Phone performance: measure frame rate and memory at a mid-range phone profile, cap pixel ratio, add levels of
       detail, lazy-load what is off screen. Numbers before and after in docs/status/engine.md.
 - [x] 5. Loading: progress indicator, clear message when a model fails to load, no blank canvas.
-- [ ] 6. One source for mods: make `data/mods-catalogue.json` the list the engine reads (see docs/INTEGRATION.md,
+- [x] 6. One source for mods: make `data/mods-catalogue.json` the list the engine reads (see docs/INTEGRATION.md,
       decision 2), keeping engine-only fields in the manifest or a small engine map. All tests stay green.
 - [ ] 7. Run `npm run test:studio` (the screenshot baseline). Explain or fix every difference, then refresh the baseline.
 - [ ] 8. `scripts/render-training-images.mjs`: render a car with random paint, wheels, ride height, lighting and camera

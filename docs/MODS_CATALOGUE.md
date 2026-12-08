@@ -60,23 +60,32 @@ Until the engine session switches over, edit all places; after, edit only the JS
 |----------|---------|-----|
 | `readModsCatalogue()` | the parsed file (cached) | everyone |
 | `validateModsCatalogue(data)` | list of problems, empty if sound | tests, a deploy check |
-| `studioCategories(data)` | the `CATS` array, same shape as today | `studio.html` |
+| `studioCategories(data)` | the `CATS` array without engine-only fields | tests (the engine builds its own with `menuFrom` in `public/engine/mods.js`) |
 | `previewPrompts(data)` | the `MODS` object, same shape as today | `lib/studio/preview.js` |
 | `finderMods(data, keys)` | `{ mods: [{mod, key}], unknown }` for `buildUrl` | studio to finder handoff |
 | `legalNotes(data, keys)` | the legal notes for the categories of the chosen keys | finder or build sheet |
 | `optionByKey`, `allOptions` | lookups | anywhere |
 
-## Change needed from the engine session (not made here: `studio.html` and `lib/studio/` belong to them)
+## Changes for the engine session (`studio.html` and `lib/studio/` belong to them)
 
 1. `lib/studio/preview.js`: replace the `const MODS = { ... }` literal with
    `import { readModsCatalogue, previewPrompts } from '../mods.mjs';` and
    `const MODS = previewPrompts(await readModsCatalogue());`. The shape is identical, so nothing else changes.
-2. `public/studio.html` runs in the browser, so it cannot import the Node loader. Two options, in order of effort:
+   **Still open.** The drift test keeps the two in step meanwhile.
+2. **Done (2026-12-08, branch `auto/engine`).** The engine reads the file: `public/engine/mods.js` no longer holds a
+   list. In the browser it fetches `GET /api/mods-catalogue` (a new read-only route in `server.mjs` that serves the
+   file, cached for five minutes); in Node, for tests and scripts, it reads the file directly. `menuFrom()` there
+   does the same mapping as `studioCategories` and adds the engine-only fields from a small map in the same file
+   (`ENGINE`: what part each category needs, which categories take a paint finish, per-option flags). There is no
+   hard-coded fallback list, because a second copy is what this was to remove: if the data cannot be fetched the
+   page says "The studio could not start" and offers a reload. A studio category with no `needs` in the engine map
+   is left out of the menu with a console warning, and `test/mods.test.mjs` fails on it first. What was proposed:
+   `public/studio.html` runs in the browser, so it cannot import the Node loader. Two options, in order of effort:
    - Serve the file: copy or symlink `data/mods-catalogue.json` into `public/` at build time (or add a tiny
      `GET /api/mods` route), fetch it at start-up as `guides.json` already is, and build `CATS` with the same mapping
      that `studioCategories` uses (it is eight lines). Keep a hard-coded fallback for offline use.
    - Or leave `CATS` as it is and rely on the drift test.
-3. Studio "Find all parts": instead of using the option label as the search text, send `finderPhrase` through
+3. **Still open.** Studio "Find all parts": instead of using the option label as the search text, send `finderPhrase` through
    `buildUrl(car, [{ mod: phrase }])`. "Roof spoiler" becomes a search the finder handles well; "Gloss black" for wheels
    becomes "gloss black alloy wheels".
 

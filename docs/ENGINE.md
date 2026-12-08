@@ -24,7 +24,7 @@ work on those named parts. Adding a car means writing a manifest (`docs/ADD_A_CA
 | `engine.js` | The front door. Makes the room, shows a car, runs the frame loop, and offers `loadCar`, `applyBuild`, `snapshot` and `setWheel`. | yes |
 | `car.js` | Builds one car from model and manifest, and applies every mod to it by role. | yes |
 | `manifest.js` | Checks a manifest and says what is wrong in plain words; turns its selectors into tests; holds the default finish numbers (`TUNING`). | no |
-| `mods.js` | The mod menu (`CATS`): categories, options, what part each category needs, and the four paint finishes. | no |
+| `mods.js` | The mod menu (`CATS`), read from `data/mods-catalogue.json` (the browser gets it from `GET /api/mods-catalogue`), plus the engine-only map `ENGINE`: what part each category needs, which take a paint finish, option flags. Also the four paint finishes. Everything that imports it waits until the file is in. | no |
 | `build.js` | Reads a build record (`docs/BUILD_SCHEMA.md`) for a car: what to show and what that car cannot show, with reasons. | no |
 | `wheel-designs.js` | The shared wheel catalogue: the list of designs every car can wear. | no |
 | `wheels.js` | Draws a catalogue wheel to a given size, and fits a wheel model file to a car's hubs. | yes |

@@ -109,3 +109,63 @@ test('validation catches damage: duplicates, missing labels, bad swatches, brand
   assert.ok(validateModsCatalogue({}).length);
   assert.ok(validateModsCatalogue({ version: 2, categories: [] }).length);
 });
+
+// ---------- the engine reads this file (docs/INTEGRATION.md decision 2): public/engine/mods.js holds no list of its own ----------
+const { menuFrom, ENGINE } = await import('../public/engine/mods.js');
+const engineSource = await readFile(new URL('../public/engine/mods.js', import.meta.url), 'utf8');
+
+test('the engine\'s menu is built from the catalogue file, not written out a second time', () => {
+  assert.deepEqual(ENGINE_CATS, menuFrom(data), 'CATS is the catalogue plus the engine map');
+  // nothing a customer reads is in the engine's file: no label, note, swatch, legal note or finder phrase
+  for (const c of data.categories) {
+    if (c.legal) assert.ok(!engineSource.includes(c.legal), c.id + ': the legal note is only in the catalogue');
+    for (const o of c.options) for (const field of ['label', 'note', 'finderPhrase']) if (o[field].length > 6) assert.ok(!engineSource.includes("'" + o[field] + "'"), o.key + ': "' + o[field] + '" is only in the catalogue');
+  }
+  assert.doesNotMatch(engineSource, /#[0-9a-f]{3,6}\b/i, 'no swatch colours in the engine\'s file');
+});
+
+test('a change to the catalogue file reaches the engine: a new option, a new label, a removed category', () => {
+  const changed = copy(data);
+  changed.categories.find((c) => c.id === 'calipers').options.push({ key: 'calipers_green', label: 'Green', note: 'Painted calipers', swatch: '#1f8a3b', finderPhrase: 'green brake caliper paint' });
+  changed.categories.find((c) => c.id === 'roof').label = 'Roof wrap';
+  changed.categories = changed.categories.filter((c) => c.id !== 'trim');
+  assert.deepEqual(validateModsCatalogue(changed), []);
+  const menu = menuFrom(changed, ENGINE, () => {});
+  assert.deepEqual(menu.find((c) => c.id === 'calipers').opts.at(-1), ['calipers_green', 'Green', 'Painted calipers', '#1f8a3b']);
+  assert.equal(menu.find((c) => c.id === 'roof').label, 'Roof wrap');
+  assert.equal(menu.find((c) => c.id === 'trim'), undefined);
+  assert.equal(menu.length, ENGINE_CATS.length - 1);
+});
+
+test('the engine map only adds engine fields, and names nothing the catalogue lacks', () => {
+  const studio = data.categories.filter((c) => c.studio !== false), ids = studio.map((c) => c.id), keys = new Set(allOptions(data).map((o) => o.key));
+  assert.deepEqual(Object.keys(ENGINE).sort(), ['finish', 'flags', 'needs']);
+  assert.deepEqual(Object.keys(ENGINE.needs).sort(), [...ids].sort(), 'one "needs" per studio category, and no others');
+  for (const [id, needs] of Object.entries(ENGINE.needs)) { const kinds = Object.keys(needs); assert.equal(kinds.length, 1, id); assert.ok(['role', 'attach', 'ride', 'lights'].includes(kinds[0]), id + ': ' + kinds[0]); }
+  for (const id of ENGINE.finish) assert.ok(ids.includes(id), 'finish: ' + id);
+  for (const [key, flag] of Object.entries(ENGINE.flags)) { assert.ok(keys.has(key), 'flags: ' + key + ' is an option in the catalogue'); assert.ok(Object.keys(flag).every((f) => ['satin', 'blade', 'finish'].includes(f)), key); }
+  // categories kept out of the studio stay out, whatever the engine map says
+  assert.ok(data.categories.some((c) => c.studio === false), 'the catalogue has at least one category for the finder or render only');
+  for (const c of data.categories.filter((c) => c.studio === false)) assert.equal(ENGINE_CATS.find((x) => x.id === c.id), undefined, c.id);
+});
+
+test('a studio category the engine cannot work on is left out with a warning, not shown broken; a damaged file is refused', () => {
+  const changed = copy(data), warnings = [];
+  changed.categories.push({ id: 'wing', label: 'Rear wing', zone: { class: 'z-amb', label: 'Fitter' }, options: [{ key: 'big_wing', label: 'Big wing', note: 'Carbon', swatch: '#111', finderPhrase: 'carbon rear wing' }] });
+  const menu = menuFrom(changed, ENGINE, (w) => warnings.push(w));
+  assert.equal(menu.find((c) => c.id === 'wing'), undefined); assert.equal(menu.length, ENGINE_CATS.length);
+  assert.equal(warnings.length, 1); assert.match(warnings[0], /"wing"/);
+  assert.throws(() => menuFrom(null), /no categories/); assert.throws(() => menuFrom({ version: 1 }), /no categories/);
+});
+
+test('the server hands the engine the same file: GET /api/mods-catalogue', async () => {
+  const { createApp } = await import('../server.mjs'), { readCatalogue } = await import('../lib/builds.mjs');
+  const server = createApp(await readCatalogue(), { providers: {} });
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  try {
+    const res = await fetch('http://127.0.0.1:' + server.address().port + '/api/mods-catalogue');
+    assert.equal(res.status, 200); assert.match(res.headers.get('content-type'), /^application\/json/); assert.match(res.headers.get('cache-control'), /max-age=\d+/);
+    assert.deepEqual(await res.json(), data);
+    assert.notEqual((await fetch('http://127.0.0.1:' + server.address().port + '/api/mods-catalogue', { method: 'POST' })).status, 200, 'read only');
+  } finally { server.close(); }
+});

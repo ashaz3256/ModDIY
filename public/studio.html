@@ -159,6 +159,8 @@
   }
 .photo-reference { display:flex; align-items:center; gap:10px; margin:12px 0; color:#aab0bc; font:11px Inter; text-decoration:none; } .photo-reference img { width:64px; height:44px; object-fit:cover; border-radius:6px; border:1px solid #333; }
 </style>
+<!-- the mod menu's data: asked for at once, so it is in by the time the 3D engine (which waits for it) starts -->
+<link rel="preload" href="/api/mods-catalogue" as="fetch" crossorigin="anonymous">
 </head>
 <body>
 <div id="view" aria-label="3D view of the car. Drag to rotate, scroll or pinch to zoom."></div>
@@ -250,6 +252,23 @@ if (new URLSearchParams(location.search).get('showcase') !== '1') {
 window.moddiyAuth = { markScan };
 </script>
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+<script>
+// If the studio's own script cannot start at all (one of its files did not arrive, or the mod menu's data did not), the
+// module below never runs and none of its messages can show. This plain script says so instead of leaving a dead page.
+(function () {
+  var said = false;
+  function say() {
+    if (said || window.__test) return; said = true;
+    var card = document.getElementById('loading'); if (!card) return;
+    card.className = 'loadcard bad'; card.hidden = false;
+    document.getElementById('loadingText').textContent = 'The studio could not start. Check your connection, then reload the page.';
+    var b = document.getElementById('loadingRetry'); b.textContent = 'Reload'; b.hidden = false; b.onclick = function () { location.reload(); };
+  }
+  // a module that fails to load fires "error" on its script tag; one that throws while starting reaches window
+  window.addEventListener('error', function (e) { if (!window.__studio) say(); }, true);
+  window.addEventListener('unhandledrejection', function () { if (!window.__studio) say(); });
+})();
+</script>
 <script type="module">
 import { buildUrl } from "/build-selection.js";
 import { CATS, FINISHES } from './engine/mods.js';
@@ -307,6 +326,7 @@ catch (error) {
 // brings it back by itself most times; say what is happening meanwhile
 engine.stage.renderer.domElement.addEventListener('webglcontextlost', () => { load.retry = () => location.reload(); showLoading({ state: 'failed', message: 'The 3D view stopped.', fallback: 'It usually comes back by itself; if not, reload the page.', retry: true }); $('loadingRetry').textContent = 'Reload'; });
 engine.stage.renderer.domElement.addEventListener('webglcontextrestored', () => { $('loadingRetry').textContent = 'Try again'; showLoading({ state: 'ready' }); });
+window.__studio = true;                                  // the studio has started: from here its own messages take over
 const { pick, custom, finish, lamps, moves } = engine;   // pick: the option chosen in each category. custom: a colour the customer chose themselves, per tab
 
 // ---------- a customer's scan: one fused shape, shown as it is. Mods are previewed in the render. ----------

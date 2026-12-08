@@ -22,6 +22,9 @@
 2. **Mods drift test.** The finder's catalogue test read `CATS` from `studio.html`. The engine moved it to
    `public/engine/mods.js` and added engine-only fields (`needs`, `finish`, option flags). The test now compares the
    fields both sides share. Follow-up: make `data/mods-catalogue.json` the one source the engine reads.
+   **Done 2026-12-08 on `auto/engine`:** `public/engine/mods.js` builds its menu from that file (served to the
+   browser at `GET /api/mods-catalogue`); engine-only fields are a small map in the same module. See
+   `docs/MODS_CATALOGUE.md`.
 3. **Route order in `server.mjs`.** Site routes first, then the studio routes, then the scan session's routes.
 4. **Scan events.** `scan_started` and `scan_finished` are now recorded on `POST /api/scan/analyse`, since the old
    `/api/scan` route is off by default.

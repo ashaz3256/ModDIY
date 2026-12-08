@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
+import { readModsCatalogue } from './lib/mods.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSheet, guideInfo, matchBuild, readCatalogue } from './lib/builds.mjs';
 import { answerInstall, validPhoto } from './lib/fit-help.mjs';
@@ -164,6 +165,12 @@ export function createApp(catalogue, options = {}) {
       const u = new URL(req.url, 'http://localhost'),
         path = u.pathname,
         params = Object.fromEntries(u.searchParams);
+      // The mods catalogue (data/mods-catalogue.json), for the 3D engine: public/engine/mods.js reads its menu from here.
+      if (path === '/api/mods-catalogue' && req.method === 'GET') {
+        const body = JSON.stringify(await readModsCatalogue());
+        res.writeHead(200, { 'Content-Type': types['.json'], 'Cache-Control': 'public, max-age=300' });
+        return res.end(body);
+      }
       if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body }))) return;
       if (studioApi[path]) return await studio(req, res, u, site);
       // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
