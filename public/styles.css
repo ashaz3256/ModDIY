@@ -438,3 +438,8 @@ dialog::backdrop { background: #000000b0 }
   .compact-product .name-price h3 { flex:1; min-width:0; }
   .compact-product .price { font-size:23px; max-width:100px; flex-shrink:0; }
 }
+
+.guide-disclaimer { margin: 14px 0 0; font-size: 12.5px; line-height: 1.45; color: #a9afba }
+.finder-note { max-width: 1120px; margin: 8px auto 28px; padding: 0 18px; font-size: 13px; color: #a9afba }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s !important; animation-iteration-count: infinite !important } }

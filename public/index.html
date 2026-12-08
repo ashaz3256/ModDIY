@@ -1,38 +1,93 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en-GB">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#08090b">
-  <meta name="description" content="Find UK car modifications, check fitment and follow the fitting guide for the exact product you select.">
-  <title>Product finder · ModDIY</title>
-  <link rel="icon" href="/assets/pitlane.png" type="image/png">
-  <link rel="preload" href="/assets/fonts/barlow-condensed-800-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/icons.css"><link rel="stylesheet" href="/styles.css">
-  <script>
-    // The site opens on the login page: log in, upload photos (/scan), then your car in the studio.
-    // Only on the bare address, and only when accounts are switched on (Supabase keys set). Without them the finder shows as before.
-    if (location.pathname === '/') {
-      document.documentElement.style.visibility = 'hidden';
-      var showHome = function () { document.documentElement.style.visibility = ''; };
-      setTimeout(showHome, 3000);
-      fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
-        if (c.supabaseUrl && c.supabaseAnonKey) location.replace('/login'); else showHome();
-      }).catch(showHome);
-    }
-  </script>
-  <script type="module" src="/app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>ModDIY: plan car mods, find the parts, fit them yourself</title>
+<meta name="description" content="ModDIY is an early demo for UK drivers: try mods on a 3D car, find matching parts and read the fitting guide for the exact product you pick.">
+<link rel="canonical" href="https://moddiy.vercel.app">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ModDIY: plan car mods, find the parts, fit them yourself">
+<meta property="og:description" content="ModDIY is an early demo for UK drivers: try mods on a 3D car, find matching parts and read the fitting guide for the exact product you pick.">
+<meta property="og:url" content="https://moddiy.vercel.app">
+<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  .hero { padding:36px 0 10px; } .hero h1 { font-size:clamp(44px, 9vw, 84px); max-width:11em; }
+  .tag { display:inline-block; border:1px solid var(--accent); color:var(--accent); border-radius:2px; padding:3px 8px; margin-bottom:14px; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-top:12px; }
+  .cols .card h3 { margin:0 0 8px; font:800 22px "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; }
+  .cols ul { margin:0; padding-left:1.15em; color:#d5d8dd; } .cols li { margin:6px 0; }
+  .pill { font:500 10.5px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; padding:2px 6px; border-radius:2px; border:1px solid var(--line2); color:var(--muted); margin-left:6px; white-space:nowrap; }
+  .pill.ok { color:var(--go); border-color:var(--go); } .pill.demo { color:var(--accent); border-color:var(--accent); } .pill.soon { color:#9db8ff; border-color:#9db8ff; }
+  </style>
+<script src="/site.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#content">Skip to content</a>
-  <header class="masthead"><div class="wrap mast-inner">
-    <a href="/studio" class="wordmark" aria-label="ModDIY">Mod<span class="ai">DIY</span></a><span class="brand-division">Product finder</span>
-    <nav class="mast-nav"><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo" aria-current="page">Find parts</a><a href="/loi">Letter of intent</a><a href="/launch">Launch video</a></nav>
-    <a class="saved-link" href="/demo" data-action="example"><i aria-hidden="true" class="ph ph-bookmark-simple"></i>Saved example</a>
-  </div></header>
-  <main id="content" class="wrap" tabindex="-1"><p class="loading" role="status">Opening the workshop…</p></main>
-  <dialog id="panel" aria-labelledby="dialog-title"></dialog>
-  <noscript>Enable JavaScript to search retailer pages and open your fitting guide.</noscript>
-</body></html>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<p class="notice" id="deleted" role="status" hidden><strong>Your account has been deleted.</strong> Your login, scans and any letters or car requests made with your email are gone.</p>
+<section class="hero">
+  <span class="mono tag">Early demo</span>
+  <h1>Mod your car. <span>Know what fits.</span></h1>
+  <p class="lede">ModDIY helps UK drivers plan modifications: try a mod on a 3D car, find real listings for the part, and read the fitting guide for the exact product you choose. It is an early demo built for the A:ME hackathon, so some parts are finished and some are placeholders. This page says which is which.</p>
+  <div class="row">
+    <a class="btn" href="/studio">Open the 3D studio</a>
+    <a class="btn ghost" href="/demo">Find parts</a>
+    <a class="btn ghost" href="/request-car">Request my car</a>
+  </div>
+</section>
+
+<h2>Where things stand today</h2>
+<div class="cols">
+  <section class="card" aria-labelledby="w1">
+    <h3 id="w1">Works today</h3>
+    <ul>
+      <li><strong>Parts finder</strong> <span class="pill ok">live</span><br>Type your car and a mod. ModDIY searches UK listings (eBay UK, AliExpress and specialist shops), shows prices it could read, delivery where stated, and what fitment evidence the listing gives. Prices and stock change, so check the seller.</li>
+      <li><strong>Fitting guide</strong> <span class="pill ok">live</span><br>For the product you pick, ModDIY looks for the maker’s instructions and turns them into steps, with the original page numbers. If it cannot find them you can paste a link or upload the booklet.</li>
+      <li><strong>Saved Golf example</strong> <span class="pill ok">works offline</span><br>One fully checked example: Golf GTI mirror caps.</li>
+      <li><strong>Accounts</strong> <span class="pill ok">live</span><br>Sign up to keep your scans and profile. You can browse without one.</li>
+    </ul>
+  </section>
+  <section class="card" aria-labelledby="w2">
+    <h3 id="w2">Demo only</h3>
+    <ul>
+      <li><strong>3D studio</strong> <span class="pill demo">demo cars</span><br>Pick mods on a sample car. The Golf and M5 models are stand-ins credited as “Demo car”, not your car.</li>
+      <li><strong>Scan my car</strong> <span class="pill demo">sample result</span><br>You can upload photos, but today the result is a sample Golf. Your photos are not turned into a 3D model yet.</li>
+      <li><strong>AI preview of mods</strong> <span class="pill demo">concept images</span><br>The images are AI-generated concepts. They are not a promise of how a part will look or fit on your car.</li>
+    </ul>
+  </section>
+  <section class="card" aria-labelledby="w3">
+    <h3 id="w3">Coming, not built yet</h3>
+    <ul>
+      <li>A real photo-to-3D scan of your own car <span class="pill soon">planned</span></li>
+      <li>Your car’s make and model in the studio. Tell us which one you want on <a href="/request-car">Request my car</a>; the most-asked-for come first. <span class="pill soon">planned</span></li>
+      <li>Local garages that can fit the parts for you <span class="pill soon">idea</span></li>
+    </ul>
+  </section>
+</div>
+
+<h2>Help shape it</h2>
+<p class="lede">We are asking whether people would actually use this. If you run a garage, a parts shop or a car club, or you simply mod your own car, a short non-binding <a href="/loi">letter of intent</a> helps more than anything. No sign-up needed. Or watch the <a href="/launch">launch video</a>.</p>
+<p class="notice"><strong>Read before you buy or fit anything.</strong> Fitting guides are guidance. Always check the kit’s own instructions and, if you are unsure, use a qualified fitter. Tell your insurer about modifications. See the <a href="/terms">terms</a> and <a href="/privacy">privacy notice</a>.</p>
+</main>
+<footer class="site-footer">
+  <div class="in">
+    <p>ModDIY is an early demo. Fitting guides are guidance, not a substitute for the kit’s own instructions. AI images are concept images.</p>
+    <nav aria-label="Legal and help"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a></nav>
+  </div>
+</footer>
+
+<script>if (new URLSearchParams(location.search).get('deleted') === '1') document.getElementById('deleted').hidden = false;</script>
+</body>
+</html>
