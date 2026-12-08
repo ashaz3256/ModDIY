@@ -11,5 +11,5 @@ Tick an item when it is finished, tested, committed and pushed. Work top to bott
       with a SQL migration that is safe to run on a database that already has both tables, and tests.
 - [x] 4. `.env.example` listing every environment variable the app reads, with one line on each and no values.
       README section "Run it locally" that works from a fresh clone.
-- [ ] 5. Accessibility and reduced-motion pass on /scan and /studio controls.
+- [x] 5. Accessibility and reduced-motion pass on /scan and /studio controls.
 - [ ] 6. docs/HANDOVER.md: what works, what is half done, what to do next, and how to add a car.

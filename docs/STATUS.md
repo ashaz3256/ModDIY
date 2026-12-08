@@ -30,6 +30,13 @@ Task list: `AUTOTASK.md`.
   fresh clone: `npm ci`, copy `.env.example`, `npm run local`, every page answers, `npm test` passes). New script
   `npm run local` loads `.env` (Node 22.9+). Fixed on the way: an empty `ANTHROPIC_EFFORT` was sent to the API as ''.
 
+- Accessibility and reduced motion on /scan and /studio. Scan: the check and request panels are dialogs that take
+  focus, give it back when they close, and close on Escape; focus stays put when the check list redraws; each "Looks
+  right" button names its item; the ride-height slider is a 32px target; the spinner and photo zoom calm down with
+  reduced motion. Studio: no slow orbit with reduced motion; the category tabs use arrow keys (one tab stop); the mod
+  count is announced; the render images have alt text; the guide gives focus back when it closes; the "Any colour"
+  chip shows a focus ring. The e2e run checks names, dialog focus, Escape, the tabs and the orbit.
+
 ### Decisions made without the owner
 - **Old `/api/scan` route kept.** Nothing in the site calls it any more (the scan page uses `/api/scan/analyse`), but it
   is switched off by default (`SCAN_MODE=reconstruct` turns it on) and has its own tests, which the rules say not to
@@ -54,3 +61,8 @@ Task list: `AUTOTASK.md`.
   in-process Postgres for tests) as a dev dependency was blocked by the session's permissions. A test checks the
   script's guards as text. Try it on a Supabase branch or a copy first, then check the counts with the queries at the
   end of the file before dropping `scan_car_requests`.
+- **Reduced motion now stops the studio's slow orbit too.** The engine session had kept it on purpose; a car turning
+  by itself is exactly what the setting asks to avoid, and `?motion=1` still turns all motion back on for demos.
+- **No axe-core.** Adding packages is blocked in this session, so the accessibility pass used a hand-written check
+  (names, target sizes, running animations, focus styles) and the e2e assertions above. An axe or screen-reader pass
+  by a person is still worth doing.

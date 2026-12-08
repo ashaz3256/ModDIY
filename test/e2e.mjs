@@ -85,6 +85,11 @@ async function newPage(size) {
   page.on('response', (r) => { if (r.status() >= 500 && r.url().startsWith(base)) page.errors.push(r.status() + ' ' + r.url()); });
   return page;
 }
+// visible controls with no accessible name (a label, aria-label or text)
+const unnamed = (page, root = 'body') => page.evaluate((root) => [...document.querySelector(root).querySelectorAll('button, a[href], input, select, textarea, [role=tab], [role=slider]')]
+  .filter((el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && !el.closest('[hidden]') && getComputedStyle(el).visibility !== 'hidden'; })
+  .filter((el) => !(el.getAttribute('aria-label') || (el.id && document.querySelector(`label[for="${el.id}"]`)) || el.closest('label') || el.textContent.trim() || el.getAttribute('title')))
+  .map((el) => el.outerHTML.slice(0, 80)), root);
 const horizontalScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 async function journey(size) {
@@ -126,6 +131,11 @@ async function journey(size) {
     await page.waitForFunction(() => !document.querySelector('#analyse').disabled, null, { polling: 250, timeout: 20000 }).catch(async () => { throw new Error('photos not taken: ' + await say()); });
     await page.click('#analyse');
     await page.waitForSelector('#cBody .field', { timeout: 15000 }).catch(async () => { throw new Error('confirm screen not shown: ' + await say()); });
+    // the check panel is a dialog that takes focus, and every control in it has a name
+    if (await page.evaluate(() => document.querySelector('#confirm').getAttribute('role')) !== 'dialog') throw new Error('check panel is not a dialog');
+    if (!await page.evaluate(() => document.querySelector('#confirm').contains(document.activeElement))) throw new Error('focus did not move into the check panel');
+    const nameless = await unnamed(page, '#confirm');
+    if (nameless.length) throw new Error('unnamed controls in the check panel: ' + nameless.join(' | '));
     // the user confirms each item the scan was unsure of
     for (let i = 0; i < 10 && await page.isDisabled('#cSave'); i++) {
       const ok = await page.$('#cBody [data-ok]');
@@ -139,6 +149,12 @@ async function journey(size) {
   });
   await step('request a car from the scan', async () => {
     await go('/scan');
+    const namelessScan = await unnamed(page);
+    if (namelessScan.length) throw new Error('unnamed controls on /scan: ' + namelessScan.join(' | '));
+    await page.click('#reqOpen');
+    // Escape closes the request dialog and focus goes back to the button that opened it
+    await page.keyboard.press('Escape');
+    if (!await page.isHidden('#request') || await page.evaluate(() => document.activeElement?.id) !== 'reqOpen') throw new Error('Escape did not close the request dialog back to its button');
     await page.click('#reqOpen');
     await page.fill('#rqMake', 'Ford');
     await page.fill('#rqModel', 'Focus');
@@ -153,6 +169,17 @@ async function journey(size) {
     await page.waitForFunction(() => window.__test?.ready, null, { polling: 250, timeout: 45000 });
     await page.evaluate(() => window.__test.ready);
     await page.waitForSelector('#opts .chip:nth-child(2)', { timeout: 45000 });
+    // reduced motion (every e2e page asks for it): the car does not orbit on its own
+    if ((await page.evaluate(() => window.__test.info())).orbit) throw new Error('the car still orbits with reduced motion on');
+    const namelessStudio = await unnamed(page);
+    if (namelessStudio.length) throw new Error('unnamed controls on /studio: ' + namelessStudio.join(' | '));
+    // the category tabs answer the arrow keys
+    const firstTab = await page.$eval('#cats [aria-selected=true]', (el) => el.textContent);
+    await page.$eval('#cats [aria-selected=true]', (el) => el.focus());
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction((t) => document.querySelector('#cats [aria-selected=true]')?.textContent !== t && document.activeElement?.getAttribute('role') === 'tab', firstTab, { polling: 250, timeout: 30000 });
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction((t) => document.querySelector('#cats [aria-selected=true]')?.textContent === t, firstTab, { polling: 250, timeout: 30000 });
     // Headless Chromium draws the 3D car with software WebGL, which keeps the page busy: Playwright's "stable" check
     // can time out, so click through the DOM (the same onclick a tap runs) and allow longer waits.
     await page.$eval('#opts .chip:nth-child(2)', (el) => el.click());
