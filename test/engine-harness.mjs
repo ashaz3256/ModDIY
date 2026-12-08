@@ -25,6 +25,7 @@ const THREE = await import('three');
 const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
 const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
 const { createCar } = await import('../public/engine/car.js');
+const { placeOnPad } = await import('../public/engine/pad.js');
 const { checkManifest } = await import('../public/engine/manifest.js');
 const { fitWheels } = await import('../public/engine/wheels.js');
 const state = await import('../public/engine/state.js');
@@ -35,8 +36,9 @@ const parse = async file => { const b = await readFile(new URL(file, models)); r
 export const cars = JSON.parse(await readFile(new URL('cars.json', models), 'utf8'));
 export const manifestOf = async id => JSON.parse(await readFile(new URL(cars.find(c => c.id === id).manifest, models), 'utf8'));
 
+export { THREE };
 // id: a car from cars.json. change: edits the manifest before the car is built. Does what loader.js does, from disk
-export async function openCar(id, change = m => m) {
+export async function openCar(id, change = m => m, { onPad = false } = {}) {
   const m = await manifestOf(id); change(m);
   const manifest = checkManifest(m), root = await parse(manifest.file);
   const w = manifest.wheels, design = w && w.layout === 'hubs' && (w.options || []).find(o => o.id === w.default);
@@ -46,5 +48,7 @@ export async function openCar(id, change = m => m) {
   for (const k in state.custom) delete state.custom[k];
   for (const k in state.finish) delete state.finish[k];
   let car; try { car = createCar(root, manifest); car.apply(); } finally { console.warn = warn; }
+  // onPad: put it on the turntable as the studio does (4.2 m long, on the floor, at the middle of the room)
+  if (onPad) placeOnPad(root, 0);
   return { car, root, manifest, warnings, THREE, pick: state.pick };
 }

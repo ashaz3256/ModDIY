@@ -168,6 +168,9 @@
   <h1 id="carName">Your build<br><span>starts here</span></h1>
   <p id="lead">Spin it, pick your mods, then render a photoreal preview from the exact angle you like.</p>
   <div class="scanrow" id="demoCars" hidden></div>
+  <div class="scanrow" id="views" role="group" aria-label="Camera view" hidden>
+    <button class="tab" type="button" data-view="front34">Front</button><button class="tab" type="button" data-view="side">Side</button><button class="tab" type="button" data-view="rear34">Rear</button><button class="tab" type="button" data-view="wheel">Wheel</button>
+  </div>
   <div class="scanrow">
     <label class="tab" for="scanFile">Use my scan</label><button class="tab" id="inside" type="button" aria-pressed="false" hidden>Sit inside</button>
     <button class="tab" id="seatPos" type="button" hidden>Back seat</button>
@@ -278,14 +281,28 @@ async function useModel(entry) {
 }
 // ---------- inside view: two places to sit, the driver's seat (dash, wheel, stitching up close) and the back seat (whole cabin) ----------
 $('seatPos').onclick = () => { if (moves.seated) $('seatPos').textContent = moves.swapSeat(car) ? "Driver's seat" : 'Back seat'; };
-$('inside').onclick = () => {
-  if (!car || !car.sit) return;
-  const on = moves.toggleSeat(car);
+// the seat buttons and the menu say where the camera now is (inside shows the cabin mods)
+function seatChanged() {
+  const on = moves.seated;
   if (on) $('seatPos').textContent = 'Back seat';
   $('seatPos').hidden = !on;
   $('inside').setAttribute('aria-pressed', on); $('inside').textContent = on ? 'Back outside' : 'Sit inside';
-  car.sit(on); cat = car.cats[0]; update();
+  cat = car.cats[0]; update();
+}
+$('inside').onclick = () => {
+  if (!car || !car.sit) return;
+  car.sit(moves.toggleSeat(car)); seatChanged();
 };
+// ---------- named views: the four guided-photo angles, and "interior" through Sit inside ----------
+function goView(name) {
+  const was = moves.seated;
+  if (!engine.view(name)) return false;
+  $('hint').hidden = true;
+  if (was !== moves.seated) seatChanged();
+  return true;
+}
+function drawViews() { const have = car && !scan ? engine.views() : []; $('views').hidden = !have.length; $('views').querySelectorAll('[data-view]').forEach(b => { b.hidden = !have.includes(b.dataset.view); }); }
+$('views').querySelectorAll('[data-view]').forEach(b => { b.onclick = () => goView(b.dataset.view); });
 $('lamps').onclick = () => { const on = $('lamps').getAttribute('aria-pressed') !== 'true'; $('lamps').setAttribute('aria-pressed', on); $('lamps').textContent = on ? 'Lights off' : 'Lights on'; lamps.set(on); };
 $('scanFile').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
@@ -393,7 +410,7 @@ function drawCats() {
   CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).forEach(c => {
     const b = document.createElement('button'); b.className = 'cat'; b.role = 'tab';
     b.setAttribute('aria-selected', c.id === cat); b.innerHTML = c.label + (pick[c.id] ? '<sup>●</sup>' : '');
-    b.onclick = () => { cat = c.id; drawCats(); drawOpts(); moves.flyTo(c.id); };
+    b.onclick = () => { cat = c.id; drawCats(); drawOpts(); moves.flyTo(c.id, car); };
     $('cats').appendChild(b);
   });
 }
@@ -403,12 +420,12 @@ function drawOpts() {
   const c = CATS.find(x => x.id === cat);
   $('opts').innerHTML = '';
   const none = document.createElement('button'); none.className = 'chip off'; none.textContent = 'Stock';
-  none.setAttribute('aria-pressed', !pick[c.id]); none.onclick = () => { pick[c.id] = null; update(); moves.glideTo(c.id, cat); };
+  none.setAttribute('aria-pressed', !pick[c.id]); none.onclick = () => { pick[c.id] = null; update(); moves.glideTo(c.id, cat, car); };
   $('opts').appendChild(none);
   c.opts.filter(o => !(car && car.hide && car.hide.includes(o[0]))).map(named).forEach(([k, l, sub, col]) => {
     const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', pick[c.id] === k);
     b.innerHTML = `<span class="sw" style="background:${col}"></span><span>${l}</span><small>${sub}</small><span class="z ${c.zone[0]}" style="align-self:flex-start">${c.zone[1]}</span>`;
-    b.onclick = () => { pick[c.id] = pick[c.id] === k ? null : k; update(); moves.glideTo(c.id, cat); };
+    b.onclick = () => { pick[c.id] = pick[c.id] === k ? null : k; update(); moves.glideTo(c.id, cat, car); };
     $('opts').appendChild(b);
   });
   if (c.any && car && car.cats) {
@@ -416,7 +433,7 @@ function drawOpts() {
     b.innerHTML = `<span class="sw" style="background:conic-gradient(#e33,#ec3,#3c6,#3cf,#36e,#c3e,#e33)"></span><span>Any colour</span><small>Pick your own</small><input type="color" value="${custom[c.id] || '#c8141b'}" style="position:absolute;opacity:0;width:0;height:0">`;
     const inp = b.querySelector('input');
     inp.oninput = () => { custom[c.id] = inp.value; pick[c.id] = 'custom'; if (car) car.apply(pick); };   // live while dragging
-    inp.onchange = () => { custom[c.id] = inp.value; pick[c.id] = 'custom'; update(); moves.glideTo(c.id, cat); };
+    inp.onchange = () => { custom[c.id] = inp.value; pick[c.id] = 'custom'; update(); moves.glideTo(c.id, cat, car); };
     $('opts').appendChild(b);
   }
   // the finish of a picked colour: the same four for paint and wheels
@@ -436,7 +453,7 @@ function drawOpts() {
     car.wheels.forEach(w => {
       const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.setAttribute('aria-pressed', car.wheel === w.id);
       b.innerHTML = `<span>${esc(w.label)}</span><small>${esc(w.note || '')}</small>`;
-      b.onclick = () => { engine.setWheel(w.id); update(); moves.glideTo('wheels', cat); };
+      b.onclick = () => { engine.setWheel(w.id); update(); moves.glideTo('wheels', cat, car); };
       row.appendChild(b);
     });
     $('opts').appendChild(row);
@@ -470,6 +487,7 @@ $('guide').onclick = e => { if (e.target === $('guide')) $('guide').hidden = tru
 addEventListener('keydown', e => { if (e.key === 'Escape') $('guide').hidden = true; });
 const chosen = () => CATS.filter(c => pick[c.id] && (!car || !car.all || car.all.includes(c.id))).map(c => ({ c, k: pick[c.id], o: named(c.opts.find(o => o[0] === pick[c.id]) || []).length > 1 ? named(c.opts.find(o => o[0] === pick[c.id])) : ['custom', 'Your colour ' + custom[c.id], '', custom[c.id]] }));
 function update() {
+  drawViews();
   drawCats(); drawOpts();
   if (car) car.apply(pick);
   const ch = chosen();
@@ -538,7 +556,7 @@ if (SHOW) {
   const REEL = [['wrap', 'wrap_deep_blue'], ['wheels', 'wheels_bronze'], ['stance', 'lowered']], RENDER = '/demo/showcase-render.jpg';
   new Image().src = RENDER;
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const mod = (id, k) => { cat = id; moves.flyTo(id); pick[id] = k; update(); moves.glideTo(id, cat); };     // the same steps as a tab click then an option click
+  const mod = (id, k) => { cat = id; moves.flyTo(id, car); pick[id] = k; update(); moves.glideTo(id, cat, car); };     // the same steps as a tab click then an option click
   carReady.then(async () => {
     for (;;) {
       await wait(2700);                                             // the fly-in
@@ -561,6 +579,9 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
     ready: carReady,
     info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), wheels: car && car.wheels ? car.wheels.map(w => w.id) : [], finishes: car && car.cats ? FINISHES.map(f => f[0]) : [], bloom: lamps.bloomLoaded, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
     setPick(next = {}, colours = {}, finishes = {}) { Object.assign(custom, colours); for (const id in finish) delete finish[id]; Object.assign(finish, finishes); for (const id in pick) pick[id] = next[id] || null; update(); },
+    // named views and where the camera is (test/studio-smoke.mjs)
+    view: name => goView(name), views: () => engine.views(),
+    camera: () => { const c = engine.stage.camera, t = engine.stage.controls.target; return { pos: c.position.toArray(), target: t.toArray(), fov: c.fov, seated: moves.seated, moving: moves.moving }; },
     setView(thetaDeg, phiDeg, radius) { $('hint').hidden = true; engine.lookFrom(thetaDeg, phiDeg, radius); },
     // the build interface (test/studio-builds.mjs). The page's menus are redrawn so they show what the build picked
     loadCar: async id => { car = await engine.loadCar(id); scan = false; if (!car.cats.includes(cat)) cat = car.cats[0]; update(); },

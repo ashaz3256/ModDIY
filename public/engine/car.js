@@ -1,7 +1,7 @@
 // One car, built from its model file and its manifest (docs/ENGINE_MANIFEST.md). Nothing in here knows a particular car:
 // the manifest names the parts, and every mod works on those parts by role.
 import * as THREE from 'three';
-import { swatch, flags } from './mods.js';
+import { swatch, flags, CATS } from './mods.js';
 import { pick, custom, finish } from './state.js';
 import { run } from './anim.js';
 import { wipeKit, cutBlades, lampKit } from './parts.js';
@@ -346,6 +346,37 @@ export function createCar(root, M) {
     first = false; rimWas = rimNow;
   }
 
+  // ---------- 7b. where a part is, for the camera ----------
+  // The boxes, in the room, round what a mod category changes: one per wheel, one per side skirt, one for a spoiler.
+  // Empty when the category changes the whole car (a wrap, the ride height) or something with no place (cabin lights)
+  const boxOfCut = c => { const box = new THREE.Box3(), g = c.o.geometry, at = c.slot < 0 ? { start: 0, count: g.index.count } : g.groups[c.slot]; for (let i = at.start; i < at.start + at.count; i++) box.expandByPoint(v.fromBufferAttribute(g.attributes.position, g.index.getX(i)).applyMatrix4(c.o.matrixWorld)); return box; };
+  const boxOfRole = role => {
+    const box = new THREE.Box3(); role.meshes.forEach(o => box.expandByObject(o)); role.cuts.forEach(c => box.union(boxOfCut(c)));
+    // a role given only as a palette colour: the pieces drawn in that colour
+    if (box.isEmpty()) infos.forEach(i => { if (!i.hidden && !Array.isArray(i.o.material) && role.mats.includes(i.o.material)) box.expandByObject(i.o); });
+    return box;
+  };
+  const boxOfSite = s => new THREE.Box3(new THREE.Vector3(-s.width / 2, -s.radius, -s.radius), new THREE.Vector3(s.width / 2, s.radius, s.radius)).applyMatrix4(s.parent.matrixWorld.clone().multiply(s.local));
+  function focus(id) {
+    const cat = CATS.find(c => c.id === id), n = cat && cat.needs, some = list => list.filter(b => !b.isEmpty());
+    if (!n || n.ride || n.role === 'paint') return [];
+    root.updateMatrixWorld(true);
+    if (n.role === 'rims' || n.role === 'calipers') return sites.map(boxOfSite);
+    if (n.role) return R[n.role] ? some([boxOfRole(R[n.role])]) : [];
+    if (n.attach) {
+      if (own(n.attach)) return some([boxOfRole(own(n.attach))]);
+      // the cut-to-fit blades of this category, each on its own (a skirt on each side)
+      const names = cat.opts.map(o => o[4] && o[4].blade).filter(Boolean), out = [];
+      names.forEach(name => {
+        const b = blades[name]; if (!b) return;
+        const each = (b.isMesh ? [b] : b.children).map(m => new THREE.Box3().setFromObject(m)), apart = each.every((p, i) => each.every((q, j) => i === j || !p.intersectsBox(q)));
+        if (apart) out.push(...each); else out.push(new THREE.Box3().setFromObject(b));       // a blade with its end plates is one part
+      });
+      return some(out);
+    }
+    return [];
+  }
+
   // ---------- 8. what the page needs to know ----------
   // the lowest point of the wheels on show, in millimetres above the floor: it must not move when the body does
   const wheelLow = () => { root.updateMatrixWorld(true); const box = new THREE.Box3(); sites.forEach(s => [s.parent, ...s.own.map(w => w.o)].forEach(top => top.traverseVisible(o => { if (o.isMesh) box.expandByObject(o); }))); return box.isEmpty() ? null : Math.round(box.min.y * 1000); };
@@ -353,7 +384,7 @@ export function createCar(root, M) {
   frame.updateMatrix();
   const local = p => new THREE.Vector3(...p).applyMatrix4(frame.matrix).toArray();     // car space to the model's own space
   const me = {
-    group: root, manifest: M, apply, base, tick() {}, arches,
+    group: root, manifest: M, apply, base, tick() {}, arches, focus,
     // the wheel designs this car can wear (the one it came with first), which is on, and how to change it. Call apply() afterwards
     wheels: sites.length === 4 ? [{ id: fitted, label: fittedLabel, note: 'As fitted' }, ...WHEEL_DESIGNS.map(({ id, label, note }) => ({ id, label, note }))] : [],
     get wheel() { return wheelNow; }, setWheel,

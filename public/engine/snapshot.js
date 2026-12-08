@@ -11,6 +11,27 @@ export const VIEWS = {
 };
 export const BACKGROUND = '#e9ebee';
 
+// the box round the parts on show only: lamp beams, hidden kit parts and the like would push a camera back
+export function shownBox(group) {
+  group.updateMatrixWorld(true);
+  const shown = new THREE.Box3(), add = o => { if (!o.visible) return; if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); shown.union(new THREE.Box3().copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } o.children.forEach(add); };
+  add(group);
+  return shown;
+}
+// How far from the middle of a box a camera must be, looking along -dir, for every corner to be in the picture.
+// fov: degrees, top to bottom. aspect: width over height. margin: room to leave (1 = touching the edges)
+export function fitDistance(box, dir, fov, aspect, margin = 1) {
+  const up = new THREE.Vector3(0, 1, 0), target = box.getCenter(new THREE.Vector3());
+  const tanV = Math.tan(THREE.MathUtils.degToRad(fov / 2)), tanH = tanV * aspect;
+  const right = new THREE.Vector3().crossVectors(up, dir).normalize(), camUp = new THREE.Vector3().crossVectors(dir, right);
+  let dist = 0;
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    const rel = new THREE.Vector3(x, y, z).sub(target), along = rel.dot(dir);
+    dist = Math.max(dist, along + Math.abs(rel.dot(right)) * margin / tanH, along + Math.abs(rel.dot(camUp)) * margin / tanV);
+  }
+  return dist;
+}
+
 // stage: the room. group: what holds the car on the pad. car: from createCar. Returns a PNG data URL
 export function snap({ renderer, scene }, group, car, { view = 'front34', width = 1024, height = 640 } = {}) {
   const V = VIEWS[view];
@@ -20,20 +41,9 @@ export function snap({ renderer, scene }, group, car, { view = 'front34', width 
   const up = new THREE.Vector3(0, 1, 0), nose = car.nose(), left = new THREE.Vector3().crossVectors(up, nose).normalize();
   const a = THREE.MathUtils.degToRad(V.turn), e = THREE.MathUtils.degToRad(V.up);
   const dir = nose.clone().multiplyScalar(Math.cos(a)).addScaledVector(left, Math.sin(a)).multiplyScalar(Math.cos(e)).addScaledVector(up, Math.sin(e)).normalize();
-  // the car's box from the parts on show only: lamp beams, hidden kit parts and the like would push the camera back
-  const shown = new THREE.Box3(), add = o => { if (!o.visible) return; if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); shown.union(new THREE.Box3().copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } o.children.forEach(add); };
-  if (!V.wheel) add(group);
-  const box = V.wheel ? car.wheelBox() : shown, target = box.getCenter(new THREE.Vector3());
-  // far enough back that every corner of the box is in the picture
+  const box = V.wheel ? car.wheelBox() : shownBox(group), target = box.getCenter(new THREE.Vector3());
   const cam = new THREE.PerspectiveCamera(32, width / height, 0.05, 100);
-  const tanV = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), tanH = tanV * cam.aspect;
-  const right = new THREE.Vector3().crossVectors(up, dir).normalize(), camUp = new THREE.Vector3().crossVectors(dir, right);
-  let dist = 0;
-  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
-    const rel = new THREE.Vector3(x, y, z).sub(target), along = rel.dot(dir);
-    dist = Math.max(dist, along + Math.abs(rel.dot(right)) * V.margin / tanH, along + Math.abs(rel.dot(camUp)) * V.margin / tanV);
-  }
-  cam.position.copy(target).addScaledVector(dir, dist); cam.lookAt(target);
+  cam.position.copy(target).addScaledVector(dir, fitDistance(box, dir, cam.fov, cam.aspect, V.margin)); cam.lookAt(target);
 
   // the room is put away for the picture: no floor, wall or fog, one flat colour behind the car
   const away = scene.children.filter(o => o !== group && !o.isLight && o.visible); away.forEach(o => { o.visible = false; });

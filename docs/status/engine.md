@@ -12,11 +12,19 @@ Task list: `AUTOTASK.md`. Last updated 2026-12-08. The earlier engine session's 
   - Tests: `test/engine-ride.test.mjs` (10 tests, in `npm test`, about 25 s) loads the three real models in Node
     through `test/engine-harness.mjs`. `npm test` 320 of 320. `npm run test:builds` PASS in the browser.
 
+- **2. Camera.** Named views `front34`, `side`, `rear34`, `wheel` and `interior` (`engine.view(name)`, and a row of
+  Front / Side / Rear / Wheel buttons on the page; interior is the existing "Sit inside"). The first four use the
+  same angles as `snapshot()`. Every move eases in and out. Picking an option now glides to the part itself: the
+  car reports where each category's part is (`car.focus`), the camera looks at the nearest one, holds, and returns
+  exactly to where it was. Getting into and out of a seat is now a move, not a cut. Reduced motion: cuts, no glide.
+  - Tests: `test/engine-camera.test.mjs` (15 tests, in `npm test`): on each real car every view shows the whole car
+    from the right angle, no frame jumps, glides return to the millimetre, grabbing the camera stops a move cleanly.
+
 ## In progress
-- 2. Camera.
+- 3. Studio realism.
 
 ## Next
-- 3 to 9 in `AUTOTASK.md`, in order.
+- 4 to 9 in `AUTOTASK.md`, in order.
 
 ## Decisions made without the owner
 - **"Lowered" is now a smaller drop: 20 mm on the Golf, 15 mm on the M5, 30 mm on the 1 Series** (it was 45, 40 and
@@ -34,6 +42,12 @@ Task list: `AUTOTASK.md`. Last updated 2026-12-08. The earlier engine session's 
   skipped" on every car. Expected heights in `test/fixtures/builds.json` were updated to the new limits.
 - **The screenshot baseline was not refreshed in this step.** Lowered shots and catalogue wheel shots have changed on
   purpose (smaller drop, rounder tyres). Item 7 runs the baseline and accounts for every difference.
+- **Camera: the named views look at the car's left side**, because that is the side `snapshot()` and the guided
+  photos use, so the view on screen and the snapshot match. The usual orbit starts on the right side. To undo:
+  change `turn` handling in `viewPose` in `public/engine/camera.js`.
+- **Camera: "interior" has no button of its own**; "Sit inside" is that view. Four new buttons sit in a row above it.
+- **Camera: the glide to a part now starts gently** (ease in and out; it used to start at full speed), because it
+  travels further than before.
 - **Status for this branch is kept in this file**, not in `docs/STATUS.md`, which is an index shared with the other
   branches and would conflict on merge.
 - Playwright's Chromium was downloaded into `.playwright-browsers/` inside this folder (gitignored), as before.

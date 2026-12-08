@@ -31,7 +31,8 @@ work on those named parts. Adding a car means writing a manifest (`docs/ADD_A_CA
 | `snapshot.js` | Takes a plain-background picture of the car from one of the four guided-photo angles. | yes |
 | `loader.js` | Opens a manifest and its model. | yes |
 | `stage.js` | The room: renderer, floor, wall, lights, reflections, camera and orbit controls. | yes |
-| `camera.js` | Camera moves: the fly-in, the swing to a category, the glide to a changed part, and sitting inside. | yes |
+| `camera.js` | Camera moves: the fly-in, the swing to a category, the named views, the glide to a changed part and back, and getting in and out of the seats. | yes |
+| `pad.js` | Puts a model on the turntable: centred, on the floor, 4.2 m long. | yes |
 | `lamps.js` | "Lights on": dims the room, fades the headlights up, adds the glow. | yes |
 | `parts.js` | Shared building blocks: the colour wipe, the cut-to-fit blades, the lamp kit. | yes |
 | `capture.js` | The picture sent to the AI render, and where the camera is relative to the car. | yes |
@@ -72,6 +73,19 @@ that offers a category without that part is refused when it loads, so a mod can 
 - **Wheel design** hides the car's own wheels and shows a catalogue wheel drawn at the same place and size.
 Changes are eased: paint wipes from nose to tail, wheels turn once, the body settles.
 
+## The camera
+Every camera move goes from one pose to another: where the camera looks, where it is round that point, and its lens.
+Moves ease in and out, and any move stops where it is the moment someone takes hold of the camera.
+- **Named views**: `engine.view(name)` with `front34`, `side`, `rear34`, `wheel` or `interior`; `engine.views()` lists
+  the ones the car on show has. The first four are the same angles `snapshot()` photographs from, so what is on
+  screen matches the guided photos. `interior` is the driver's seat. The page has a button for each.
+- **Glide to the changed part**: picking an option calls `moves.glideTo(category, openTab, car)`. The car says where
+  that category's part is (`car.focus(id)`: a box per wheel, per skirt, for the roof, the spoiler and so on), the
+  camera goes to look at the nearest one from the side it is already on, holds, and returns exactly to where it was.
+  A second pick during a glide still returns to the first place.
+- **Seats**: the camera travels into the seat and back out, and the controls are off until it arrives.
+- With reduced motion, views and seats are cuts and a pick does not move the camera.
+
 ## The three calls other code relies on
 These are the contract with the photo scan (`docs/BUILD_SCHEMA.md`):
 - `await engine.loadCar(carId)` puts a car from `cars.json` on the turntable.
@@ -85,6 +99,7 @@ These are the contract with the photo scan (`docs/BUILD_SCHEMA.md`):
 | --- | --- | --- |
 | `test/engine-manifest.test.mjs` | `npm test` | Manifests are valid, selectors and cuts behave, every offered mod has its part. |
 | `test/engine-build.test.mjs` | `npm test` | Build records are read correctly for each car; the wheel catalogue. |
+| `test/engine-camera.test.mjs` | `npm test` | Camera moves on the real models: each named view shows the whole car from the right angle, moves are eased with no jump, a glide returns exactly to where it began, seats, reduced motion. |
 | `test/engine-ride.test.mjs` | `npm test` | Ride height on the real models (loaded in Node by `test/engine-harness.mjs`): the body moves, the wheels stay on the ground, no tyre cuts an arch, limits hold. |
 | `test/prepare-model.test.mjs` | `npm test` | The manifest drafting and checking script. |
 | `test/studio-builds.mjs` | `npm run test:builds` (a minute) | `loadCar`, `applyBuild`, `snapshot`, wheel designs and paint finishes on the real models. |

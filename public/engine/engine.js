@@ -12,6 +12,7 @@ import { createCar } from './car.js';
 import { capture, viewOf } from './capture.js';
 import { planBuild } from './build.js';
 import { snap } from './snapshot.js';
+import { placeOnPad } from './pad.js';
 
 // view: the element the canvas goes in. calm: reduced motion. show: the showcase reel. prepared: colours from a /scan photo session.
 // onMove: called when the camera stops its slow orbit because a person or a move took over
@@ -27,18 +28,9 @@ export function createEngine(view, { calm = false, show = false, prepared = null
   const carGroup = new THREE.Group(); scene.add(carGroup);
   let turns = 0, shown = null;                      // quarter turns asked for, and the model on the pad
   function place(obj) {
-    // centre on the pad, sit on the floor, scale to roughly 4.2 m long
-    obj.position.set(0, 0, 0); obj.scale.setScalar(1); obj.rotation.set(0, 0, 0); obj.updateMatrixWorld(true);
-    const s0 = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
-    // lay the long side along the car's length, then apply any quarter turns the user asked for
-    obj.rotation.y = (s0.z > s0.x ? Math.PI / 2 : 0) + turns * Math.PI / 2; obj.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
-    const k = 4.2 / Math.max(size.x, size.z); obj.scale.setScalar(k); obj.updateMatrixWorld(true);
-    const b2 = new THREE.Box3().setFromObject(obj), c = b2.getCenter(new THREE.Vector3());
-    obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= b2.min.y;
+    const fin = placeOnPad(obj, turns);
     obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     carGroup.clear(); carGroup.add(obj);
-    const fin = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
     contact.scale.set(fin.x * 1.35, fin.z * 1.5, 1);
   }
   // a customer's scan: one fused shape, shown as it is. Mods are previewed in the render
@@ -119,7 +111,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
 
   // put the camera at a fixed place round the car: degrees round from the side, degrees down from straight above, metres away
   function lookFrom(thetaDeg, phiDeg, radius) {
-    moves.stop(); controls.autoRotate = false;
+    moves.recentre(); controls.autoRotate = false;
     camera.position.setFromSpherical(new THREE.Spherical(radius, THREE.MathUtils.degToRad(phiDeg), THREE.MathUtils.degToRad(thetaDeg))).add(controls.target);
     controls.update();
   }
@@ -133,6 +125,16 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     showScan, showModel, showFallback, turn, fit,
     loadCar, applyBuild, snapshot,
     // put another wheel design on the car: an id from car.wheels
+    // Move the camera to a named view: front34, side, rear34, wheel (the snapshot angles) or interior (the driver's seat).
+    // Returns false when the car on show does not have that view. views() lists the ones it has
+    view(name) {
+      if (!moves.views(car).includes(name)) return false;
+      const inside = name === 'interior';
+      if (car.sit && inside !== moves.seated) car.sit(inside);     // cabin light and the inside menu go with the seat
+      moves.view(name, car); fit();
+      return true;
+    },
+    views: () => moves.views(car),
     setWheel(id) { if (!car || !car.setWheel) return null; const now = car.setWheel(id); car.apply(pick); return now; },
     apply() { if (car) car.apply(pick); },
     capture: soft => capture(stage, soft),
