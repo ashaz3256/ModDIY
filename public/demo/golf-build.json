@@ -8,7 +8,7 @@
       "finish": "metallic"
     },
     "wheels": {
-      "style": "aftermarket",
+      "style": "nogaro",
       "hex": "#2d2924"
     },
     "rideOffsetMm": -10,
@@ -22,7 +22,7 @@
     "confidence": {
       "car": 0.93,
       "paint": 0.8,
-      "wheels": 0.55,
+      "wheels": 0.9,
       "rideOffsetMm": 0.55,
       "variants": 0.8,
       "tint": 0.7,
@@ -41,11 +41,86 @@
       "supported": true
     },
     "wheelOptions": {
-      "vw-golf-mk6": [],
-      "bmw-m5-f90": [],
-      "bmw-1-series-f20": []
+      "vw-golf-mk6": [
+        {
+          "id": "stock",
+          "name": "As modelled (not identified)"
+        },
+        {
+          "id": "golf-5-spoke",
+          "name": "5 spoke (not identified)"
+        },
+        {
+          "id": "steel-15",
+          "name": "Steel 15 in"
+        },
+        {
+          "id": "cleveland",
+          "name": "Cleveland 16 in"
+        },
+        {
+          "id": "croft",
+          "name": "Croft 16 in"
+        },
+        {
+          "id": "porto",
+          "name": "Porto 17 in"
+        },
+        {
+          "id": "seattle",
+          "name": "Seattle 17 in"
+        },
+        {
+          "id": "denver",
+          "name": "Denver 17 in"
+        },
+        {
+          "id": "monza",
+          "name": "Monza 17 in"
+        },
+        {
+          "id": "detroit",
+          "name": "Detroit 18 in"
+        },
+        {
+          "id": "talladega",
+          "name": "Talladega 18 in"
+        },
+        {
+          "id": "watkins-glen",
+          "name": "Watkins Glen 18 in"
+        },
+        {
+          "id": "serron",
+          "name": "Serron 18 in"
+        },
+        {
+          "id": "charleston-shadow",
+          "name": "Charleston Shadow 18 in"
+        },
+        {
+          "id": "nogaro",
+          "name": "Nogaro 18 in (Golf Mk7 GTD)"
+        },
+        {
+          "id": "mallory",
+          "name": "Mallory (size not confirmed)"
+        }
+      ],
+      "bmw-m5-f90": [
+        {
+          "id": "stock",
+          "name": "As modelled"
+        }
+      ],
+      "bmw-1-series-f20": [
+        {
+          "id": "stock",
+          "name": "As modelled"
+        }
+      ]
     },
-    "wheels": "dark grey twin five-spoke alloys",
+    "wheels": "GTD Nogaro 18 in, dark grey (a Golf Mk7 GTD wheel)",
     "paint": {
       "lab": [
         55.1,

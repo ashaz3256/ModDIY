@@ -201,7 +201,9 @@ parts; a mesh belongs to the first role that selects it.
   Only `hubs` cars can take one today.
   An option with no `file` (other than `stock`) is a factory wheel the scan can name but the engine has no model of
   yet; a build naming it is skipped with that reason. Optional fields: `size` (e.g. `7Jx17 ET54`), `description`,
-  `source` (list of links) and `confirmed` (`true`, `false` or `"partial"`).
+  `source` (list of links), `confirmed` (`true`, `false` or `"partial"`) and `looksLike`: a shared design id from
+  `public/engine/wheel-designs.js`. With `looksLike`, a build naming the wheel gets that design drawn in its place,
+  and the skipped list still says the real wheel has no model.
 - `default`: the option fitted when the car loads.
 
 Every car with `wheels` also gets the shared catalogue (`public/engine/wheel-designs.js`): designs drawn by code at

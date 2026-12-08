@@ -94,7 +94,9 @@ for (const size of SIZES) {
       if (state.tinted !== demo.tint.rear) fail('studio tint is ' + state.tinted);
       // sinkMm counts down from standard; rideOffsetMm counts up
       if (state.sinkMm !== -demo.rideOffsetMm) fail('studio body is ' + state.sinkMm + ' mm down, build says ' + demo.rideOffsetMm + ' mm');
-      // the demo's wheels are "aftermarket" (no design known): the engine must say why it kept the fitted ones
+      // the demo car's wheels are Nogaros (Golf Mk7 GTD), which have no model yet: the shared twin-spoke design is drawn
+      // in their place, and the engine must still say the real wheel could not be shown
+      if (state.wheel !== 'twin-spoke') fail('studio wheel is ' + state.wheel + ', expected the twin-spoke stand-in for ' + demo.wheels.style);
       if (JSON.stringify(match.skipped) !== JSON.stringify(['wheels.style'])) fail('skipped ' + JSON.stringify(match.skipped));
     }
     const meta = await page.textContent('#carMeta');

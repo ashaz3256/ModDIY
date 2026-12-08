@@ -38,6 +38,12 @@ Task list: AUTOTASK.md.
   quick-preview thumbnail (mean step 5.8 against 47.8 for the photo as it was).
   Not covered: photos are uploaded to the model provider for the scan with plates still on them (the model is what
   finds the plates). Faces are only hidden where the browser's person detector finds a person.
+- Owner, 2026-12-08: the demo car has GTD Nogaro alloys. Added `nogaro` to the Golf Mk6 wheel list (Golf Mk7 GTD
+  18 in, 7.5Jx18 ET49, 5 twin spokes; it fits the Mk6). The demo build (`node scripts/demo-build.mjs`, no paid call)
+  now names `nogaro` instead of "aftermarket", and its confirm screen lists the Golf's wheels (the list in the saved
+  demo was empty). A manifest wheel with no model can name a shared design in `looksLike`; the engine draws that design
+  in its place and still lists the wheel as skipped. Nogaro looks like `twin-spoke`, so the studio now shows twin-spoke
+  wheels on the demo car instead of the 5-spoke model. Tested in `test/engine-build.test.mjs` and the browser hand-off.
 
 ## In progress
 
@@ -49,6 +55,9 @@ Task list: AUTOTASK.md.
 
 - Item 7: a scan that finds no plate on the front photo also gets the all-over pixelated thumbnail, even if the car
   has no front plate. Safer than keeping a plate the model missed; one line in `keptThumbnail` to undo.
+- Nogaro: the sources for the size are forum and seller posts, not a VW document, and the shared twin-spoke design
+  is only a stand-in (its spoke shape is not the Nogaro's). The Golf's default wheel is unchanged; only builds that
+  name `nogaro`, such as the demo, get it. Remove `looksLike` from the manifest to go back to the fitted wheels.
 
 ## Needs the owner
 - No real photo sets anywhere: there is no `test-scans` folder in the parents of this worktree or in

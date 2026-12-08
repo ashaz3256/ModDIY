@@ -38,7 +38,12 @@ export function planBuild(build, m) {
     if (WHEEL_DESIGNS.some(d => d.id === wheels.style)) { if (m.wheels) base.wheelStyle = wheels.style; else skip('wheels.style', 'this car has no wheels the engine can change'); }
     else if (wheels.style === 'aftermarket') skip('wheels.style', 'an aftermarket wheel of unknown design cannot be drawn, so the fitted wheels are shown. Name a design from the catalogue instead');
     else if ((w.options || []).some(o => o.id === wheels.style && (o.file || o.id === 'stock'))) skip('wheels.style', 'that design is a model file that can only be fitted when the car loads; "' + fitted + '" is on');
-    else if ((w.options || []).some(o => o.id === wheels.style)) skip('wheels.style', 'there is no model of that factory wheel yet, so the fitted wheels are shown');
+    else if ((w.options || []).some(o => o.id === wheels.style)) {
+      // a factory wheel with no model of its own: drawn as the shared design it looks like, if the manifest names one
+      const o = w.options.find(o => o.id === wheels.style), like = WHEEL_DESIGNS.find(d => d.id === o.looksLike);
+      if (like) { base.wheelStyle = like.id; skip('wheels.style', 'there is no model of that factory wheel yet, so the closest shared design (' + like.label.toLowerCase() + ') is drawn in its place'); }
+      else skip('wheels.style', 'there is no model of that factory wheel yet, so the fitted wheels are shown');
+    }
     else skip('wheels.style', 'this car has no wheel called "' + wheels.style + '"');
   }
   if (wheels.hex !== undefined) {

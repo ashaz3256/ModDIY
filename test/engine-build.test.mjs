@@ -89,3 +89,14 @@ test('Golf Mk6 factory wheels: each named wheel has a source and says whether it
   assert.match(plan.skipped[0].why, /no model of that factory wheel/);
   assert.match(planBuild({ schema: 1, car: m.id, wheels: { style: 'stock' } }, m).skipped[0].why, /model file/);
 });
+
+test('a factory wheel with no model but a looksLike design is drawn as that design, and still listed as skipped', () => {
+  const m = manifest('vw-golf-mk6'), designs = WHEEL_DESIGNS.map(d => d.id);
+  for (const o of m.wheels.options) if (o.looksLike !== undefined) assert.ok(designs.includes(o.looksLike), o.id + ': looksLike is a shared design');
+  const plan = planBuild({ schema: 1, car: m.id, wheels: { style: 'nogaro', hex: '#2d2924' } }, m);
+  assert.equal(plan.base.wheelStyle, 'twin-spoke');
+  assert.deepEqual(plan.base.wheels, { hex: '#2d2924' });
+  assert.deepEqual(plan.skipped.map(s => s.field), ['wheels.style']);
+  assert.match(plan.skipped[0].why, /no model of that factory wheel.*twin spoke/);
+  assert.equal(planBuild({ schema: 1, car: m.id, wheels: { style: 'porto' } }, m).base.wheelStyle, null);
+});
