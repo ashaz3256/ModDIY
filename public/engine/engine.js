@@ -267,6 +267,21 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     views: () => moves.views(car),
     setWheel(id) { if (!car || !car.setWheel) return null; const now = car.setWheel(id); car.apply(pick); return now; },
     apply() { if (car) car.apply(pick); },
+    // Where the car is in the picture: [left, top, right, bottom] as shares of the canvas, 0 to 1 from the top left, cut
+    // to the canvas. It is the outline of the box round the car, so a little loose. null when no car is in view
+    box() {
+      const b = new THREE.Box3().setFromObject(carGroup); if (b.isEmpty()) return null;
+      stage.camera.updateMatrixWorld(); const v = new THREE.Vector3(), out = [1, 1, 0, 0]; let ahead = 0;
+      for (let i = 0; i < 8; i++) {
+        v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(stage.camera);
+        if (v.z > 1) continue;                        // behind the camera
+        ahead++; const x = (v.x + 1) / 2, y = (1 - v.y) / 2;
+        out[0] = Math.min(out[0], x); out[1] = Math.min(out[1], y); out[2] = Math.max(out[2], x); out[3] = Math.max(out[3], y);
+      }
+      if (!ahead) return null;
+      const cut = out.map(n => Math.min(1, Math.max(0, n)));
+      return cut[2] > cut[0] && cut[3] > cut[1] ? cut.map(n => Math.round(n * 1e4) / 1e4) : null;
+    },
     capture: soft => capture(stage, soft),
     viewOf: () => viewOf(stage),
   };

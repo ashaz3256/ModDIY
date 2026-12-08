@@ -76,11 +76,55 @@ Task list: `AUTOTASK.md`. Last updated 2026-12-08. The earlier engine session's 
   says the studio could not start and offers a reload. Tests: five new ones in `test/mods.test.mjs`, and a
   "no menu data" case in the smoke test. `npm test` 363 of 363.
 
+- **7. Screenshot baseline.** `npm run test:studio` was run, every difference accounted for, and the baseline
+  refreshed (392 shots). A second full run afterwards printed PASS 392 shots. Details under "Screenshot baseline"
+  below.
+- **8. Training pictures.** `scripts/render-training-images.mjs` draws the cars with random paint colour and finish,
+  wheel design and colour, ride height (within each car's limits), rear tint, lighting (brightness of the camera, the
+  photographed studio and the lamps, and the studio turned round the car) and camera angle. Each picture has a JSON
+  label: the build record drawn, the lighting, the camera, the car's outline in the picture, and what the engine
+  reports it drew. `--seed` repeats a run. The 50-picture sample is in `training-images/` on this machine (2.8 MB,
+  15 seconds with `--gpu`); git ignores that folder and nothing from it is committed. Tests:
+  `test/training-images.test.mjs`.
+- **9. Unit tests and the guide.** `test/engine-parts.test.mjs` (19 tests) covers the modules that had none: `anim.js`,
+  `parts.js`, `lamps.js`, `capture.js`, `loader.js`. `engine.js` and `stage.js` need a real graphics context, so they
+  stay covered by the browser tests (smoke and builds); that is said in `docs/ENGINE.md`, which is now up to date
+  with items 1 to 8. `npm test`: 387 of 387.
+
 ## In progress
-- 7. Screenshot baseline.
+- Nothing. Every item in `AUTOTASK.md` is ticked, and it has no backlog section.
 
 ## Next
-- 8 and 9 in `AUTOTASK.md`.
+- Nothing queued. See "Needs the owner".
+
+## Screenshot baseline (item 7, 2026-12-08)
+The first run failed on all 392 shots. No shot was missing or new, no page error was reported, and no mod looked the
+same as stock. The old pictures were not on disk, so they were drawn again from the commit that made the old
+baseline (`c08d550`, in a temporary copy) and each one measured against its new picture.
+
+| Difference | Shots | Cause | Fixed or kept |
+| --- | --- | --- | --- |
+| Most of every picture changed (23% to 83% of pixels, typically 60%), and pictures are about 30 levels darker on average | all 392 | Item 3: photographed studio lighting, neutral tone mapping, darker floor, layered paint, the drawn shadow under the car | Kept: intended |
+| "Lowered" changes about half as much of the picture as before on the three models (for example Golf side view 42,700 pixels down to 18,700) | 9 | Item 1: the drop is now held to each car's measured limit (20, 15 and 30 mm) | Kept: intended. The hand-built car is unchanged, as it should be |
+| The 36 wheel-design shots showed a blue car in the old pictures and the car's own colour now | 36 | A mistake in the old test, already fixed in `0ab0ed5`: the finish shots left a blue wrap on. This is the first baseline taken with the fix | Kept: the new pictures are the right ones |
+| Tint, chrome delete, black roof and satin or matte change fewer pixels than before | about 25 | The room is darker, so dark-on-dark changes pass the 12-level threshold in fewer places. Each was looked at: the change is in the same place as before | Kept, with one weak spot, below |
+| Every other mod | the rest | Changes the same part of the picture as before (at least 70% overlap both ways) | Nothing to explain beyond the lighting |
+
+Weak spot, not fixed: on the black M5, rear tint now changes only 16 to 208 pixels depending on the view (721 to
+1,905 before) and the black roof cannot be told from the black paint in the side view (it could barely before: 84
+pixels). Both still pass the test's own rule (a mod must show in at least one view). A lighter cabin or a brighter
+room would bring the tint back; that is a lighting decision for item 3's numbers, so it is listed under "Needs the
+owner" rather than changed here.
+
+Two things about the test itself:
+- 24 cabin shots of the M5 come out 0 or 1 pixel different from run to run. With the pictures on disk the test
+  allows 30 pixels, so it passes; on a fresh clone with no pictures those shots can only be compared by hash and may
+  fail until `--update` is run once.
+- The old baseline's hashes did not all reproduce here even from its own commit: 23 shots apart from the wheel ones
+  (18 of the hand-built car from the front, 5 of the M5). My reading: the old baseline was made on another machine,
+  and software rendering is not bit-for-bit the same across processors. So this baseline belongs to this machine;
+  on another one, run `--update` at this commit first and compare from there.
+- A full run takes about 12 minutes here with the default four jobs.
 
 ## Phone performance (item 4, 2026-12-08)
 Measured with `node scripts/measure-phone.mjs`: a 412 x 915 screen at 2.625 device pixels per CSS pixel, touch,
@@ -159,6 +203,10 @@ drawn" column stands in for. Car seen from outside, three-quarter view.
   catalogue's finder phrase. The task named only the engine's list.
 
 ## Needs the owner
+- **Rear tint on a black car is hard to see under the new lighting** (see "Screenshot baseline"). Decide whether
+  to lighten the cabin or brighten the room; both change every picture.
+- **The screenshot baseline was made on this Linux machine.** If the tests are to run on the Windows PC, run
+  `node test/studio-baseline.mjs --update` there once at this commit and commit the result.
 - Nothing new from item 1. If a 15 to 30 mm drop is too subtle for the demo, say so: the options are above.
 
 ---

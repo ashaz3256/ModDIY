@@ -12,7 +12,7 @@ Tick an item when it is finished, tested, committed and pushed. Work top to bott
 - [x] 5. Loading: progress indicator, clear message when a model fails to load, no blank canvas.
 - [x] 6. One source for mods: make `data/mods-catalogue.json` the list the engine reads (see docs/INTEGRATION.md,
       decision 2), keeping engine-only fields in the manifest or a small engine map. All tests stay green.
-- [ ] 7. Run `npm run test:studio` (the screenshot baseline). Explain or fix every difference, then refresh the baseline.
-- [ ] 8. `scripts/render-training-images.mjs`: render a car with random paint, wheels, ride height, lighting and camera
+- [x] 7. Run `npm run test:studio` (the screenshot baseline). Explain or fix every difference, then refresh the baseline.
+- [x] 8. `scripts/render-training-images.mjs`: render a car with random paint, wheels, ride height, lighting and camera
       angle, saving each image with a JSON label. 50 images as a sample, not committed.
-- [ ] 9. Unit tests for every engine module that lacks them; finish docs/ENGINE.md.
+- [x] 9. Unit tests for every engine module that lacks them; finish docs/ENGINE.md.

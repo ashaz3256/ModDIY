@@ -42,8 +42,10 @@ work on those named parts. Adding a car means writing a manifest (`docs/ADD_A_CA
 | `anim.js` | Timed animations. With reduced motion they jump to the end. | yes |
 | `state.js` | What is picked right now: `pick` (option per category), `custom` (the customer's own colours), `finish` (finish per category). | no |
 
-"Needs a browser" means the file uses three.js, which is loaded by the page and is not installed for Node. Those
-files are tested through the page, in a real browser.
+"Needs a browser" means the file uses three.js, which the page loads from `public/vendor/`. Most of these still
+have unit tests in Node: `test/engine-harness.mjs` points Node at the same copy of three.js, loads the real model
+files and builds the real cars, with nothing drawn. Only `engine.js` and `stage.js` need a real graphics context;
+they are tested through the page, in a browser.
 
 ## Words used in the code
 - **Role**: a named set of parts in a manifest, for example `paint`, `rims`, `glassRear`. Mods only ever touch roles.
@@ -107,13 +109,19 @@ These are the contract with the photo scan (`docs/BUILD_SCHEMA.md`):
 | `test/engine-quality.test.mjs` | `npm test` | A phone gets the phone tier and a desktop does not; the governor steps down and back; on each real car only cabin and small parts are left out of the reflection. |
 | `test/engine-camera.test.mjs` | `npm test` | Camera moves on the real models: each named view shows the whole car from the right angle, moves are eased with no jump, a glide returns exactly to where it began, seats, reduced motion. |
 | `test/engine-ride.test.mjs` | `npm test` | Ride height on the real models (loaded in Node by `test/engine-harness.mjs`): the body moves, the wheels stay on the ground, no tyre cuts an arch, limits hold. |
+| `test/engine-parts.test.mjs` | `npm test` | The small modules: animations (timing, reduced motion), the paint shader's hooks into three.js, the colour wipe, cut-to-fit blades, the lamp kit, "Lights on", the AI render's crop and view angle, and the loader's progress and failures. |
+| `test/mods.test.mjs` | `npm test` | The mod menu is built from `data/mods-catalogue.json` and nothing else; the engine map names only what the catalogue has; the server hands out the same file. |
+| `test/training-images.test.mjs` | `npm test` | What `scripts/render-training-images.mjs` chooses to draw: repeatable from a seed, and always a build record the car can show. |
 | `test/prepare-model.test.mjs` | `npm test` | The manifest drafting and checking script. |
-| `test/studio-builds.mjs` | `npm run test:builds` (a minute) | `loadCar`, `applyBuild`, `snapshot`, wheel designs and paint finishes on the real models. |
-| `test/studio-baseline.mjs` | `npm run test:studio` (about 20 minutes) | Every mod on every car still looks the same, picture by picture. |
-| `test/studio-smoke.mjs` | `node test/studio-smoke.mjs` (two minutes) | The page still works with animation on: tabs, options, seats, lights, the reel. |
+| `test/studio-builds.mjs` | `npm run test:builds` | `loadCar`, `applyBuild`, `snapshot`, wheel designs and paint finishes on the real models. |
+| `test/studio-baseline.mjs` | `npm run test:studio` | Every mod on every car still looks the same, picture by picture. |
+| `test/studio-smoke.mjs` | `node test/studio-smoke.mjs` | The page still works with animation on: tabs, options, seats, lights, named views, the lighting and the shadow, loading (slow, missing, dropped, a failed change of car, no menu data), the reel. |
 
 The browser tests use software rendering, so they give the same result on any machine, and they block every paid
-endpoint. They need Playwright's Chromium (see the README).
+endpoint. They need Playwright's Chromium (see the README). Software rendering is slow where the processor has to
+do all the drawing (minutes to tens of minutes). `STUDIO_GPU=1` in front of `test/studio-builds.mjs` or
+`test/studio-smoke.mjs` uses the machine's graphics card instead: a minute or two, with a few pixels of tolerance in
+place of exact matches. The screenshot baseline is always software, because its pictures are compared exactly.
 
 When a picture changes on purpose, refresh the baseline for that car (`node test/studio-baseline.mjs --update
 --car=golf`) and say why in the commit. When it changes and you did not mean it to, that is the bug.
@@ -123,10 +131,10 @@ When a picture changes on purpose, refresh the baseline for that car (`node test
 | --- | --- |
 | Add a car | A model, a manifest and a line in `cars.json`. Follow `docs/ADD_A_CAR.md`. |
 | Fix which part a mod colours on one car | That car's manifest: the role's selectors. |
-| Add an option to a category (a new wrap colour) | `CATS` in `mods.js`. The server's part finder and AI render have their own list in `lib/studio/preview.js`. |
+| Add an option to a category (a new wrap colour) | `data/mods-catalogue.json` (`docs/MODS_CATALOGUE.md`). The engine, the finder and the tests read it. If the option differs from its neighbours in how it is drawn, add its flag to `ENGINE.flags` in `mods.js`. The AI render's prompt list in `lib/studio/preview.js` is still separate; a test keeps it in step. |
 | Change how glossy, dark or rough a finish is | `TUNING` in `manifest.js`, or `tuning` in one manifest for one car. |
 | Add a wheel design | `WHEEL_DESIGNS` in `wheel-designs.js`; a new spoke style is drawn in `wheels.js`. |
-| Add a new kind of mod | A category in `CATS` with what it `needs`, its handling in `apply()` in `car.js`, the check in `manifest.js` if it needs a new kind of part, and the table in `docs/ENGINE_MANIFEST.md`. |
+| Add a new kind of mod | A category in `data/mods-catalogue.json`, what it needs in `ENGINE.needs` in `mods.js`, its handling in `apply()` in `car.js`, the check in `manifest.js` if it needs a new kind of part, and the table in `docs/ENGINE_MANIFEST.md`. |
 | Something the manifest format cannot say | Extend the format in `docs/ENGINE_MANIFEST.md` first, with the reason under "Changes". Never add code for one car. |
 
 ## The room's light, paint and shadow
@@ -147,6 +155,12 @@ sentence for the customer. The engine passes both to the page through `createEng
 load leaves whatever was on the pad; with nothing on the pad a wire stand-in is shown while loading. The page decides
 what to say and whether to show the hand-built car (`showLoading` in `studio.html`).
 
+## Pictures for training the scan
+`node scripts/render-training-images.mjs [folder] --count=50 --gpu` draws the cars with random paint, finish, wheels,
+ride height, tint, lighting and camera angle, and saves each picture with a JSON label: the build record that was
+drawn, the lighting, the camera, and where the car is in the picture. `--seed` repeats a run. The pictures go to
+`training-images/`, which git ignores; do not commit them.
+
 ## Phones
 `engine.js` picks a tier from the screen (`quality.js`) and hands it to `stage.js`. On the phone tier the engine also
 leaves parts out of the reflection and shadow (`detail.js`), skips frames in which nothing moved, and lets the governor
@@ -158,4 +172,6 @@ lower the pixel ratio. `scripts/measure-phone.mjs` and `scripts/measure-phone-lo
 - "Lights on" has no bloom halo: the three.js files it needs are not in `public/vendor/`.
 - Wheel designs and finishes are not in the build sheet or the AI render request.
 - Bumper variants in a build record cannot be shown: no car has the parts.
-- The current list of open items and decisions is `docs/STATUS.md`.
+- `engine.js` and `stage.js` have no unit tests of their own: they need a real graphics context, so the browser tests
+  cover them.
+- The current list of open items and decisions is `docs/status/engine.md`.

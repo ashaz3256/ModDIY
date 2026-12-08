@@ -27,3 +27,4 @@ library-files/
 .playwright-browsers/
 test/studio-baseline/images/
 test/studio-baseline/_out/
+training-images/

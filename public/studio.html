@@ -674,8 +674,10 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
     // draw one frame and return the canvas as a PNG
     shadowInk: () => engine.stage.shadow.ink(),
     measure: frames => engine.measure(frames),
-    // lighting, for tuning and tests: read with no argument, or set { exposure, env, room } (env: how bright the photographed studio is; room: the room's own lamps, times this)
-    light(set = {}) { const { renderer, scene } = engine.stage; if (set.exposure) renderer.toneMappingExposure = set.exposure; if (set.env) scene.environmentIntensity = scene.userData.envIntensity = set.env; if (set.room) engine.stage.room.forEach(l => { l.userData.i0 = l.userData.i0 || l.intensity; l.intensity = l.userData.i0 * set.room; }); return { exposure: renderer.toneMappingExposure, env: scene.environmentIntensity, toneMapping: renderer.toneMapping, studio: !!scene.userData.studio }; },
+    // lighting, for tuning and tests: read with no argument, or set { exposure, env, room, turn } (env: how bright the photographed studio is; room: the room's own lamps, times this; turn: the photographed studio turned round the car, in radians)
+    light(set = {}) { const { renderer, scene } = engine.stage; if (set.turn !== undefined) scene.environmentRotation.y = set.turn; if (set.exposure) renderer.toneMappingExposure = set.exposure; if (set.env) scene.environmentIntensity = scene.userData.envIntensity = set.env; if (set.room) engine.stage.room.forEach(l => { l.userData.i0 = l.userData.i0 || l.intensity; l.intensity = l.userData.i0 * set.room; }); return { exposure: renderer.toneMappingExposure, env: scene.environmentIntensity, toneMapping: renderer.toneMapping, studio: !!scene.userData.studio }; },
+    // where the car is in the picture, as shares of the canvas (scripts/render-training-images.mjs)
+    box: () => engine.box(),
     frame() { engine.loop(); return engine.stage.renderer.domElement.toDataURL('image/png'); },
   };
 }
