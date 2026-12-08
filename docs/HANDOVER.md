@@ -26,9 +26,10 @@ and desktop sizes, sign-in mocked). Neither touches the real Supabase project or
 - **Scan with real photos.** The route (`POST /api/scan/analyse`) is tested with saved model answers. The real model
   call, the per-user daily limit (`SCAN_DAILY_LIMIT`, default 10) and the paint and ride-height measurements have
   not been checked on real photo sets: there are none yet (see "Needs the owner").
-- **Studio**: the VW Golf Mk6 is listed; the BMW M5 F90 and 1 Series F20 are finished but `"hidden": true` in
-  `public/models/cars.json`, so they open only from a saved build (a scan that finds one of them) or in tests. Mods,
-  paint finishes, lights, sitting inside, the hand-off to the finder: tested in the browser and by the build tests.
+- **Studio**: the VW Golf Mk6, BMW M5 F90 and BMW 1 Series F20 are all listed in the car row and open from a saved
+  build. Mods, paint finishes, lights, sitting inside, the hand-off to the finder: tested in the browser and by the
+  build tests. A car marked `"hidden": true` in `public/models/cars.json` is left out of the studio's list and is
+  not offered by the scan either.
 - **Product finder** with the saved Golf example: tested. Live search needs `TAVILY_API_KEY` and a model key.
 - **Request my car**: one table and one set of routes for the public form, the form on /scan and scans of unsupported
   cars (`docs/CAR_REQUESTS.md`). Tested against a mock; the SQL has not been run on a real database.
@@ -85,8 +86,8 @@ Full guide, field by field: `docs/ADD_A_CAR.md`. In short:
    node scripts/prepare-model.mjs --check public/models/manifests/bmw-3-series-g20.json
    ```
    Work through the `notes` the draft leaves in the manifest.
-4. **List it** in `public/models/cars.json` with `"hidden": true` until it is finished. The scan reads the same file,
-   so it can recognise the car from then on.
+4. **List it** in `public/models/cars.json` with `"hidden": true` until it is finished. The scan reads the same file
+   and skips hidden cars, so it starts recognising the car when the flag comes off in step 8.
 5. **Look at it** with `npm run local` and `/studio`, using the table in `docs/ADD_A_CAR.md` step 7 to fix scale,
    direction, paint, wheels, ride height and lights. Add the mods that need a cut (roof, rear tint, kit parts).
 6. **Scan side.** Add the car's tyre size and standard arch gap to `CAR_SPECS` in `lib/scan/ride.mjs` (without it the

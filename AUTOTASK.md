@@ -13,3 +13,11 @@ Tick an item when it is finished, tested, committed and pushed. Work top to bott
       README section "Run it locally" that works from a fresh clone.
 - [x] 5. Accessibility and reduced-motion pass on /scan and /studio controls.
 - [x] 6. docs/HANDOVER.md: what works, what is half done, what to do next, and how to add a car.
+
+## Second list (8 December 2026)
+Done on `auto/polish` (see `docs/STATUS.md`, "Decisions made without the owner", for why not directly on
+`integration`). `npm test` and `npm run test:e2e` were run after each item, before its commit and push.
+
+- [x] 7. Unhide the BMW 1 Series and M5 if they are finished, or stop the scan offering cars that do not work.
+- [ ] 8. Remove the GTI and R bumper options from the scan (no model has them).
+- [ ] 9. Screen-reader pass on /scan and /studio.

@@ -39,10 +39,24 @@ Task list: `AUTOTASK.md`.
 
 - `docs/HANDOVER.md`: what works, what is half done, what to do next, and how to add a car.
 
+- The BMW M5 F90 and BMW 1 Series F20 are un-hidden (`AUTOTASK.md`, second list, item 7). Both were checked as
+  finished first: every manifest selector finds its parts, `node test/studio-builds.mjs` shows all 8 fixture builds on
+  each in a real browser, and both were looked at by eye at phone and desktop sizes. The studio's car row now lists
+  three cars and the e2e run opens each one. The scan now skips any car marked `"hidden": true`, so a half-built car
+  added later cannot be offered before it is listed (a test checks both).
+
 ### In progress
-- Nothing. All six items in `AUTOTASK.md` are done; it has no backlog section.
+- `AUTOTASK.md`, second list: item 8 (GTI and R bumper options), then item 9 (screen-reader pass).
 
 ### Decisions made without the owner
+- **Second task list done on `auto/polish`, not directly on `integration`.** The task said "work on the integration
+  branch only". `integration` is checked out in another folder (`Documents/modDIY`), `CLAUDE.md` says to work only on
+  the branch this folder is on, and `npm run test:e2e` (which the task asks for after each step) exists only on
+  `auto/polish`. `auto/polish` is `integration` plus the polish commits, so merging it into `integration` brings
+  this work with it. Nothing was pushed to `integration`, `dev` or `main`.
+- **Both BMWs un-hidden rather than taken out of the scan.** They pass every check there is for a finished car (see
+  "Done"). To undo: put `"hidden": true` back on the two entries in `public/models/cars.json` and take them out of
+  `CARS` in `public/scan/confirm.js`; the scan then stops offering them on its own.
 - **Old `/api/scan` route kept.** Nothing in the site calls it any more (the scan page uses `/api/scan/analyse`), but it
   is switched off by default (`SCAN_MODE=reconstruct` turns it on) and has its own tests, which the rules say not to
   delete. Deleting `lib/studio/scan.js`, its `studioApi` entry in `server.mjs` and `test/scan-mode.test.mjs` is the

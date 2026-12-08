@@ -51,8 +51,9 @@ Add an entry to `public/models/cars.json`:
 { "id": "bmw-3-series-g20", "name": "BMW 3 Series", "file": "g20.glb", "live": true, "turn": 0, "hidden": true,
   "credit": "Model by <author> (<licence>), <link>", "manifest": "manifests/bmw-3-series-g20.json" }
 ```
-Keep `"hidden": true` until the car is finished: it stays out of the studio's car list but can still be opened in
-tests and through the build interface.
+Keep `"hidden": true` until the car is finished: it stays out of the studio's car list and the scan does not offer
+it (`readCars` in `lib/scan/catalogue.mjs` skips hidden cars), but it can still be opened in tests and through the
+build interface.
 
 ## 6. Check the manifest against the model
 ```
@@ -106,7 +107,8 @@ node test/studio-builds.mjs --car=bmw-3-series-g20
   car ids it expects in its first test: add the new id there.
 
 ## 10. Finish
-- Remove `"hidden": true` from `cars.json` when the car is ready to be seen.
+- Remove `"hidden": true` from `cars.json` when the car is ready to be seen, and add it to `CARS` in
+  `public/scan/confirm.js` in the same commit (a test keeps that list equal to the cars the scan offers).
 - Add the model to `THIRD_PARTY.md`.
 - Tell the scan session the new id, so the scan can return it (`docs/BUILD_SCHEMA.md`).
 - Commit the model, the manifest, `cars.json`, the fixtures and `baseline.json` together.

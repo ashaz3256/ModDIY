@@ -17,7 +17,6 @@
     "live": true,
     "turn": 0,
     "credit": "3D model: 2018 BMW M5 F90 by Res1n on Sketchfab, CC BY 4.0, recoloured.",
-    "hidden": true,
     "manifest": "manifests/bmw-m5-f90.json"
   },
   {
@@ -28,7 +27,6 @@
     "live": true,
     "turn": 0,
     "credit": "3D model: 2018 BMW M140i by Ddiaz Design on Sketchfab, CC BY 4.0, recoloured.",
-    "hidden": true,
     "manifest": "manifests/bmw-1-series-f20.json"
   }
 ]

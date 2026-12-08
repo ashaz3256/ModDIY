@@ -191,6 +191,23 @@ async function journey(size) {
     await page.waitForSelector('body');
     if (await horizontalScroll(page) > 1) throw new Error('finder scrolls sideways');
   });
+  await step('studio: every listed car opens', async () => {
+    await go('/studio');
+    await page.waitForFunction(() => window.__test?.ready, null, { polling: 250, timeout: 45000 });
+    await page.evaluate(() => window.__test.ready);
+    const listed = await page.$$eval('#demoCars button', (els) => els.map((el) => el.textContent));
+    if (listed.join() !== 'VW Golf Mk6,BMW M5 F90,BMW 1 Series (F20)') throw new Error('the studio lists ' + (listed.join(', ') || 'no cars'));
+    if (await horizontalScroll(page) > 1) throw new Error('the car list makes the studio scroll sideways');
+    for (const name of listed.slice(1)) {
+      await page.$$eval('#demoCars button', (els, name) => els.find((el) => el.textContent === name).click(), name);
+      // the heading changes only once the model and its manifest have loaded
+      await page.waitForFunction((name) => document.querySelector('#carName').textContent.replace(/\s+/g, '') === name.replace(/\s+/g, ''), name, { polling: 250, timeout: 90000 });
+      const info = await page.evaluate(() => window.__test.info());
+      if (!info.model || !info.cats.length) throw new Error(name + ' did not load as a car with mods');
+      if (await page.$eval('#demoCars [aria-current=page]', (el) => el.textContent) !== name) throw new Error(name + ' is not marked as the car on show');
+      if (!await page.$('#opts .chip')) throw new Error(name + ' shows no options');
+    }
+  });
   await step('public request-car form', async () => {
     await go('/request-car');
     await page.fill('#make', 'Volkswagen');

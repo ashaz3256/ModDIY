@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { analyseScan, analysisSchema } from '../lib/scan/analyse.mjs';
 import { BODY_SHAPES, NEAREST_CAR, readCars } from '../lib/scan/catalogue.mjs';
@@ -16,6 +16,14 @@ test('every car in cars.json can be identified and has ride-height figures; ever
   assert.deepEqual(analysisSchema(ids).properties.car.properties.carId.enum, [...ids, 'none']);
   for (const id of ids) assert.ok(CAR_SPECS[id]?.tyreDiameterMm > 500, id);
   for (const shape of BODY_SHAPES) assert.ok(ids.includes(NEAREST_CAR[shape]), shape);
+});
+
+test('the scan only offers cars the studio lists: none in cars.json is hidden, and a hidden one is left out', () => {
+  const listed = JSON.parse(readFileSync(new URL('../public/models/cars.json', import.meta.url), 'utf8'));
+  assert.deepEqual(listed.filter((c) => c.hidden).map((c) => c.id), []);
+  assert.deepEqual(readCars().map((c) => c.id), listed.map((c) => c.id));
+  for (const c of listed) for (const f of [c.file, c.manifest]) assert.ok(existsSync(new URL('../public/models/' + f, import.meta.url)), f);
+  assert.deepEqual(readCars(new URL('./fixtures/scan/models/cars-hidden.json', import.meta.url)).map((c) => c.id), ['vw-golf-mk6']);
 });
 
 test('a supported BMW is returned with its own id and standard bumper', async () => {

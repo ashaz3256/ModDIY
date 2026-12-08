@@ -150,7 +150,8 @@ the "no behaviour change" steps can be checked against an honest baseline.
 - The showcase reel (`/studio?showcase=1`) holds the page for minutes at its second "reveal" under software
   rendering. Same before and after step 4. The smoke test now opens the reel last so it cannot block other checks.
 - The M5 and F20 are `hidden` in `cars.json`, so the M5 cannot be reached from any page today (the F20 only through
-  `/scan`). The test un-hides them for itself.
+  `/scan`). The test un-hides them for itself. (Both were un-hidden on `auto/polish` on 8 December 2026, after
+  `node test/studio-builds.mjs` passed for each.)
 
 ## Known test state on this machine
 - `npm test`: 47 of 48 pass. The one failure was there before this branch changed anything:

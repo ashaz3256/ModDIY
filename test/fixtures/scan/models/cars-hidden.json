@@ -1,0 +1,4 @@
+[
+  { "id": "vw-golf-mk6", "name": "VW Golf Mk6", "file": "golf.glb", "manifest": "manifests/vw-golf-mk6.json" },
+  { "id": "bmw-3-series-g20", "name": "BMW 3 Series", "file": "g20.glb", "hidden": true, "manifest": "manifests/missing.json" }
+]
