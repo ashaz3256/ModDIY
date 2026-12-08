@@ -9,6 +9,11 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Affiliate links (#16)
+
+- Done: `AFFILIATE_LINKS` rules can carry a `params` object, so eBay Partner Network links (five tracking parameters) work. Still off unless the variable is set.
+- Needs the owner: join eBay Partner Network UK and Awin (AliExpress UK, Euro Car Parts, Demon Tweeks), then set `AFFILIATE_LINKS` on Preview first.
+
 ## Polish branch (`auto/polish`)
 Task list: `AUTOTASK.md`.
 
