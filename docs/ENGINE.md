@@ -131,7 +131,7 @@ When a picture changes on purpose, refresh the baseline for that car (`node test
 | --- | --- |
 | Add a car | A model, a manifest and a line in `cars.json`. Follow `docs/ADD_A_CAR.md`. |
 | Fix which part a mod colours on one car | That car's manifest: the role's selectors. |
-| Add an option to a category (a new wrap colour) | `data/mods-catalogue.json` (`docs/MODS_CATALOGUE.md`). The engine, the finder and the tests read it. If the option differs from its neighbours in how it is drawn, add its flag to `ENGINE.flags` in `mods.js`. The AI render's prompt list in `lib/studio/preview.js` is still separate; a test keeps it in step. |
+| Add an option to a category (a new wrap colour) | `data/mods-catalogue.json` (`docs/MODS_CATALOGUE.md`). The engine, the finder and the tests read it. If the option differs from its neighbours in how it is drawn, add its flag to `ENGINE.flags` in `mods.js`. The AI render's prompt and the finder's search words for the option are in the same entry (`preview`, `finderPhrase`). |
 | Change how glossy, dark or rough a finish is | `TUNING` in `manifest.js`, or `tuning` in one manifest for one car. |
 | Add a wheel design | `WHEEL_DESIGNS` in `wheel-designs.js`; a new spoke style is drawn in `wheels.js`. |
 | Add a new kind of mod | A category in `data/mods-catalogue.json`, what it needs in `ENGINE.needs` in `mods.js`, its handling in `apply()` in `car.js`, the check in `manifest.js` if it needs a new kind of part, and the table in `docs/ENGINE_MANIFEST.md`. |

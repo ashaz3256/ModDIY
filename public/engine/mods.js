@@ -61,7 +61,12 @@ export function menuFrom(catalogue, engine = ENGINE, warn = text => console.warn
   }
   return out;
 }
-export const CATS = menuFrom(await readCatalogue());
+const catalogue = await readCatalogue();
+export const CATS = menuFrom(catalogue);
+// What the parts finder should search for, per option key ("Gloss black" on the wheels tab is "gloss black alloy
+// wheels" to a shop). The page hands these over with "Find all parts"
+export const finderPhrases = data => Object.fromEntries(data.categories.flatMap(c => c.options.filter(o => o.finderPhrase).map(o => [o.key, o.finderPhrase])));
+export const FINDER_PHRASES = finderPhrases(catalogue);
 // the flags of what is picked in a category ({} when nothing is, or it has none)
 export function flags(id, pick) { const o = CATS.find(c => c.id === id).opts.find(o => o[0] === pick[id]); return (o && o[4]) || {}; }
 // the swatch colour of what is picked in a category: the option's own, or the customer's colour. Undefined when nothing is picked

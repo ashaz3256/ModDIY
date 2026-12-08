@@ -91,6 +91,15 @@ Task list: `AUTOTASK.md`. Last updated 2026-12-08. The earlier engine session's 
   stay covered by the browser tests (smoke and builds); that is said in `docs/ENGINE.md`, which is now up to date
   with items 1 to 8. `npm test`: 387 of 387.
 
+- **After the list: the last two copies of the mod list are gone** (asked for by the owner, 2026-12-08).
+  - The AI render (`lib/studio/preview.js`) reads its prompts from `data/mods-catalogue.json`. Same 28 keys and the
+    same text as before.
+  - "Find all parts" sends the catalogue's finder phrase for each pick instead of the words on the card.
+  - Two files of the scan session were touched because they read the old list out of `preview.js` as text:
+    `allModKeys()` in `lib/scan/catalogue.mjs` and one check in `test/scan-analyse.test.mjs`. Both now read the
+    catalogue and check the same thing.
+  - `npm test` 389 of 389; smoke and build tests PASS. No picture changes, so the baseline stands.
+
 ## In progress
 - Nothing. Every item in `AUTOTASK.md` is ticked, and it has no backlog section.
 
@@ -198,10 +207,6 @@ drawn" column stands in for. Car seen from outside, three-quarter view.
 - **No built-in copy of the mod list for when the catalogue cannot be fetched** (`docs/MODS_CATALOGUE.md` suggested
   one). A second copy is exactly what item 6 removes, so instead the page says it could not start. To undo: have
   `readCatalogue` in `public/engine/mods.js` fall back to a bundled copy.
-- **Left for later in item 6's area:** the AI render prompts (`lib/studio/preview.js`) still have their own list,
-  kept in step by the existing drift test, and "Find all parts" still searches by option label rather than the
-  catalogue's finder phrase. The task named only the engine's list.
-
 ## Needs the owner
 - **Rear tint on a black car is hard to see under the new lighting** (see "Screenshot baseline"). Decide whether
   to lighten the cabin or brighten the room; both change every picture.

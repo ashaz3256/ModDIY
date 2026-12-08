@@ -63,6 +63,10 @@ for (let i = 0; i < cars.length; i++) {
     await moved(page, tag + 'back outside', () => page.locator('#inside').dispatchEvent('click'));
   }
   if ((await page.locator('#count').textContent()) !== '1 mod') problems.push(tag + 'build sheet should list 1 mod');
+  // "Find all parts" hands the finder the catalogue's search words for each pick, not the words on the card
+  await page.evaluate(() => window.__test.setPick({ wheels: 'wheels_gloss_black', tint: 'tint_rear' }));
+  const sent = JSON.parse(new URL(await page.evaluate(() => window.__test.finderUrl()), base).searchParams.get('mods')).map(m => m.mod);
+  if (JSON.stringify(sent) !== JSON.stringify(["gloss black alloy wheels", "rear window tint film"])) problems.push(tag + 'finder hand-off sends ' + JSON.stringify(sent));
   await page.close();
   console.log('ok ' + cars[i].file);
 }

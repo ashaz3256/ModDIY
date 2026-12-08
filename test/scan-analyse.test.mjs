@@ -28,8 +28,11 @@ function fakeProviders(reply = answer) {
 }
 
 test('every mod the scan can report is a real studio mod key', () => {
-  const preview = readFileSync(new URL('../lib/studio/preview.js', import.meta.url), 'utf8');
-  for (const key of [...VISIBLE_MODS, 'lowered']) assert.match(preview, new RegExp('\\n\\s+' + key + ': \\{'), key);
+  // the keys the AI render has a prompt for (data/mods-catalogue.json, which lib/studio/preview.js builds MODS from)
+  const data = JSON.parse(readFileSync(new URL('../data/mods-catalogue.json', import.meta.url), 'utf8'));
+  const renderable = data.categories.flatMap((c) => c.options.filter((o) => o.preview).map((o) => o.key));
+  assert.ok(renderable.length >= 28);
+  for (const key of [...VISIBLE_MODS, 'lowered']) assert.ok(renderable.includes(key), key);
 });
 
 test('car ids come from cars.json and the schema is strict', () => {

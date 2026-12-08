@@ -61,17 +61,16 @@ Until the engine session switches over, edit all places; after, edit only the JS
 | `readModsCatalogue()` | the parsed file (cached) | everyone |
 | `validateModsCatalogue(data)` | list of problems, empty if sound | tests, a deploy check |
 | `studioCategories(data)` | the `CATS` array without engine-only fields | tests (the engine builds its own with `menuFrom` in `public/engine/mods.js`) |
-| `previewPrompts(data)` | the `MODS` object, same shape as today | `lib/studio/preview.js` |
+| `previewPrompts(data)` | the `MODS` object | `lib/studio/preview.js` |
 | `finderMods(data, keys)` | `{ mods: [{mod, key}], unknown }` for `buildUrl` | studio to finder handoff |
 | `legalNotes(data, keys)` | the legal notes for the categories of the chosen keys | finder or build sheet |
 | `optionByKey`, `allOptions` | lookups | anywhere |
 
 ## Changes for the engine session (`studio.html` and `lib/studio/` belong to them)
 
-1. `lib/studio/preview.js`: replace the `const MODS = { ... }` literal with
-   `import { readModsCatalogue, previewPrompts } from '../mods.mjs';` and
-   `const MODS = previewPrompts(await readModsCatalogue());`. The shape is identical, so nothing else changes.
-   **Still open.** The drift test keeps the two in step meanwhile.
+1. **Done (2026-12-08).** `lib/studio/preview.js` builds `MODS` with
+   `previewPrompts(await readModsCatalogue())` and holds no prompt text. `allModKeys()` in `lib/scan/catalogue.mjs`,
+   which used to read that list out of the file's text, reads the catalogue instead.
 2. **Done (2026-12-08, branch `auto/engine`).** The engine reads the file: `public/engine/mods.js` no longer holds a
    list. In the browser it fetches `GET /api/mods-catalogue` (a new read-only route in `server.mjs` that serves the
    file, cached for five minutes); in Node, for tests and scripts, it reads the file directly. `menuFrom()` there
@@ -85,9 +84,9 @@ Until the engine session switches over, edit all places; after, edit only the JS
      `GET /api/mods` route), fetch it at start-up as `guides.json` already is, and build `CATS` with the same mapping
      that `studioCategories` uses (it is eight lines). Keep a hard-coded fallback for offline use.
    - Or leave `CATS` as it is and rely on the drift test.
-3. **Still open.** Studio "Find all parts": instead of using the option label as the search text, send `finderPhrase` through
-   `buildUrl(car, [{ mod: phrase }])`. "Roof spoiler" becomes a search the finder handles well; "Gloss black" for wheels
-   becomes "gloss black alloy wheels".
+3. **Done (2026-12-08).** "Find all parts" in the studio sends each pick's `finderPhrase` ("Gloss black" on the
+   wheels tab goes to the finder as "gloss black alloy wheels"). `public/engine/mods.js` exports them as
+   `FINDER_PHRASES`. A colour the customer mixed themselves has no phrase and is still named from its tab.
 
 ## Decisions
 

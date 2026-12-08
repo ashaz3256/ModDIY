@@ -17,9 +17,7 @@ const data = await readModsCatalogue();
 const copy = (v) => structuredClone(v);
 const has = (problems, pattern) => assert.ok(problems.some((p) => pattern.test(p)), pattern + ' not in:\n' + problems.join('\n'));
 
-// Read-only extraction of the two lists this catalogue is meant to replace.
 const previewText = await readFile(new URL('../lib/studio/preview.js', import.meta.url), 'utf8');
-const evalLiteral = (source, start, end) => new Function('return ' + source.slice(source.indexOf(start) + start.length - 1, source.indexOf(end) + 1))();
 // The engine rebuild moved CATS out of studio.html into public/engine/mods.js and added engine-only fields
 // (`needs`, `finish`, and a fifth flags entry on some options). The catalogue does not describe those, so the drift
 // check compares the fields both sides share: ids, labels, live/any, zone, legal note, and each option's first four values.
@@ -33,7 +31,6 @@ const STUDIO_CATS = ENGINE_CATS.map((c) => ({
   ...(c.law ? { law: c.law } : {}),
   opts: c.opts.map((o) => o.slice(0, 4)),
 }));
-const PREVIEW_MODS = evalLiteral(previewText, 'const MODS = {', '};\nconst ANGLES');
 
 test('the catalogue file is valid', () => {
   assert.deepEqual(validateModsCatalogue(data), []);
@@ -44,10 +41,39 @@ test('it reproduces the studio category list exactly (no drift from public/engin
   assert.deepEqual(studioCategories(data), STUDIO_CATS);
 });
 
-test('it reproduces the render prompts exactly, and adds none that the studio lacks (no drift from preview.js)', () => {
+// The render endpoint used to hold its own list of prompts. It now builds MODS from this file, so the checks are that
+// it holds no list of its own, and that the prompts the catalogue hands it are the set the endpoint has always had.
+test('the AI render reads its prompts from the catalogue and holds none of its own', () => {
+  assert.match(previewText, /const MODS = previewPrompts\(await readModsCatalogue\(\)\);/);
+  assert.match(previewText, /import \{ previewPrompts, readModsCatalogue \} from '\.\.\/mods\.mjs';/);
   const prompts = previewPrompts(data);
-  for (const [key, value] of Object.entries(PREVIEW_MODS)) assert.deepEqual(prompts[key], value, key);
-  assert.deepEqual(Object.keys(prompts).sort(), Object.keys(PREVIEW_MODS).sort());
+  for (const [key, p] of Object.entries(prompts)) {
+    assert.ok(!previewText.includes(p.text), key + ': the prompt text is only in the catalogue');
+    assert.doesNotMatch(previewText, new RegExp('\\b' + key + ':\\s*\\{'), key + ': no entry of its own');
+    assert.ok(['ext', 'int'].includes(p.side) && p.text.length >= 20, key);
+  }
+  // the keys the endpoint could render before the move: saved links and the scan rely on every one of them
+  assert.deepEqual(Object.keys(prompts).sort(), ['ambient_blue', 'ambient_purple', 'ambient_white', 'bumper_gti_style', 'bumper_r_style', 'calipers_blue', 'calipers_red', 'calipers_yellow', 'carplay_screen', 'chrome_delete', 'diffuser', 'front_lip', 'front_splitter', 'led_headlights', 'lowered', 'roof_black', 'side_blades', 'spoiler', 'tint_rear', 'wheels_bronze', 'wheels_gloss_black', 'wheels_silver', 'wrap_british_green', 'wrap_deep_blue', 'wrap_nardo_grey', 'wrap_red', 'wrap_satin_black', 'wrap_white']);
+  assert.equal(prompts.carplay_screen.side, 'int'); assert.equal(prompts.wrap_red.side, 'ext');
+  assert.match(prompts.tint_rear.text, /^Add dark tint to the rear side windows and rear windscreen only\./);
+});
+
+test('the render endpoint itself loads with the catalogue\'s prompts and still refuses what it should', async () => {
+  const { POST } = await import('../lib/studio/preview.js');
+  const ask = async body => { const r = await POST(new Request('http://localhost/api/preview', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })); return { status: r.status, body: await r.json().catch(() => ({})) }; };
+  assert.equal((await ask({ image: 'x', angle: 'sideways', mods: ['wrap_red'] })).status, 400, 'an unknown angle');
+  // a mod with no prompt is not rendered: nothing is left to draw, so no paid call is made
+  const none = await ask({ image: 'data:image/jpeg;base64,AAAA', angle: 'front', car: 'Test', mods: ['not_a_mod', 'seats_tan'] });
+  assert.ok(none.status >= 400 && none.status < 500, 'refused before any render: ' + none.status + ' ' + JSON.stringify(none.body));
+});
+
+test('"Find all parts" searches with the catalogue\'s finder phrases', async () => {
+  const { FINDER_PHRASES, finderPhrases } = await import('../public/engine/mods.js');
+  assert.deepEqual(FINDER_PHRASES, finderPhrases(data));
+  assert.equal(Object.keys(FINDER_PHRASES).length, allOptions(data).length, 'every option has one');
+  assert.equal(FINDER_PHRASES.wheels_gloss_black, optionByKey(data, 'wheels_gloss_black').finderPhrase);
+  const page = await readFile(new URL('../public/studio.html', import.meta.url), 'utf8');
+  assert.match(page, /if \(FINDER_PHRASES\[o\[0\]\]\) return \{ mod: FINDER_PHRASES\[o\[0\]\] \};/);
 });
 
 test('every option has a finder phrase that the finder understands as a real search', () => {

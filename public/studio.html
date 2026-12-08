@@ -271,7 +271,7 @@ window.moddiyAuth = { markScan };
 </script>
 <script type="module">
 import { buildUrl } from "/build-selection.js";
-import { CATS, FINISHES } from './engine/mods.js';
+import { CATS, FINISHES, FINDER_PHRASES } from './engine/mods.js';
 import { createEngine } from './engine/engine.js';
 import { explainLoad, canRetry } from '/engine/loading.js';
 import { run } from './engine/anim.js';
@@ -576,7 +576,10 @@ function update() {
 }
 // ---------- product finder: hand off the complete build, including every selected category ----------
 let FINDER = false;
+// What the finder is asked to search for: the catalogue's own search words for the option ("gloss black alloy wheels",
+// not the card's "Gloss black"). A colour the customer mixed themselves has none, so it is named from the tab
 function modSelection(c, o) {
+  if (FINDER_PHRASES[o[0]]) return { mod: FINDER_PHRASES[o[0]] };
   const name = o[1].toLowerCase().includes(c.label.toLowerCase().replace(/s$/, '')) ? o[1] : o[1] + ' ' + c.label.toLowerCase();
   return { mod: name };
 }
@@ -652,6 +655,8 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
     carReady,                        // the car alone is on the pad (the studio lighting file may still be on its way)
     quality: () => engine.quality(),
     // what stands on the pad: 'car' (a model), 'fallback' (the hand-built car), 'ghost' (the loading stand-in) or 'empty'
+    // where "Find all parts" goes for what is picked now
+    finderUrl: () => $('cta').getAttribute('href'),
     onPad: () => engine.onPad(),
     // the loading card as the customer sees it
     loading: () => ({ state: load.state, shown: !$('loading').hidden, bad: $('loading').classList.contains('bad'), text: $('loadingText').textContent, retry: !$('loadingRetry').hidden }),
