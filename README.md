@@ -4,14 +4,50 @@ AME hackathon — ModDIY.
 
 ModDIY finds UK listings for a driver’s car and chosen modification, checks costs, and opens fitting instructions for the exact product. The 3D viewer only needs to supply two strings.
 
-## Run locally
+## Run it locally
 
-Use Node.js 20 or later. PDF booklets use Poppler’s `pdftotext` and `pdftoppm` commands, available in the `poppler-utils` package on Debian and Ubuntu. The Cloud preview already has these tools.
+From a fresh clone, with [Node.js](https://nodejs.org) 22.9 or later (`node -v` to check):
 
 ```sh
-npm ci
-npm start
+git clone <this repo> moddiy && cd moddiy
+npm ci                      # installs the exact versions in package-lock.json
+cp .env.example .env        # optional: every setting is empty, and that works
+npm run local               # loads .env, restarts on file changes
 ```
+
+Open <http://localhost:3000/>. With nothing set in `.env` you get the full site without any accounts or paid calls:
+
+- `/` home, `/studio` the 3D studio (Golf, BMW M5 and 1 Series models are in the repo), `/scan` with
+  **Use demo photos** (worked out in advance, no model call), `/demo` the product finder's saved Golf example,
+  `/request-car`, `/privacy`.
+- Login is off, so `/scan` and `/studio` open without one. Saved builds and car requests live in memory until you
+  stop the server. Forms that need the database (letters of intent, the public request form, data requests) say they
+  are not switched on yet.
+
+Turn things on by filling in `.env`; every variable has a one-line note there. The usual ones:
+
+| To get | Set |
+|---|---|
+| Accounts, saved builds, forms | `SUPABASE_URL`, `SUPABASE_ANON_KEY` (run `supabase/schema.sql` once first); `SUPABASE_SERVICE_ROLE_KEY` and `OWNER_EMAILS` for owner pages |
+| Live product search | `TAVILY_API_KEY` and `GROQ_API_KEY`, or `ANTHROPIC_API_KEY` |
+| Real photo scans | `ANTHROPIC_API_KEY` or `GROQ_API_KEY` (paid per scan). Without Supabase there is no daily limit per user |
+| Studio AI renders | `AI_GATEWAY_API_KEY` |
+
+Set `PORT` to use another port. The server listens on all interfaces, so a phone on the same Wi-Fi can open
+`http://<laptop-LAN-IP>:3000/`. `npm start` runs the same server without loading `.env` (as on Vercel).
+
+Tests, all free (saved fixtures and mocks, no keys needed):
+
+```sh
+npm test                           # unit and route tests
+npx playwright install chromium    # once, for the browser tests
+npm run test:e2e                   # phone and desktop smoke run in a real browser
+```
+
+Reading fitting-guide PDF booklets during a live finder search uses Poppler's `pdftotext` and `pdftoppm`
+(`poppler-utils` on Debian and Ubuntu). Nothing else needs them.
+
+### Finder details
 
 Open [the product finder](http://localhost:3000/demo). The page starts with the labelled saved Golf example. Edit either field and select **Find all parts** to run a live search. The server listens on all interfaces. To open it on another phone on the same Wi-Fi, use `http://<laptop-LAN-IP>:3000/demo`. Set `PORT` to change the port.
 
@@ -21,7 +57,7 @@ To use Claude instead of Groq, set `ANTHROPIC_API_KEY`: every model call (extrac
 
 ## Live deployment
 
-The combined app runs at <https://moddiy.vercel.app> on Vercel. `server.mjs` has a default export that Vercel serves, and `vercel.json` sets the time limit and bundled files. Every push to `main` deploys automatically; other branches get a preview link. Live search needs `TAVILY_API_KEY` and `GROQ_API_KEY` set in the Vercel project, and photo scan needs `FAL_KEY`. Poppler is not available there, so PDF booklet reading only works when run locally. The cache is in `/tmp` and is not kept between cold starts, unless the optional Supabase cache is on: run `supabase/finder-cache.sql` once and set `SUPABASE_SERVICE_ROLE_KEY` (server only) next to `SUPABASE_URL`.
+The combined app runs at <https://moddiy.vercel.app> on Vercel. `server.mjs` has a default export that Vercel serves, and `vercel.json` sets the time limit and bundled files. Every push to `main` deploys automatically; other branches get a preview link. Live search needs `TAVILY_API_KEY` and `GROQ_API_KEY` set in the Vercel project, and the photo scan needs `ANTHROPIC_API_KEY` or `GROQ_API_KEY` (`FAL_KEY` only for the old photo-to-3D route, which is off). Poppler is not available there, so PDF booklet reading only works when run locally. The cache is in `/tmp` and is not kept between cold starts, unless the optional Supabase cache is on: run `supabase/finder-cache.sql` once and set `SUPABASE_SERVICE_ROLE_KEY` (server only) next to `SUPABASE_URL`.
 
 ## Accounts and database
 
@@ -45,7 +81,7 @@ The viewer now lives in this app. Open [the studio](http://localhost:3000/studio
 
 - Pages: `/studio` (3D editor), `/scan` (photos to 3D) and `/garage` (mods on a photo). Add `?showcase=1` to `/studio` for the looping demo reel, which uses a saved render and makes no paid calls.
 - Files: `public/studio.html` (the page), `public/engine/` (everything drawn in 3D), `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
-- AI render (`POST /api/preview`) and photo scan (`/api/scan`) are in `lib/studio/` and load on first use, so the finder and its tests run without them. Renders need `AI_GATEWAY_API_KEY` (Vercel AI Gateway) or `PREVIEW_PROVIDER=google` with `GOOGLE_GENERATIVE_AI_API_KEY`. Scans need `FAL_KEY`. Both cost money per call. `SCAN_MODE` picks the scan: `configure` (the default) turns four photos into a build record for a shared base car (`POST /api/scan/analyse`, see `docs/BUILD_SCHEMA.md`); `reconstruct` switches the old fal photo-to-3D route at `/api/scan` back on, which otherwise answers 404. The analysis makes one vision call through `lib/providers.mjs` (Claude with structured output when `ANTHROPIC_API_KEY` is set, otherwise Groq) and then measures paint colour and ride height from the photo pixels (`lib/scan/`). They need Node.js 22 or later.
+- AI render (`POST /api/preview`) and photo scan (`/api/scan`) are in `lib/studio/` and load on first use, so the finder and its tests run without them. Renders need `AI_GATEWAY_API_KEY` (Vercel AI Gateway) or `PREVIEW_PROVIDER=google` with `GOOGLE_GENERATIVE_AI_API_KEY`. The old photo-to-3D route needs `FAL_KEY`. Both cost money per call. `SCAN_MODE` picks the scan: `configure` (the default) turns four photos into a build record for a shared base car (`POST /api/scan/analyse`, see `docs/BUILD_SCHEMA.md`); `reconstruct` switches the old fal photo-to-3D route at `/api/scan` back on, which otherwise answers 404. The analysis makes one vision call through `lib/providers.mjs` (Claude with structured output when `ANTHROPIC_API_KEY` is set, otherwise Groq) and then measures paint colour and ride height from the photo pixels (`lib/scan/`). They need Node.js 22 or later.
 - Demo car models are labelled "Demo car" with a credit line. The Golf and M5 models are for the demo only and should be replaced before any public launch.
 
 ## Viewer handoff

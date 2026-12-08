@@ -93,7 +93,7 @@
   @keyframes ping { 0% { opacity:0; transform:scale(.4); } 30% { opacity:1; } 100% { opacity:0; transform:scale(2.4); } }
   @keyframes spin { to { transform:rotate(360deg); } }
   @keyframes fadeIn { from { opacity:0; } }
-  @media (prefers-reduced-motion: reduce) { .scanbed .beam, .scanbed .dots i, .forge li.now::before { animation:none; } }
+  @media (prefers-reduced-motion: reduce) { .scanbed .beam, .scanbed .dots i, .forge li.now::before { animation:none; } .scanbed img { transform:none; transition:opacity .2s; } .bar i { transition:none; } .spin { animation-duration:2.4s; } }
   /* confirm screen: the scan's result, with low-confidence fields to check */
   .confirm { position:fixed; inset:0; z-index:40; overflow-y:auto; padding:18px 16px calc(24px + env(safe-area-inset-bottom)); background:var(--bg); }
   .confirm .card { max-width:520px; margin:0 auto; }
@@ -109,7 +109,7 @@
   .field input[type=color] { width:56px; padding:2px; }
   .field input[type=text], .field input[type=number] { height:42px; width:100%; background:#14171c; color:var(--ink); border:1px solid var(--line2); border-radius:4px; font:500 16px Inter; padding:0 10px; }
   .field label.mono { margin-top:6px; }
-  .field input[type=range] { flex:1; min-width:160px; accent-color:var(--accent); }
+  .field input[type=range] { flex:1; min-width:160px; height:32px; accent-color:var(--accent); }   /* a target at least 24px tall */
   .field .ok { margin-left:auto; border:1px solid var(--accent); background:transparent; color:var(--accent); border-radius:3px; padding:8px 12px; font:700 13px Inter; cursor:pointer; }
   .chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line2); border-radius:14px; padding:5px 10px; font-size:13px; background:transparent; color:var(--ink); cursor:pointer; }
   .spin { width:28px; height:28px; border-radius:50%; border:3px solid var(--line2); border-top-color:var(--accent); animation:spin .8s linear infinite; margin:30px auto; }
@@ -180,10 +180,10 @@
   <div class="err" id="err" role="alert"></div>
   <div class="note" id="note" role="status"></div>
 </div>
-<div class="confirm" id="confirm" hidden>
+<div class="confirm" id="confirm" hidden role="dialog" aria-modal="true" aria-labelledby="cTitle">
   <div class="card">
     <div class="mono">Check your car</div>
-    <h1 id="cTitle">Reading your photos</h1>
+    <h1 id="cTitle" tabindex="-1">Reading your photos</h1>
     <p class="fine" id="cStatus" role="status" aria-live="polite"></p>
     <div id="cBody"><div class="spin" aria-hidden="true"></div></div>
     <button class="btn" id="cSave" type="button" disabled style="width:100%;margin-top:6px">Save my build</button>
@@ -191,10 +191,10 @@
     <div class="err" id="cErr" role="alert"></div>
   </div>
 </div>
-<div class="confirm" id="request" hidden style="z-index:45">
+<div class="confirm" id="request" hidden style="z-index:45" role="dialog" aria-modal="true" aria-labelledby="rqTitle">
   <div class="card">
     <div class="mono">Request my car</div>
-    <h1>Which car?</h1>
+    <h1 id="rqTitle">Which car?</h1>
     <p class="fine">We build new cars in the order people ask for them. You will be able to scan it once it is added.</p>
     <div class="field"><div class="row2" style="flex-direction:column;align-items:stretch">
       <label class="mono" for="rqMake">Make</label><input type="text" id="rqMake" maxlength="40" placeholder="e.g. Ford" autocomplete="off">
@@ -462,8 +462,16 @@ $('build').onclick = async () => {
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MOD_NAMES = { lowered: 'Lowered suspension', roof_black: 'Black roof', calipers_red: 'Red calipers', calipers_yellow: 'Yellow calipers', calipers_blue: 'Blue calipers', front_lip: 'Front lip', front_splitter: 'Front splitter', side_blades: 'Side skirts', chrome_delete: 'Chrome delete', diffuser: 'Rear diffuser', spoiler: 'Larger spoiler', led_headlights: 'LED headlights' };
 let result = null, scanId = null;
-function openConfirm() { $('confirm').hidden = false; $('cErr').textContent = ''; $('confirm').scrollTop = 0; }
-$('cBack').onclick = () => { $('confirm').hidden = true; };
+// the check and request panels are dialogs: focus goes in when they open and back to where it was when they close
+let confirmOpener = null, requestOpener = null;
+function openConfirm() { confirmOpener = document.activeElement; $('confirm').hidden = false; $('cErr').textContent = ''; $('confirm').scrollTop = 0; $('cTitle').focus(); }
+function closeConfirm() { $('confirm').hidden = true; confirmOpener?.focus?.(); }
+$('cBack').onclick = closeConfirm;
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!$('request').hidden) $('rqClose').click();
+  else if (!$('confirm').hidden) closeConfirm();
+});
 $('analyse').onclick = async () => {
   if (shots.some((x) => !x)) return;
   openConfirm(); result = null;
@@ -490,7 +498,7 @@ $('analyse').onclick = async () => {
 function fieldRow(f, b, pending, control) {
   const c = b.confidence?.[f], check = pending.includes(f);
   const badge = check ? 'Please check' : b.confirmedByUser.includes(f) ? 'Checked' : typeof c === 'number' ? 'Sure' : '';
-  return `<div class="field${check ? ' check' : ''}" data-field="${f}"><div class="top"><b>${LABELS[f]}</b><span class="badge">${badge}</span></div><div class="row2">${control}${check && !(f === 'paint' && !b.paint.hex) ? `<button class="ok" type="button" data-ok="${f}">Looks right</button>` : ''}</div></div>`;
+  return `<div class="field${check ? ' check' : ''}" data-field="${f}"><div class="top"><b>${LABELS[f]}</b><span class="badge">${badge}</span></div><div class="row2">${control}${check && !(f === 'paint' && !b.paint.hex) ? `<button class="ok" type="button" data-ok="${f}" aria-label="${LABELS[f]} looks right">Looks right</button>` : ''}</div></div>`;
 }
 function renderConfirm() {
   const { build: b, details: d = {} } = result, pending = needsConfirm(b);
@@ -522,6 +530,8 @@ $('cBody').addEventListener('click', (e) => {
   else if (drop) result.build = editField(result.build, 'mods', result.build.mods.filter((m) => m !== drop.dataset.drop));
   else return;
   renderConfirm();
+  // the list was redrawn: move focus on to the next item to check, or to Save when there is none
+  ($('cBody').querySelector('[data-ok]') || (!$('cSave').disabled && $('cSave')) || $('cBody').querySelector('[data-field] select, [data-field] input, [data-field] button'))?.focus();
 });
 $('cBody').addEventListener('input', (e) => {
   const f = e.target.dataset.f; if (!f) return;
@@ -534,6 +544,7 @@ $('cBody').addEventListener('input', (e) => {
   // a slider moves continuously: update its label without rebuilding the row under the user's finger
   if (field === 'rideOffsetMm' && e.type === 'input') { e.target.nextElementSibling.textContent = rideLabel(v); $('cSave').disabled = !canSave(result.build); e.target.closest('.field').classList.remove('check'); return; }
   renderConfirm();
+  $('cBody').querySelector(`[data-f="${f}"]`)?.focus();   // the list was redrawn: keep focus on the control just changed
 });
 $('cSave').onclick = async () => {
   if (!result || !canSave(result.build)) return;
@@ -584,16 +595,17 @@ $('regGo').onclick = async () => {
 function openRequest(pre = {}) {
   $('rqMake').value = pre.make || ''; $('rqModel').value = pre.model || ''; $('rqGen').value = pre.generation || '';
   $('rqShape').value = pre.bodyShape && [...$('rqShape').options].some((o) => o.value === pre.bodyShape) ? pre.bodyShape : 'other';
+  requestOpener = document.activeElement;
   $('rqOut').textContent = ''; $('rqSend').disabled = false; $('request').hidden = false; $('rqMake').focus();
 }
 $('reqOpen').onclick = () => openRequest();
-$('rqClose').onclick = () => { $('request').hidden = true; };
+$('rqClose').onclick = () => { $('request').hidden = true; requestOpener?.focus?.(); };
 $('rqSend').onclick = async () => {
   const year = Number($('rqYear').value);
   const body = { make: $('rqMake').value, model: $('rqModel').value, generation: $('rqGen').value, bodyShape: $('rqShape').value, ...(Number.isInteger(year) && year ? { year } : {}) };
   $('rqSend').disabled = true; $('rqOut').textContent = 'Sending…';
   try {
-    const r = await fetch('/api/scan/car-requests', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) });
+    const r = await fetch('/api/car-requests', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Could not send the request. Try again.');
     $('rqOut').textContent = `Thanks. We have noted the ${j.make} ${j.model}.`;

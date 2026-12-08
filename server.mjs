@@ -12,7 +12,7 @@ import { createConfiguredStore } from './lib/store-supabase.mjs';
 import { clean } from './lib/sources.mjs';
 import { analyseScan, validateInput } from './lib/scan/analyse.mjs';
 import { useScan } from './lib/scan/limit.mjs';
-import { carRequestRoute, logUnsupported, memoryRequestStore } from './lib/scan/requests.mjs';
+import { carRequestPaths, carRequestRoute, logUnsupported, memoryRequestStore } from './lib/scan/requests.mjs';
 import { createRegLookup } from './lib/scan/reg.mjs';
 import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 import { createSiteApi } from './lib/site/routes.mjs';
@@ -48,6 +48,8 @@ const studioApi = {
   '/api/scan': () => import('./lib/studio/scan.js'),
 };
 // Accounts (Supabase Auth). The URL and anon key are public by design; row-level security protects the data.
+// The user's access token from an `Authorization: Bearer <token>` header, or ''.
+const bearer = (req) => /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1] || '';
 const supabaseConfig = () => ({
   supabaseUrl: process.env.SUPABASE_URL || '',
   supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
@@ -55,7 +57,7 @@ const supabaseConfig = () => ({
 async function requireSignedIn(req) {
   const { supabaseUrl, supabaseAnonKey } = supabaseConfig();
   if (!supabaseUrl || !supabaseAnonKey) return; // accounts not configured: keep local work open
-  const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1];
+  const token = bearer(req);
   if (!token) fail(401, 'Log in to scan your car.');
   const r = await fetch(new URL('/auth/v1/user', supabaseUrl), {
     headers: { apikey: supabaseAnonKey, authorization: 'Bearer ' + token },
@@ -171,20 +173,22 @@ export function createApp(catalogue, options = {}) {
         res.writeHead(200, { 'Content-Type': types['.json'], 'Cache-Control': 'public, max-age=300' });
         return res.end(body);
       }
-      if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body }))) return;
+      // a car request with no email is a signed-in one (docs/CAR_REQUESTS.md): the site route hands it to this
+      const carRequestAuth = () => ({ token: bearer(req), ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch });
+      const signedInCarRequest = (data) => carRequestRoute({ method: 'POST', path: '/api/car-requests', body: data, auth: carRequestAuth(), memory: requestMemory });
+      if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body, signedInCarRequest }))) return;
       if (studioApi[path]) return await studio(req, res, u, site);
       // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
       if (path === '/api/builds' || path.startsWith('/api/builds/')) {
-        const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1] || '';
+        const token = bearer(req);
         const data = req.method === 'POST' ? await body(req, 64000) : null;
         const out = await buildRoute({ method: req.method, path, body: data, token, store: buildStore });
         return json(res, out.status, out.data);
       }
-      // "Request my car" (lib/scan/requests.mjs): POST /api/scan/car-requests, GET /api/scan/car-requests/counts.
-      if (path === '/api/scan/car-requests' || path === '/api/scan/car-requests/counts') {
-        const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1] || '';
+      // Signed-in car requests (lib/scan/requests.mjs): GET /api/car-requests/counts, and the old /api/scan/ aliases.
+      if (carRequestPaths.includes(path)) {   // a POST to /api/car-requests is answered by the site route above
         const data = req.method === 'POST' ? await body(req, 4000) : null;
-        const out = await carRequestRoute({ method: req.method, path, body: data, auth: { token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch }, memory: requestMemory });
+        const out = await carRequestRoute({ method: req.method, path, body: data, auth: carRequestAuth(), memory: requestMemory });
         return json(res, out.status, out.data);
       }
       // Optional number plate lookup (lib/scan/reg.mjs): GET says whether it is on; POST {reg} looks one up.
@@ -276,7 +280,7 @@ export function createApp(catalogue, options = {}) {
         if (path === '/api/scan/analyse') {
           // per-user daily limit, counted in Supabase only once the request is known to be well formed
           validateInput(data);
-          const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1];
+          const token = bearer(req);
           const auth = { token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch };
           await useScan(auth);
           await site.record(req, 'scan_started', '/scan');

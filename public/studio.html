@@ -59,7 +59,9 @@
   .btn { display:flex; width:100%; justify-content:center; align-items:center; gap:10px; border:0; border-radius:3px; padding:14px; background:var(--accent); color:#0b0b0b; font:800 18px "Barlow Condensed",sans-serif; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; text-decoration:none; }
   .btn:disabled { opacity:.35; cursor:not-allowed; }
   .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line2); }
-  .btn:focus-visible, .chip:focus-visible, .cat:focus-visible, .tab:focus-visible { outline:2px solid #7aa7ff; outline-offset:2px; }
+  .btn:focus-visible, .chip:focus-visible, .cat:focus-visible, .tab:focus-visible, label.chip:has(input:focus-visible) { outline:2px solid #7aa7ff; outline-offset:2px; }
+  /* less motion when the system asks for it: the 3D camera moves are switched off in the page script (CALM) */
+  @media (prefers-reduced-motion: reduce) { .busy .barline i { animation-duration:3s; } .frame .after { transition:none; } }
   .err { color:var(--stop); font-size:13px; min-height:1.2em; margin:8px 0 0; }
   .fine { color:var(--muted); font-size:12px; margin:10px 0 0; }
   .sheet .row { display:flex; gap:8px; margin-top:8px; }
@@ -120,11 +122,6 @@
   .busy .barline { width:220px; height:2px; background:var(--line2); margin:14px auto 0; overflow:hidden; }
   .busy .barline i { display:block; height:100%; width:40%; background:var(--accent); animation:slide 1.1s ease-in-out infinite; }
   @keyframes slide { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
-  .pill { position:fixed; left:50%; top:64px; transform:translateX(-50%); z-index:6; display:flex; align-items:center; gap:10px; padding:9px 14px; background:var(--panel); border:1px solid var(--line2); border-radius:999px; font-size:13px; white-space:nowrap; }
-  .pill i { width:12px; height:12px; border-radius:50%; border:2px solid var(--accent); border-top-color:transparent; animation:spin .9s linear infinite; }
-  .pill.done i { animation:none; border-color:var(--go); background:var(--go); }
-  .pill.bad i { animation:none; border-color:var(--stop); background:var(--stop); }
-  .pill a { color:var(--accent); }
   /* a car loading, or failing to: over the middle of the 3D view */
   .loadcard { position:fixed; left:50%; top:46%; transform:translate(-50%,-50%); z-index:5; width:min(300px, 78vw); padding:14px 16px; background:var(--panel); border:1px solid var(--line2); border-radius:10px; text-align:center; font-size:13px; line-height:1.45; }
   .loadcard .loadbar { height:3px; margin-top:10px; background:var(--line2); border-radius:2px; overflow:hidden; }
@@ -135,7 +132,7 @@
   .loadcard button { margin:12px 4px 0; }
   @media (prefers-reduced-motion: reduce) { .loadcard.vague .loadbar i { animation:none; width:100%; opacity:.5; } .loadcard .loadbar i { transition:none; } }
   @keyframes spin { to { transform:rotate(360deg); } }
-  .hint { position:fixed; left:50%; top:78px; transform:translateX(-50%); z-index:4; pointer-events:none; }
+  .hint { position:fixed; left:50%; top:22px; transform:translateX(-50%); z-index:4; pointer-events:none; }
 
   @media (max-width: 860px) {
     .shot { place-items:start center; }
@@ -150,8 +147,7 @@
     .title { bottom:auto; top:64px; left:16px; }
     .title p { display:none; }
     .hint { display:none; }
-    .pill { top:auto; bottom:260px; }
-    .top nav .tab { padding:8px 9px; font-size:12px; }
+      .top nav .tab { padding:8px 9px; font-size:12px; }
     .bar { padding:20px 12px 12px; }
     .top { padding:12px 14px; }
     .brand i, .brand .mono, .acct-name { display:none; }
@@ -172,7 +168,6 @@
 </header>
 
 <div class="hint mono" id="hint">Drag to spin · Scroll to zoom</div>
-<div class="pill" id="pill" role="status" hidden><i></i><span id="pillText"></span></div>
 <div class="loadcard" id="loading" role="status" aria-live="polite" hidden>
   <div id="loadingText">Loading the 3D model</div>
   <div class="loadbar" id="loadingBar" role="progressbar" aria-label="3D model loading" aria-valuemin="0" aria-valuemax="100"><i></i></div>
@@ -198,7 +193,7 @@
 </div>
 
 <aside class="sheet" aria-label="Build sheet">
-  <h2>Build sheet <span class="mono" id="count">0 mods</span></h2>
+  <h2>Build sheet <span class="mono" id="count" aria-live="polite">0 mods</span></h2>
   <ul id="list"></ul>
   <a class="btn" id="cta" href="/#start" hidden>Find all parts</a>
   <button class="btn ghost" id="render" style="margin-top:8px" disabled>Pick a mod</button>
@@ -213,8 +208,8 @@
 
 <div class="shot" id="shot" hidden>
   <div class="frame" id="frame">
-    <img id="before" alt="">
-    <img id="after" class="after" alt="">
+    <img id="before" alt="Your 3D build">
+    <img id="after" class="after" alt="AI concept render of your build">
     <span class="lab l" id="shotLabL" hidden>3D BUILD</span>
     <span class="lab r" id="shotLab">AI RENDER</span>
     <div class="divider" id="divider" role="slider" tabindex="0" aria-label="Compare your 3D build with the AI render" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
@@ -244,12 +239,11 @@
 
 <script type="module">
 // Signed-in users only (the ?showcase=1 demo reel stays open). Shows who is logged in, with a log-out button.
-import { requireUser, mountAccount, markScan } from '/auth.js';
+import { requireUser, mountAccount } from '/auth.js';
 if (new URLSearchParams(location.search).get('showcase') !== '1') {
   const user = await requireUser();
   mountAccount(document.getElementById('acct'), user);
 }
-window.moddiyAuth = { markScan };
 </script>
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
 <script>
@@ -280,7 +274,7 @@ import { run } from './engine/anim.js';
 let cat = CATS[0].id;
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-// people who ask their system for less motion get none of the new animation (the slow orbit stays as it always was). ?motion=1 overrides, for demos
+// people who ask their system for less motion get no camera animation and no slow orbit. ?motion=1 overrides, for demos
 // ?showcase=1 is an explicit autoplay reel, so it plays too
 const SHOW = params.get('showcase') === '1';
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches && params.get('motion') !== '1' && !SHOW;
@@ -327,6 +321,8 @@ catch (error) {
 engine.stage.renderer.domElement.addEventListener('webglcontextlost', () => { load.retry = () => location.reload(); showLoading({ state: 'failed', message: 'The 3D view stopped.', fallback: 'It usually comes back by itself; if not, reload the page.', retry: true }); $('loadingRetry').textContent = 'Reload'; });
 engine.stage.renderer.domElement.addEventListener('webglcontextrestored', () => { $('loadingRetry').textContent = 'Try again'; showLoading({ state: 'ready' }); });
 window.__studio = true;                                  // the studio has started: from here its own messages take over
+// reduced motion: no slow orbit either. The car stays still until the customer turns it.
+if (CALM) engine.stage.controls.autoRotate = false;
 const { pick, custom, finish, lamps, moves } = engine;   // pick: the option chosen in each category. custom: a colour the customer chose themselves, per tab
 
 // ---------- a customer's scan: one fused shape, shown as it is. Mods are previewed in the render. ----------
@@ -381,30 +377,9 @@ $('scanFile').onchange = async (e) => {
 // scans arrive facing any way: one tap turns the car a quarter turn so the nose points along the front views
 $('turn').onclick = () => engine.turn();
 
-// a scan started on /scan: show the stand-in car now, swap the customer's own car in when it is ready. Picked mods carry over.
-async function waitForScan(id) {
-  const pill = (text, cls = '') => { $('pill').hidden = false; $('pill').className = 'pill ' + cls; $('pillText').innerHTML = text; };
-  const again = ' <a href="/scan">Try again</a>';
-  const t0 = Date.now();
-  pill('Building your 3D car. About 3 minutes.');
-  while (Date.now() - t0 < 12 * 60 * 1000) {
-    await new Promise(r => setTimeout(r, 5000));
-    let j; try { const r = await fetch('/api/scan?id=' + encodeURIComponent(id)); j = await r.json(); if (!r.ok) return pill((j.error || 'The scan failed.') + again, 'bad'); } catch { continue; }
-    if (j.status === 'failed') { window.moddiyAuth?.markScan(id, 'failed'); return pill('The scan failed. Clearer photos usually fix it.' + again, 'bad'); }
-    if (j.status !== 'done') { const m = Math.floor((Date.now() - t0) / 60000); pill(m ? 'Building your 3D car. ' + m + ' min so far.' : 'Building your 3D car. About 3 minutes.'); continue; }
-    pill('Loading your car');
-    try { await useScan(j.url); } catch { try { await useScan('/api/scan?file=1&id=' + encodeURIComponent(id)); } catch { return pill('Your car was built but would not load.' + again, 'bad'); } }
-    window.moddiyAuth?.markScan(id, 'model_ready');
-    pill('Your car is ready', 'done'); setTimeout(() => { $('pill').hidden = true; }, 4000);
-    return;
-  }
-  pill('The scan is taking too long.' + again, 'bad');
-}
-if (params.get('scan')) waitForScan(params.get('scan'));
 
 async function loadCar() {
   try {
-    if (params.get('scan')) throw Object.assign(new Error('waiting for the customer scan'), { expected: true });
     if (params.get('prepared') === '1') {
       if (!prepared) throw new Error('Your photo session has expired. Add your photos again.');
       const templates = await (await fetch('/models/cars.json')).json();
@@ -477,14 +452,25 @@ if (params.get('build')) carReady.then(async () => {
 });
 
 // ---------- mod UI ----------
+$('cats').addEventListener('keydown', e => {
+  const tabs = [...$('cats').querySelectorAll('[role=tab]')], i = tabs.indexOf(document.activeElement);
+  const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (i < 0 || to === undefined) return;
+  e.preventDefault();
+  tabs[(to + tabs.length) % tabs.length].click();
+  $('cats').querySelectorAll('[role=tab]')[(to + tabs.length) % tabs.length]?.focus();   // drawCats() rebuilt the buttons
+});
 function drawCats() {
   $('cats').innerHTML = '';
   CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).forEach(c => {
     const b = document.createElement('button'); b.className = 'cat'; b.role = 'tab';
-    b.setAttribute('aria-selected', c.id === cat); b.innerHTML = c.label + (pick[c.id] ? '<sup>●</sup>' : '');
+    b.setAttribute('aria-selected', c.id === cat); b.tabIndex = c.id === cat ? 0 : -1; b.innerHTML = c.label + (pick[c.id] ? '<sup>●</sup>' : '');
     b.onclick = () => { cat = c.id; drawCats(); drawOpts(); moves.flyTo(c.id, car); };
     $('cats').appendChild(b);
   });
+  // keep one tab reachable with the Tab key even when the current category is not shown
+  const tabs = $('cats').querySelectorAll('[role=tab]');
+  if (tabs.length && ![...tabs].some(t => t.tabIndex === 0)) tabs[0].tabIndex = 0;
 }
 // a car can rename an option to match the part it really has (a boot spoiler, not a roof spoiler)
 const named = o => car && car.names && car.names[o[0]] ? [o[0], ...car.names[o[0]], o[3]] : o;
@@ -552,11 +538,14 @@ function openGuide(id) {
     : '<p class="soft">Guide not written yet. We only publish steps taken from the kit maker\'s instructions or a guide for this exact car, so it appears once the kit is chosen.</p>';
   $('gCta').textContent = ok ? 'Get this guide' : 'Find parts and guide'; $('gCta').href = $('cta').href;
   if (FINDER) { $('gCta').hidden = false; $('gCta').textContent = 'Find parts and prices'; $('gCta').href = buildUrl(carName || '', chosen().map(({ c, o }) => modSelection(c, o))); $('gCta').textContent = 'Find parts for the whole build'; }
-  $('guide').hidden = false; $('gClose').focus();
+  guideOpener = document.activeElement; $('guide').hidden = false; $('gClose').focus();
 }
-$('gClose').onclick = () => { $('guide').hidden = true; };
-$('guide').onclick = e => { if (e.target === $('guide')) $('guide').hidden = true; };
-addEventListener('keydown', e => { if (e.key === 'Escape') $('guide').hidden = true; });
+// closing the guide puts focus back on the button that opened it
+let guideOpener = null;
+const closeGuide = () => { if ($('guide').hidden) return; $('guide').hidden = true; guideOpener?.focus?.(); guideOpener = null; };
+$('gClose').onclick = closeGuide;
+$('guide').onclick = e => { if (e.target === $('guide')) closeGuide(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeGuide(); });
 const chosen = () => CATS.filter(c => pick[c.id] && (!car || !car.all || car.all.includes(c.id))).map(c => ({ c, k: pick[c.id], o: named(c.opts.find(o => o[0] === pick[c.id]) || []).length > 1 ? named(c.opts.find(o => o[0] === pick[c.id])) : ['custom', 'Your colour ' + custom[c.id], '', custom[c.id]] }));
 function update() {
   drawViews();
@@ -661,7 +650,7 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
     // the loading card as the customer sees it
     loading: () => ({ state: load.state, shown: !$('loading').hidden, bad: $('loading').classList.contains('bad'), text: $('loadingText').textContent, retry: !$('loadingRetry').hidden }),
     frames: () => engine.stage.renderer.info.render.frame,           // pictures drawn so far
-    info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), wheels: car && car.wheels ? car.wheels.map(w => w.id) : [], finishes: car && car.cats ? FINISHES.map(f => f[0]) : [], bloom: lamps.bloomLoaded, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
+    info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), orbit: engine.stage.controls.autoRotate, cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), wheels: car && car.wheels ? car.wheels.map(w => w.id) : [], finishes: car && car.cats ? FINISHES.map(f => f[0]) : [], bloom: lamps.bloomLoaded, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
     setPick(next = {}, colours = {}, finishes = {}) { Object.assign(custom, colours); for (const id in finish) delete finish[id]; Object.assign(finish, finishes); for (const id in pick) pick[id] = next[id] || null; update(); },
     // named views and where the camera is (test/studio-smoke.mjs)
     view: name => goView(name), views: () => engine.views(),

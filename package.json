@@ -9,7 +9,9 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node --watch server.mjs",
+    "local": "node --env-file-if-exists=.env --watch server.mjs",
     "test": "node --test test/*.test.mjs",
+    "test:e2e": "node test/e2e.mjs",
     "test:studio": "node test/studio-baseline.mjs",
     "test:builds": "node test/studio-builds.mjs",
     "eval": "node test/eval/run.mjs"

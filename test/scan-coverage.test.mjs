@@ -40,8 +40,8 @@ test('an unsupported car gets a clear message and the nearest body shape, and is
   const calls = [];
   const fetchImpl = async (url, init) => { calls.push({ url: String(url), body: JSON.parse(init.body) }); return { ok: true }; };
   assert.equal(await logUnsupported(details, { token: 't', supabaseUrl: 'https://db.example.test', supabaseAnonKey: 'a', fetchImpl }), true);
-  assert.equal(calls[0].url, 'https://db.example.test/rest/v1/scan_car_requests');
-  assert.deepEqual(calls[0].body, { make: 'Ford', model: 'Focus', generation: 'Mk3', body_shape: 'estate', year: null, source: 'scan' });
+  assert.equal(calls[0].url, 'https://db.example.test/rest/v1/car_requests?on_conflict=car_key,user_id');
+  assert.deepEqual(calls[0].body, { make: 'Ford', model: 'Focus', generation: 'Mk3', body_shape: 'estate', year: null, source: 'scan', car_key: 'ford|focus|' });
   // a supported car, no accounts, or a failing database: nothing logged, the scan never fails over it
   assert.equal(await logUnsupported({ support: { supported: true } }, { token: 't', supabaseUrl: 'x', supabaseAnonKey: 'a', fetchImpl }), false);
   assert.equal(await logUnsupported(details, { token: 't', supabaseUrl: '', supabaseAnonKey: '' }), false);
@@ -49,8 +49,10 @@ test('an unsupported car gets a clear message and the nearest body shape, and is
 });
 
 test('car requests are cleaned and checked', async () => {
-  assert.deepEqual(carRequest({ make: ' Mazda ', model: 'MX-5\n', bodyShape: 'spaceship', year: 1999, extra: 1 }), { make: 'Mazda', model: 'MX-5', generation: null, body_shape: 'other', year: 1999, source: 'request' });
+  assert.deepEqual(carRequest({ make: ' Mazda ', model: 'MX-5\n', bodyShape: 'spaceship', year: 1999, extra: 1 }), { make: 'Mazda', model: 'MX-5', generation: null, body_shape: 'other', year: 1999, source: 'request', car_key: 'mazda|mx-5|1999' });
   assert.throws(() => carRequest({ make: 'Mazda' }), (e) => e.status === 400);
-  assert.equal(carRequest({ make: 'A', model: 'B', year: 3000 }).year, null);
-  await assert.rejects(saveCarRequest(carRequest({ make: 'A', model: 'B' }), { token: '', supabaseUrl: 'x', supabaseAnonKey: 'a' }), (e) => e.status === 401);
+  // the shared table (docs/CAR_REQUESTS.md) needs a make of at least 2 letters, as the public form does
+  assert.throws(() => carRequest({ make: 'A', model: 'B' }), (e) => e.status === 400);
+  assert.equal(carRequest({ make: 'MG', model: 'B', year: 3000 }).year, null);
+  await assert.rejects(saveCarRequest(carRequest({ make: 'MG', model: 'B' }), { token: '', supabaseUrl: 'x', supabaseAnonKey: 'a' }), (e) => e.status === 401);
 });

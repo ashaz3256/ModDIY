@@ -18,7 +18,7 @@
    - Scan (signed-in, logged automatically when a scan finds an unsupported car): renamed to
      `public.scan_car_requests`, `scan_car_request_counts()`, `POST /api/scan/car-requests`,
      `GET /api/scan/car-requests/counts`.
-   Follow-up: decide whether to fold these into one table.
+   Follow-up: done on `auto/polish`, which folds them into one table and one set of routes (docs/CAR_REQUESTS.md).
 2. **Mods drift test.** The finder's catalogue test read `CATS` from `studio.html`. The engine moved it to
    `public/engine/mods.js` and added engine-only fields (`needs`, `finish`, option flags). The test now compares the
    fields both sides share. Follow-up: make `data/mods-catalogue.json` the one source the engine reads.

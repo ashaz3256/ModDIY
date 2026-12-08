@@ -1,5 +1,6 @@
 .env
 .env.*
+!.env.example
 node_modules/
 __pycache__/
 .pitlane-cache/
@@ -28,3 +29,4 @@ library-files/
 test/studio-baseline/images/
 test/studio-baseline/_out/
 training-images/
+.pitlane-cache-e2e/
