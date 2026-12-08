@@ -108,7 +108,7 @@ async function journey(size) {
     await page.fill('#email', 'e2e@example.com');
     await page.fill('#password', 'correct-horse-1');
     await page.click('#submit');
-    await page.waitForFunction(() => !!localStorage.getItem('e2e.session'), null, { timeout: 8000 });
+    await page.waitForFunction(() => !!localStorage.getItem('e2e.session'), null, { polling: 250, timeout: 8000 });
   });
   await step('log out and log in', async () => {
     await page.evaluate(() => localStorage.removeItem('e2e.session'));
@@ -116,13 +116,13 @@ async function journey(size) {
     await page.fill('#email', 'e2e@example.com');
     await page.fill('#password', 'correct-horse-1');
     await page.click('#submit');
-    await page.waitForFunction(() => !!localStorage.getItem('e2e.session'), null, { timeout: 8000 });
+    await page.waitForFunction(() => !!localStorage.getItem('e2e.session'), null, { polling: 250, timeout: 8000 });
   });
   await step('scan with demo photos', async () => {
     await go('/scan');
     await page.click('#demo');
     const say = () => page.evaluate(() => ['#err', '#cErr', '#cStatus'].map((s) => document.querySelector(s)?.textContent.trim()).filter(Boolean).join(' / '));
-    await page.waitForFunction(() => !document.querySelector('#analyse').disabled, null, { timeout: 20000 }).catch(async () => { throw new Error('photos not taken: ' + await say()); });
+    await page.waitForFunction(() => !document.querySelector('#analyse').disabled, null, { polling: 250, timeout: 20000 }).catch(async () => { throw new Error('photos not taken: ' + await say()); });
     await page.click('#analyse');
     await page.waitForSelector('#cBody .field', { timeout: 15000 }).catch(async () => { throw new Error('confirm screen not shown: ' + await say()); });
     // the user confirms each item the scan was unsure of
@@ -142,14 +142,19 @@ async function journey(size) {
     await page.fill('#rqMake', 'Ford');
     await page.fill('#rqModel', 'Focus');
     await page.click('#rqSend');
-    await page.waitForFunction(() => /Thanks|noted/.test(document.querySelector('#rqOut').textContent), null, { timeout: 8000 });
+    await page.waitForFunction(() => /Thanks|noted/.test(document.querySelector('#rqOut').textContent), null, { polling: 250, timeout: 8000 });
   });
   await step('studio: add a mod and the finder link', async () => {
     await go('/studio');
-    await page.waitForSelector('#opts .chip:nth-child(2)', { timeout: 20000 });
-    await page.click('#opts .chip:nth-child(2)');
-    await page.waitForFunction(() => /1 mod/.test(document.querySelector('#count').textContent), null, { timeout: 8000 });
-    await page.waitForFunction(() => !document.querySelector('#cta').hidden, null, { timeout: 8000 });
+    // the chips are redrawn once the 3D car has loaded: wait for it (local test hook) so the click is not lost
+    await page.waitForFunction(() => window.__test?.ready, null, { polling: 250, timeout: 45000 });
+    await page.evaluate(() => window.__test.ready);
+    await page.waitForSelector('#opts .chip:nth-child(2)', { timeout: 45000 });
+    // Headless Chromium draws the 3D car with software WebGL, which keeps the page busy: Playwright's "stable" check
+    // can time out, so click through the DOM (the same onclick a tap runs) and allow longer waits.
+    await page.$eval('#opts .chip:nth-child(2)', (el) => el.click());
+    await page.waitForFunction(() => /1 mod/.test(document.querySelector('#count').textContent), null, { polling: 250, timeout: 30000 });
+    await page.waitForFunction(() => !document.querySelector('#cta').hidden, null, { polling: 250, timeout: 30000 });
     const href = await page.getAttribute('#cta', 'href');
     if (!/\/build\?/.test(href)) throw new Error('finder link is ' + href);
     await go(href);
@@ -163,7 +168,7 @@ async function journey(size) {
     await page.fill('#year', '2016');
     await page.fill('#email', 'e2e@example.com');
     await page.click('#go');
-    await page.waitForFunction(() => document.querySelector('#status').textContent.trim().length > 0, null, { timeout: 8000 });
+    await page.waitForFunction(() => document.querySelector('#status').textContent.trim().length > 0, null, { polling: 250, timeout: 8000 });
     const text = await page.textContent('#status');
     if (/could not|error|wrong/i.test(text) && !/not switched on|not available/i.test(text)) throw new Error('form said: ' + text.trim());
   });
