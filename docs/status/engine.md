@@ -53,11 +53,27 @@ Task list: `AUTOTASK.md`. Last updated 2026-12-08. The earlier engine session's 
   - Tests: `test/engine-quality.test.mjs` (9 tests): tiers, governor, and on each real car that only cabin and small
     parts are left out, never painted panels or wheels.
 
+- **5. Loading.**
+  - A card over the 3D view shows how far along the model is ("Loading the 3D model · 62%", or megabytes when the
+    server gives no size). It waits a quarter of a second first, so a cached model does not flash it. A screen reader
+    is told the same (`role="status"`, a `progressbar` with its value).
+  - While nothing is on the pad a faint wire outline of a car stands there, so the room is never empty.
+  - When a model does not arrive the card says why in plain words: offline, missing from the site, the site had a
+    problem, the connection dropped, too slow (30 seconds with no data), could not be opened, or no 3D graphics.
+    "Try again" is offered where trying again can help. On first load the standard hand-built car is shown and the
+    card says so; when changing car, the car that was showing stays. Before this, every failure silently showed the
+    hand-built car and a failed change of car did nothing visible.
+  - A browser with no 3D graphics, and a graphics card that drops the picture, now get a message too.
+  - Code: `public/engine/loading.js` (progress, stall watch, the words), `loader.js`, `engine.js` (`onLoading`), and
+    the card in `public/studio.html`.
+  - Tests: `test/engine-loading.test.mjs` (6 tests); four scenarios in the smoke test (slow, missing, dropped then
+    retried, failed change of car).
+
 ## In progress
-- 5. Loading.
+- 6. One source for mods.
 
 ## Next
-- 6 to 9 in `AUTOTASK.md`, in order.
+- 7 to 9 in `AUTOTASK.md`, in order.
 
 ## Phone performance (item 4, 2026-12-08)
 Measured with `node scripts/measure-phone.mjs`: a 412 x 915 screen at 2.625 device pixels per CSS pixel, touch,

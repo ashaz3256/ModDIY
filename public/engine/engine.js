@@ -9,7 +9,8 @@ import { TIERS, pickTier, startRatio, createGovernor } from './quality.js';
 import { measureParts, insideParts, smallParts, tinyParts, without } from './detail.js';
 import { createLamps } from './lamps.js';
 import { createMoves } from './camera.js';
-import { loader, loadModel } from './loader.js';
+import { loader, loadModel, loadFile } from './loader.js';
+import { explainLoad, canRetry } from './loading.js';
 import { createCar } from './car.js';
 import { capture, viewOf } from './capture.js';
 import { planBuild } from './build.js';
@@ -19,7 +20,11 @@ import { placeOnPad } from './pad.js';
 // view: the element the canvas goes in. calm: reduced motion. show: the showcase reel. prepared: colours from a /scan photo session.
 // onMove: called when the camera stops its slow orbit because a person or a move took over
 // tier: 'phone' or 'full' to force what is drawn; left out, the screen decides (quality.js)
-export function createEngine(view, { calm = false, show = false, prepared = null, onMove = () => {}, tier = null } = {}) {
+// onLoading: told how each load is going, for the page's progress bar and messages:
+//   { state: 'loading', share, bytes }   share 0..1, or null when the server gave no size; bytes received so far
+//   { state: 'ready' }
+//   { state: 'failed', reason, message, retry }   message is for the customer; retry: trying again may help
+export function createEngine(view, { calm = false, show = false, prepared = null, onMove = () => {}, tier = null, onLoading = () => {} } = {}) {
   session.calm = calm; session.prepared = prepared;
   const quality = TIERS[tier] || pickTier({ width: innerWidth, height: innerHeight, coarse: matchMedia('(pointer: coarse)').matches });
   const stage = createStage(view, quality), { renderer, scene, camera, controls, contact, shadow } = stage;
@@ -64,21 +69,49 @@ export function createEngine(view, { calm = false, show = false, prepared = null
   }
   // a customer's scan: one fused shape, shown as it is. Mods are previewed in the render
   async function showScan(url, turn = 0) {
-    const gltf = await loader.loadAsync(url);
-    shown = gltf.scene; turns = turn; car = null;
-    place(shown);
+    return loading(async tell => {
+      const { root, built } = await loadFile(url, tell);
+      shown = root; turns = turn; car = null;
+      place(shown); built();
+    });
+  }
+  // Runs one load, telling the page how it goes. While nothing is on the pad a faint stand-in car is, so the room is
+  // never empty. A failure leaves whatever was on the pad where it was, and is thrown on as a LoadError
+  async function loading(work) {
+    if (!carGroup.children.length) showGhost();
+    onLoading({ state: 'loading', share: 0, bytes: 0 });
+    try { const out = await work(at => onLoading({ state: 'loading', ...at })); onLoading({ state: 'ready' }); return out; }
+    catch (error) {
+      const e = explainLoad(error, { online: navigator.onLine !== false });
+      onLoading({ state: 'failed', reason: e.reason, message: e.message, retry: canRetry(e.reason) });
+      throw e;
+    }
+  }
+  // the stand-in: the hand-built car's outline in faint lines, with none of its lamps
+  let ghost = null;
+  function showGhost() {
+    if (!ghost) {
+      ghost = buildCar().group;
+      const lines = new THREE.MeshBasicMaterial({ color: 0x8fa0b8, wireframe: true, transparent: true, opacity: 0.1, depthWrite: false, fog: false });
+      const drop = []; ghost.traverse(o => { if (o.isMesh) { o.material = lines; o.castShadow = o.receiveShadow = false; } else if (o.isLight || o.isSprite) drop.push(o); });
+      drop.forEach(o => o.removeFromParent());
+      ghost.userData.ghost = true;
+    }
+    carGroup.clear(); carGroup.add(ghost);
   }
   // a parts-based model the mods work on. beforeSwap runs once the file is in, just before the old car is replaced
   // entry: the car's line in /models/cars.json ({ manifest, turn })
   async function showModel(entry, beforeSwap = () => {}) {
-    const { root, manifest } = await loadModel(entry.manifest);
+    return loading(async tell => {
+    const { root, manifest, built } = await loadModel(entry.manifest, tell);
     beforeSwap();
     shown = root; turns = entry.turn || 0;
     car = createCar(root, manifest); car.onShape = reshaped;
     // colours the customer gave on /scan become this car's standard paint and wheels
     if (session.prepared) car.base({ paint: { hex: session.prepared.paint }, wheels: { hex: session.prepared.wheels } });
-    place(shown);
+    place(shown); built();
     return car;
+    });
   }
 
   // ---------- the three calls the scan and tests rely on (docs/BUILD_SCHEMA.md) ----------
@@ -215,6 +248,8 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     // settles once the room's lighting is the photographed studio (true) or it could not be loaded (false)
     envReady: stage.envReady,
     get car() { return car; },
+    // what stands on the pad: 'car' (a model or scan), 'fallback' (the hand-built car), 'ghost' (the loading stand-in) or 'empty'
+    onPad: () => { const on = carGroup.children[0]; return !on ? 'empty' : on.userData.ghost ? 'ghost' : on === shown ? 'car' : 'fallback'; },
     // the device tier in use, and the pixel ratio the governor has settled on
     quality: () => ({ tier: quality.name, pixelRatio: renderer.getPixelRatio() }),
     showScan, showModel, showFallback, turn, fit,
