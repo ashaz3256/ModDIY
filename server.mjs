@@ -5,9 +5,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSheet, guideInfo, matchBuild, readCatalogue } from './lib/builds.mjs';
 import { answerInstall, validPhoto } from './lib/fit-help.mjs';
 import { createProviders, remoteFile, WorkshopError } from './lib/providers.mjs';
-import { createFinder, productCard, costSheet } from './lib/finder.mjs';
+import { createFinder, costSheet } from './lib/finder.mjs';
 import { createGuides, publicGuide } from './lib/guides.mjs';
-import { createStore } from './lib/store.mjs';
+import { createConfiguredStore } from './lib/store-supabase.mjs';
 import { clean } from './lib/sources.mjs';
 import { analyseScan, validateInput } from './lib/scan/analyse.mjs';
 import { useScan } from './lib/scan/limit.mjs';
@@ -126,7 +126,7 @@ function booklet(data) {
 }
 export function createApp(catalogue, options = {}) {
   const providers = options.providers || createProviders(options);
-  const store = options.store || createStore(options.cacheDir);
+  const store = options.store || createConfiguredStore(options.cacheDir);
   const finder = createFinder(catalogue, providers, store, options);
   const guides = createGuides(providers, store, options);
   const images = new Map();
@@ -171,7 +171,7 @@ export function createApp(catalogue, options = {}) {
         if (path === '/api/example') {
           if (u.search && !matchBuild(catalogue, params))
             fail(404, 'This saved selection is unavailable. Search by car and modification.');
-          return json(res, 200, productCard(finder.saved));
+          return json(res, 200, finder.card(finder.saved));
         }
         // Existing viewer links and read-only catalogue endpoints continue to resolve.
         if (path === '/api/build' || path === '/api/guide') {
@@ -191,7 +191,7 @@ export function createApp(catalogue, options = {}) {
         const item = path.match(/^\/api\/products\/([a-f0-9]{32})(\/photo)?$/);
         if (item) {
           const product = await finder.product(item[1]);
-          if (!item[2]) return json(res, 200, productCard(product));
+          if (!item[2]) return json(res, 200, finder.card(product));
           if (!product.image) fail(404, 'The retailer did not supply a product photo.');
           let file = images.get(product.id);
           if (!file) {

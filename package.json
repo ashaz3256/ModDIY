@@ -11,7 +11,8 @@
     "dev": "node --watch server.mjs",
     "test": "node --test test/*.test.mjs",
     "test:studio": "node test/studio-baseline.mjs",
-    "test:builds": "node test/studio-builds.mjs"
+    "test:builds": "node test/studio-builds.mjs",
+    "eval": "node test/eval/run.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.133",
