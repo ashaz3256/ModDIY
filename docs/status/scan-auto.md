@@ -15,6 +15,13 @@ Task list: AUTOTASK.md.
   relabelled "(not identified)". The scan offers these names; the studio skips a factory wheel it has no model of
   and now says so, instead of saying it is a model file. Test added.
 
+- Item 5: `node test/scan-handoff.mjs` clicks through /scan with the demo photos, the confirm screen ("Looks right" on
+  each flagged field), Save, and the studio, at phone (390 x 844) and desktop (1280 x 800) size. It checks the saved
+  build on the server, and that the studio shows the Golf with the build's paint, wheel colour, tint and ride height.
+  It fails if a paid route is called. Both sizes pass. Two things were broken and are fixed: the studio's "Drag to
+  spin" hint sat behind the new top nav on desktop, and the demo's "Demo photos of our own car" line was shown in
+  red as an error. Not in `npm test` because it needs a browser (it uses Playwright's Chromium, else Chrome).
+
 ## In progress
 
 ## Next

@@ -394,7 +394,7 @@ $('demo').onclick = async () => {
     for (let i = 0; i < pics.length; i++) { step = i; await add(pics[i], true); }
   } catch {}
   step = 0; draw();
-  $('err').textContent = 'Demo photos of our own car. The next step opens a sample 3D car.';
+  $('note').textContent = 'Demo photos of our own car. The next step opens a sample 3D car.';
 };
 // Prepared-model preview: keep photos local and carry the chosen model and colours into the studio.
 const FORGE = [

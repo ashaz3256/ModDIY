@@ -11,7 +11,7 @@ need them.
       for the next weakest field. Stop when a change does not improve the score.
 - [x] 4. Factory wheels: replace placeholder labels in the Golf Mk6 manifest wheel list with real factory wheel names
       and sizes, each with a source link. Mark any you could not confirm.
-- [ ] 5. Browser test of the whole handoff with Playwright: /scan with the demo photos, confirm screen, saved build,
+- [x] 5. Browser test of the whole handoff with Playwright: /scan with the demo photos, confirm screen, saved build,
       studio opens with that build applied. Phone and desktop sizes. Fix what breaks.
 - [ ] 6. Shape-fit experiment, measurement only: render the base Golf from the four guided views, compare its outline
       with the photo outlines, and report the overlap. Then try scaling ride height, wheel size and track to improve

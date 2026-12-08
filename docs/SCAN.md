@@ -111,6 +111,7 @@ paint, but cannot tell our three base cars apart by outline: they are too alike.
 | `node scripts/demo-build.mjs` | Rebuilds the demo result shown by "Try the demo" | Free |
 | `node scripts/match-eval.mjs` | Where the studio match limits sit: the right car against the wrong ones (needs Chrome) | Free |
 | `node test/studio-match.mjs` | The studio hand-off and match check end to end in Chrome | Free |
+| `node test/scan-handoff.mjs` | The whole hand-off as a customer clicks it, phone and desktop size: /scan demo photos, confirm screen, saved build, studio with the build applied (`--shots=DIR` saves screenshots) | Free |
 
 Reports land in `docs/SCAN_EVAL.md`, `docs/PHOTO_CHECKS.md`, `docs/SCAN_ROBUSTNESS.md`, `docs/SCAN_COST.md` and
 `docs/SCAN_MATCH.md`. The Chrome scripts need `BROWSER_EXECUTABLE` set to a Chrome or Chromium executable (or
