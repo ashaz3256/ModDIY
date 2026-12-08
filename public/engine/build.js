@@ -4,8 +4,11 @@ import { CATS, FINISHES as PAINT_FINISHES } from './mods.js';
 import { WHEEL_DESIGNS } from './wheel-designs.js';
 
 export const FINISHES = PAINT_FINISHES.map(f => f[0]);
-// how far a build may move the body from standard, in millimetres. Past this the wheels leave the arches or go through them
+// how far a build may move the body from standard, in millimetres, on a car whose manifest does not say
 export const RIDE = { min: -80, max: 40 };
+// the limits for one car: its manifest's ride.minMm (the lowest it goes before a tyre cuts into an arch, measured per car
+// by scripts/measure-ride.mjs) and ride.maxMm
+export const rideLimits = m => { const r = (m && m.ride) || {}; return { min: typeof r.minMm === 'number' ? r.minMm : RIDE.min, max: typeof r.maxMm === 'number' ? r.maxMm : RIDE.max }; };
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // build: the record. m: the manifest of the car that is loaded.
@@ -51,8 +54,9 @@ export function planBuild(build, m) {
     if (typeof ride !== 'number' || !Number.isFinite(ride)) skip('rideOffsetMm', 'must be a number of millimetres');
     else if (!m.ride) skip('rideOffsetMm', 'this car cannot change ride height');
     else {
-      base.rideMm = Math.max(RIDE.min, Math.min(RIDE.max, ride));
-      if (base.rideMm !== ride) skip('rideOffsetMm', 'limited to ' + base.rideMm + ' mm (asked for ' + ride + ')');
+      const lim = rideLimits(m);
+      base.rideMm = Math.max(lim.min, Math.min(lim.max, ride));
+      if (base.rideMm !== ride) skip('rideOffsetMm', 'limited to ' + base.rideMm + ' mm (asked for ' + ride + '): ' + (ride < 0 ? 'any lower and the tyres cut into the arches of this model' : 'any higher and the wheels leave the arches'));
     }
   }
 

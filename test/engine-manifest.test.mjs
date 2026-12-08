@@ -58,6 +58,10 @@ test('checkManifest refuses a mod the car has no part for', () => {
   assert.throws(broken(m => { delete m.roles.calipers; }), /"calipers" needs a role "calipers"/);
   assert.throws(broken(m => { m.attach.skirts.kind = 'none'; }), /"skirts" needs attach\.skirts/);
   assert.throws(broken(m => { m.ride.loweredMm = 0; }), /"stance" needs ride\.loweredMm/);
+  assert.throws(broken(m => { m.ride.loweredMm = m.ride.minMm - 5; }), /lower than ride\.minMm/);
+  assert.throws(broken(m => { m.ride.minMm = 30; }), /zero or negative/);
+  assert.throws(broken(m => { m.ride.maxMm = -1; }), /zero or positive/);
+  assert.throws(broken(m => { m.ride.minMm = 'low'; }), /ride\.minMm must be a number/);
   assert.throws(broken(m => { m.mods.outside.push('front'); }), /"front" needs attach\.bumper/);
   assert.throws(broken(m => { m.mods.outside.push('rear'); }), /"rear" needs attach\.diffuser/);
 });

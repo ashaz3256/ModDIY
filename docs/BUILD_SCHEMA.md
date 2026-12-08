@@ -55,9 +55,12 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
   them. `confidence`, `confirmedByUser` and `source` are not read by the engine.
 - `paint`, `wheels.hex`, `rideOffsetMm` and `tint.rear` describe the car as it stands, so in the studio they become
   what "Stock" means for that customer. `mods` are shown as picked options on top.
-- `rideOffsetMm` is held between -80 and +40; past that the result is listed as skipped with the limit used. If the
-  build also lists `lowered`, the car sits at whichever is lower, the offset or the car's lowered height; they do not
-  add up.
+- `rideOffsetMm` is held inside the car's own limits, `ride.minMm` and `ride.maxMm` in its manifest (today: Golf -20
+  to +40, M5 -15 to +40, 1 Series -30 to +40). The lower limit is measured on the model: it is the lowest the body
+  goes before a tyre cuts into an arch. Past a limit the car is shown at the limit and `rideOffsetMm` is listed as
+  skipped with the limit used and the reason. If the build also lists `lowered`, the car sits at whichever is lower,
+  the offset or the car's lowered height; they do not add up. The record itself is not changed: it keeps the
+  measured value.
 - `wheels.style`: `"unknown"` and the car's fitted design are shown as they are. A design from the shared catalogue
   (`five-spoke`, `twin-spoke`, `multi-spoke`, `mesh`; the list is `WHEEL_DESIGNS` in
   `public/engine/wheel-designs.js`) is drawn on any car. `"aftermarket"` and anything else is listed as skipped and
@@ -74,3 +77,7 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
   shape of the skipped list, when it throws, limits, and what cannot be shown yet), so the scan session can rely on it.
 - 2026-12-07 (engine session, backlog 10): `wheels.style` may now also be a design from the shared wheel catalogue,
   which every car has. The scan can return the nearest catalogue design instead of `"aftermarket"` when it can tell.
+- 2026-12-08 (engine, ride height): the engine's ride limit is now per car instead of -80 to +40 for all. Reason: at
+  -80, and at the old "lowered" height of -40 to -45, the tyres cut through the arches of all three models. The
+  record and the three calls are unchanged; only how far the engine will show an offset changed, and a clamped
+  offset is still reported in the skipped list. The scan may keep sending what it measures.

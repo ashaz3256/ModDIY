@@ -48,6 +48,12 @@ export function checkManifest(m) {
     if (w.options && !w.options.some(o => o.id === (w.default || 'stock'))) bad('wheels.default is not one of wheels.options');
   }
   if (m.ride && m.ride.fixed) list(m.ride.fixed, 'ride.fixed');
+  if (m.ride) {
+    const r = m.ride; for (const k of ['standardMm', 'loweredMm', 'minMm', 'maxMm']) if (r[k] !== undefined && !Number.isFinite(r[k])) bad('ride.' + k + ' must be a number of millimetres');
+    if (r.loweredMm > 0 || r.minMm > 0) bad('ride.loweredMm and ride.minMm are below standard, so zero or negative');
+    if (r.maxMm < 0) bad('ride.maxMm is above standard, so zero or positive');
+    if (Number.isFinite(r.minMm) && Number.isFinite(r.loweredMm) && r.loweredMm < r.minMm) bad('ride.loweredMm (' + r.loweredMm + ') is lower than ride.minMm (' + r.minMm + '), the lowest this car goes without its tyres cutting the arches');
+  }
   const mods = m.mods || {};
   if (!Array.isArray(mods.outside) || !mods.outside.length) bad('mods.outside must list at least one category');
   // every mod on offer must be one the menu has, and the car must have the part that mod works on

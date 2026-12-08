@@ -74,6 +74,7 @@ nothing or cut nothing. Then check, in this order:
 | A wrap colours too much or too little | `roles.paint`: add or remove materials. Use `not` to leave pieces out |
 | Wheels do not turn when the wheel colour changes, or the wrong thing turns | `wheels`: check the four `hubs`, or `merged.spin` |
 | "Lowered" moves the wheels too, or leaves the brakes behind | `ride.fixed` must list everything that stays with the wheels: tyres, rims, discs, calipers |
+| A tyre pokes through an arch when lowered, or `test/engine-ride.test.mjs` fails for the new car | Run `node scripts/measure-ride.mjs <car id>` and put the number it prints in `ride.minMm`; `ride.loweredMm` must not be below it |
 | Headlamp glow is off the lamps | `lights.headlamps` (metres: x is half the gap between the lamps, y is up, z is forward) |
 | "Sit inside" puts you in the wrong place | `cameras.driver` and `cameras.backSeat` (`eye` is where you sit, `look` is what you look at) |
 

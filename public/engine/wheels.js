@@ -31,7 +31,10 @@ function spoke(x, thick, wide0, wide1, p0, p1) {
 }
 export function tyreGeometry(R, W) {
   const rim = R * 0.7;
-  return turned([[rim, -W / 2], [R * 0.94, -W / 2], [R, -W * 0.34], [R, W * 0.34], [R * 0.94, W / 2], [rim, W / 2]]);
+  // one side of the tyre from the rim out to the tread: a sidewall that bulges a little, then a rounded shoulder.
+  // A square shoulder is the first thing to cut into an arch when the car is lowered
+  const half = [[rim, 0.47], [R * 0.82, 0.5], [R * 0.9, 0.49], [R * 0.95, 0.46], [R * 0.98, 0.41], [R * 0.995, 0.35], [R, 0.28]];
+  return turned([...half.map(([r, k]) => [r, -W * k]), ...half.reverse().map(([r, k]) => [r, W * k])]);
 }
 export function rimGeometry(design, R, W) {
   const rim = R * 0.7, face = W * 0.34, thick = W * 0.1, hub = R * 0.17, at = a => [Math.cos(a), Math.sin(a)], reach = rim * 0.97;

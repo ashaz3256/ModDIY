@@ -83,7 +83,7 @@ them. This is the Golf's, shortened:
     "default": "golf-5-spoke"
   },
 
-  "ride": { "standardMm": 0, "loweredMm": -45, "minMm": -60, "maxMm": 20, "fixed": [{ "node": "^(WHEEL|DISC)_" }] },
+  "ride": { "standardMm": 0, "loweredMm": -20, "minMm": -20, "maxMm": 40, "fixed": [{ "node": "^(WHEEL|DISC)_" }, { "material": "^Material_337$" }] },
 
   "attach": {
     "splitter": { "kind": "generated" },
@@ -206,9 +206,16 @@ the place and size the engine measures from the car's own wheels (the four hubs,
 tyre piece). Nothing needs adding to the manifest for them.
 
 ### `ride`
-`fixed` selects what stays on the ground (wheels, discs, calipers); everything else moves. `loweredMm` is what the
-"Lowered" mod applies. `standardMm`, `minMm` and `maxMm` are for `rideOffsetMm` in a build (step 6): the offset is
-relative to `standardMm` (0 is how the model file sits) and is clamped to the range.
+`fixed` selects what stays on the ground (tyres, rims, discs, calipers); everything else moves, and the wheels never do.
+- `loweredMm`: what the "Lowered" mod applies. Zero or negative, and not below `minMm`.
+- `minMm`: the lowest the body may sit (negative). This is measured, not chosen: it is the lowest ride height at which
+  no tyre cuts into a body panel, with the fitted wheel and every catalogue design. `node scripts/measure-ride.mjs
+  <car id>` prints it, and `test/engine-ride.test.mjs` fails if a manifest claims more than its model can do.
+- `maxMm`: the highest it may sit (positive). Without `minMm` or `maxMm` the engine uses -80 and +40.
+- `standardMm`: 0, how the model file sits. Offsets are relative to it.
+
+Both `rideOffsetMm` in a build and the "Lowered" mod are held inside `minMm` to `maxMm`. A skinned piece (one drawn
+from bones, like a gear lever gaiter) is moved by its bones, so it goes with the body like everything else.
 
 ### `attach`
 One entry each for `splitter`, `skirts`, `spoiler`, `diffuser`:
@@ -289,3 +296,6 @@ glass colour. `{ "replace": true }` drops the defaults for one finish so a recol
   - Added `lights.glow`, `tuning`, `notes`, the `name` selector, `centreY`, `like`, and several roles cutting one mesh.
 - 2026-12-07 (step 5): a manifest is now refused if it offers a mod category without the role, attached part, ride
   height or lamp that category works on. Before, the mod would have been shown and done nothing.
+- 2026-12-08 (ride height): `ride.minMm` and `ride.maxMm` are now enforced by the engine, for a build's offset and for
+  "Lowered", and `minMm` must be the measured arch limit. Before, they were written down but never read, and every
+  car went to -80. `loweredMm` may not be below `minMm`. The Golf's calipers were added to `ride.fixed`.

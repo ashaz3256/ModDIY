@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { planBuild, RIDE, FINISHES } from '../public/engine/build.js';
+import { planBuild, RIDE, rideLimits, FINISHES } from '../public/engine/build.js';
 import { TUNING } from '../public/engine/manifest.js';
 import { WHEEL_DESIGNS } from '../public/engine/wheel-designs.js';
 
@@ -23,7 +23,7 @@ for (const car of cars) {
       assert.equal(plan.base.tint, b.state.tinted, b.name + ': tint');
       assert.equal(plan.base.wheelStyle || (m.wheels.default || 'stock'), b.state.wheel, b.name + ': wheel design');
       if (b.state.paint && !b.pick.wrap) assert.equal(plan.base.paint.hex, b.state.paint, b.name + ': paint');
-      assert.ok(plan.base.rideMm >= RIDE.min && plan.base.rideMm <= RIDE.max, b.name + ': ride height inside the limits');
+      const lim = rideLimits(m); assert.ok(plan.base.rideMm >= lim.min && plan.base.rideMm <= lim.max, b.name + ': ride height inside this car\'s limits');
     }
   });
 }
@@ -51,12 +51,24 @@ test('a car without the part skips the field and says so', () => {
   assert.deepEqual(plan.base, { paint: null, wheels: null, wheelStyle: null, rideMm: 0, tint: false });
 });
 
-test('ride height: inside the limits it is kept, outside it is held at the limit and reported', () => {
-  const m = manifest('bmw-1-series-f20'), ride = mm => planBuild({ schema: 1, car: m.id, rideOffsetMm: mm }, m);
-  assert.equal(ride(-35).base.rideMm, -35); assert.deepEqual(ride(-35).skipped, []);
-  assert.equal(ride(RIDE.min - 1).base.rideMm, RIDE.min); assert.equal(ride(RIDE.min - 1).skipped[0].field, 'rideOffsetMm');
-  assert.equal(ride(500).base.rideMm, RIDE.max);
-  assert.equal(ride(NaN).base.rideMm, 0); assert.equal(ride(NaN).skipped.length, 1);
+test('ride height: inside the limits of the car it is kept, outside it is held at the limit and reported with the reason', () => {
+  for (const car of cars) {
+    const m = manifest(car.id), lim = rideLimits(m), ride = mm => planBuild({ schema: 1, car: m.id, rideOffsetMm: mm }, m);
+    assert.deepEqual(lim, { min: m.ride.minMm, max: m.ride.maxMm }, car.id + ': the limits are the manifest\'s');
+    assert.ok(lim.min < 0 && lim.min >= RIDE.min && lim.max > 0 && lim.max <= RIDE.max, car.id + ': limits are inside the widest the engine allows');
+    assert.equal(ride(lim.min).base.rideMm, lim.min); assert.deepEqual(ride(lim.min).skipped, []);
+    assert.equal(ride(-5).base.rideMm, -5); assert.deepEqual(ride(-5).skipped, []);
+    const low = ride(lim.min - 1); assert.equal(low.base.rideMm, lim.min); assert.equal(low.skipped[0].field, 'rideOffsetMm'); assert.match(low.skipped[0].why, /tyres cut into the arches/);
+    const high = ride(500); assert.equal(high.base.rideMm, lim.max); assert.match(high.skipped[0].why, /wheels leave the arches/);
+    assert.equal(ride(NaN).base.rideMm, 0); assert.equal(ride(NaN).skipped.length, 1);
+    assert.ok(m.ride.loweredMm >= lim.min && m.ride.loweredMm < 0, car.id + ': "Lowered" is inside the limit');
+  }
+});
+
+test('a car whose manifest gives no ride limits gets the widest ones', () => {
+  const m = manifest('bmw-1-series-f20'); delete m.ride.minMm; delete m.ride.maxMm;
+  assert.deepEqual(rideLimits(m), RIDE); assert.deepEqual(rideLimits({}), RIDE);
+  assert.equal(planBuild({ schema: 1, car: m.id, rideOffsetMm: -500 }, m).base.rideMm, RIDE.min);
 });
 
 test('every paint finish in the schema has numbers in the engine', () => {

@@ -31,9 +31,9 @@
  },
  "ride": {
   "standardMm": 0,
-  "loweredMm": -40,
-  "minMm": -60,
-  "maxMm": 20,
+  "loweredMm": -15,
+  "minMm": -15,
+  "maxMm": 40,
   "fixed": [{"mesh": "EXT_Tyre|M_Rim|_137_Rim_Blurred|rimsiulver|Brake_|logo_bmw_m_001|metal_003"}]
  },
  "attach": {

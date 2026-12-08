@@ -108,7 +108,7 @@
   "options": [{"id": "stock", "label": "As modelled"}, {"id": "golf-5-spoke", "label": "5 spoke", "file": "golf-wheel.glb"}],
   "default": "golf-5-spoke"
  },
- "ride": {"standardMm": 0, "loweredMm": -45, "minMm": -60, "maxMm": 20, "fixed": [{"node": "^(WHEEL|DISC)_"}]},
+ "ride": {"standardMm": 0, "loweredMm": -20, "minMm": -20, "maxMm": 40, "fixed": [{"node": "^(WHEEL|DISC)_"}, {"material": "^Material_337$"}]},
  "attach": {"splitter": {"kind": "generated"}, "skirts": {"kind": "generated"}, "spoiler": {"kind": "own", "role": "spoiler"}, "diffuser": {"kind": "none"}},
  "variants": {"frontBumper": [{"id": "standard", "label": "Standard"}]},
  "lights": {

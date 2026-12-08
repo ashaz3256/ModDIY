@@ -67,7 +67,8 @@ that offers a category without that part is refused when it loads, so a mod can 
 - **Lights** make the lamp roles glow, as the manifest's `lights.glow` says.
 - **Splitter, skirts, spoiler, diffuser** show a part: one the model has (`"own"`) or blades cut to the car's
   outline (`"generated"`).
-- **Stance** moves everything except the wheels down, so the wheels stay on the floor.
+- **Stance** moves everything except the wheels and brakes down, so the wheels stay on the floor. How far is held to
+  the car's measured limit (`ride.minMm` in its manifest), so a tyre never cuts into an arch.
 - **Wheel design** hides the car's own wheels and shows a catalogue wheel drawn at the same place and size.
 Changes are eased: paint wipes from nose to tail, wheels turn once, the body settles.
 
@@ -84,6 +85,7 @@ These are the contract with the photo scan (`docs/BUILD_SCHEMA.md`):
 | --- | --- | --- |
 | `test/engine-manifest.test.mjs` | `npm test` | Manifests are valid, selectors and cuts behave, every offered mod has its part. |
 | `test/engine-build.test.mjs` | `npm test` | Build records are read correctly for each car; the wheel catalogue. |
+| `test/engine-ride.test.mjs` | `npm test` | Ride height on the real models (loaded in Node by `test/engine-harness.mjs`): the body moves, the wheels stay on the ground, no tyre cuts an arch, limits hold. |
 | `test/prepare-model.test.mjs` | `npm test` | The manifest drafting and checking script. |
 | `test/studio-builds.mjs` | `npm run test:builds` (a minute) | `loadCar`, `applyBuild`, `snapshot`, wheel designs and paint finishes on the real models. |
 | `test/studio-baseline.mjs` | `npm run test:studio` (about 20 minutes) | Every mod on every car still looks the same, picture by picture. |

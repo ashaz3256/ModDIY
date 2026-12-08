@@ -1,3 +1,48 @@
+# Status: engine, hands-off run (branch `auto/engine`)
+
+Task list: `AUTOTASK.md`. Last updated 2026-12-08. The earlier engine session's notes follow below, unchanged.
+
+## Done
+- **1. Ride height.** `rideOffsetMm` and "Lowered" move the body, the wheels and brakes stay on the ground, and each
+  car is held to the lowest height at which no tyre cuts a body panel. Measured limits: Golf -20 mm, M5 -15 mm,
+  1 Series -30 mm (all go up to +40). `node scripts/measure-ride.mjs` prints them.
+  - Found and fixed on the way: the Golf's brake calipers dropped with the body (now in `ride.fixed`); the Golf's
+    gear lever gaiter and stitching are skinned pieces and stayed put while the cabin moved (the engine now moves
+    their bones); catalogue tyres had a square shoulder that cut arches sooner than real tyres (now rounded).
+  - Tests: `test/engine-ride.test.mjs` (10 tests, in `npm test`, about 25 s) loads the three real models in Node
+    through `test/engine-harness.mjs`. `npm test` 320 of 320. `npm run test:builds` PASS in the browser.
+
+## In progress
+- 2. Camera.
+
+## Next
+- 3 to 9 in `AUTOTASK.md`, in order.
+
+## Decisions made without the owner
+- **"Lowered" is now a smaller drop: 20 mm on the Golf, 15 mm on the M5, 30 mm on the 1 Series** (it was 45, 40 and
+  45). Why: at the old heights the tyres cut through the front arches of all three models by 5 to 25 mm; these models
+  already sit low, with a tight arch gap. The task says arches must not clip, and limiting the drop is the change
+  that is easiest to undo. To undo for one car: lower `ride.minMm` and `ride.loweredMm` in its manifest
+  (`test/engine-ride.test.mjs` will then fail and say by how many millimetres the tyre cuts in). A deeper drop
+  without clipping needs models with more arch room, or wheels that tuck inwards as the car drops, which this
+  engine cannot do for cars whose four wheels are one piece.
+- **A build's `rideOffsetMm` is held to the same per-car limits** (was -80 to +40 for every car). A scan that measures
+  -40 on a Golf is shown at -20 and the skipped list says so. Recorded under "Changes" in `docs/BUILD_SCHEMA.md`.
+  The scan session may want to know: its `lowered` threshold is -30 mm, lower than two of the cars can now show.
+- **A tyre may graze a panel by up to 2 mm** in the test, because the measurement works in centimetre squares.
+- **The three "already lowered" build fixtures now use -10 mm, not -30**, so they still mean "a little lower, nothing
+  skipped" on every car. Expected heights in `test/fixtures/builds.json` were updated to the new limits.
+- **The screenshot baseline was not refreshed in this step.** Lowered shots and catalogue wheel shots have changed on
+  purpose (smaller drop, rounder tyres). Item 7 runs the baseline and accounts for every difference.
+- **Status for this branch is kept in this file**, not in `docs/STATUS.md`, which is an index shared with the other
+  branches and would conflict on merge.
+- Playwright's Chromium was downloaded into `.playwright-browsers/` inside this folder (gitignored), as before.
+
+## Needs the owner
+- Nothing new from item 1. If a 15 to 30 mm drop is too subtle for the demo, say so: the options are above.
+
+---
+
 # Status: engine session (branch `engine-rebuild`)
 
 Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.

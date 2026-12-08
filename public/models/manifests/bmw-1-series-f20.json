@@ -32,7 +32,7 @@
   "options": [{"id": "stock", "label": "As modelled"}],
   "default": "stock"
  },
- "ride": {"standardMm": 0, "loweredMm": -45, "minMm": -60, "maxMm": 20, "fixed": [{"parent": "_(Rim|Tyres|Break|Calipers)$"}]},
+ "ride": {"standardMm": 0, "loweredMm": -30, "minMm": -30, "maxMm": 40, "fixed": [{"parent": "_(Rim|Tyres|Break|Calipers)$"}]},
  "attach": {"splitter": {"kind": "generated"}, "skirts": {"kind": "generated"}, "spoiler": {"kind": "none"}, "diffuser": {"kind": "none"}},
  "variants": {"frontBumper": [{"id": "standard", "label": "Standard"}]},
  "lights": {

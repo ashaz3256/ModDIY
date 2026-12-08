@@ -74,7 +74,7 @@
      "hex": "#1d4596",
      "finish": "gloss"
     },
-    "rideOffsetMm": -30,
+    "rideOffsetMm": -10,
     "tint": {
      "rear": true
     },
@@ -93,7 +93,7 @@
    "state": {
     "paint": "#1d4596",
     "rims": "#8c6a3c",
-    "sinkMm": 45,
+    "sinkMm": 20,
     "tinted": true,
     "wheel": "golf-5-spoke"
    }
@@ -134,7 +134,7 @@
    },
    "state": {
     "paint": "#b3121b",
-    "sinkMm": 80,
+    "sinkMm": 20,
     "tinted": false,
     "wheel": "golf-5-spoke"
    }
@@ -222,7 +222,7 @@
    },
    "state": {
     "rims": "#0b0b0b",
-    "sinkMm": 45,
+    "sinkMm": 20,
     "tinted": false,
     "wheel": "mesh"
    }
@@ -327,7 +327,7 @@
      "hex": "#1d4596",
      "finish": "gloss"
     },
-    "rideOffsetMm": -30,
+    "rideOffsetMm": -10,
     "tint": {
      "rear": true
     },
@@ -346,7 +346,7 @@
    "state": {
     "paint": "#1d4596",
     "rims": "#8c6a3c",
-    "sinkMm": 40,
+    "sinkMm": 15,
     "tinted": true,
     "wheel": "stock"
    }
@@ -387,7 +387,7 @@
    },
    "state": {
     "paint": "#b3121b",
-    "sinkMm": 80,
+    "sinkMm": 15,
     "tinted": false,
     "wheel": "stock"
    }
@@ -480,7 +480,7 @@
    },
    "state": {
     "rims": "#0b0b0b",
-    "sinkMm": 40,
+    "sinkMm": 15,
     "tinted": false,
     "wheel": "mesh"
    }
@@ -585,7 +585,7 @@
      "hex": "#1d4596",
      "finish": "gloss"
     },
-    "rideOffsetMm": -30,
+    "rideOffsetMm": -10,
     "tint": {
      "rear": true
     },
@@ -604,7 +604,7 @@
    "state": {
     "paint": "#1d4596",
     "rims": "#8c6a3c",
-    "sinkMm": 45,
+    "sinkMm": 30,
     "tinted": true,
     "wheel": "stock"
    }
@@ -645,7 +645,7 @@
    },
    "state": {
     "paint": "#b3121b",
-    "sinkMm": 80,
+    "sinkMm": 30,
     "tinted": false,
     "wheel": "stock"
    }
@@ -742,7 +742,7 @@
    },
    "state": {
     "rims": "#0b0b0b",
-    "sinkMm": 45,
+    "sinkMm": 30,
     "tinted": false,
     "wheel": "mesh"
    }
