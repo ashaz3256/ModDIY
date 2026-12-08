@@ -6,7 +6,7 @@
 // browser says Do Not Track or Global Privacy Control.
 (function () {
   var optOut = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
-  var EVENTS = ['visit', 'build_started', 'build_saved', 'scan_started', 'scan_finished', 'letter_signed', 'car_requested'];
+  var EVENTS = ['visit', 'build_started', 'build_saved', 'scan_started', 'scan_finished', 'letter_signed', 'car_requested', 'parts_opened', 'part_clicked'];
   window.modTrack = function (name) {
     if (optOut || EVENTS.indexOf(name) < 0) return;
     try {
@@ -18,6 +18,8 @@
   };
   var path = location.pathname;
   if (path !== '/stats') window.modTrack('visit');
+  // a click through to a retailer's listing (the finder marks those links data-retailer)
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[data-retailer]'); if (a) window.modTrack('part_clicked'); }, true);
 
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
   ready(function () {

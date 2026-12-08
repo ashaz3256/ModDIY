@@ -21,7 +21,7 @@ const stamp = (v, saved) =>
     timeZone: 'Europe/London',
   }).format(new Date(v));
 const link = (url, label, cls = 'text-link', sponsored = false) =>
-  `<a class="${cls}" target="_blank" rel="${sponsored ? 'sponsored ' : ''}noopener noreferrer" href="${esc(url)}">${esc(label)} ${icon('arrow-up-right')}</a>`;
+  `<a class="${cls}" data-retailer target="_blank" rel="${sponsored ? 'sponsored ' : ''}noopener noreferrer" href="${esc(url)}">${esc(label)} ${icon('arrow-up-right')}</a>`;
 // Listing links use the tagged address only when the server supplied one (optional affiliate setting).
 const listingLink = (p, label, cls) => link(p.outboundUrl || p.url, label, cls, Boolean(p.affiliate));
 const affiliateNote = (p) =>

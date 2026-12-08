@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ModDIY Build Studio</title>
-<meta name="description" content="Spin your car in 3D, pick your mods, and render a photoreal preview from any angle. Then get a DIY guide or a fitting quote.">
+<meta name="description" content="Spin your car in 3D, pick your mods, and render a photoreal preview from any angle. Then find the parts and their fitting guides.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="/vendor/fonts/fonts.css" rel="stylesheet">
 <style>
@@ -158,7 +158,8 @@
 <!-- the mod menu's data: asked for at once, so it is in by the time the 3D engine (which waits for it) starts -->
 <link rel="preload" href="/api/mods-catalogue" as="fetch" crossorigin="anonymous">
 </head>
-<body>
+<body data-no-footer>
+<script src="/site.js" defer></script>
 <div id="view" aria-label="3D view of the car. Drag to rotate, scroll or pinch to zoom."></div>
 
 <header class="top">
@@ -195,14 +196,14 @@
 <aside class="sheet" aria-label="Build sheet">
   <h2>Build sheet <span class="mono" id="count" aria-live="polite">0 mods</span></h2>
   <ul id="list"></ul>
-  <a class="btn" id="cta" href="/#start" hidden>Find all parts</a>
+  <a class="btn" id="cta" href="/demo" hidden>Find all parts</a>
   <button class="btn ghost" id="render" style="margin-top:8px" disabled>Pick a mod</button>
   <div class="row" id="shotRow" hidden>
     <button class="btn ghost" id="back">Back to 3D</button>
     <a class="btn ghost" id="save" download="my-build.png">Save</a>
   </div>
   <p class="err" id="err" role="alert"></p>
-  <p class="fine">Renders are AI concept images, not photos of real work or an exact kit. First DIY guide free, then £3. Fitting quotes free.</p>
+  <p class="fine">Renders are AI concept images, not photos of real work or an exact kit.</p>
   <p class="fine" id="credit" hidden></p>
 </aside>
 
@@ -225,7 +226,7 @@
     <p id="gWhat"></p>
     <h4>The kit</h4><div id="gKit"></div>
     <h4 id="gHow">How it's fitted</h4><div id="gSteps"></div>
-    <div class="row"><a class="btn" id="gCta" href="/#start"></a><button class="btn ghost" id="gClose" type="button">Close</button></div>
+    <div class="row"><a class="btn" id="gCta" href="/demo"></a><button class="btn ghost" id="gClose" type="button">Close</button></div>
   </div>
 </div>
 
@@ -544,12 +545,16 @@ function openGuide(id) {
 let guideOpener = null;
 const closeGuide = () => { if ($('guide').hidden) return; $('guide').hidden = true; guideOpener?.focus?.(); guideOpener = null; };
 $('gClose').onclick = closeGuide;
+['cta', 'gCta'].forEach(id => $(id).addEventListener('click', () => window.modTrack?.('parts_opened')));
 $('guide').onclick = e => { if (e.target === $('guide')) closeGuide(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') closeGuide(); });
 const chosen = () => CATS.filter(c => pick[c.id] && (!car || !car.all || car.all.includes(c.id))).map(c => ({ c, k: pick[c.id], o: named(c.opts.find(o => o[0] === pick[c.id]) || []).length > 1 ? named(c.opts.find(o => o[0] === pick[c.id])) : ['custom', 'Your colour ' + custom[c.id], '', custom[c.id]] }));
+// funnel counts (public/site.js): the first mod picked on this visit, and every hand-off to the parts finder
+let started = false;
 function update() {
   drawViews();
   drawCats(); drawOpts();
+  if (!started && !SHOW && chosen().length) { started = true; window.modTrack?.('build_started'); }
   if (car) car.apply(pick);
   const ch = chosen();
   $('count').textContent = ch.length + (ch.length === 1 ? ' mod' : ' mods');

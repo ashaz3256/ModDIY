@@ -117,7 +117,8 @@
   @media (max-width:520px) { .acct-name, .acct a[href="/loi"] { display:none; } }
 </style>
 </head>
-<body>
+<body data-no-footer>
+<script src="/site.js" defer></script>
 <header>
   <a class="brand" href="/">Mod<span>DIY</span></a>
   <div class="acct"><span id="acct" hidden></span><a class="tab" href="/loi">Letter of intent</a><a class="tab" href="/studio">Skip to studio</a></div>
@@ -163,7 +164,7 @@
       <button class="btn" id="open" type="button">Open camera</button>
       <label class="btn ghost" for="pick" style="margin-top:8px">Use photos I already have</label>
       <button class="btn ghost" id="demo" type="button" style="margin-top:8px">See a demo with our car</button>
-      <p class="fine">Your photos stay on your device. Daylight works best. Keep people out of the shot.</p>
+      <p class="fine">Quick preview keeps your photos on this device. “Check my car” sends them to an AI service (Anthropic or Groq) to read the paint, wheels and ride height: anyone in a photo is blurred first, and we do not save the photos. Daylight works best. Keep people out of the shot.</p>
     </div>
   </div>
 </div>
@@ -172,6 +173,7 @@
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="mono">Your photo references</span><button class="tab" id="editCar" type="button">Edit car details</button></div>
   <div class="slots" id="slots"></div>
   <button class="btn" id="analyse" type="button" disabled style="width:100%;margin-top:10px">Check my car</button>
+  <p class="note" style="margin-top:6px">Sends your photos to an AI service to read your car. Not saved.</p>
   <div class="row">
     <label class="tab" for="pick">Gallery</label>
     <button class="shutter" id="shoot" type="button" aria-label="Take photo"></button>
@@ -554,6 +556,7 @@ $('cSave').onclick = async () => {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Could not save your build. Try again.');
     if (scanId) recordScan({ scanId, carName: $('carName').value.trim(), photoCount: shots.length, status: 'build_saved' });
+    if (!demo) window.modTrack?.('build_saved');
     // the studio's existing prepared-preview hand-off shows the saved colours on the base car
     const plates = (result.details?.privacy?.plates || []).filter((p) => p.photo === STEPS[0].id).map((p) => p.box);
     const photo = await keptThumbnail(shots[0], checks[0]?.carShare, plates);

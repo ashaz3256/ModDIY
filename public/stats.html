@@ -60,7 +60,7 @@
 import { isConfigured, getUser, authHeaders } from '/auth.js';
 const $ = (id) => document.getElementById(id);
 const say = (m, k = 'err') => { $('status').textContent = m; $('status').className = 'status ' + k; };
-const LABELS = { visit: 'Visits', build_started: 'Builds started', build_saved: 'Builds saved', scan_started: 'Scans started', scan_finished: 'Scans finished', letter_signed: 'Letters signed', car_requested: 'Cars requested' };
+const LABELS = { visit: 'Visits', build_started: 'Builds started', build_saved: 'Builds saved', scan_started: 'Scans started', scan_finished: 'Scans finished', letter_signed: 'Letters signed', car_requested: 'Cars requested', parts_opened: 'Parts searches from the studio', part_clicked: 'Clicks to a retailer' };
 async function api(path) {
   const r = await fetch(path, { headers: await authHeaders() });
   const j = await r.json().catch(() => ({}));
@@ -79,12 +79,13 @@ async function load() {
     const t = $('tiles'); t.replaceChildren();
     const rowsOut = [
       ['Visits', s.totals.visit], ['Builds started', s.totals.build_started], ['Builds saved', s.totals.build_saved],
+      ['Parts searches from the studio', s.totals.parts_opened], ['Clicks to a retailer', s.totals.part_clicked],
       ['Scans started', s.tables.scansStarted], ['Scans finished', s.tables.scansFinished],
       ['Letters signed', s.tables.letters], ['Cars requested', s.tables.carRequests],
     ];
     for (const [label, n] of rowsOut) { const d = document.createElement('div'); d.className = 'tile'; const b = document.createElement('b'); b.textContent = n; const sp = document.createElement('span'); sp.textContent = label; d.append(b, sp); t.append(d); }
     $('evNote').textContent = s.eventsAvailable
-      ? 'Visits, builds started and builds saved cover the chosen period and only count what the pages report. Scans, letters and car requests are counted from the database (all time).'
+      ? 'Visits, builds, parts searches and retailer clicks cover the chosen period and only count what the pages report. Scans, letters and car requests are counted from the database (all time).'
       : 'Event counts are unavailable: run the site tables block in supabase/schema.sql.';
     $('loiTotal').textContent = '· ' + l.total + ' total';
     rows($('byRole'), l.byRole); rows($('bySource'), l.bySource);
