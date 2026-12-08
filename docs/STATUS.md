@@ -25,6 +25,11 @@ Task list: `AUTOTASK.md`.
   `GET /api/car-requests/counts`). Design in `docs/CAR_REQUESTS.md`, migration in
   `supabase/migrations/2026-12-08-one-car-requests-table.sql` (also folded into `schema.sql`).
 
+- `.env.example` lists all 36 variables the app reads, one note each, no values; a test fails when code reads one
+  that is not listed, and checks the server starts from an unedited copy. README "Run it locally" (checked from a
+  fresh clone: `npm ci`, copy `.env.example`, `npm run local`, every page answers, `npm test` passes). New script
+  `npm run local` loads `.env` (Node 22.9+). Fixed on the way: an empty `ANTHROPIC_EFFORT` was sent to the API as ''.
+
 ### Decisions made without the owner
 - **Old `/api/scan` route kept.** Nothing in the site calls it any more (the scan page uses `/api/scan/analyse`), but it
   is switched off by default (`SCAN_MODE=reconstruct` turns it on) and has its own tests, which the rules say not to
