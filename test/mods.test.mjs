@@ -18,10 +18,21 @@ const copy = (v) => structuredClone(v);
 const has = (problems, pattern) => assert.ok(problems.some((p) => pattern.test(p)), pattern + ' not in:\n' + problems.join('\n'));
 
 // Read-only extraction of the two lists this catalogue is meant to replace.
-const studioText = await readFile(new URL('../public/studio.html', import.meta.url), 'utf8');
 const previewText = await readFile(new URL('../lib/studio/preview.js', import.meta.url), 'utf8');
 const evalLiteral = (source, start, end) => new Function('return ' + source.slice(source.indexOf(start) + start.length - 1, source.indexOf(end) + 1))();
-const STUDIO_CATS = evalLiteral(studioText, 'const CATS = [', '];\nconst pick');
+// The engine rebuild moved CATS out of studio.html into public/engine/mods.js and added engine-only fields
+// (`needs`, `finish`, and a fifth flags entry on some options). The catalogue does not describe those, so the drift
+// check compares the fields both sides share: ids, labels, live/any, zone, legal note, and each option's first four values.
+const { CATS: ENGINE_CATS } = await import('../public/engine/mods.js');
+const STUDIO_CATS = ENGINE_CATS.map((c) => ({
+  id: c.id,
+  label: c.label,
+  ...(c.live ? { live: true } : {}),
+  ...(c.any ? { any: true } : {}),
+  zone: c.zone,
+  ...(c.law ? { law: c.law } : {}),
+  opts: c.opts.map((o) => o.slice(0, 4)),
+}));
 const PREVIEW_MODS = evalLiteral(previewText, 'const MODS = {', '};\nconst ANGLES');
 
 test('the catalogue file is valid', () => {
@@ -29,7 +40,7 @@ test('the catalogue file is valid', () => {
   assert.ok(allOptions(data).length >= 30);
 });
 
-test('it reproduces the studio category list exactly (no drift from studio.html)', () => {
+test('it reproduces the studio category list exactly (no drift from public/engine/mods.js)', () => {
   assert.deepEqual(studioCategories(data), STUDIO_CATS);
 });
 
