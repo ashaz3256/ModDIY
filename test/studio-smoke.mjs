@@ -1,6 +1,6 @@
 // Quick check that the studio's moving parts still work, with animation on (the screenshot baseline runs with it off).
 // Loads each car, clicks through tabs, options, seats and lights, plays the showcase reel for a few seconds, and fails on any
-// page error or if the camera did not move when it should. No paid calls.   node test/studio-smoke.mjs
+// page error or if the camera did not move when it should. No paid calls.   node test/studio-smoke.mjs   (STUDIO_GPU=1 to go faster)
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -16,7 +16,11 @@ const cars = JSON.parse(await readFile(join(ROOT, 'public/models/cars.json'), 'u
 const server = createApp(await readCatalogue(), { providers: {} });
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 const base = 'http://127.0.0.1:' + server.address().port;
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// Software rendering by default, so it runs anywhere. It is slow (on some machines a frame takes most of a second and the
+// whole test half an hour); STUDIO_GPU=1 uses the machine's graphics card instead, which is fine here because this test
+// compares no pictures with saved ones
+const GPU = process.env.STUDIO_GPU === '1';
+const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, args: GPU ? ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 1 });
 await context.route('**/api/config', r => r.fulfill({ json: {} }));
 for (const paid of ['**/api/preview', '**/api/scan**', '**/api/search']) await context.route(paid, r => r.abort());

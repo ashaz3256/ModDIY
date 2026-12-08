@@ -3,7 +3,7 @@ Tick an item when it is finished, tested, committed and pushed. Work top to bott
 
 - [x] 1. Ride height: `rideOffsetMm` and the `lowered` mod move the body while wheels stay on the ground and arches
       do not clip. Tests for each car.
-- [ ] 2. Camera: named views (front34, side, rear34, wheel, interior) with smooth moves, and the camera glides to the
+- [x] 2. Camera: named views (front34, side, rear34, wheel, interior) with smooth moves, and the camera glides to the
       part that was just changed, then returns.
 - [ ] 3. Studio realism, no AI: environment lighting from a studio HDR (check its licence), physically based car paint
       per finish, soft contact shadows, subtle floor reflection, correct tone mapping. Before and after screenshots.
