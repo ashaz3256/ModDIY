@@ -16,4 +16,4 @@ need them.
 - [x] 6. Shape-fit experiment, measurement only: render the base Golf from the four guided views, compare its outline
       with the photo outlines, and report the overlap. Then try scaling ride height, wheel size and track to improve
       it. Write results to docs/SHAPE_FIT.md. Do not ship anything from this.
-- [ ] 7. Privacy check: confirm number plates and faces are blurred before anything is stored, with a test.
+- [x] 7. Privacy check: confirm number plates and faces are blurred before anything is stored, with a test.

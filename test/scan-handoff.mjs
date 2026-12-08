@@ -102,6 +102,34 @@ for (const size of SIZES) {
     if (!(await page.locator('.photo-reference img').isVisible())) fail('the photo reference is not shown');
     await page.waitForTimeout(500);
     await shot('4-studio'); await fits('studio');
+
+    // the quick preview ("Open my 3D preview"): no scan, so the kept thumbnail is coarsened (plates not known)
+    await page.goto(base + '/scan');
+    await page.click('#demo');
+    await page.waitForFunction(() => !document.querySelector('#build').disabled, null, { timeout: 30000 });
+    await page.click('#build');
+    await page.waitForURL(/\/studio\?prepared=1$/, { timeout: 60000 });
+    await page.waitForFunction(() => document.querySelector('#carMeta')?.textContent.includes('Your photo build'), null, { timeout: 120000 });
+    // mean colour step between two pixels 2 px apart inside one block: near 0 when coarsened (JPEG adds a little),
+    // much more on the same photo as it was. Measured on the kept thumbnail and on the demo photo at the same width.
+    const steps = await page.evaluate(async () => {
+      const measure = async (src) => {
+        const img = new Image(); img.src = src; await img.decode();
+        const c = document.createElement('canvas'); c.width = 360; c.height = Math.round(360 * img.height / img.width); const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height);
+        const d = g.getImageData(0, 0, c.width, c.height).data, block = Math.ceil(c.width / 40);
+        let sum = 0, n = 0;
+        for (let y = 2; y < c.height - block; y += block) for (let x = 2; x < c.width - block; x += block) {
+          const i = (y * c.width + x) * 4, j = ((y + 2) * c.width + x + 2) * 4;
+          sum += Math.abs(d[i] - d[j]) + Math.abs(d[i + 1] - d[j + 1]) + Math.abs(d[i + 2] - d[j + 2]); n++;
+        }
+        return sum / n;
+      };
+      return { kept: await measure(JSON.parse(sessionStorage.getItem('moddiy:prepared')).photo), raw: await measure('/demo/golf-front.jpg') };
+    });
+    if (!(steps.kept < steps.raw / 3)) fail('the quick preview thumbnail is not coarsened (step ' + steps.kept.toFixed(1) + ', the photo as it was ' + steps.raw.toFixed(1) + ')');
+    if (!(await page.locator('.photo-reference img').isVisible())) fail('quick preview: the photo reference is not shown');
+    await shot('5-quick-preview');
+    console.log('     ' + name + ' quick preview thumbnail: mean step ' + steps.kept.toFixed(1) + ' (the photo as it was: ' + steps.raw.toFixed(1) + ')');
     console.log((problems.some(p => p.startsWith(tag)) ? 'FAIL ' : 'ok   ') + name + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
   } catch (e) {
     fail(e.message.split('\n')[0]); await shot('error').catch(() => {});

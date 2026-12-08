@@ -74,7 +74,10 @@ The build is checked strictly (`lib/scan/builds.mjs`) and saved to the `builds` 
 account (row-level security). `GET /api/builds` lists a user's builds; `GET /api/builds/<id>` loads one. The studio
 opens with the saved colours. The studio then shows the full build on the 3D car (section 5).
 
-The only picture kept after a scan is a small thumbnail for the studio, cropped to the car, with plates filled in.
+The only picture kept after a scan is a small thumbnail for the studio (in the tab's sessionStorage), cropped to the
+car, with plates filled in. People were pixelated when each photo was added. If no plate box is known for that photo
+(the quick preview has no scan; or the scan found none), the whole thumbnail is pixelated into 40 columns instead, so a
+missed plate cannot be read. Tested in `test/scan-privacy.test.mjs` and `test/scan-handoff.mjs`.
 
 ## 5. Opening it in the studio, and checking it looks right
 

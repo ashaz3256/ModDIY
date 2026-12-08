@@ -238,7 +238,7 @@ import { demoModel } from "/demo-model.js";
 import { STEPS, outline } from "/scan/outlines.js";
 import { analysisSize, checkPhoto } from "/scan/photo-check.js";
 import { findObjects, loadDetector } from "/scan/detect.js";
-import { toRect, grow, pixelate, fillPlate, carCrop } from "/scan/privacy.js";
+import { toRect, grow, pixelate, fillPlate, carCrop, coarsen } from "/scan/privacy.js";
 import { authHeaders, recordScan } from "/auth.js";
 import { keepSignatures } from "/scan/studio-match.js";
 import { WHEEL_DESIGNS } from "/engine/wheel-designs.js";
@@ -312,7 +312,9 @@ async function hidePeople(dataUrl, boxes) {
   g.putImageData(im, 0, 0);
   return c.toDataURL('image/jpeg', 0.85);
 }
-// The one picture the app keeps after a scan (the studio thumbnail): cropped to the car, plates filled in.
+// The one picture the app keeps after a scan (the studio thumbnail): cropped to the car, plates filled in. People were
+// pixelated when the photo was added. plates: boxes to fill; empty or missing means the plates are not known (the quick
+// preview, or a scan that found none on this photo), and then the whole thumbnail is coarsened so none can be read.
 async function keptThumbnail(dataUrl, carShare, plates) {
   const img = new Image(); img.src = dataUrl; await img.decode();
   const W = img.naturalWidth, H = img.naturalHeight;
@@ -323,7 +325,8 @@ async function keptThumbnail(dataUrl, carShare, plates) {
   g.putImageData(im, 0, 0);
   const r = carCrop(carShare, W, H);
   const c = document.createElement('canvas'); c.width = 360; c.height = Math.max(1, Math.round(360 * r.height / r.width));
-  c.getContext('2d').drawImage(full, r.x, r.y, r.width, r.height, 0, 0, c.width, c.height);
+  const t = c.getContext('2d', { willReadFrequently: true }); t.drawImage(full, r.x, r.y, r.width, r.height, 0, 0, c.width, c.height);
+  if (!plates?.length) { const small = t.getImageData(0, 0, c.width, c.height); coarsen(small); t.putImageData(small, 0, 0); }
   return c.toDataURL('image/jpeg', 0.7);
 }
 // trusted: our own demo photos, which skip the checks
@@ -442,10 +445,9 @@ $('build').onclick = async () => {
     const response = await fetch('/models/' + file);
     if (!response.ok) throw new Error('The preview model is unavailable. Please try again.');
     await response.arrayBuffer();
-    const reference = new Image(); reference.src = images[0]; await reference.decode();
-    const canvas = document.createElement('canvas'); canvas.width = 360; canvas.height = Math.round(360 * reference.height / reference.width);
-    canvas.getContext('2d').drawImage(reference, 0, 0, canvas.width, canvas.height);
-    sessionStorage.setItem('moddiy:prepared', JSON.stringify({ file, name, paint: $('basePaint').value, wheels: $('baseWheels').value, photo: canvas.toDataURL('image/jpeg', .7), count: images.length }));
+    // no scan here, so the plates are not known: the kept thumbnail is coarsened all over
+    const photo = await keptThumbnail(images[0], checks[0]?.carShare, null);
+    sessionStorage.setItem('moddiy:prepared', JSON.stringify({ file, name, paint: $('basePaint').value, wheels: $('baseWheels').value, photo, count: images.length }));
     await forge(images, name);
   if (!demo && window.moddiyAuth) window.moddiyAuth.recordScan({ scanId: 'sample-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), carName: name, photoCount: images.length, status: 'sample_shown' });
 

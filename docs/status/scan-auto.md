@@ -28,6 +28,17 @@ Task list: AUTOTASK.md.
   car's real -10 mm: the fit follows the close, high camera and cropped photos, not the car. Nothing shipped.
   Run again on real guided sets.
 
+- Item 7: privacy check. Faces: people are pixelated in the browser when a photo is added, before it goes into a slot,
+  is uploaded or kept. Plates: the server keeps no photos (the scan response carries none; tested), and the one kept
+  picture (the studio thumbnail in sessionStorage) has plates filled from the scan's plate boxes. Found and fixed: the
+  quick preview ("Open my 3D preview") kept the first photo as a thumbnail with nothing hidden, because without a
+  scan no plate is known. Now any kept thumbnail with no known plate box is pixelated all over (40 columns: a plate
+  is under 7 blocks wide). Tests: `coarsen` on a synthetic plate, a check of scan.html that every stored photo comes
+  from `keptThumbnail` and people are hidden before a photo is kept, and the browser hand-off test measures the
+  quick-preview thumbnail (mean step 5.8 against 47.8 for the photo as it was).
+  Not covered: photos are uploaded to the model provider for the scan with plates still on them (the model is what
+  finds the plates). Faces are only hidden where the browser's person detector finds a person.
+
 ## In progress
 
 ## Next
@@ -35,6 +46,9 @@ Task list: AUTOTASK.md.
 ## Decisions made without the owner
 - Item 4: the default wheel stays `golf-5-spoke` (the only separate wheel model) even though its factory name is
   not known. Changing the default would change what every Golf build shows. Easy to change in the manifest.
+
+- Item 7: a scan that finds no plate on the front photo also gets the all-over pixelated thumbnail, even if the car
+  has no front plate. Safer than keeping a plate the model missed; one line in `keptThumbnail` to undo.
 
 ## Needs the owner
 - No real photo sets anywhere: there is no `test-scans` folder in the parents of this worktree or in
