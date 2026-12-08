@@ -9,6 +9,11 @@ import { createFinder, productCard, costSheet } from './lib/finder.mjs';
 import { createGuides, publicGuide } from './lib/guides.mjs';
 import { createStore } from './lib/store.mjs';
 import { clean } from './lib/sources.mjs';
+import { analyseScan, validateInput } from './lib/scan/analyse.mjs';
+import { useScan } from './lib/scan/limit.mjs';
+import { carRequestRoute, logUnsupported, memoryRequestStore } from './lib/scan/requests.mjs';
+import { createRegLookup } from './lib/scan/reg.mjs';
+import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
 const types = {
@@ -125,6 +130,9 @@ export function createApp(catalogue, options = {}) {
   const finder = createFinder(catalogue, providers, store, options);
   const guides = createGuides(providers, store, options);
   const images = new Map();
+  const buildStore = options.buildStore || createBuildStore({ ...supabaseConfig(), fetchImpl: options.fetchImpl });
+  const requestMemory = memoryRequestStore();
+  const regLookup = options.regLookup !== undefined ? options.regLookup : createRegLookup({ fetchImpl: options.fetchImpl });
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -133,6 +141,31 @@ export function createApp(catalogue, options = {}) {
         path = u.pathname,
         params = Object.fromEntries(u.searchParams);
       if (studioApi[path]) return await studio(req, res, u);
+      // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
+      if (path === '/api/builds' || path.startsWith('/api/builds/')) {
+        const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1] || '';
+        const data = req.method === 'POST' ? await body(req, 64000) : null;
+        const out = await buildRoute({ method: req.method, path, body: data, token, store: buildStore });
+        return json(res, out.status, out.data);
+      }
+      // "Request my car" (lib/scan/requests.mjs): POST /api/car-requests, GET /api/car-requests/counts.
+      if (path === '/api/car-requests' || path === '/api/car-requests/counts') {
+        const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1] || '';
+        const data = req.method === 'POST' ? await body(req, 4000) : null;
+        const out = await carRequestRoute({ method: req.method, path, body: data, auth: { token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch }, memory: requestMemory });
+        return json(res, out.status, out.data);
+      }
+      // Optional number plate lookup (lib/scan/reg.mjs): GET says whether it is on; POST {reg} looks one up.
+      if (path === '/api/scan/reg') {
+        if (req.method === 'GET') return json(res, 200, { available: !!regLookup });
+        if (req.method !== 'POST') fail(405, 'Method unavailable.');
+        if (!regLookup) fail(404, 'Number plate lookup is not switched on.');
+        await requireSignedIn(req);
+        const data = await body(req, 2000);
+        const vehicle = await regLookup.lookup(data.reg);
+        if (!vehicle) fail(404, 'No car found for that number plate. Type your car instead.');
+        return json(res, 200, { vehicle });
+      }
       if (req.method === 'GET') {
         if (path === '/api/config') return json(res, 200, supabaseConfig());
         if (path === '/api/example') {
@@ -202,10 +235,22 @@ export function createApp(catalogue, options = {}) {
         }
       }
       if (req.method === 'POST' && path.startsWith('/api/')) {
+        // Scans cost money per call: when accounts are switched on, only signed-in users can start one.
+        if (path === '/api/scan/analyse') await requireSignedIn(req);
         const data = await body(
           req,
-          path === '/api/guide' ? 17 * 1024 * 1024 : path === '/api/help' ? 5 * 1024 * 1024 : 32000,
+          path === '/api/guide' ? 17 * 1024 * 1024 : path === '/api/scan/analyse' ? 16 * 1024 * 1024 : path === '/api/help' ? 5 * 1024 * 1024 : 32000,
         );
+        if (path === '/api/scan/analyse') {
+          // per-user daily limit, counted in Supabase only once the request is known to be well formed
+          validateInput(data);
+          const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1];
+          const auth = { token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch };
+          await useScan(auth);
+          const result = await analyseScan(data, { providers });
+          await logUnsupported(result.details, auth);
+          return json(res, 200, result);
+        }
         if (path === '/api/search') {
           // JSON whitespace heartbeats prevent idle reverse proxies from discarding a live search.
           const heartbeat = setInterval(() => {

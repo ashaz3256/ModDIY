@@ -36,3 +36,18 @@ Plan each step before coding. Commit and push after each step. Update docs/STATU
    and flag a poor match.
 
 Do not edit public/studio.html or public/car.js beyond the smallest hook needed: the engine session owns those.
+
+## Backlog (after step 7, in order)
+8. Car identification coverage: extend beyond the Golf to every car id in cars.json, and return a clear
+   "not supported yet" result with the nearest body shape for anything else. Log unsupported requests to a table.
+9. Reg lookup: optional reg input that fills make, colour and year from a lookup service behind an interface, with a
+   mock for tests. Record in STATUS.md which service needs an account or key.
+10. Wheel matching: classify the wheel close-up against the car's manifest wheel list, with "aftermarket" fallback and
+    a colour sample from the wheel pixels.
+11. Photo quality: improve the in-browser checks (blur, exposure, car size, angle) and measure false rejects on the
+    test sets.
+12. Robustness: night photos, wet cars, dirty cars, partly hidden cars. Add synthetic variations of the test photos
+    and report accuracy on each.
+13. "Request my car" flow for unsupported cars, saved to Supabase, with a count per model so the owner can see demand.
+14. Unit tests for every scan module, and docs/SCAN.md explaining the pipeline in plain English.
+15. Cost report: cost per scan by step, and two concrete ways to cut it.

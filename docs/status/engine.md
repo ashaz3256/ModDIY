@@ -1,0 +1,238 @@
+# Status: engine session (branch `engine-rebuild`)
+
+Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
+
+## Done
+- Step 0: committed the setup files (`CLAUDE.md`, `docs/`).
+- Step 1: screenshot baseline. `node test/studio-baseline.mjs` (`npm run test:studio`) photographs the 3D canvas for
+  the Golf, M5, F20 and the hand-built fallback car: stock, every mod each car supports, lights on, one custom
+  colour and the prepared-photo path, from three fixed angles (interior mods from the two seats). 332 shots, about
+  12 minutes, compared hash for hash with `test/studio-baseline/baseline.json`. How to run it is in the README.
+- Step 2: `docs/ENGINE_MANIFEST.md`, the per-car manifest format. `THIRD_PARTY.md` started.
+
+- Step 3: the 3D code is out of `studio.html` (1,233 lines down to 539) and in ES modules under `public/engine/`:
+  `engine.js` (the room, the car on show, the frame loop), `stage.js`, `camera.js`, `lamps.js`, `parts.js`,
+  `loader.js`, `wheels.js`, `capture.js`, `anim.js`, `state.js`, `mods.js`, and the three car functions in `cars/`.
+  All 332 baseline shots are identical. New `test/studio-smoke.mjs` clicks through tabs, options, seats, lights,
+  the showcase reel and the scan path with animation on, since the baseline runs with animation off.
+  `scripts/prepare-model.mjs` (lists a model's materials and pieces) was started early because step 4 needs it.
+
+- Step 4: one manifest-driven loader. `public/models/manifests/` holds a manifest each for the Golf, M5 and F20;
+  `public/engine/car.js` builds any car from its model and manifest and `public/engine/manifest.js` checks the
+  manifest and reads its selectors. The three hand-written car functions (`engine/cars/*.js`) are deleted. Each
+  `cars.json` entry has the `id` from `BUILD_SCHEMA.md` and a `manifest` path; the Golf's replacement wheel moved
+  from `cars.json` into its manifest. `docs/ENGINE_MANIFEST.md` was brought in line with the real format (reasons
+  under its "Changes"). New unit tests: `test/engine-manifest.test.mjs`.
+  Screenshot result, new loader against the step 1 baseline: 326 of 332 shots the same. The differences, all
+  intended:
+  - Golf and M5 "prepared" shots (6): the customer's paint and wheel colours from /scan now show. Before, the Golf
+    took the colours and lost them on the first redraw, and the M5 never took them (the old code looked for
+    material names that are mesh names in that file), so both showed stock colours.
+  - M5 "Side skirts" is gone (3 shots removed, 329 left): the M5's carbon kit mesh holds a front lip and a rear
+    diffuser and no skirts, so the option switched on an empty part. This was the "looks the same as stock" finding.
+
+- Step 5: every mod works on a named part of the manifest, never on a named car. Each category in `CATS`
+  (`public/engine/mods.js`) now says what it needs (a role, an attached part, a lowered ride height or a lamp), and a
+  manifest that offers a mod without that part is refused at load with a message naming what is missing. What makes
+  one option differ from another (satin wrap, dash finish, which splitter blade) is a flag on the option, so
+  `engine/car.js` contains no option names and no car names. `studio.html` lost its hard-coded list of model files
+  (the /scan path checks the file against `cars.json`). The fallback car's gloss red and gloss white wraps now
+  work. Screenshots: 329 pass; only the fallback car's six red and white wrap shots changed, as intended. Smoke
+  test passes.
+
+- Step 6: the three calls from `BUILD_SCHEMA.md` are on the engine: `loadCar(carId)`, `applyBuild(build)` and
+  `snapshot({ view, width, height })`. `public/engine/build.js` reads a build record against a manifest and lists
+  everything the car cannot show with a reason; `public/engine/snapshot.js` takes the four guided-photo views on a
+  plain background. A build's paint, wheel colour, ride height and tint become that customer's "Stock". The /scan
+  "prepared" colours now go through the same code. Tests: six builds per car in `test/fixtures/builds.json`, read
+  without a browser by `test/engine-build.test.mjs` (in `npm test`) and shown on the real models by
+  `node test/studio-builds.mjs` (`npm run test:builds`, about a minute). How the engine reads a build is written at
+  the bottom of `BUILD_SCHEMA.md`.
+
+- Step 7: performance. `scripts/compress-model.mjs` (glTF Transform, MIT) repacks a model without touching its
+  shapes or names; `scripts/measure-load.mjs` reports what each car downloads and how long it takes to appear.
+  Numbers are under "Performance" below.
+
+- Step 8: `scripts/prepare-model.mjs` now also drafts a manifest from a model (`--draft <id>`) and checks a manifest
+  against its model (`--check`), and `docs/ADD_A_CAR.md` is the step-by-step guide. Tried on the three models we
+  have: each draft gets the scale, the nose direction, the wheel layout and the headlamp places right (within 20 cm
+  of the hand-set ones), loads in the studio, and takes paint, wheel colour, calipers and lowering with no hand
+  edits. The Golf's draft comes up white, because that model has no usable materials of its own and needs the
+  "restyle" look; the guide says what to do. Roof, tint, splitter and skirts need a cut and are left as notes in the
+  draft. Tests: `test/prepare-model.test.mjs`. The script's size readings were wrong for packed models; fixed.
+- All eight numbered steps are done. The backlog is next.
+
+- Backlog 9: the M5 and F20 run through the manifest path only. The old per-car functions went in step 4, once the
+  screenshots proved parity; a search of `public/engine/` and `studio.html` finds no car, make or model name. What
+  differs between cars is data in their manifests (`tuning` holds the per-car finish numbers).
+- Backlog 10: wheel system. A shared catalogue of four wheel designs (5 spoke, twin spoke, multi spoke, mesh) in
+  `public/engine/wheel-designs.js`, drawn by our own code (`public/engine/wheels.js`) to the size and place of the
+  wheels each car came with, so every car, including future ones, gets them with no model files and no licences.
+  They turn, stay on the floor when the body is lowered, and take the wheel colours and "Any colour". The Wheels
+  tab shows the designs after the colours. A build record can name one in `wheels.style`. Tests per car: every
+  design goes on, differs from every other, sits on the floor, takes a colour and comes off again
+  (`test/studio-builds.mjs`); 36 new baseline shots (4 designs, 3 cars, 3 views).
+
+- Backlog 11: paint system. One set of four finishes (gloss, metallic, satin, matte: `FINISHES` in
+  `public/engine/mods.js`, numbers under `finish` in `TUNING`) used three ways: the paint a car arrives with
+  (`paint.finish` in a build record), any wrap or "Any colour" (a Finish row appears in the Wrap tab once a colour
+  is picked), and wheel colours (the same row in the Wheels tab). With no finish chosen a wrap looks as it did
+  before. Tests: the numbers per finish on each car, four finishes give four different pictures, a finish with no
+  colour changes nothing; 27 new baseline shots (3 finishes, 3 cars, 3 views).
+
+## Waiting for one confirming run (backlog 11)
+The full screenshot comparison for backlog 11 has now been stopped by the system for low memory three times on
+2026-12-07 (once before any result, once after finishing, once part way). What is known:
+- Smoke test: PASS. Build test on all three cars: PASS. Unit tests: 63 of 64 (the usual PDF one).
+- The one completed comparison failed only on the 36 catalogue wheel shots, each by about 41,000 pixels. That was a
+  mistake in the test, not the engine: the new finish shots left a blue matte wrap on, and the wheel shots that
+  follow were taken on a blue car. The test now clears the picks first (`test/studio-baseline.mjs`).
+- Not yet seen: a comparison with that fix in. The earlier output was cut to its last lines, so it is not proven
+  that no other shot failed, though none was listed.
+To confirm, with other programs closed: `node test/studio-baseline.mjs --jobs=1` (slower, about 25 minutes, but uses
+half the memory of `--jobs=2`). It should print PASS 392 shots.
+
+## In progress
+- Nothing can run until the confirming run above is done.
+- Backlog items 12 to 15 and 17 all need the browser tests and wait for the run above.
+
+## Performance (step 7, 2026-12-07)
+| Car | File | Before | After | Before, compressed in transit | After, compressed in transit |
+| --- | --- | --- | --- | --- | --- |
+| BMW M5 | `m5.glb` | 8,895 KB | 5,748 KB | 6,785 KB | 4,530 KB |
+| BMW 1 Series | `bmw.glb` | 3,528 KB | 1,367 KB | 1,945 KB | 1,165 KB |
+| VW Golf | `golf.glb` + `golf-wheel.glb` | 3,797 KB | unchanged | 2,513 KB | unchanged |
+
+"Compressed in transit" is the gzip size; the live host (Vercel) sends model files compressed, so this is close to
+what a phone downloads. At 10 Mbit/s that is about 5.4 s down to 3.6 s for the M5 and 1.6 s down to 0.9 s for the
+1 Series (arithmetic from the sizes, not measured on a phone).
+- **What was done.** M5: 762,790 corners stored, 426,222 after joining exact duplicates; same 259,936 triangles.
+  All 90 M5 screenshots passed the comparison; a later run that lists near-matches showed they had moved by about 15 pixels each out of 400,000 (under the limit of 30), so the M5 baseline was refreshed after backlog item 10. 1 Series: it was not compressed at all; now packed with meshopt and its
+  PNG textures stored as lossless WebP. Its 86 screenshots moved by about 125 pixels each out of 400,000 (single
+  pixels on panel edges, looked at and not visible), so its baseline was refreshed.
+- **What was tried and dropped.** Meshopt's extra filters made the 1 Series 230 KB smaller but shifted paint
+  reflections in every shot (about 1,700 pixels), so they are off for models that did not arrive packed that way.
+  The Golf is already packed and comes out 4% bigger if repacked, so the script leaves it alone.
+- **Time to appear** on this PC (headless Chromium, software rendering, local server, middle of three runs): Golf
+  870 ms before and 892 after, M5 1,023 and 996, 1 Series 886 and 872. No real change: with no network in the way,
+  opening the file is a small part of the second it takes. The gain is the download.
+- **Loading on demand** was already the case and is now measured: the studio fetches only the model of the car on
+  show (see the "files fetched" column of `node scripts/measure-load.mjs`). The M5's file is not touched until the M5
+  is chosen. The Draco decoder is never fetched, since no model uses it.
+- **Where the rest of the M5's size is.** 426,000 corners for 260,000 triangles is still heavy: the model has many
+  hard edges and texture seams. Going further means simplifying shapes, which changes how the car looks; that
+  belongs with the phone work in backlog item 14 (lower-detail versions for small screens).
+
+## Baseline confirmed after step 4
+The screenshot baseline was regenerated in full on 2026-12-07 with the step 4 code (329 shots) and compared twice
+more: PASS both times. The smoke test passes too.
+- One thing is different from before step 4: the M5's two three-quarter views are not bit-for-bit the same from run
+  to run. In the second comparison 42 M5 shots had a different hash, and in every one of them no pixel moved by more
+  than the per-pixel threshold (12 out of 255), so nothing a person could see. The Golf, the F20 and the fallback car
+  were bit-identical. Cause not tracked down (each M5 run takes nine minutes under software rendering); the likely
+  one is the order parts are drawn in, which depends on the order the model's textures finish loading.
+- The test now prints which shots passed on tolerance and by how many pixels, so drift would show up.
+- Consequence: on a fresh clone without the images on disk, M5 three-quarter shots can fail on hash alone. Regenerate
+  the images first (see "Baseline images are not committed" below).
+
+## Next
+- Then the backlog, items 9 to 17.
+
+## Found while building the baseline (existing behaviour, not changed yet)
+The baseline records what the studio does today, including these. Each is left alone until the step named, so that
+the "no behaviour change" steps can be checked against an honest baseline.
+- "Lights on" has no bloom halo. `studio.html` loads `three/addons/postprocessing/*` on first use, but those files are
+  not in `public/vendor/three/`, so the request fails and the error is swallowed. Not done in steps 3 to 5; planned with
+  the loading work (backlog item 15): add the four files and their shaders from three.js (MIT). The `lights_on` shots will change.
+- Fallback car (`public/car.js`): `wrap_red` and `wrap_white` changed nothing. Fixed in step 5 (two entries added to
+  its paint table). The fallback car itself is still hand-written code; backlog item 9 decides its future.
+- M5: "Side skirts" looked the same as stock. Fixed in step 4 (the model has no skirts; the option is removed).
+- The showcase reel (`/studio?showcase=1`) holds the page for minutes at its second "reveal" under software
+  rendering. Same before and after step 4. The smoke test now opens the reel last so it cannot block other checks.
+- The M5 and F20 are `hidden` in `cars.json`, so the M5 cannot be reached from any page today (the F20 only through
+  `/scan`). The test un-hides them for itself.
+
+## Known test state on this machine
+- `npm test`: 47 of 48 pass. The one failure was there before this branch changed anything:
+  `test/build.test.mjs:217` ("missing and mismatched manuals allow an exact link or original PDF with real page
+  numbers") returns 422 on the PDF upload. It needs Poppler's `pdftoppm`, which is not installed on this Windows
+  machine (`pdftotext` is present through Git for Windows, `pdftoppm` is not). The test is unchanged.
+- The Python browser tests (`test/*.py`) were not run: Python Playwright is not installed here and installing it
+  would be a global install.
+
+## Decisions made without the owner
+- **Baseline images are not committed, only their hashes.** 332 PNGs are about 117 MB, and each honest refresh of the
+  baseline (the paint work in backlog item 11 will change nearly every shot) would add that much again to a public
+  repo's history, which cannot be taken back. The images are saved in `test/studio-baseline/images/` (gitignored)
+  and `baseline.json` holds a SHA-256 per shot. With the images on disk a failing shot gets a pixel count and a diff
+  picture; on a fresh clone it can only pass or fail until the images are regenerated (check out the commit that
+  last changed `baseline.json`, run `--update`). To undo: delete the `images/` line from `.gitignore` and commit them.
+- **Screenshot test is Node, not Python.** The task said to use the `test/*.py` scripts as a guide. Python Playwright
+  is not installed and the new rule forbids global installs, so the test uses the `playwright` npm package as a dev
+  dependency, with Chromium downloaded into `.playwright-browsers/` inside this folder (gitignored). It follows the
+  Python scripts' shape: own server on 127.0.0.1, `/api/config` stubbed, outside requests blocked.
+- **A small test hook was added to `studio.html`** (`window.__test`, only on 127.0.0.1, next to the existing
+  `__reveal` and `__intro` hooks): set picks, set the camera, draw one frame. Without it the camera drifts with the
+  slow orbit and no two screenshots match. The render loop was given a name (`loop`) so the hook can step it; the
+  page behaves the same.
+- **Software rendering (SwiftShader) for the screenshots**, so the baseline does not depend on the graphics card.
+  Slower (about 2 to 5 seconds a shot) but the same on every run.
+- **Paid endpoints are blocked in the test** (`/api/preview`, `/api/scan`, `/api/search` are aborted), so a mistake
+  cannot spend money.
+- **Dead code dropped in step 3:** the unused `MODEL_URL` constant in `studio.html`.
+- **4x4builder could not be read.** The repository named in the task is gone from GitHub; the one copy found has no
+  licence, so by the licence rule it was not read. The manifest design leans on the three existing car functions
+  and the three.js example (MIT) instead.
+- **Step 4: the two "prepared" colour bugs were fixed, not reproduced.** The task said to reproduce the old car
+  functions and to explain or fix differences. Showing the customer's own colours is what that path is for, so the
+  manifest loader applies them on every car. To undo: remove the "colours the customer gave" lines in
+  `public/engine/car.js`.
+- **Step 4: M5 "Side skirts" option removed**, because the model has no skirt part to show. To undo: put `skirts`
+  back in `mods.outside` in `public/models/manifests/bmw-m5-f90.json`.
+- **Step 4: per-car finish numbers kept as `tuning` in each manifest** (the Golf's wrap is slightly rougher, the
+  F20's tint keeps the glass colour, and so on) so the pictures stayed the same. Step 5 or the paint work in backlog
+  item 11 can make them one set of numbers; that will change pictures and is the owner's taste to judge.
+- **The baseline refresh was not restarted** after the system stopped it for low memory, until the owner said to run it.
+- **Step 6: ride height and "lowered" do not add up.** A build may give `rideOffsetMm` and also list the `lowered`
+  mod. The car sits at the lower of the two, because a scan that sees a lowered car is likely to report both. To
+  undo: change the `want` line in `apply()` in `public/engine/car.js` to add them.
+- **Step 6: ride height is held between -80 and +40 mm** (`RIDE` in `public/engine/build.js`), a guess at where
+  wheels start to cut through arches on these models. Backlog item 12 (stance) should measure it per car.
+- **Step 6: paint finish numbers are first guesses** (`finish` in `TUNING`, `public/engine/manifest.js`): gloss,
+  metallic, satin and matte each set metalness, roughness and clearcoat. Backlog item 11 (paint) refines them.
+- **Step 6: wheel designs and bumper variants in a build are reported as skipped**, not shown: there is one wheel
+  design per car and no bumper models. Backlog item 10 covers wheels.
+- **Step 6: snapshots have no floor or shadow**, only the car on flat `#e9ebee`, so the car can be cut out or compared
+  with a photo easily. To undo: stop hiding the room in `public/engine/snapshot.js`.
+- **Step 7: the original, larger model files are not kept in the folder**, only in git history (commit `4623180`
+  and earlier). To get one back: `git show 4623180:public/models/m5.glb > m5-original.glb`.
+- **Step 7: the 1 Series baseline was refreshed** for the edge-pixel changes described under "Performance".
+- **Backlog 9: the hand-built fallback car (`public/car.js`) stays.** It is not the M5 or F20 and it is what the
+  studio shows when no model file can be loaded, which backlog item 15 (offline fallback) needs. It is the one
+  place mods are still written as code for one car.
+- **Backlog 10: catalogue wheels are generated, not downloaded.** No wheel models with a usable licence are in the
+  repo apart from the Golf's, and generated ones fit any car. They are simple shapes (tapered, bevelled spokes); if
+  the owner wants real wheel models, add them as files in a manifest's `wheels.options` and extend the catalogue.
+  To undo: empty `WHEEL_DESIGNS`.
+- **Backlog 10: a wheel design is part of the car, not a mod.** It is chosen in the Wheels tab but is not in the
+  build sheet, the mod count or the "Find parts" list, because the keys there are shared with the server's part
+  finder and AI render (`lib/studio/preview.js`), which have no entries for wheel designs. Adding them is a change
+  for the session that owns that file.
+- **Backlog 10: wheel finish.** Colours exist (gloss black, bronze, silver, any colour); separate finish choices
+  (matte, machined face) were left for the paint work in item 11, which sets up the finish presets.
+- **Backlog 11: a finish is not in the build sheet or the AI render request.** Like wheel designs, the list sent to
+  the part finder and the AI render is keyed by mod, and those keys live in `lib/studio/preview.js`. A satin blue
+  wrap is sent as the blue wrap. To carry the finish through, that file needs a way to take it.
+- **Backlog 11: finish numbers are the owner's taste.** They are in one place (`finish` in `TUNING`,
+  `public/engine/manifest.js`); a manifest can override them per car under `tuning.finish`.
+- **Backlog 11: metallic is shine only.** There is no flake texture: it is a more mirror-like, slightly rougher
+  paint under lacquer. Real flake needs a normal map, which would be a new asset.
+- `.claude/settings.json` appeared in the folder during the session. It was not created by this work and is left
+  uncommitted.
+
+## Needs the owner
+- **Bumper variants.** `BUILD_SCHEMA.md` names Golf front bumper variants `gti` and `r`, but no model has alternative
+  bumper parts (only the hand-built fallback car draws them). The engine will accept the field and report it as
+  skipped until bumper models exist. Needs: bumper part models with a usable licence, or a decision to drop them.
+- **Demo car models** are CC BY 4.0 demo stand-ins (README already says to replace them before a public launch).
+- **Poppler on this PC**, if the one failing PDF test should pass here.

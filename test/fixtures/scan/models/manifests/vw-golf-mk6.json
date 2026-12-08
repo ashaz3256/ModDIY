@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "vw-golf-mk6",
+  "wheels": {
+    "layout": "hubs",
+    "options": [
+      { "id": "stock", "label": "As modelled" },
+      { "id": "golf-5-spoke", "label": "5 spoke", "file": "golf-wheel.glb" },
+      { "id": "Bad Id", "label": "dropped" },
+      { "id": "unknown", "label": "clashes with a build value" }
+    ],
+    "default": "golf-5-spoke"
+  },
+  "variants": { "frontBumper": [{ "id": "standard", "label": "Standard" }] }
+}
