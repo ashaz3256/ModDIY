@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { CALL_CAP, findSets, runEval } from '../scripts/scan-eval.mjs';
+import { CALL_CAP, findSets, findSetsDir, runEval } from '../scripts/scan-eval.mjs';
 import { costOf, renderMarkdown, scoreSet, summarise } from '../lib/scan/eval.mjs';
 import { resizeRGBA } from '../lib/scan/image.mjs';
 
@@ -87,4 +87,16 @@ test('resize keeps the aspect ratio and averages pixels', () => {
   assert.equal(out.width, 2);
   assert.equal(out.data[0], 100);
   assert.equal(resizeRGBA({ width: 3, height: 2, data: new Uint8Array(24) }, 10).width, 3);
+});
+
+test('findSetsDir finds the nearest test-scans folder in a parent, or falls back to ../test-scans', (t) => {
+  const base = mkdtempSync(join(tmpdir(), 'scan-dir-'));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const repo = join(base, 'worktrees', 'scan');
+  mkdirSync(repo, { recursive: true });
+  assert.equal(findSetsDir(repo), join(base, 'worktrees', 'test-scans'));
+  mkdirSync(join(base, 'test-scans'));
+  assert.equal(findSetsDir(repo), join(base, 'test-scans'));
+  mkdirSync(join(base, 'worktrees', 'test-scans'));
+  assert.equal(findSetsDir(repo), join(base, 'worktrees', 'test-scans'));
 });
