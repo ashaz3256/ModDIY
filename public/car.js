@@ -169,6 +169,8 @@ const PAINTS = {
   wrap_nardo_grey: { color: 0x858a8d, metalness: 0, roughness: 0.3, clearcoat: 0.7 },
   wrap_deep_blue: { color: 0x123a92, metalness: 0.65, roughness: 0.28, clearcoat: 1 },
   wrap_british_green: { color: 0x0b3f29, metalness: 0.45, roughness: 0.28, clearcoat: 1 },
+  wrap_red: { color: 0xb3121b, metalness: 0.45, roughness: 0.28, clearcoat: 1 },
+  wrap_white: { color: 0xe9eaec, metalness: 0.2, roughness: 0.28, clearcoat: 1 },
 };
 const WHEELS = {
   stock: { style: 'twin5', color: 0xb4b8be, roughness: 0.3 },

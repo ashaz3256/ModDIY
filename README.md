@@ -42,7 +42,7 @@ Without the two keys, the pages stay open and nothing is recorded. Each scan row
 The viewer now lives in this app. Open [the studio](http://localhost:3000/studio), pick mods on a demo car, and select **Find all parts** to search the complete build. All categories can be searched; installation steps depend on the selected kit and its source instructions.
 
 - Pages: `/studio` (3D editor), `/scan` (photos to 3D) and `/garage` (mods on a photo). Add `?showcase=1` to `/studio` for the looping demo reel, which uses a saved render and makes no paid calls.
-- Files: `public/studio.html`, `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
+- Files: `public/studio.html` (the page), `public/engine/` (everything drawn in 3D), `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
 - AI render (`POST /api/preview`) and photo scan (`/api/scan`) are in `lib/studio/` and load on first use, so the finder and its tests run without them. Renders need `AI_GATEWAY_API_KEY` (Vercel AI Gateway) or `PREVIEW_PROVIDER=google` with `GOOGLE_GENERATIVE_AI_API_KEY`. Scans need `FAL_KEY`. Both cost money per call. They need Node.js 22 or later.
 - Demo car models are labelled "Demo car" with a credit line. The Golf and M5 models are for the demo only and should be replaced before any public launch.
 
@@ -106,5 +106,17 @@ Open `/scan`, type the actual car details (BMW selects the F20; Golf selects the
 The preview preserves the entered car details for **Find all parts**. Starting colours are the base appearance, not extra modifications in the shopping list. Refresh preserves the photo session in the same tab. A missing session sends the user back to photos rather than displaying a different car. Existing sign-in and sample-use logging remain in place.
 
 The viewer engine, model decoders and Studio/upload fonts are served locally for demo reliability. Parts searches, AI renders and configured account services still need network access. Third-party licences are included under `public/vendor`; model credits remain visible in the Studio.
+
+## 3D studio screenshot baseline
+
+`node test/studio-baseline.mjs` (or `npm run test:studio`) loads `/studio` for every car in `public/models/cars.json`, plus the hand-built fallback car, and photographs the 3D canvas: stock, each mod the car supports, lights on, a custom colour and the prepared-photo path, from three fixed angles (interior mods from the two seats). It compares each picture with `test/studio-baseline/baseline.json` and exits 1 on any difference, writing the new picture and a diff to `test/studio-baseline/_out/`. `--update` saves a new baseline; `--car=golf` and `--only=wrap` narrow a run. It uses software rendering, so results do not depend on the graphics card, and makes no paid calls. It needs Playwright's Chromium: `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npx playwright install chromium`, or set `BROWSER_EXECUTABLE`. Only the hashes are committed; the images stay on disk in `test/studio-baseline/images/`.
+
+`node test/studio-smoke.mjs` is the quick companion (about two minutes): it clicks through tabs, options, seats, lights, the showcase reel and a scan file with animation on, and fails on any page error.
+
+`node test/studio-builds.mjs` (about a minute) checks the build interface from `docs/BUILD_SCHEMA.md` on the real models: it loads each car with `loadCar`, shows the builds in `test/fixtures/builds.json` with `applyBuild`, checks what was skipped and what the car then looks like, and takes the four `snapshot` views. The same builds are checked without a browser by `npm test` (`test/engine-build.test.mjs`).
+
+To add a car to the studio, follow `docs/ADD_A_CAR.md`: `node scripts/prepare-model.mjs` lists what is in a model, drafts its manifest (`--draft`) and checks a manifest against its model (`--check`).
+
+`node scripts/compress-model.mjs public/models/<file>.glb` makes a model file smaller without changing its shapes or the names a manifest relies on (add `--dry` to see the saving first), and `node scripts/measure-load.mjs` prints what each car downloads and how long it takes to appear. Run the screenshot test after compressing a model.
 
 Run `python test/scan.py` for the photo → prepared BMW → multi-mod parts handoff regression (Python Playwright and Chromium required).

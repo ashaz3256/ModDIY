@@ -1,0 +1,84 @@
+{
+ "schema": 1,
+ "id": "bmw-m5-f90",
+ "name": "BMW M5 F90",
+ "file": "m5.glb",
+ "credit": "3D model: 2018 BMW M5 F90 by Res1n on Sketchfab, CC BY 4.0, recoloured.",
+ "notes": "A textured model that keeps its own look. Parts are found by mesh name. Roof, rear glass and the carbon kit (front lip, rear diffuser; it has no side skirts) are cut out of shared meshes. The nose points along +x in the file.",
+ "frame": {"scale": 1, "forward": "+x"},
+ "cleanup": {"remove": [{"node": "gauge_emissive"}]},
+ "look": "own",
+ "roles": {
+  "paint": [{"mesh": "_Carpaint_0$"}],
+  "rims": [{"mesh": "M_Rim_Main_Max_0$|rimsiulver|_137_Rim_Blurred_0$"}],
+  "calipers": [{"mesh": "Brake_Caliper"}],
+  "seats": [{"mesh": "INT_LEATHER|INT_TOPLEATHER|_int_seat_0$"}],
+  "stitching": [{"mesh": "_stiches_0$"}],
+  "dashTrim": [{"mesh": "int_ao2_pianoblack|INT_CARBON_3"}],
+  "headlights": [{"mesh": "_384_"}],
+  "taillights": [{"mesh": "rearligh3|reartail|_redg_0|rearred"}],
+  "roof": [{"mesh": "_EXT_CARBON_0$", "where": {"minY": 1.3, "maxAbsX": 0.85}, "like": "paint"}],
+  "glassRear": [{"mesh": "EXt_GLASS", "where": {"maxZ": -0.25, "minY": 0.9}}],
+  "kitLip": [{"mesh": "_126_", "where": {"centreZ": [1.55, null]}}],
+  "kitDiffuser": [{"mesh": "_126_", "where": {"centreZ": [null, -1.6]}}],
+  "bootSpoiler": [{"mesh": "_125_diffuser"}]
+ },
+ "wheels": {
+  "layout": "merged",
+  "merged": {"tyres": {"mesh": "EXT_Tyre"}, "spin": [{"mesh": "EXT_Tyre|M_Rim|_137_Rim_Blurred|rimsiulver"}]},
+  "options": [{"id": "stock", "label": "As modelled"}],
+  "default": "stock"
+ },
+ "ride": {
+  "standardMm": 0,
+  "loweredMm": -40,
+  "minMm": -60,
+  "maxMm": 20,
+  "fixed": [{"mesh": "EXT_Tyre|M_Rim|_137_Rim_Blurred|rimsiulver|Brake_|logo_bmw_m_001|metal_003"}]
+ },
+ "attach": {
+  "splitter": {"kind": "own", "role": "kitLip"},
+  "skirts": {"kind": "none"},
+  "spoiler": {"kind": "own", "role": "bootSpoiler"},
+  "diffuser": {"kind": "none"}
+ },
+ "variants": {"frontBumper": [{"id": "standard", "label": "Standard"}]},
+ "lights": {
+  "headlamps": {"x": 0.62, "y": 0.7, "z": 2.2},
+  "cabin": [0, 1.25, 0],
+  "ambient": [[-0.4, 0.4, 0.6], [0.4, 0.4, 0.6], [-0.7, 0.6, 0], [0.7, 0.6, 0], [0, 0.4, -0.8]],
+  "glow": [
+   {
+    "role": "headlights",
+    "when": ["lit", "led"],
+    "on": {"emissive": "#ffffff", "emissiveIntensity": 3, "emissiveMap": "map"},
+    "off": "restore",
+    "refresh": true
+   },
+   {
+    "role": "taillights",
+    "when": ["lit"],
+    "on": {"emissive": "#ff2a1a", "emissiveIntensity": 2.5, "emissiveMap": "map"},
+    "off": "restore",
+    "refresh": true
+   }
+  ]
+ },
+ "cameras": {"driver": {"eye": [0.36, 1.13, -0.22], "look": [0.3, 0.92, 1.0]}, "backSeat": {"eye": [0, 1.08, -0.95], "look": [0, 0.85, 1.0]}},
+ "mods": {
+  "outside": ["wrap", "wheels", "calipers", "roof", "spoiler", "splitter", "tint", "lights", "stance"],
+  "inside": ["seats", "stitch", "ambient", "dash"],
+  "hide": ["front_splitter"],
+  "labels": {
+   "spoiler": ["Boot spoiler", "Carbon lip"],
+   "roof_black": ["Carbon roof", "Gloss carbon"],
+   "front_lip": ["Front lip", "Gloss carbon"]
+  }
+ },
+ "tuning": {
+  "roof": {"black": "original", "unwrapped": {"color": "#030304", "metalness": 0.6, "roughness": 0.12}, "followClearcoat": false},
+  "calipers": {"metalness": 0.2, "roughness": 0.4},
+  "tint": {"opacity": 0.94},
+  "wipeFrom": "#050506"
+ }
+}

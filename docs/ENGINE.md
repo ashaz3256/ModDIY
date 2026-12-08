@@ -1,0 +1,114 @@
+# The 3D engine, in plain English
+
+The engine is the code that draws the car in the Build Studio (`/studio`) and changes it when someone picks a mod.
+It lives in `public/engine/`. The page (`public/studio.html`) owns the buttons and the text; the engine owns
+everything drawn in 3D.
+
+The one idea to hold on to: **the engine knows nothing about any particular car.** A car is a model file plus a
+manifest, a small data file that says which part of the model is the paint, the wheels, the glass and so on. Mods
+work on those named parts. Adding a car means writing a manifest (`docs/ADD_A_CAR.md`), not code.
+
+## How a car gets on screen
+1. The page asks for a car from `public/models/cars.json` (each has an `id`, a model `file` and a `manifest`).
+2. `loader.js` fetches the manifest, checks it, and loads the model file. If the manifest names a different wheel
+   model for the car, that is fitted to the four hubs here.
+3. `car.js` reads the manifest against the model and builds the car: it tidies the model, sets up materials, finds
+   each named part ("role"), cuts shared pieces where a role needs only part of one (a roof out of the body), works
+   out where the wheels are, and adds the lamps and any cut-to-fit splitter and skirts.
+4. `engine.js` puts the car on the turntable, sized and centred, and starts drawing frames.
+5. Whenever a pick changes, the page calls `apply()` and `car.js` shows the car with the current picks.
+
+## The modules
+| File | What it does | Needs a browser |
+| --- | --- | --- |
+| `engine.js` | The front door. Makes the room, shows a car, runs the frame loop, and offers `loadCar`, `applyBuild`, `snapshot` and `setWheel`. | yes |
+| `car.js` | Builds one car from model and manifest, and applies every mod to it by role. | yes |
+| `manifest.js` | Checks a manifest and says what is wrong in plain words; turns its selectors into tests; holds the default finish numbers (`TUNING`). | no |
+| `mods.js` | The mod menu (`CATS`): categories, options, what part each category needs, and the four paint finishes. | no |
+| `build.js` | Reads a build record (`docs/BUILD_SCHEMA.md`) for a car: what to show and what that car cannot show, with reasons. | no |
+| `wheel-designs.js` | The shared wheel catalogue: the list of designs every car can wear. | no |
+| `wheels.js` | Draws a catalogue wheel to a given size, and fits a wheel model file to a car's hubs. | yes |
+| `snapshot.js` | Takes a plain-background picture of the car from one of the four guided-photo angles. | yes |
+| `loader.js` | Opens a manifest and its model. | yes |
+| `stage.js` | The room: renderer, floor, wall, lights, reflections, camera and orbit controls. | yes |
+| `camera.js` | Camera moves: the fly-in, the swing to a category, the glide to a changed part, and sitting inside. | yes |
+| `lamps.js` | "Lights on": dims the room, fades the headlights up, adds the glow. | yes |
+| `parts.js` | Shared building blocks: the colour wipe, the cut-to-fit blades, the lamp kit. | yes |
+| `capture.js` | The picture sent to the AI render, and where the camera is relative to the car. | yes |
+| `anim.js` | Timed animations. With reduced motion they jump to the end. | yes |
+| `state.js` | What is picked right now: `pick` (option per category), `custom` (the customer's own colours), `finish` (finish per category). | no |
+
+"Needs a browser" means the file uses three.js, which is loaded by the page and is not installed for Node. Those
+files are tested through the page, in a real browser.
+
+## Words used in the code
+- **Role**: a named set of parts in a manifest, for example `paint`, `rims`, `glassRear`. Mods only ever touch roles.
+- **Selector**: how a manifest picks pieces of the model: by material name, piece name, parent name, or any node
+  above it. Patterns are regular expressions.
+- **Cut**: taking some triangles of a piece for a role (`where`): the roof out of the body, the rear glass out of
+  all the glass.
+- **Car space**: the engine's own measurements for a car: metres, nose towards +z, the car's left towards +x, up
+  +y. `frame` in the manifest says how the model's own axes and units map to this.
+- **Stock**: what the car looks like with no mods. For a customer's car this is their own paint, wheel colour, ride
+  height and tint, set from their build record with `car.base()`.
+- **Pick**: the option chosen in a category, by its key (`wrap_satin_black`), or `custom` for the customer's own
+  colour, or nothing.
+- **Tuning**: the numbers behind each finish (how glossy a wrap is). One set for all cars in `manifest.js`; a
+  manifest may override single numbers.
+
+## How a mod is applied
+Every category in `CATS` says what it needs: a role, an attached part, a lowered ride height or a lamp. A manifest
+that offers a category without that part is refused when it loads, so a mod can never be shown and do nothing.
+`apply()` in `car.js` then does the same thing on every car:
+- **Colour mods** (wrap, wheels, calipers, seats, stitching, dash, trim) set the colour and finish of the role's
+  materials, and put the stock colour, texture and finish back when unpicked.
+- **Roof** recolours the roof cut, or follows the paint when unpicked.
+- **Tint** darkens the rear glass role.
+- **Lights** make the lamp roles glow, as the manifest's `lights.glow` says.
+- **Splitter, skirts, spoiler, diffuser** show a part: one the model has (`"own"`) or blades cut to the car's
+  outline (`"generated"`).
+- **Stance** moves everything except the wheels down, so the wheels stay on the floor.
+- **Wheel design** hides the car's own wheels and shows a catalogue wheel drawn at the same place and size.
+Changes are eased: paint wipes from nose to tail, wheels turn once, the body settles.
+
+## The three calls other code relies on
+These are the contract with the photo scan (`docs/BUILD_SCHEMA.md`):
+- `await engine.loadCar(carId)` puts a car from `cars.json` on the turntable.
+- `engine.applyBuild(build)` shows a build record on it and returns a list of anything it could not show, each with
+  a reason.
+- `await engine.snapshot({ view, width, height })` returns a PNG of the car on a plain background from `front34`,
+  `side`, `rear34` or `wheel`.
+
+## Tests, and what each one protects
+| Test | Run with | Protects |
+| --- | --- | --- |
+| `test/engine-manifest.test.mjs` | `npm test` | Manifests are valid, selectors and cuts behave, every offered mod has its part. |
+| `test/engine-build.test.mjs` | `npm test` | Build records are read correctly for each car; the wheel catalogue. |
+| `test/prepare-model.test.mjs` | `npm test` | The manifest drafting and checking script. |
+| `test/studio-builds.mjs` | `npm run test:builds` (a minute) | `loadCar`, `applyBuild`, `snapshot`, wheel designs and paint finishes on the real models. |
+| `test/studio-baseline.mjs` | `npm run test:studio` (about 20 minutes) | Every mod on every car still looks the same, picture by picture. |
+| `test/studio-smoke.mjs` | `node test/studio-smoke.mjs` (two minutes) | The page still works with animation on: tabs, options, seats, lights, the reel. |
+
+The browser tests use software rendering, so they give the same result on any machine, and they block every paid
+endpoint. They need Playwright's Chromium (see the README).
+
+When a picture changes on purpose, refresh the baseline for that car (`node test/studio-baseline.mjs --update
+--car=golf`) and say why in the commit. When it changes and you did not mean it to, that is the bug.
+
+## Where to change things
+| To do this | Change this |
+| --- | --- |
+| Add a car | A model, a manifest and a line in `cars.json`. Follow `docs/ADD_A_CAR.md`. |
+| Fix which part a mod colours on one car | That car's manifest: the role's selectors. |
+| Add an option to a category (a new wrap colour) | `CATS` in `mods.js`. The server's part finder and AI render have their own list in `lib/studio/preview.js`. |
+| Change how glossy, dark or rough a finish is | `TUNING` in `manifest.js`, or `tuning` in one manifest for one car. |
+| Add a wheel design | `WHEEL_DESIGNS` in `wheel-designs.js`; a new spoke style is drawn in `wheels.js`. |
+| Add a new kind of mod | A category in `CATS` with what it `needs`, its handling in `apply()` in `car.js`, the check in `manifest.js` if it needs a new kind of part, and the table in `docs/ENGINE_MANIFEST.md`. |
+| Something the manifest format cannot say | Extend the format in `docs/ENGINE_MANIFEST.md` first, with the reason under "Changes". Never add code for one car. |
+
+## Known limits
+- The hand-built fallback car (`public/car.js`), shown when no model can be loaded, is still code for one car.
+- "Lights on" has no bloom halo: the three.js files it needs are not in `public/vendor/`.
+- Wheel designs and finishes are not in the build sheet or the AI render request.
+- Bumper variants in a build record cannot be shown: no car has the parts.
+- The current list of open items and decisions is `docs/STATUS.md`.
