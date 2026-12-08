@@ -5,7 +5,7 @@ import test from 'node:test';
 import jpeg from 'jpeg-js';
 import { createApp } from '../server.mjs';
 import { readCatalogue } from '../lib/builds.mjs';
-import { analyseScan, analysisSchema, SHOTS } from '../lib/scan/analyse.mjs';
+import { analyseScan, analysisSchema, instructions, INSTRUCTIONS, SHOTS } from '../lib/scan/analyse.mjs';
 import { readCars, VISIBLE_MODS } from '../lib/scan/catalogue.mjs';
 import { srgbToLab, fromHex } from '../lib/scan/colour.mjs';
 
@@ -79,6 +79,30 @@ test('the demo Golf becomes a build record with measured paint and ride height',
   assert.ok(build.confidence.paint >= 0.6, 'paint confidence ' + build.confidence.paint);
   assert.deepEqual(build.confirmedByUser, []);
   assert.equal(details.usage[0].input_tokens, 6000);
+});
+
+test('the scan does not ask about the front bumper: no model has a GTI or R bumper', async () => {
+  const ids = readCars().map((c) => c.id);
+  assert.equal(analysisSchema(ids).properties.frontBumper, undefined);
+  assert.ok(!analysisSchema(ids).required.includes('frontBumper'));
+  assert.doesNotMatch(JSON.stringify(analysisSchema(ids)), /gti|"r"/);
+  assert.doesNotMatch(INSTRUCTIONS, /bumper variant/);
+  // a model that answers "gti" or "r" anyway (an old saved answer does) still gives a standard bumper, with nothing to check
+  for (const value of ['gti', 'r']) {
+    const reply = structuredClone(answer);
+    reply.frontBumper = { value, confidence: 0.3 };
+    const providers = fakeProviders(reply);
+    const { build } = await analyseScan({ photos }, { providers });
+    assert.equal(build.car, 'vw-golf-mk6');
+    assert.deepEqual(build.variants, { frontBumper: 'standard' });
+    assert.equal(build.confidence.variants, 1);
+    assert.equal(providers.calls[0].options.schema.properties.frontBumper, undefined);
+    assert.doesNotMatch(providers.calls[0].instructions, /bumper variant/);
+  }
+  // the question comes back only when a car is given a variant
+  assert.deepEqual(analysisSchema(ids, ['standard', 'sport']).properties.frontBumper.properties.value.enum, ['standard', 'sport']);
+  assert.match(instructions(true), /the front bumper variant, whether the rear glass/);
+  assert.match(instructions(false), /factory or aftermarket, whether the rear glass/);
 });
 
 test('the model cannot set the paint colour, an unsupported car or an unknown mod', async () => {

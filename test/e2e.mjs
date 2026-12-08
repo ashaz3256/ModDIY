@@ -136,6 +136,10 @@ async function journey(size) {
     if (!await page.evaluate(() => document.querySelector('#confirm').contains(document.activeElement))) throw new Error('focus did not move into the check panel');
     const nameless = await unnamed(page, '#confirm');
     if (nameless.length) throw new Error('unnamed controls in the check panel: ' + nameless.join(' | '));
+    // no model has a GTI or R bumper, so the check screen does not offer a front bumper at all
+    const rows = await page.$$eval('#cBody [data-field]', (els) => els.map((el) => el.dataset.field));
+    if (rows.join() !== 'car,paint,wheels,rideOffsetMm,tint,mods') throw new Error('check screen rows are ' + rows.join());
+    if (/front bumper|GTI style|R style/i.test(await page.$eval('#confirm', (el) => el.innerHTML))) throw new Error('the check screen still offers a front bumper');
     // the user confirms each item the scan was unsure of
     for (let i = 0; i < 10 && await page.isDisabled('#cSave'); i++) {
       const ok = await page.$('#cBody [data-ok]');

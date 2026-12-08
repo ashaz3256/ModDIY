@@ -19,5 +19,5 @@ Done on `auto/polish` (see `docs/STATUS.md`, "Decisions made without the owner",
 `integration`). `npm test` and `npm run test:e2e` were run after each item, before its commit and push.
 
 - [x] 7. Unhide the BMW 1 Series and M5 if they are finished, or stop the scan offering cars that do not work.
-- [ ] 8. Remove the GTI and R bumper options from the scan (no model has them).
+- [x] 8. Remove the GTI and R bumper options from the scan (no model has them).
 - [ ] 9. Screen-reader pass on /scan and /studio.

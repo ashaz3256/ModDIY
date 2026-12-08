@@ -28,7 +28,8 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
 - `paint.hex`: sRGB hex of the body colour. `paint.finish`: `"gloss" | "metallic" | "satin" | "matte"`.
 - `wheels.style`: an id from the car's manifest wheel list, or `"aftermarket"`, or `"unknown"`. `wheels.hex`: wheel colour.
 - `rideOffsetMm`: ride height relative to standard for that car. 0 is standard, negative is lower.
-- `variants.frontBumper`: `"standard"` or a variant id from the car's manifest (for the Golf: `"gti"`, `"r"`).
+- `variants.frontBumper`: `"standard"` or a variant id from the car's manifest. No car has a variant today, so the
+  scan always returns `"standard"` and saving anything else is refused (see "Changes", 2026-12-08).
 - `tint.rear`: true when rear glass is visibly tinted.
 - `mods`: mod keys exactly as used by `CATS` in `public/studio.html` and `MODS` in `lib/studio/preview.js`
   (for example `wrap_satin_black`, `lowered`). The scan only lists mods it can see already fitted.
@@ -62,8 +63,8 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
   (`five-spoke`, `twin-spoke`, `multi-spoke`, `mesh`; the list is `WHEEL_DESIGNS` in
   `public/engine/wheel-designs.js`) is drawn on any car. `"aftermarket"` and anything else is listed as skipped and
   the fitted wheels are shown. `wheels.hex` colours whichever wheels are on.
-- `variants.frontBumper`: only `"standard"` can be shown today. No model has `gti` or `r` bumper parts, so those are
-  listed as skipped.
+- `variants.frontBumper`: only `"standard"` can be shown today. No model has bumper variant parts, so any other
+  value (an old record may say `gti` or `r`) is listed as skipped.
 - `snapshot` defaults to `front34` at 1024 x 640; width and height are held between 64 and 2048. The background is
   flat `#e9ebee`, the room and floor are not drawn, and the car fills the frame. `wheel` is the front left wheel
   from the side. An unknown `view` is an error.
@@ -74,3 +75,10 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
   shape of the skipped list, when it throws, limits, and what cannot be shown yet), so the scan session can rely on it.
 - 2026-12-07 (engine session, backlog 10): `wheels.style` may now also be a design from the shared wheel catalogue,
   which every car has. The scan can return the nearest catalogue design instead of `"aftermarket"` when it can tell.
+- 2026-12-08 (polish session): the Golf's `gti` and `r` front bumper variants are removed from the scan. Reason: no
+  model has those parts, so the scan was offering a choice the studio could only skip. The record keeps
+  `variants.frontBumper` and its shape is unchanged; only the allowed values are narrower. The scan no longer asks
+  the model about the bumper, always writes `"standard"` with `confidence.variants` 1, and `POST /api/builds` refuses
+  any other value. The engine is unchanged: it still accepts the field and lists an unknown value as skipped. To bring
+  a variant back once a model has the part: list it in the car's manifest, in `BUMPERS` in `lib/scan/catalogue.mjs`
+  and in `CARS` in `public/scan/confirm.js`.

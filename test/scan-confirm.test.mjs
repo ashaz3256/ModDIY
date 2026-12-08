@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BUMPERS, readCars } from '../lib/scan/catalogue.mjs';
 import { validateBuild } from '../lib/scan/builds.mjs';
-import { CARS, canSave, confirmField, editField, needsConfirm, preparedPreview, rideLabel } from '../public/scan/confirm.js';
+import { BUMPER_NAMES, CARS, bumpersFor, canSave, confirmField, editField, hasBumperChoice, needsConfirm, preparedPreview, rideLabel } from '../public/scan/confirm.js';
 
 const scanned = () => ({
   schema: 1, car: 'vw-golf-mk6', source: 'scan',
@@ -46,6 +46,26 @@ test('changing the car drops a bumper variant the new car does not have', () => 
   assert.deepEqual(b.variants, { frontBumper: 'standard' });
   assert.ok(b.confirmedByUser.includes('car'));
   assert.deepEqual(editField(scanned(), 'variants', { frontBumper: 'r' }).variants, { frontBumper: 'r' });
+});
+
+test('no car offers a GTI or R bumper, and a bumper with no choice is never something to check', () => {
+  assert.deepEqual(BUMPER_NAMES, { standard: 'Standard' });
+  for (const c of CARS) { assert.deepEqual(bumpersFor(c.id), ['standard'], c.id); assert.equal(hasBumperChoice(c.id), false, c.id); }
+  assert.equal(hasBumperChoice(null), false);
+  // whatever the scan's confidence in the bumper (low, or missing), the user is not asked about it
+  for (const variants of [0, 0.2, undefined]) {
+    const b = { ...scanned(), confidence: { ...scanned().confidence, wheels: 0.9, rideOffsetMm: 0.9, variants } };
+    assert.deepEqual(needsConfirm(b), [], String(variants));
+    assert.equal(canSave(b), true);
+    assert.deepEqual(needsConfirm({ ...b, car: null }), ['car']);
+  }
+  // a car that has a choice is asked about it as before
+  const golf = CARS.find((c) => c.id === 'vw-golf-mk6'), was = golf.bumpers;
+  golf.bumpers = ['standard', 'sport'];
+  try {
+    assert.equal(hasBumperChoice('vw-golf-mk6'), true);
+    assert.deepEqual(needsConfirm({ ...scanned(), confidence: { ...scanned().confidence, wheels: 0.9, rideOffsetMm: 0.9, variants: 0.2 } }), ['variants']);
+  } finally { golf.bumpers = was; }
 });
 
 test('labels and the studio preview hand-off', () => {

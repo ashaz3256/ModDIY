@@ -45,8 +45,14 @@ Task list: `AUTOTASK.md`.
   three cars and the e2e run opens each one. The scan now skips any car marked `"hidden": true`, so a half-built car
   added later cannot be offered before it is listed (a test checks both).
 
+- The GTI and R front bumper options are gone from the scan (`AUTOTASK.md`, second list, item 8): the model is no
+  longer asked about the bumper, the check screen has no "Front bumper" row and never asks the user to confirm one,
+  every build says `standard`, and saving any other value is refused. The reason is written in
+  `docs/BUILD_SCHEMA.md` under "Changes". The studio's two concept bumper mods (`bumper_gti_style`,
+  `bumper_r_style` in the mods list) are not part of the scan and were left alone; no car shows them either.
+
 ### In progress
-- `AUTOTASK.md`, second list: item 8 (GTI and R bumper options), then item 9 (screen-reader pass).
+- `AUTOTASK.md`, second list: item 9 (screen-reader pass on /scan and /studio).
 
 ### Decisions made without the owner
 - **Second task list done on `auto/polish`, not directly on `integration`.** The task said "work on the integration
@@ -73,6 +79,13 @@ Task list: `AUTOTASK.md`.
 - **Scan and signed-in counts now count one row per person per car**, not one per request (docs/CAR_REQUESTS.md).
   Two existing scan tests were updated to the new table name, URL and row (with `car_key`); every assertion they made
   is still made.
+
+- **Bumper options removed by emptying two lists, not by deleting the field.** `variants.frontBumper` stays in the
+  build record (the engine and the contract use it), so nothing saved breaks and a variant can come back by adding
+  one line in two files. Two lines in existing tests changed: the sample build that five save tests share
+  said `gti` (now `standard`), and one assertion expected the old Golf list. No test was removed, and new assertions
+  check that `gti` and `r` are refused, not asked for and not shown.
+  To undo: `git revert` the commit "Remove the GTI and R bumper options from the scan".
 
 ### Needs the owner
 - **Run `supabase/migrations/2026-12-08-one-car-requests-table.sql`** in the Supabase SQL editor (or the whole

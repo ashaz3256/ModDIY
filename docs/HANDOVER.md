@@ -46,8 +46,10 @@ and desktop sizes, sign-in mocked). Neither touches the real Supabase project or
 - **Screenshot baseline not re-confirmed after the merge.** `npm run test:studio` (392 shots, about 25 minutes with
   `--jobs=1`) was stopped for low memory three times before the merge and has not been run since
   (`docs/status/engine.md`, "Waiting for one confirming run"). The images are not in git, only their hashes.
-- **Bumper variants.** The scan can report a Golf `gti` or `r` bumper; no model has those parts, so the studio skips
-  them and says so.
+- **Bumper variants.** The record still has `variants.frontBumper`, but no model has a bumper variant part, so the
+  scan no longer offers the Golf's `gti` and `r`: every build says `standard` and the check screen has no "Front
+  bumper" row. They come back by listing the variant in `BUMPERS` (`lib/scan/catalogue.mjs`) and `CARS`
+  (`public/scan/confirm.js`) once a model has the part (`docs/BUILD_SCHEMA.md`, "Changes").
 - **"Lights on" has no bloom.** The three.js post-processing files are not in `public/vendor/three/`.
 - **Two copies of the mods list.** `data/mods-catalogue.json` and `public/engine/mods.js`; a drift test keeps the shared
   fields equal. The engine should read the JSON.
@@ -66,7 +68,7 @@ and desktop sizes, sign-in mocked). Neither touches the real Supabase project or
 4. Run `npm run test:studio -- --jobs=1` with other programs closed, and commit the refreshed `baseline.json` if it
    only differs where expected.
 5. Merge `auto/polish` into `integration`, then `integration` into `main`.
-6. Then: make the engine read `data/mods-catalogue.json`; add the bloom files; decide on the Golf bumper variants;
+6. Then: make the engine read `data/mods-catalogue.json`; add the bloom files; bumper variant models for the Golf, if they are wanted;
    unhide the two BMWs when they are wanted in the car list; a screen-reader pass on /scan and /studio.
 
 Open decisions for the owner are collected in `docs/STATUS.md` under "Needs the owner" and in each
@@ -92,8 +94,8 @@ Full guide, field by field: `docs/ADD_A_CAR.md`. In short:
    direction, paint, wheels, ride height and lights. Add the mods that need a cut (roof, rear tint, kit parts).
 6. **Scan side.** Add the car's tyre size and standard arch gap to `CAR_SPECS` in `lib/scan/ride.mjs` (without it the
    scan cannot measure ride height on that car), and its id to the `insert into public.cars` list in
-   `supabase/schema.sql` (saved builds reference that table). If it has front bumper variants, add them to `BUMPERS`
-   in `lib/scan/catalogue.mjs` and to `docs/BUILD_SCHEMA.md`. If it is a better stand-in for a body shape than the
+   `supabase/schema.sql` (saved builds reference that table). If its model has front bumper variant parts, add them to
+   `BUMPERS` in `lib/scan/catalogue.mjs`, to `CARS` in `public/scan/confirm.js` and to `docs/BUILD_SCHEMA.md`. If it is a better stand-in for a body shape than the
    current one, change `NEAREST_CAR` in the same file.
 7. **Tests.** Add at least five builds for the id to `test/fixtures/builds.json`, and the id to the list in
    `test/engine-manifest.test.mjs`. Then `npm test`, `node test/studio-baseline.mjs --update --car=g20` (look through

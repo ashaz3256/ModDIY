@@ -220,7 +220,7 @@ One entry each for `splitter`, `skirts`, `spoiler`, `diffuser`:
 
 ### `variants`
 `frontBumper` lists the bumper styles. `standard` is the model as loaded. None of the three cars has an alternative
-bumper model yet, so each lists only `standard`; see "Needs the owner" in `docs/STATUS.md`.
+bumper model yet, so each lists only `standard`, and the scan offers no other (`docs/BUILD_SCHEMA.md`, "Changes").
 
 ### `lights` and `cameras`
 `headlamps` (the left lamp; the right is mirrored), `cabin` lamp, `ambient` LEDs and the two seat cameras are

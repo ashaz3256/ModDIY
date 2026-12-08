@@ -7,19 +7,24 @@ export const FIELDS = ['car', 'paint', 'wheels', 'rideOffsetMm', 'variants', 'ti
 export const LABELS = { car: 'Car', paint: 'Paint', wheels: 'Wheels', rideOffsetMm: 'Ride height', variants: 'Front bumper', tint: 'Rear tint', mods: 'Fitted parts' };
 // Supported base cars, their 3D file for the studio preview, and front bumper variants.
 // Must match lib/scan/catalogue.mjs (checked by test/scan-confirm.test.mjs).
+// No model has an alternative bumper part yet, so every car lists only "standard" and the check screen has no
+// "Front bumper" row. Add a variant here, its name to BUMPER_NAMES and the car to BUMPERS in catalogue.mjs to bring it back.
 export const CARS = [
-  { id: 'vw-golf-mk6', name: 'VW Golf Mk6', file: 'golf.glb', bumpers: ['standard', 'gti', 'r'] },
+  { id: 'vw-golf-mk6', name: 'VW Golf Mk6', file: 'golf.glb', bumpers: ['standard'] },
   { id: 'bmw-m5-f90', name: 'BMW M5 F90', file: 'm5.glb', bumpers: ['standard'] },
   { id: 'bmw-1-series-f20', name: 'BMW 1 Series (F20)', file: 'bmw.glb', bumpers: ['standard'] },
 ];
-export const BUMPER_NAMES = { standard: 'Standard', gti: 'GTI style', r: 'R style' };
+export const BUMPER_NAMES = { standard: 'Standard' };
 export const bumpersFor = (carId) => CARS.find((c) => c.id === carId)?.bumpers || ['standard'];
+// Is there more than one front bumper to choose from on this car? If not, there is nothing to show or to check.
+export const hasBumperChoice = (carId) => bumpersFor(carId).length > 1;
 
 // Fields the user still has to check: low confidence, or a value the scan could not fill (no paint colour, no car).
 export function needsConfirm(build) {
   const c = build.confidence || {};
   return FIELDS.filter((f) => {
     if (build.confirmedByUser?.includes(f)) return false;
+    if (f === 'variants' && !hasBumperChoice(build.car)) return false;
     if (f === 'paint' && !build.paint?.hex) return true;
     if (f === 'car' && !build.car) return true;
     return !(typeof c[f] === 'number' && c[f] >= CONFIRM_BELOW);

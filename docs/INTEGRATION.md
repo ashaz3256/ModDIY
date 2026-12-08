@@ -34,7 +34,8 @@
 2. Set the server secrets the site session needs (see `docs/status/site.md`): `SUPABASE_SERVICE_ROLE_KEY` and
    `OWNER_EMAILS`, in Vercel and locally. Never in a page or in git.
 3. Put real photo sets and `answers.json` in `test-scans/` and run the scan eval.
-4. Decide on the Golf `gti` and `r` bumper variants: the scan can report them, no model has the parts.
+4. ~~Decide on the Golf `gti` and `r` bumper variants.~~ Done on `auto/polish`, 8 December 2026: the scan no longer
+   offers them (`docs/BUILD_SCHEMA.md`, "Changes").
 5. Open the Vercel preview for this branch on a phone and click through scan, studio, finder and request-car.
 
 Do not merge this into `main` until step 5 looks right: `main` is production.

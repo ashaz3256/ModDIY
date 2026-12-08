@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { labToLinear, LINEAR, linearToLab, linearToXyz, median, xyzToLinear } from '../lib/scan/colour.mjs';
-import { bumpersFor, LOWERED_MM, nearestCar, readCars } from '../lib/scan/catalogue.mjs';
+import { bumperChoices, BUMPERS, bumpersFor, LOWERED_MM, nearestCar, readCars } from '../lib/scan/catalogue.mjs';
 import { dailyScanLimit, DEFAULT_DAILY_SCANS } from '../lib/scan/limit.mjs';
 import { paintFromPhoto, samplePixels } from '../lib/scan/paint.mjs';
 import { validateInput } from '../lib/scan/analyse.mjs';
@@ -39,8 +39,19 @@ test('catalogue helpers', () => {
   assert.equal(nearestCar('saloon', ids), 'bmw-m5-f90');
   assert.equal(nearestCar('hatchback', ['bmw-1-series-f20']), 'bmw-1-series-f20'); // first car when the usual one is missing
   assert.equal(nearestCar('van', []), null);
-  assert.deepEqual(bumpersFor('vw-golf-mk6'), ['standard', 'gti', 'r']);
+  // no model has a GTI or R bumper part, so no car offers one: every car has only the standard bumper
+  assert.deepEqual(BUMPERS, {});
+  for (const id of ids) assert.deepEqual(bumpersFor(id), ['standard'], id);
   assert.deepEqual(bumpersFor('anything'), ['standard']);
+  assert.deepEqual(bumperChoices(ids), ['standard']);
+  assert.deepEqual(bumperChoices([]), ['standard']);
+  // the list still drives everything: a car given a variant gets it back, and only that car
+  BUMPERS['vw-golf-mk6'] = ['standard', 'sport'];
+  try {
+    assert.deepEqual(bumpersFor('vw-golf-mk6'), ['standard', 'sport']);
+    assert.deepEqual(bumpersFor('bmw-m5-f90'), ['standard']);
+    assert.deepEqual(bumperChoices(ids), ['standard', 'sport']);
+  } finally { delete BUMPERS['vw-golf-mk6']; }
   assert.ok(LOWERED_MM < 0);
 });
 

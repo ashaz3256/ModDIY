@@ -1,7 +1,7 @@
 # How the car scan works
 
 The scan turns four phone photos of a real car into a **build record** (see `docs/BUILD_SCHEMA.md`). That record sets up
-one of our shared base 3D models with the car's paint, wheels, ride height, bumper, tint and visible parts. It does not
+one of our shared base 3D models with the car's paint, wheels, ride height, tint and visible parts. It does not
 build a new 3D model from the photos. That older route (`/api/scan`, photo-to-3D) is off unless `SCAN_MODE=reconstruct`.
 
 ## 1. Taking the photos (in the browser, `/scan`)
@@ -39,7 +39,7 @@ request stops before anything is paid for.
 Then **one** model call (`lib/scan/analyse.mjs`) looks at all four photos together and answers a fixed form:
 
 - which car it is (only one of our supported cars, or "none"), and its body shape;
-- paint finish, factory or aftermarket wheels (which factory wheel from the car's list, or for aftermarket wheels the closest shared design: five-spoke, twin-spoke, multi-spoke or mesh), front bumper type,
+- paint finish, factory or aftermarket wheels (which factory wheel from the car's list, or for aftermarket wheels the closest shared design: five-spoke, twin-spoke, multi-spoke or mesh),
   tinted rear windows, and which visible aftermarket parts are fitted;
 - an honest confidence for each answer;
 - **where to measure**: boxes on plain body panels, neutral references (the white of a plate, grey tarmac), the wheel
@@ -79,7 +79,7 @@ The only picture kept after a scan is a small thumbnail for the studio, cropped 
 ## 5. Opening it in the studio, and checking it looks right
 
 Saving opens `/studio?prepared=1&build=<id>`. The studio puts the build's car on show (`engine.loadCar`) and applies the
-build (`engine.applyBuild`). The engine lists anything it can't show yet (for example an R bumper on the Golf).
+build (`engine.applyBuild`). The engine lists anything it can't show yet (for example a wheel design it does not have).
 
 Before the photos are dropped, the scan page keeps a **signature** of the front corner, side and rear corner photos.
 That is the car's outline as a 48 x 32 grid of on/off cells (from a car segmenter that runs on the phone), its
