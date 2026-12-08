@@ -114,6 +114,13 @@ test('with Supabase the store sends the user token and needs a login', async (t)
   assert.equal((await api('/api/builds', { headers: { authorization: 'Bearer expired' } })).status, 401);
 });
 
+test('an insert that returns no row is a clear 502, not a crash', async (t) => {
+  const fetchImpl = async () => Response.json([], { status: 201 });
+  const api = await serve(t, { buildStore: createBuildStore({ supabaseUrl: 'https://example.supabase.co', supabaseAnonKey: 'anon', fetchImpl }) });
+  const r = await api('/api/builds', { method: 'POST', headers: { authorization: 'Bearer user-token' }, body: JSON.stringify({ build: good() }) });
+  assert.equal(r.status, 502);
+});
+
 test('schema.sql defines cars and builds with row-level security, seeded with every car id', () => {
   const sql = readFileSync(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
   assert.match(sql, /create table if not exists public\.cars/);

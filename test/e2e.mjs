@@ -1,0 +1,186 @@
+// End-to-end smoke test in a real browser, phone and desktop sizes. No paid calls, no network keys.
+//   npm run test:e2e            (needs Chromium: `npx playwright install chromium`, or set BROWSER_EXECUTABLE)
+//
+// Sign-in is mocked: SUPABASE_URL points at a tiny local server, and the supabase-js script that auth.js loads from the
+// CDN is replaced by a small stand-in. The scan uses the built-in demo photos (no vision call).
+// three.js is served from /vendor, so the studio needs no network either.
+import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createApp } from '../server.mjs';
+import { readCatalogue } from '../lib/builds.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(join(ROOT, '.playwright-browsers'))) process.env.PLAYWRIGHT_BROWSERS_PATH = join(ROOT, '.playwright-browsers');
+const { chromium } = await import('playwright');
+
+const listen = (srv) => new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok('http://127.0.0.1:' + srv.address().port)));
+
+// ---- mock Supabase (server side: token check and REST) ----
+const builds = [];
+const mock = createServer((req, res) => {
+  res.setHeader('content-type', 'application/json');
+  if (req.url.startsWith('/auth/v1/user')) {
+    if (/Bearer e2e-token/.test(req.headers.authorization || '')) return res.end(JSON.stringify({ id: 'u1', email: 'e2e@example.com' }));
+    res.statusCode = 401; return res.end('{}');
+  }
+  if (req.url.startsWith('/rest/v1/builds')) {
+    if (req.method === 'POST') {
+      let raw = ''; req.on('data', (c) => raw += c);
+      return req.on('end', () => { const b = JSON.parse(raw || '{}'); const r = { id: crypto.randomUUID(), build: b.build, created_at: new Date().toISOString() }; builds.push(r); res.statusCode = 201; res.end(JSON.stringify([r])); });
+    }
+    const id = /id=eq\.([0-9a-f-]+)/.exec(req.url)?.[1];
+    return res.end(JSON.stringify(id ? builds.filter((b) => b.id === id) : builds));
+  }
+  if (req.method === 'GET') return res.end('[]');
+  req.resume(); res.statusCode = 201; res.end('[]');
+});
+const mockUrl = await listen(mock);
+process.env.SUPABASE_URL = mockUrl;
+process.env.SUPABASE_ANON_KEY = 'e2e-anon';
+delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+const app = createApp(await readCatalogue(), { cacheDir: join(ROOT, '.pitlane-cache-e2e'), regLookup: null });
+const base = await listen(app);
+
+// ---- stand-in for supabase-js (browser side) ----
+const STUB = `
+const KEY = 'e2e.session';
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
+const listeners = [];
+const session = (email, name) => ({ access_token: 'e2e-token', user: { id: 'u1', email, user_metadata: { name } } });
+const set = (s, ev) => { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); listeners.forEach(f => f(ev, s)); };
+const table = () => { const t = { upsert: async () => ({ error: null }), update: () => t, eq: async () => ({ error: null }), select: () => t, order: () => t, limit: async () => ({ data: [], error: null }), then: (ok) => ok({ data: [], error: null }) }; return t; };
+export const createClient = () => ({
+  auth: {
+    getSession: async () => ({ data: { session: read() } }),
+    signUp: async ({ email, options }) => { const s = session(email, options?.data?.name); set(s, 'SIGNED_IN'); return { data: { user: s.user, session: s }, error: null }; },
+    signInWithPassword: async ({ email }) => { const s = session(email, 'E2E'); set(s, 'SIGNED_IN'); return { data: { user: s.user, session: s }, error: null }; },
+    signOut: async () => { set(null, 'SIGNED_OUT'); return { error: null }; },
+    onAuthStateChange: (f) => { listeners.push(f); return { data: { subscription: { unsubscribe() {} } } }; },
+    resetPasswordForEmail: async () => ({ error: null }),
+    updateUser: async () => ({ data: { user: read()?.user }, error: null }),
+  },
+  from: table,
+});
+`;
+
+const executablePath = process.env.BROWSER_EXECUTABLE || (existsSync('/usr/bin/google-chrome') && !existsSync(join(ROOT, '.playwright-browsers')) ? '/usr/bin/google-chrome' : undefined);
+const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
+
+const failures = [];
+const ONLY = process.argv.find((a) => a.startsWith('--size='))?.slice(7);
+const SIZES = { phone: { width: 390, height: 844, isMobile: true, hasTouch: true }, desktop: { width: 1280, height: 800 } };
+
+async function newPage(size) {
+  const ctx = await browser.newContext({ viewport: { width: SIZES[size].width, height: SIZES[size].height }, isMobile: SIZES[size].isMobile, hasTouch: SIZES[size].hasTouch, reducedMotion: 'reduce' });
+  await ctx.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/, (r) => r.fulfill({ contentType: 'text/javascript', body: STUB }));
+  ctx.setDefaultTimeout(12000);
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push('page error: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errors.push('console: ' + m.text()); });
+  page.on('response', (r) => { if (r.status() >= 500 && r.url().startsWith(base)) page.errors.push(r.status() + ' ' + r.url()); });
+  return page;
+}
+const horizontalScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+async function journey(size) {
+  const page = await newPage(size), step = async (name, fn) => {
+    try { await fn(); } catch (e) { failures.push(`[${size}] ${name}: ${e.message.split('\n')[0]}`); }
+  };
+  const go = (path) => page.goto(base + path, { waitUntil: 'domcontentloaded' });
+
+  await step('home', async () => {
+    await go('/');
+    await page.waitForSelector('h1');
+    if (await horizontalScroll(page) > 1) throw new Error('home scrolls sideways');
+  });
+  await step('scan asks for login when signed out', async () => {
+    await go('/scan');
+    await page.waitForURL(/\/login\?next=/, { timeout: 8000 });
+  });
+  await step('sign up', async () => {
+    await go('/login');
+    await page.click('#tabSignup');
+    await page.fill('#name', 'E2E Driver');
+    await page.fill('#email', 'e2e@example.com');
+    await page.fill('#password', 'correct-horse-1');
+    await page.click('#submit');
+    await page.waitForFunction(() => !!localStorage.getItem('e2e.session'), null, { timeout: 8000 });
+  });
+  await step('log out and log in', async () => {
+    await page.evaluate(() => localStorage.removeItem('e2e.session'));
+    await go('/login');
+    await page.fill('#email', 'e2e@example.com');
+    await page.fill('#password', 'correct-horse-1');
+    await page.click('#submit');
+    await page.waitForFunction(() => !!localStorage.getItem('e2e.session'), null, { timeout: 8000 });
+  });
+  await step('scan with demo photos', async () => {
+    await go('/scan');
+    await page.click('#demo');
+    const say = () => page.evaluate(() => ['#err', '#cErr', '#cStatus'].map((s) => document.querySelector(s)?.textContent.trim()).filter(Boolean).join(' / '));
+    await page.waitForFunction(() => !document.querySelector('#analyse').disabled, null, { timeout: 20000 }).catch(async () => { throw new Error('photos not taken: ' + await say()); });
+    await page.click('#analyse');
+    await page.waitForSelector('#cBody .field', { timeout: 15000 }).catch(async () => { throw new Error('confirm screen not shown: ' + await say()); });
+    // the user confirms each item the scan was unsure of
+    for (let i = 0; i < 10 && await page.isDisabled('#cSave'); i++) {
+      const ok = await page.$('#cBody [data-ok]');
+      if (!ok) break;
+      await ok.click();
+    }
+    if (await page.isDisabled('#cSave')) throw new Error('save still disabled after confirming: ' + await say());
+    if (await horizontalScroll(page) > 1) throw new Error('scan scrolls sideways');
+    await page.click('#cSave');
+    await page.waitForURL(/\/studio\?prepared=1/, { timeout: 10000 }).catch(async () => { throw new Error('save did not open the studio: ' + await say()); });
+  });
+  await step('request a car from the scan', async () => {
+    await go('/scan');
+    await page.click('#reqOpen');
+    await page.fill('#rqMake', 'Ford');
+    await page.fill('#rqModel', 'Focus');
+    await page.click('#rqSend');
+    await page.waitForFunction(() => /Thanks|noted/.test(document.querySelector('#rqOut').textContent), null, { timeout: 8000 });
+  });
+  await step('studio: add a mod and the finder link', async () => {
+    await go('/studio');
+    await page.waitForSelector('#opts .chip:nth-child(2)', { timeout: 20000 });
+    await page.click('#opts .chip:nth-child(2)');
+    await page.waitForFunction(() => /1 mod/.test(document.querySelector('#count').textContent), null, { timeout: 8000 });
+    await page.waitForFunction(() => !document.querySelector('#cta').hidden, null, { timeout: 8000 });
+    const href = await page.getAttribute('#cta', 'href');
+    if (!/\/build\?/.test(href)) throw new Error('finder link is ' + href);
+    await go(href);
+    await page.waitForSelector('body');
+    if (await horizontalScroll(page) > 1) throw new Error('finder scrolls sideways');
+  });
+  await step('public request-car form', async () => {
+    await go('/request-car');
+    await page.fill('#make', 'Volkswagen');
+    await page.fill('#model', 'Golf GTI');
+    await page.fill('#year', '2016');
+    await page.fill('#email', 'e2e@example.com');
+    await page.click('#go');
+    await page.waitForFunction(() => document.querySelector('#status').textContent.trim().length > 0, null, { timeout: 8000 });
+    const text = await page.textContent('#status');
+    if (/could not|error|wrong/i.test(text) && !/not switched on|not available/i.test(text)) throw new Error('form said: ' + text.trim());
+  });
+  await step('privacy', async () => {
+    await go('/privacy');
+    await page.waitForSelector('h1');
+    if (await horizontalScroll(page) > 1) throw new Error('privacy scrolls sideways');
+  });
+  if (page.errors.length) failures.push(`[${size}] browser errors: ` + [...new Set(page.errors)].join(' | '));
+  await page.context().close();
+}
+
+try {
+  for (const size of Object.keys(SIZES).filter((s) => !ONLY || s === ONLY)) await journey(size);
+} finally {
+  await browser.close();
+  app.close(); mock.close();
+}
+if (failures.length) { console.error('E2E FAILED\n' + failures.map((f) => ' - ' + f).join('\n')); process.exit(1); }
+console.log('E2E passed on phone and desktop sizes.');
