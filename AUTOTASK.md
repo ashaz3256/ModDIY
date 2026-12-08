@@ -12,4 +12,4 @@ Tick an item when it is finished, tested, committed and pushed. Work top to bott
 - [x] 4. `.env.example` listing every environment variable the app reads, with one line on each and no values.
       README section "Run it locally" that works from a fresh clone.
 - [x] 5. Accessibility and reduced-motion pass on /scan and /studio controls.
-- [ ] 6. docs/HANDOVER.md: what works, what is half done, what to do next, and how to add a car.
+- [x] 6. docs/HANDOVER.md: what works, what is half done, what to do next, and how to add a car.

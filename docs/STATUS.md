@@ -37,6 +37,11 @@ Task list: `AUTOTASK.md`.
   count is announced; the render images have alt text; the guide gives focus back when it closes; the "Any colour"
   chip shows a focus ring. The e2e run checks names, dialog focus, Escape, the tabs and the orbit.
 
+- `docs/HANDOVER.md`: what works, what is half done, what to do next, and how to add a car.
+
+### In progress
+- Nothing. All six items in `AUTOTASK.md` are done; it has no backlog section.
+
 ### Decisions made without the owner
 - **Old `/api/scan` route kept.** Nothing in the site calls it any more (the scan page uses `/api/scan/analyse`), but it
   is switched off by default (`SCAN_MODE=reconstruct` turns it on) and has its own tests, which the rules say not to
