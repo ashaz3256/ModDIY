@@ -9,7 +9,7 @@ need them.
       time and cost in docs/SCAN_EVAL.md.
 - [ ] 3. (Blocked: needs item 2.) Take the weakest field from that eval and improve it. Re-run using cached responses where possible. Repeat
       for the next weakest field. Stop when a change does not improve the score.
-- [ ] 4. Factory wheels: replace placeholder labels in the Golf Mk6 manifest wheel list with real factory wheel names
+- [x] 4. Factory wheels: replace placeholder labels in the Golf Mk6 manifest wheel list with real factory wheel names
       and sizes, each with a source link. Mark any you could not confirm.
 - [ ] 5. Browser test of the whole handoff with Playwright: /scan with the demo photos, confirm screen, saved build,
       studio opens with that build applied. Phone and desktop sizes. Fix what breaks.

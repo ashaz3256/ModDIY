@@ -199,6 +199,9 @@ parts; a mesh belongs to the first role that selects it.
 - `options`: wheel designs for this car. `stock` is whatever is in the model file. An option with `file` is a
   single wheel model, scaled to the stock wheel's diameter and fitted to each hub (turned round on the right side).
   Only `hubs` cars can take one today.
+  An option with no `file` (other than `stock`) is a factory wheel the scan can name but the engine has no model of
+  yet; a build naming it is skipped with that reason. Optional fields: `size` (e.g. `7Jx17 ET54`), `description`,
+  `source` (list of links) and `confirmed` (`true`, `false` or `"partial"`).
 - `default`: the option fitted when the car loads.
 
 Every car with `wheels` also gets the shared catalogue (`public/engine/wheel-designs.js`): designs drawn by code at

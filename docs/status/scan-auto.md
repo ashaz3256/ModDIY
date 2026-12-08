@@ -8,11 +8,20 @@ Task list: AUTOTASK.md.
   nearest `test-scans` folder in any parent folder (`findSetsDir`, tested), and still falls back to `../test-scans`.
   The "EnvHttpProxyAgent is experimental" warning from undici is harmless and left alone.
 
+- Item 4: the Golf Mk6 manifest's wheel list now holds 13 factory wheels (Steel 15, Cleveland, Croft, Porto, Seattle,
+  Denver, Monza, Detroit, Talladega, Watkins Glen, Serron, Charleston Shadow, Mallory), each with size and source
+  links (VW UK Golf VI brochure, VW Ireland previous-models page, VW UK press kits, a wheel dealer catalogue).
+  `confirmed` is `true`, `"partial"` (name and size found, spoke design not) or `false`. The two modelled wheels are
+  relabelled "(not identified)". The scan offers these names; the studio skips a factory wheel it has no model of
+  and now says so, instead of saying it is a model file. Test added.
+
 ## In progress
 
 ## Next
 
 ## Decisions made without the owner
+- Item 4: the default wheel stays `golf-5-spoke` (the only separate wheel model) even though its factory name is
+  not known. Changing the default would change what every Golf build shows. Easy to change in the manifest.
 
 ## Needs the owner
 - No real photo sets anywhere: there is no `test-scans` folder in the parents of this worktree or in

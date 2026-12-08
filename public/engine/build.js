@@ -37,7 +37,8 @@ export function planBuild(build, m) {
   if (wheels.style !== undefined && wheels.style !== 'unknown' && wheels.style !== fitted) {
     if (WHEEL_DESIGNS.some(d => d.id === wheels.style)) { if (m.wheels) base.wheelStyle = wheels.style; else skip('wheels.style', 'this car has no wheels the engine can change'); }
     else if (wheels.style === 'aftermarket') skip('wheels.style', 'an aftermarket wheel of unknown design cannot be drawn, so the fitted wheels are shown. Name a design from the catalogue instead');
-    else if ((w.options || []).some(o => o.id === wheels.style)) skip('wheels.style', 'that design is a model file that can only be fitted when the car loads; "' + fitted + '" is on');
+    else if ((w.options || []).some(o => o.id === wheels.style && (o.file || o.id === 'stock'))) skip('wheels.style', 'that design is a model file that can only be fitted when the car loads; "' + fitted + '" is on');
+    else if ((w.options || []).some(o => o.id === wheels.style)) skip('wheels.style', 'there is no model of that factory wheel yet, so the fitted wheels are shown');
     else skip('wheels.style', 'this car has no wheel called "' + wheels.style + '"');
   }
   if (wheels.hex !== undefined) {
