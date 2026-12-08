@@ -37,7 +37,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/request-car': '/request-car.html', '/stats': '/stats.html' };
+const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html' };
 // '/' is the landing page; the product finder is /demo and /build.
 const finderPaths = ['/demo', '/build'];
 // The studio's AI render and photo-scan endpoints are web-standard handlers (Request in, Response out).

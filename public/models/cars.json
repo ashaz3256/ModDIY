@@ -6,8 +6,30 @@
     "label": "Demo car",
     "live": true,
     "turn": 0,
-    "credit": "3D model: Volkswagen Golf R MK6, wheels from Volkswagen Golf MK 6, both by DR1KING100K on Sketchfab, CC BY 4.0, recoloured.",
-    "manifest": "manifests/vw-golf-mk6.json"
+    "credit": "3D model: Volkswagen Golf R MK6, wheels from Volkswagen Golf MK 6, both by DR1KING100K on Sketchfab, CC BY 4.0. Modified by ModDIY: recoloured, cut into parts, some logos hidden and compressed.",
+    "manifest": "manifests/vw-golf-mk6.json",
+    "sources": [
+      {
+        "title": "Volkswagen Golf R MK6",
+        "url": "https://sketchfab.com/3d-models/volkswagen-golf-r-mk6-463c9e0a7f1b49b3819c8dc454614345",
+        "author": "DR1KING100K",
+        "authorUrl": "https://sketchfab.com/DR1KING100K",
+        "file": "golf.glb",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      {
+        "title": "Volkswagen Golf MK 6",
+        "url": "https://sketchfab.com/3d-models/volkswagen-golf-mk-6-72ff1ac5981e4b77a0aa2c22437eca82",
+        "author": "DR1KING100K",
+        "authorUrl": "https://sketchfab.com/DR1KING100K",
+        "file": "golf-wheel.glb",
+        "part": "wheels",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    ],
+    "changes": "Modified by ModDIY: recoloured, cut into parts, some logos hidden and compressed."
   },
   {
     "id": "bmw-m5-f90",
@@ -16,9 +38,21 @@
     "label": "Demo car",
     "live": true,
     "turn": 0,
-    "credit": "3D model: 2018 BMW M5 F90 by Res1n on Sketchfab, CC BY 4.0, recoloured.",
+    "credit": "3D model: 2018 BMW M5 F90 by Res1n on Sketchfab, CC BY 4.0. Modified by ModDIY: recoloured, cut into parts, some logos hidden and compressed.",
     "hidden": true,
-    "manifest": "manifests/bmw-m5-f90.json"
+    "manifest": "manifests/bmw-m5-f90.json",
+    "sources": [
+      {
+        "title": "2018 Bmw M5 F90",
+        "url": "https://sketchfab.com/3d-models/2018-bmw-m5-f90-5478e978bd634337adc8e3dc413fbfa3",
+        "author": "Res1n",
+        "authorUrl": "https://sketchfab.com/Res1n",
+        "file": "m5.glb",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    ],
+    "changes": "Modified by ModDIY: recoloured, cut into parts, some logos hidden and compressed."
   },
   {
     "id": "bmw-1-series-f20",
@@ -27,8 +61,20 @@
     "label": "Demo car",
     "live": true,
     "turn": 0,
-    "credit": "3D model: 2018 BMW M140i by Ddiaz Design on Sketchfab, CC BY 4.0, recoloured.",
+    "credit": "3D model: 2018 BMW M140i by Ddiaz Design on Sketchfab, CC BY 4.0. Modified by ModDIY: recoloured, cut into parts, some logos hidden and compressed.",
     "hidden": true,
-    "manifest": "manifests/bmw-1-series-f20.json"
+    "manifest": "manifests/bmw-1-series-f20.json",
+    "sources": [
+      {
+        "title": "2018 BMW M140i",
+        "url": "https://sketchfab.com/3d-models/2018-bmw-m140i-24f09cc46773424fb2a3922427f1c37d",
+        "author": "Ddiaz Design",
+        "authorUrl": "https://sketchfab.com/ddiaz-design",
+        "file": "bmw.glb",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    ],
+    "changes": "Modified by ModDIY: recoloured, cut into parts, some logos hidden and compressed."
   }
 ]

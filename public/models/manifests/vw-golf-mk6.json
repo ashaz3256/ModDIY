@@ -3,7 +3,7 @@
  "id": "vw-golf-mk6",
  "name": "VW Golf Mk6",
  "file": "golf.glb",
- "credit": "3D model: Volkswagen Golf R MK6, wheels from Volkswagen Golf MK 6, both by DR1KING100K on Sketchfab, CC BY 4.0, recoloured.",
+ "credit": "3D model: Volkswagen Golf R MK6, wheels from Volkswagen Golf MK 6, both by DR1KING100K on Sketchfab, CC BY 4.0. Modified by ModDIY: recoloured, cut into parts, some logos hidden and compressed.",
  "notes": "Every material is replaced with one of ours, matched by the material names in the file. Wheels are four named hubs, refitted with golf-wheel.glb.",
  "frame": {"scale": 1, "forward": "+z"},
  "cleanup": {"hide": [{"material": "^(GlassInt|rlogo|apr_logo1|r_logo_dash|stickers)$"}]},

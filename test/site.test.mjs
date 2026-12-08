@@ -240,7 +240,7 @@ test('status banner comes from env, browsers get HTML error pages and the landin
 
   assert.match(await (await call('/')).text(), /Early demo/);
   assert.match(await (await call('/demo')).text(), /Product finder/);
-  for (const p of ['/privacy', '/terms', '/request-car', '/stats', '/login', '/loi', '/profile']) assert.equal((await call(p)).status, 200, p);
+  for (const p of ['/privacy', '/terms', '/credits', '/request-car', '/stats', '/login', '/loi', '/profile']) assert.equal((await call(p)).status, 200, p);
 
   const { call: quiet } = await setup(t);
   assert.deepEqual(await (await quiet('/api/site-status')).json(), { banner: null });
