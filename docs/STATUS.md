@@ -20,6 +20,11 @@ Task list: `AUTOTASK.md`.
 - Removed what the merge left dead: the studio's polling of the old photo-to-3D route (`/studio?scan=`), the
   `markScan` helper it used, its status pill, and three copies of the Bearer-token regex in `server.mjs`.
 
+- One "request my car": the public form, the form on /scan and scans of unsupported cars all write to
+  `public.car_requests`; one set of routes (`POST /api/car-requests`, `GET /api/car-requests/top`,
+  `GET /api/car-requests/counts`). Design in `docs/CAR_REQUESTS.md`, migration in
+  `supabase/migrations/2026-12-08-one-car-requests-table.sql` (also folded into `schema.sql`).
+
 ### Decisions made without the owner
 - **Old `/api/scan` route kept.** Nothing in the site calls it any more (the scan page uses `/api/scan/analyse`), but it
   is switched off by default (`SCAN_MODE=reconstruct` turns it on) and has its own tests, which the rules say not to
@@ -28,3 +33,19 @@ Task list: `AUTOTASK.md`.
 - **E2E clicks the studio's mod chip through the DOM.** Headless Chromium renders the car with software WebGL, which
   starves animation frames, so Playwright's "stable" check and frame-based polling time out. The test waits for the
   car (`window.__test.ready`, local only), then clicks the chip's own `onclick`, and polls every 250 ms.
+- **Car requests keep the site's table name** (`car_requests`), because the public insert policy, account deletion and
+  the owner's stats already use it. The scan's table is copied in and left in place, not dropped; the drop is written
+  at the end of the migration, commented out.
+- **`/api/scan/car-requests` kept as an alias** for one release, so a page cached before the deploy still works.
+- **Scan requests need a 2-letter make**, the same as the public form and the shared table's check (one scan test now
+  uses `MG` instead of `A`, and a new assertion checks `A` is refused).
+- **Scan and signed-in counts now count one row per person per car**, not one per request (docs/CAR_REQUESTS.md).
+  Two existing scan tests were updated to the new table name, URL and row (with `car_key`); every assertion they made
+  is still made.
+
+### Needs the owner
+- **Run `supabase/migrations/2026-12-08-one-car-requests-table.sql`** in the Supabase SQL editor (or the whole
+  `schema.sql`). It has not been run against a real Postgres: there is none on this machine, and adding PGlite (an
+  in-process Postgres for tests) as a dev dependency was blocked by the session's permissions. A test checks the
+  script's guards as text. Try it on a Supabase branch or a copy first, then check the counts with the queries at the
+  end of the file before dropping `scan_car_requests`.

@@ -146,6 +146,31 @@ test('car requests are saved once per person per car and the public list shows c
   assert.ok(sb.db.site_events.some((e) => e.name === 'car_requested'));
 });
 
+test('the public form and signed-in requests share one table and one top list (docs/CAR_REQUESTS.md)', async (t) => {
+  const { sb, call } = await setup(t);
+  // the signed-in path reads the Supabase settings from the environment, as server.mjs does
+  const before = { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_ANON_KEY };
+  process.env.SUPABASE_URL = sb.url; process.env.SUPABASE_ANON_KEY = ANON;
+  t.after(() => { for (const [k, v] of [['SUPABASE_URL', before.url], ['SUPABASE_ANON_KEY', before.key]]) if (v === undefined) delete process.env[k]; else process.env[k] = v; });
+  sb.addUser('sam', {});
+  assert.equal((await call('/api/car-requests', { method: 'POST', body: { make: 'Ford', model: 'Focus', year: 2014, email: 'a@example.com' } })).status, 201);
+  // no email: a signed-in request, which needs a login when accounts are on
+  assert.equal((await call('/api/car-requests', { method: 'POST', body: { make: 'Ford', model: 'Focus', year: 2014 } })).status, 401);
+  const mine = await call('/api/car-requests', { method: 'POST', token: 'sam', body: { make: 'Ford', model: 'Focus', year: 2014, bodyShape: 'estate' } });
+  assert.equal(mine.status, 201);
+  assert.equal((await call('/api/car-requests', { method: 'POST', token: 'sam', body: { make: 'ford', model: 'focus', year: 2014 } })).status, 201);
+  assert.equal(sb.db.car_requests.length, 2, 'one row from the form, one from the signed-in user asking twice');
+  assert.deepEqual(sb.db.car_requests.map((r) => r.car_key), ['ford|focus|2014', 'ford|focus|2014']);
+  assert.equal(sb.db.car_requests[1].user_id, 'u-sam');
+  assert.equal(sb.db.car_requests[1].body_shape, 'estate');
+  const top = await (await call('/api/car-requests/top')).json();
+  assert.deepEqual(top.cars[0], { make: 'Ford', model: 'Focus', year: 2014, count: 2 });
+  assert.equal((await call('/api/car-requests/counts')).status, 401);
+  const counts = (await (await call('/api/car-requests/counts', { token: 'sam' })).json()).counts;
+  assert.deepEqual(counts.map(({ make, model, people }) => ({ make, model, people })), [{ make: 'Ford', model: 'Focus', people: 2 }]);
+  assert.ok(!JSON.stringify(counts).includes('@'), 'no emails in the counts');
+});
+
 test('anyone can ask for their data to be deleted; signed-in users can delete their own account', async (t) => {
   const { sb, call } = await setup(t);
   assert.equal((await call('/api/data-requests', { method: 'POST', body: { email: 'x', kind: 'delete' } })).status, 422);

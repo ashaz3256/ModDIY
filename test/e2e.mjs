@@ -18,8 +18,9 @@ const { chromium } = await import('playwright');
 const listen = (srv) => new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok('http://127.0.0.1:' + srv.address().port)));
 
 // ---- mock Supabase (server side: token check and REST) ----
-const builds = [];
+const builds = [], posts = [];
 const mock = createServer((req, res) => {
+  if (req.method === 'POST') posts.push(req.url);
   res.setHeader('content-type', 'application/json');
   if (req.url.startsWith('/auth/v1/user')) {
     if (/Bearer e2e-token/.test(req.headers.authorization || '')) return res.end(JSON.stringify({ id: 'u1', email: 'e2e@example.com' }));
@@ -143,6 +144,8 @@ async function journey(size) {
     await page.fill('#rqModel', 'Focus');
     await page.click('#rqSend');
     await page.waitForFunction(() => /Thanks|noted/.test(document.querySelector('#rqOut').textContent), null, { polling: 250, timeout: 8000 });
+    // one table for every car request (docs/CAR_REQUESTS.md)
+    if (!posts.some((u) => u.startsWith('/rest/v1/car_requests?on_conflict=car_key,user_id'))) throw new Error('scan request did not reach car_requests: ' + posts.join(', '));
   });
   await step('studio: add a mod and the finder link', async () => {
     await go('/studio');

@@ -11,7 +11,7 @@ import { createConfiguredStore } from './lib/store-supabase.mjs';
 import { clean } from './lib/sources.mjs';
 import { analyseScan, validateInput } from './lib/scan/analyse.mjs';
 import { useScan } from './lib/scan/limit.mjs';
-import { carRequestRoute, logUnsupported, memoryRequestStore } from './lib/scan/requests.mjs';
+import { carRequestPaths, carRequestRoute, logUnsupported, memoryRequestStore } from './lib/scan/requests.mjs';
 import { createRegLookup } from './lib/scan/reg.mjs';
 import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 import { createSiteApi } from './lib/site/routes.mjs';
@@ -165,7 +165,10 @@ export function createApp(catalogue, options = {}) {
       const u = new URL(req.url, 'http://localhost'),
         path = u.pathname,
         params = Object.fromEntries(u.searchParams);
-      if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body }))) return;
+      // a car request with no email is a signed-in one (docs/CAR_REQUESTS.md): the site route hands it to this
+      const carRequestAuth = () => ({ token: bearer(req), ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch });
+      const signedInCarRequest = (data) => carRequestRoute({ method: 'POST', path: '/api/car-requests', body: data, auth: carRequestAuth(), memory: requestMemory });
+      if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body, signedInCarRequest }))) return;
       if (studioApi[path]) return await studio(req, res, u, site);
       // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
       if (path === '/api/builds' || path.startsWith('/api/builds/')) {
@@ -174,11 +177,10 @@ export function createApp(catalogue, options = {}) {
         const out = await buildRoute({ method: req.method, path, body: data, token, store: buildStore });
         return json(res, out.status, out.data);
       }
-      // "Request my car" (lib/scan/requests.mjs): POST /api/scan/car-requests, GET /api/scan/car-requests/counts.
-      if (path === '/api/scan/car-requests' || path === '/api/scan/car-requests/counts') {
-        const token = bearer(req);
+      // Signed-in car requests (lib/scan/requests.mjs): GET /api/car-requests/counts, and the old /api/scan/ aliases.
+      if (carRequestPaths.includes(path)) {   // a POST to /api/car-requests is answered by the site route above
         const data = req.method === 'POST' ? await body(req, 4000) : null;
-        const out = await carRequestRoute({ method: req.method, path, body: data, auth: { token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch }, memory: requestMemory });
+        const out = await carRequestRoute({ method: req.method, path, body: data, auth: carRequestAuth(), memory: requestMemory });
         return json(res, out.status, out.data);
       }
       // Optional number plate lookup (lib/scan/reg.mjs): GET says whether it is on; POST {reg} looks one up.

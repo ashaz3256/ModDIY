@@ -6,7 +6,7 @@ Tick an item when it is finished, tested, committed and pushed. Work top to bott
       `npm run test:e2e`. Fix every failure you find, smallest change first.
 - [x] 2. Remove what the merge made dead: old scan polling in the studio, unused routes, duplicate helpers. Prove
       with tests and the smoke run that nothing broke.
-- [ ] 3. "Request my car" exists twice (docs/INTEGRATION.md, decision 1). Write docs/CAR_REQUESTS.md proposing one
+- [x] 3. "Request my car" exists twice (docs/INTEGRATION.md, decision 1). Write docs/CAR_REQUESTS.md proposing one
       table and one set of routes that serves both the public form and automatic logging from scans. Then build it,
       with a SQL migration that is safe to run on a database that already has both tables, and tests.
 - [ ] 4. `.env.example` listing every environment variable the app reads, with one line on each and no values.

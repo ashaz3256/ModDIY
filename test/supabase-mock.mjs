@@ -53,6 +53,16 @@ export async function startSupabaseMock() {
         for (const r of db.car_requests) { const g = groups.get(r.car_key) || { make: r.make, model: r.model, year: r.year, requests: 0 }; g.requests++; groups.set(r.car_key, g); }
         return send(200, [...groups.values()].sort((a, b) => b.requests - a.requests).slice(0, body.p_limit));
       }
+      if (name === 'car_request_counts') {
+        if (!users.has((req.headers.authorization || '').replace(/^Bearer /, ''))) return send(401, { message: 'permission denied' });
+        const groups = new Map();
+        for (const r of db.car_requests) {
+          const k = (r.make + '|' + r.model).toLowerCase();
+          const g = groups.get(k) || { make: r.make, model: r.model, who: new Set(), requests: 0, last_at: r.created_at };
+          g.who.add(r.user_id || r.email); g.requests++; groups.set(k, g);
+        }
+        return send(200, [...groups.values()].map(({ who, ...g }) => ({ ...g, people: who.size })));
+      }
       if (name === 'site_stats') {
         if (key !== SERVICE) return send(401, { message: 'permission denied' });
         const groups = new Map();
@@ -70,12 +80,14 @@ export async function startSupabaseMock() {
       const conflict = u.searchParams.get('on_conflict');
       if (conflict) {
         const cols = conflict.split(',');
-        if (db[table].some((r) => cols.every((c) => r[c] === body[c]))) {
+        const filled = { ...(table === 'car_requests' && users.get((req.headers.authorization || '').replace(/^Bearer /, '')) ? { user_id: users.get((req.headers.authorization || '').replace(/^Bearer /, '')).id } : {}), ...body };
+        if (db[table].some((r) => cols.every((c) => r[c] === filled[c]))) {
           if (/ignore-duplicates/.test(req.headers.prefer || '')) return send(201);
           return send(409, { message: 'duplicate' });
         }
       }
-      db[table].push({ id: db[table].length + 1, created_at: new Date().toISOString(), day: new Date().toISOString().slice(0, 10), ...body });
+      const signedIn = users.get((req.headers.authorization || '').replace(/^Bearer /, ''));
+      db[table].push({ id: db[table].length + 1, created_at: new Date().toISOString(), day: new Date().toISOString().slice(0, 10), ...(signedIn && table === 'car_requests' ? { user_id: signedIn.id } : {}), ...body });
       return send(201);
     }
     if (req.method === 'GET') return send(200, filter(db[table], u.searchParams));

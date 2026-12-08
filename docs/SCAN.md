@@ -60,7 +60,7 @@ The model is **not** asked for the paint colour or ride height. Those are measur
 Anything in the model's free text that looks like a number plate is removed. The server keeps no photos.
 
 If the car isn't one we support, the result says so plainly, offers the nearest body shape we have, and notes the
-request in the `scan_car_requests` table.
+request in the `car_requests` table (`source = 'scan'`, see docs/CAR_REQUESTS.md).
 
 ## 3. Checking with the user (confirm screen)
 
@@ -97,8 +97,9 @@ paint, but cannot tell our three base cars apart by outline: they are too alike.
 
 ## Cars without a model yet
 
-"Request my car" (`/scan`) records make, model, year and body shape. `GET /api/scan/car-requests/counts`, or
-`select * from scan_car_request_counts();` in Supabase, shows demand per model, counting each person once.
+"Request my car" (`/scan`) records make, model, year and body shape in the same table as the public `/request-car`
+form (docs/CAR_REQUESTS.md). `GET /api/car-requests/counts`, or `select * from car_request_counts();` in Supabase,
+shows demand per model from both, counting each person once.
 
 ## Measuring it
 
