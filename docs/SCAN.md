@@ -74,7 +74,10 @@ The build is checked strictly (`lib/scan/builds.mjs`) and saved to the `builds` 
 account (row-level security). `GET /api/builds` lists a user's builds; `GET /api/builds/<id>` loads one. The studio
 opens with the saved colours. The studio then shows the full build on the 3D car (section 5).
 
-The only picture kept after a scan is a small thumbnail for the studio, cropped to the car, with plates filled in.
+The only picture kept after a scan is a small thumbnail for the studio (in the tab's sessionStorage), cropped to the
+car, with plates filled in. People were pixelated when each photo was added. If no plate box is known for that photo
+(the quick preview has no scan; or the scan found none), the whole thumbnail is pixelated into 40 columns instead, so a
+missed plate cannot be read. Tested in `test/scan-privacy.test.mjs` and `test/scan-handoff.mjs`.
 
 ## 5. Opening it in the studio, and checking it looks right
 
@@ -111,6 +114,7 @@ paint, but cannot tell our three base cars apart by outline: they are too alike.
 | `node scripts/demo-build.mjs` | Rebuilds the demo result shown by "Try the demo" | Free |
 | `node scripts/match-eval.mjs` | Where the studio match limits sit: the right car against the wrong ones (needs Chrome) | Free |
 | `node test/studio-match.mjs` | The studio hand-off and match check end to end in Chrome | Free |
+| `node test/scan-handoff.mjs` | The whole hand-off as a customer clicks it, phone and desktop size: /scan demo photos, confirm screen, saved build, studio with the build applied (`--shots=DIR` saves screenshots) | Free |
 
 Reports land in `docs/SCAN_EVAL.md`, `docs/PHOTO_CHECKS.md`, `docs/SCAN_ROBUSTNESS.md`, `docs/SCAN_COST.md` and
 `docs/SCAN_MATCH.md`. The Chrome scripts need `BROWSER_EXECUTABLE` set to a Chrome or Chromium executable (or

@@ -9,7 +9,7 @@
 // ignored: they are derived from real photos). Results go to docs/SCAN_EVAL.md. Photos are never copied or committed.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import jpeg from 'jpeg-js';
 import { analyseScan, analysisSchema, INSTRUCTIONS, SHOTS } from '../lib/scan/analyse.mjs';
@@ -19,6 +19,20 @@ import { resizeRGBA } from '../lib/scan/image.mjs';
 
 export const CALL_CAP = 40;
 const root = fileURLToPath(new URL('..', import.meta.url));
+
+// Default sets folder: the nearest `test-scans` in this repo's parent folders (worktrees sit one level deeper than
+// the main checkout). Falls back to ../test-scans when none exists, so the message names the expected place.
+export function findSetsDir(start = root) {
+  let dir = resolve(start);
+  for (;;) {
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    const candidate = join(parent, 'test-scans');
+    if (existsSync(candidate) && statSync(candidate).isDirectory()) return candidate;
+    dir = parent;
+  }
+  return resolve(join(start, '..', 'test-scans'));
+}
 
 export function findSets(dir) {
   if (!existsSync(dir)) return [];
@@ -78,7 +92,7 @@ async function main() {
   const args = process.argv.slice(2);
   const opt = (name, fallback) => { const i = args.indexOf(name); return i === -1 ? fallback : args[i + 1]; };
   const dry = args.includes('--dry');
-  const setsDir = resolve(opt('--sets', join(root, '..', 'test-scans')));
+  const setsDir = resolve(opt('--sets', findSetsDir()));
   const out = resolve(opt('--out', join(root, 'docs', 'SCAN_EVAL.md')));
   const maxCalls = Number(opt('--max-calls', CALL_CAP));
   let providers = null;

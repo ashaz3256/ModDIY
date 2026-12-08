@@ -6,7 +6,7 @@ import { analyseScan, scrubText } from '../lib/scan/analyse.mjs';
 import { readCatalogue } from '../lib/builds.mjs';
 import { useScan } from '../lib/scan/limit.mjs';
 import { pickPeople } from '../public/scan/photo-check.js';
-import { carCrop, fillPlate, grow, pixelate, toRect } from '../public/scan/privacy.js';
+import { carCrop, coarsen, fillPlate, grow, pixelate, toRect, UNKNOWN_PLATE_COLUMNS } from '../public/scan/privacy.js';
 import { createApp } from '../server.mjs';
 
 const image = (w, h, f) => {
@@ -41,6 +41,44 @@ test('fillPlate leaves no plate characters, keeps the plate colour', () => {
   for (let x = 5; x < 55; x++) assert.deepEqual(px(im, x, 9), [240, 238, 232]);
 });
 
+test('coarsen: a thumbnail whose plates are not known keeps no plate characters', () => {
+  // a 360 px thumbnail with a plate a sixth of its width: 7 black characters on white
+  const W = 360, H = 240, plate = { x: 150, y: 170, width: 60, height: 14 };
+  const im = image(W, H, (x, y) => {
+    const inPlate = x >= plate.x && x < plate.x + plate.width && y >= plate.y && y < plate.y + plate.height;
+    if (!inPlate) return [140, 142, 146];
+    const k = Math.floor((x - plate.x) / (plate.width / 7)), off = (x - plate.x) % (plate.width / 7);
+    return off > 2 && off < 6 && y > plate.y + 2 && y < plate.y + plate.height - 2 && k < 7 ? [10, 10, 10] : [245, 245, 240];
+  });
+  coarsen(im);
+  const block = Math.ceil(W / UNKNOWN_PLATE_COLUMNS);
+  assert.ok(plate.width / block < 7, 'fewer blocks across the plate than characters on it');
+  // every block is one flat colour, so nothing smaller than a block (a character stroke) is left
+  for (let by = 0; by < H; by += block) for (let bx = 0; bx < W; bx += block) {
+    const seen = new Set();
+    for (let y = by; y < Math.min(by + block, H); y++) for (let x = bx; x < Math.min(bx + block, W); x++) seen.add(px(im, x, y).join());
+    assert.equal(seen.size, 1, 'block at ' + bx + ',' + by + ' is flat');
+  }
+});
+
+// The scan page itself (public/scan.html): what goes into storage or over the network has been through the privacy
+// helpers first. Read as text: the page needs a camera and a browser to run.
+test('scan page: people are pixelated before a photo is kept; kept thumbnails hide plates; nothing else keeps a photo', () => {
+  const html = readFileSync(new URL('../public/scan.html', import.meta.url), 'utf8');
+  const add = html.slice(html.indexOf('async function add('), html.indexOf('function fromFile('));
+  assert.ok(add.indexOf('hidePeople(') > 0 && add.indexOf('hidePeople(') < add.indexOf('shots[at] = dataUrl'), 'people are hidden before the photo goes into the slot');
+  const kept = html.slice(html.indexOf('async function keptThumbnail('), html.indexOf('async function add('));
+  assert.match(kept, /fillPlate\(/); assert.match(kept, /if \(!plates\?\.length\)[^\n]*coarsen\(/);
+  // every place the page stores something: a photo only ever as the output of keptThumbnail
+  const stores = [...html.matchAll(/(sessionStorage|localStorage)\.setItem\(([^\n]*)/g)].map((m) => m[2]);
+  assert.ok(stores.length >= 3);
+  for (const line of stores) if (/photo|shot|image|toDataURL/i.test(line)) assert.match(line, /[{ ,]photo[,} ]/, 'stores a photo only as the kept thumbnail: ' + line);
+  const photoVars = [...html.matchAll(/const photo = ([^;]*);/g)].map((m) => m[1]);
+  assert.ok(photoVars.length >= 2 && photoVars.every((v) => /^await keptThumbnail\(/.test(v)), 'every stored photo comes from keptThumbnail');
+  assert.ok(!/(sessionStorage|localStorage)\.setItem\([^\n]*(shots|images)\[/.test(html), 'no raw photo is stored');
+  assert.ok(!/indexedDB/.test(html), 'no other browser storage');
+});
+
 test('people detections become boxes; cars and weak detections are ignored', () => {
   const det = (name, score, x) => ({ categories: [{ categoryName: name, score }], boundingBox: { originX: x, originY: 5, width: 10, height: 30 } });
   assert.deepEqual(pickPeople([det('person', 0.8, 1), det('person', 0.1, 2), det('car', 0.9, 3)]), [{ x: 1, y: 5, width: 10, height: 30 }]);
@@ -59,8 +97,10 @@ test('the scan returns plate boxes to hide and scrubs notes', async () => {
   answer.regions.plates = [{ photo: 'front34', box: { x0: 0.4, y0: 0.6, x1: 0.5, y1: 0.65 } }, { photo: 'nope', box: { x0: 0, y0: 0, x1: 1, y1: 1 } }];
   const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('../public/demo/golf-' + n + '.jpg', import.meta.url)).toString('base64');
   const photos = { front34: jpg('front'), side: jpg('left'), rear34: jpg('rear'), wheel: jpg('right') };
-  const { details } = await analyseScan({ photos }, { providers: { chat: async () => structuredClone(answer) } });
+  const out = await analyseScan({ photos }, { providers: { chat: async () => structuredClone(answer) } });
+  const { details } = out;
   assert.equal(details.notes, 'Plate [plate] readable');
+  assert.ok(!JSON.stringify(out).includes('data:image'), 'no photo comes back from the scan (the server keeps none)');
   assert.deepEqual(details.privacy.plates, [{ photo: 'front34', box: { x0: 0.4, y0: 0.6, x1: 0.5, y1: 0.65 } }]);
 });
 
