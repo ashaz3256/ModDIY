@@ -23,7 +23,8 @@ await new Promise(done => server.listen(0, '127.0.0.1', done));
 const base = 'http://127.0.0.1:' + server.address().port;
 // STUDIO_GPU=1 uses the graphics card instead of software rendering (much faster on some machines). Safe here: pictures
 // are only compared with others taken in the same run
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, args: process.env.STUDIO_GPU === '1' ? ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const GPU_ASKED = process.env.STUDIO_GPU === '1';
+const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, args: GPU_ASKED ? ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
 await context.route('**/api/config', r => r.fulfill({ json: {} }));
 for (const paid of ['**/api/preview', '**/api/scan**', '**/api/search']) await context.route(paid, r => r.abort());
@@ -32,14 +33,23 @@ await context.route('**/models/cars.json', r => r.fulfill({ json: cars }));
 
 const problems = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // a snapshot, measured in the page: its real size, the colour of its top left corner, and a hash of the whole picture
-const shot = (page, options) => page.evaluate(async options => {
+// keep: remember this picture's pixels in the page under that name. against: count the pixels that differ visibly from a
+// remembered picture (`off`; more than 12 levels over the three colours, as the finish check further down counts them)
+const shot = (page, options, { keep = null, against = null } = {}) => page.evaluate(async ([options, keep, against]) => {
   const url = await window.__test.snapshot(options);
   const img = new Image(); img.src = url; await img.decode();
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
   const corner = [...g.getImageData(2, 2, 1, 1).data];
   let hash = 0; for (let i = 0; i < url.length; i += 5) hash = (hash * 31 + url.charCodeAt(i)) | 0;
-  return { png: url.startsWith('data:image/png;base64,'), width: img.width, height: img.height, corner, hash };
-}, options);
+  const px = keep || against ? g.getImageData(0, 0, c.width, c.height).data : null; let off = null;
+  window.__kept = window.__kept || {}; if (keep) window.__kept[keep] = px;
+  if (against) { const was = window.__kept[against]; off = was.length === px.length ? 0 : Infinity; for (let i = 0; i < px.length && off !== Infinity; i += 4) if (Math.abs(px[i] - was[i]) + Math.abs(px[i + 1] - was[i + 1]) + Math.abs(px[i + 2] - was[i + 2]) > 12) off++; }
+  return { png: url.startsWith('data:image/png;base64,'), width: img.width, height: img.height, corner, hash, off };
+}, [options, keep, against]);
+// Is this the standard car again? Software rendering draws the same picture every time, so the pictures must be the
+// same to the last bit. A graphics card does not quite (one pixel in 144,000 can come out one level different), so there
+// the test is that no more than 5 pixels differ visibly
+const GPU = process.env.STUDIO_GPU === '1', isStandard = (look, standard) => GPU ? look.off <= 5 : look.hash === standard;
 
 for (const car of cars) {
   if (ONLY && car.id !== ONLY) continue;
@@ -54,7 +64,7 @@ for (const car of cars) {
 
   // (one picture first, thrown away: on a graphics card the very first picture of a car can differ from every later one)
   await shot(page, { view: 'side', width: 480, height: 300 });
-  const standard = (await shot(page, { view: 'side', width: 480, height: 300 })).hash;
+  const standard = (await shot(page, { view: 'side', width: 480, height: 300 }, { keep: 'standard' })).hash;
   const ground = (await page.evaluate(() => window.__test.state())).wheelLowMm;
   for (const b of builds[car.id]) {
     const skipped = await page.evaluate(build => window.__test.applyBuild(build), b.build);
@@ -64,9 +74,9 @@ for (const car of cars) {
     for (const [id, key] of Object.entries(state.pick)) if ((b.pick[id] || null) !== key) problems.push(tag + b.name + ': ' + id + ' is ' + key + ', expected ' + (b.pick[id] || null));
     // whatever the build does to the body or the wheels, the wheels stay on the floor
     if (Math.abs(state.wheelLowMm - ground) > 6) problems.push(tag + b.name + ': the wheels are ' + (state.wheelLowMm - ground) + ' mm off the floor');
-    const look = (await shot(page, { view: 'side', width: 480, height: 300 })).hash;
+    const look = await shot(page, { view: 'side', width: 480, height: 300 }, { against: 'standard' });
     // a build that sets nothing must look like the standard car again (so one build never leaks into the next); the rest must not
-    if (!!b.looksStandard !== (look === standard)) problems.push(tag + b.name + (b.looksStandard ? ': does not look like the standard car' : ': looks the same as the standard car'));
+    if (!!b.looksStandard !== isStandard(look, standard)) problems.push(tag + b.name + (b.looksStandard ? ': does not look like the standard car' : ': looks the same as the standard car'));
   }
   // the wheel catalogue: every design goes on, looks different from every other, takes a colour, and comes off again
   await page.evaluate(id => window.__test.applyBuild({ schema: 1, car: id }), car.id);

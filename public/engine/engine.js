@@ -3,8 +3,10 @@
 import * as THREE from 'three';
 import { buildCar } from '../car.js';
 import { pick, custom, finish, session } from './state.js';
-import { tickAnims } from './anim.js';
+import { tickAnims, animating } from './anim.js';
 import { createStage } from './stage.js';
+import { TIERS, pickTier, startRatio, createGovernor } from './quality.js';
+import { measureParts, insideParts, smallParts, tinyParts, without } from './detail.js';
 import { createLamps } from './lamps.js';
 import { createMoves } from './camera.js';
 import { loader, loadModel } from './loader.js';
@@ -16,9 +18,11 @@ import { placeOnPad } from './pad.js';
 
 // view: the element the canvas goes in. calm: reduced motion. show: the showcase reel. prepared: colours from a /scan photo session.
 // onMove: called when the camera stops its slow orbit because a person or a move took over
-export function createEngine(view, { calm = false, show = false, prepared = null, onMove = () => {} } = {}) {
+// tier: 'phone' or 'full' to force what is drawn; left out, the screen decides (quality.js)
+export function createEngine(view, { calm = false, show = false, prepared = null, onMove = () => {}, tier = null } = {}) {
   session.calm = calm; session.prepared = prepared;
-  const stage = createStage(view), { renderer, scene, camera, controls, contact, shadow } = stage;
+  const quality = TIERS[tier] || pickTier({ width: innerWidth, height: innerHeight, coarse: matchMedia('(pointer: coarse)').matches });
+  const stage = createStage(view, quality), { renderer, scene, camera, controls, contact, shadow } = stage;
   controls.addEventListener('start', () => { controls.autoRotate = false; onMove(); });
   let car = null;                                   // the car the mods work on; null while a plain scan is on show
   const lamps = createLamps(stage, () => car);
@@ -26,11 +30,36 @@ export function createEngine(view, { calm = false, show = false, prepared = null
 
   // ---------- car ----------
   const carGroup = new THREE.Group(); scene.add(carGroup);
+
+  // ---------- levels of detail (the phone tier only) ----------
+  // The cabin and the smallest parts are left out of the floor's reflection and cast no shadow; parts under TINY pixels
+  // across are left out of the main picture. All of it is worked out again a moment after the car changes shape.
+  const TINY = 2.5, SMALL = 0.04;
+  let parts = [], tiny = [], unlit = [], stale = 0, frame = 0;
+  const reshaped = () => { shadow.touch(); if (quality.trim && !stale) stale = 1; };
+  // the key light and the car both stand still, so on a phone the shadow map is drawn again only while something moves
+  if (quality.trim) renderer.shadowMap.autoUpdate = false;
+  function trimNow() {
+    stale = 0;
+    unlit.forEach(m => { m.castShadow = true; }); unlit = []; parts = []; tiny = [];
+    if (!car || !car.shell) return stage.trim.mirror([]);
+    parts = measureParts(carGroup);
+    const hull = car.shell(), out = [...new Set([...insideParts(parts, hull), ...smallParts(parts, SMALL, hull)].map(p => p.mesh))];
+    stage.trim.mirror(out);
+    unlit = out.filter(m => m.castShadow); unlit.forEach(m => { m.castShadow = false; });
+  }
+  function trimStep() {
+    if (!quality.trim) return;
+    if (stale || animating() || frame < 3) renderer.shadowMap.needsUpdate = true;
+    if (stale && ++stale > 12) { trimNow(); renderer.shadowMap.needsUpdate = true; }             // not on every frame of a ride-height ease
+    if (frame++ % 20 === 0) tiny = parts.length ? tinyParts(parts, camera, renderer.domElement.height, TINY * renderer.getPixelRatio()).map(p => p.mesh) : [];
+  }
   let turns = 0, shown = null;                      // quarter turns asked for, and the model on the pad
   function place(obj) {
     const fin = placeOnPad(obj, turns);
     obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    carGroup.clear(); carGroup.add(obj); shadow.touch();
+    carGroup.clear(); carGroup.add(obj); reshaped();
+    stage.lightUp();                                  // the studio lighting file, now that the car is not waiting behind it
     contact.scale.set(fin.x * 1.35, fin.z * 1.5, 1);
   }
   // a customer's scan: one fused shape, shown as it is. Mods are previewed in the render
@@ -45,7 +74,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     const { root, manifest } = await loadModel(entry.manifest);
     beforeSwap();
     shown = root; turns = entry.turn || 0;
-    car = createCar(root, manifest); car.onShape = shadow.touch;
+    car = createCar(root, manifest); car.onShape = reshaped;
     // colours the customer gave on /scan become this car's standard paint and wheels
     if (session.prepared) car.base({ paint: { hex: session.prepared.paint }, wheels: { hex: session.prepared.wheels } });
     place(shown);
@@ -83,8 +112,8 @@ export function createEngine(view, { calm = false, show = false, prepared = null
   function showFallback() {
     car = buildCar(); car.apply(pick);
     // the hand-built car cannot say when its shape changes, so every apply counts
-    const apply = car.apply; car.apply = (...a) => { const r = apply(...a); shadow.touch(); return r; };
-    carGroup.clear(); carGroup.add(car.group); shadow.touch();
+    const apply = car.apply; car.apply = (...a) => { const r = apply(...a); reshaped(); return r; };
+    carGroup.clear(); carGroup.add(car.group); reshaped(); stage.lightUp();
     contact.scale.set(car.length * 1.3, car.width * 1.45, 1);
     return car;
   }
@@ -101,14 +130,43 @@ export function createEngine(view, { calm = false, show = false, prepared = null
   }
   addEventListener('resize', fit); fit();
 
-  // one frame
-  const loop = () => {
+  // ---------- frame rate: the governor lowers the pixel ratio when frames run slow (quality.js) ----------
+  const governor = createGovernor({ start: startRatio(quality, devicePixelRatio), min: Math.min(quality.minRatio, startRatio(quality, devicePixelRatio)) });
+  // (only frames drawn one after another are timed: a frame after a rest says nothing about the frame rate)
+  let last = 0, ran = false;
+  function govern(time, drew) {
+    const ms = last && ran ? time - last : 0; last = time; ran = drew;
+    const ratio = drew ? governor.sample(ms) : null;
+    if (ratio !== null) { renderer.setPixelRatio(ratio); fit(); }
+  }
+
+  // true when this frame would be the same picture as the last one drawn: camera where it was (to a hundredth of a
+  // millimetre: the orbit's damping never quite reaches zero), no animation, no part changing
+  const eye = new THREE.Matrix4().makeScale(0, 0, 0); let lens = 0, rest = 0;
+  function resting() {
+    camera.updateMatrixWorld();
+    const a = eye.elements, b = camera.matrixWorld.elements; let same = lens === camera.fov && !stale && !animating() && !!(car && car.shell);
+    for (let i = 0; same && i < 16; i++) if (Math.abs(a[i] - b[i]) > 1e-5) same = false;
+    if (!same) rest = 0;
+    return same;
+  }
+  const drawn = () => { eye.copy(camera.matrixWorld); lens = camera.fov; };
+
+  // one frame. time: the browser's clock, given when the page's own frame loop calls (not when a test draws a frame)
+  const loop = time => {
     moves.step();
     tickAnims();
     if (car) car.tick();
     controls.update();
+    // on a phone, a picture in which nothing has moved is not drawn again (it is already on the screen): the battery's
+    // biggest saving. One frame in thirty is drawn regardless, in case something changed that gave no sign of it
+    const skip = quality.trim && typeof time === 'number' && resting() && ++rest % 30 !== 0;
+    if (typeof time === 'number') govern(time, !skip);
+    if (skip) return;
+    drawn();
     shadow.update(carGroup);
-    lamps.render();
+    trimStep();
+    without(tiny, () => lamps.render());
   };
   renderer.setAnimationLoop(loop);
 
@@ -122,11 +180,43 @@ export function createEngine(view, { calm = false, show = false, prepared = null
   // (damping off, because it keeps turning the camera a little for a hundred frames after the slow orbit stops)
   function still() { moves.stop(); controls.autoRotate = false; controls.enableDamping = false; controls.update(); renderer.setAnimationLoop(null); }
 
+  // What one frame costs, for scripts/measure-phone.mjs. Draws `frames` frames one after another and waits for the
+  // graphics card to finish each. Returns the middle frame time, what a frame draws, and a rough count of the memory
+  // the page holds on the graphics card (geometry, textures with their smaller copies, and the drawing surfaces)
+  function measure(frames = 60) {
+    const info = renderer.info, gl = renderer.getContext(), times = [];
+    info.autoReset = false;
+    for (let i = 0; i < frames; i++) { info.reset(); const t = performance.now(); loop(); gl.finish(); times.push(performance.now() - t); }
+    const calls = info.render.calls, triangles = info.render.triangles; info.autoReset = true;
+    const geo = new Set(), tex = new Set();
+    scene.traverse(o => {
+      if (o.geometry) geo.add(o.geometry);
+      for (const m of [].concat(o.material || [])) for (const v of Object.values(m)) if (v && v.isTexture) tex.add(v);
+    });
+    let geoBytes = 0, texBytes = 0;
+    for (const g of geo) { for (const a of Object.values(g.attributes)) geoBytes += a.array.byteLength; if (g.index) geoBytes += g.index.array.byteLength; }
+    for (const t of tex) { const im = t.image; if (im && im.width) texBytes += im.width * im.height * 4 * (t.generateMipmaps || (t.mipmaps && t.mipmaps.length > 1) ? 4 / 3 : 1); }
+    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    times.sort((a, b) => a - b);
+    return {
+      frameMs: +times[frames >> 1].toFixed(2), slowMs: +times[Math.floor(frames * 0.95)].toFixed(2), calls, triangles,
+      width: size.x, height: size.y, pixelRatio: renderer.getPixelRatio(),
+      geometryMB: +(geoBytes / 1048576).toFixed(1), textureMB: +(texBytes / 1048576).toFixed(1),
+      // the screen is drawn with 4 samples a pixel and then resolved, with a depth surface beside it
+      // plus the floor reflection's picture with its depth, and the shadow map
+      surfaceMB: +((size.x * size.y * (4 * 4 + 4 + 4) + stage.sizes().mirror[0] * stage.sizes().mirror[1] * 8 + stage.sizes().shadowMap ** 2 * 4) / 1048576).toFixed(1),
+      tier: quality.name, ...stage.sizes(), shadowEveryFrame: renderer.shadowMap.autoUpdate,
+      heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null,
+    };
+  }
+
   return {
-    stage, pick, custom, finish, lamps, moves, loop, lookFrom, still,
+    stage, pick, custom, finish, lamps, moves, loop, lookFrom, still, measure,
     // settles once the room's lighting is the photographed studio (true) or it could not be loaded (false)
     envReady: stage.envReady,
     get car() { return car; },
+    // the device tier in use, and the pixel ratio the governor has settled on
+    quality: () => ({ tier: quality.name, pixelRatio: renderer.getPixelRatio() }),
     showScan, showModel, showFallback, turn, fit,
     loadCar, applyBuild, snapshot,
     // put another wheel design on the car: an id from car.wheels

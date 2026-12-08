@@ -402,6 +402,8 @@ export function createCar(root, M) {
   const local = p => new THREE.Vector3(...p).applyMatrix4(frame.matrix).toArray();     // car space to the model's own space
   const me = {
     group: root, manifest: M, apply, base, tick() {}, arches, focus,
+    // the car's outer box in the room: its painted panels and its wheels (not stray pieces a model may carry inside)
+    shell() { root.updateMatrixWorld(true); const box = R.paint ? boxOfRole(R.paint) : new THREE.Box3(); sites.forEach(s => box.union(boxOfSite(s))); return box.isEmpty() ? box.setFromObject(root) : box; },
     // set by the engine: called whenever the car's outline may have changed (a part shown, the body moved), for the shadow under it
     onShape: null,
     // the wheel designs this car can wear (the one it came with first), which is on, and how to change it. Call apply() afterwards

@@ -258,7 +258,7 @@ if (params.get('prepared') === '1') {
 }
 let carName = params.get('car') || '';
 let car = null;
-const engine = createEngine($('view'), { calm: CALM, show: SHOW, prepared, onMove: () => { $('hint').hidden = true; } });
+const engine = createEngine($('view'), { calm: CALM, show: SHOW, prepared, tier: params.get('tier'), onMove: () => { $('hint').hidden = true; } });
 const { pick, custom, finish, lamps, moves } = engine;   // pick: the option chosen in each category. custom: a colour the customer chose themselves, per tab
 
 // ---------- a customer's scan: one fused shape, shown as it is. Mods are previewed in the render. ----------
@@ -577,6 +577,9 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
   // Keep these calls working through any engine change; the baseline depends on them.
   window.__test = {
     ready: Promise.all([carReady, engine.envReady]),
+    carReady,                        // the car alone is on the pad (the studio lighting file may still be on its way)
+    quality: () => engine.quality(),
+    frames: () => engine.stage.renderer.info.render.frame,           // pictures drawn so far
     info: () => { const cats = CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).map(c => c.id); return { loaded: !!car, model: !!(car && car.cats), cats, all: car && car.all ? [...car.all] : cats, hide: car && car.hide ? [...car.hide] : [], canSit: !!(car && car.sit), canLight: !!(car && car.lights), wheels: car && car.wheels ? car.wheels.map(w => w.id) : [], finishes: car && car.cats ? FINISHES.map(f => f[0]) : [], bloom: lamps.bloomLoaded, mods: CATS.map(c => [c.id, c.opts.map(o => o[0]), !!c.any]) }; },
     setPick(next = {}, colours = {}, finishes = {}) { Object.assign(custom, colours); for (const id in finish) delete finish[id]; Object.assign(finish, finishes); for (const id in pick) pick[id] = next[id] || null; update(); },
     // named views and where the camera is (test/studio-smoke.mjs)
@@ -594,6 +597,7 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
     still() { engine.still(); },
     // draw one frame and return the canvas as a PNG
     shadowInk: () => engine.stage.shadow.ink(),
+    measure: frames => engine.measure(frames),
     // lighting, for tuning and tests: read with no argument, or set { exposure, env, room } (env: how bright the photographed studio is; room: the room's own lamps, times this)
     light(set = {}) { const { renderer, scene } = engine.stage; if (set.exposure) renderer.toneMappingExposure = set.exposure; if (set.env) scene.environmentIntensity = scene.userData.envIntensity = set.env; if (set.room) engine.stage.room.forEach(l => { l.userData.i0 = l.userData.i0 || l.intensity; l.intensity = l.userData.i0 * set.room; }); return { exposure: renderer.toneMappingExposure, env: scene.environmentIntensity, toneMapping: renderer.toneMapping, studio: !!scene.userData.studio }; },
     frame() { engine.loop(); return engine.stage.renderer.domElement.toDataURL('image/png'); },

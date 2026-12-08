@@ -37,11 +37,58 @@ Task list: `AUTOTASK.md`. Last updated 2026-12-08. The earlier engine session's 
   - Tests: `test/engine-paint.test.mjs` (8 tests), a lighting and shadow check in the smoke test, finish numbers in
     `npm run test:builds` now read from the engine.
 
+- **4. Phone performance.** Numbers below. What changed, all in `public/engine/quality.js`, `detail.js`, `stage.js`
+  and `engine.js`:
+  - A **phone tier**, chosen from the screen alone (a finger for a pointer and a short side of 820 px or less):
+    pixel ratio capped at 1.5 (desktop stays at 2), shadow map 1024 (2048), floor reflection 512 (1024).
+    `?tier=phone` or `?tier=full` on the studio's address forces one, for testing.
+  - A **frame-rate governor**: if frames average over 24 ms the pixel ratio steps down by a sixth, to no lower than 1;
+    after three calm spells it steps back up.
+  - **Levels of detail**, without second copies of the models: on the phone tier the cabin and the smallest parts are
+    left out of the floor reflection and cast no shadow, parts under 2.5 pixels across are left out of the picture,
+    and the shadow map is redrawn only while something moves. Side by side at phone size the two tiers look the same.
+  - **Nothing is drawn when nothing moves** (phone tier): 60 frames a second while orbiting or during a change, 2 a
+    second when still. Measured by counting frames in the page.
+  - **Lazy loading**: the 1.6 MB studio lighting file is asked for after the car is on the pad, not alongside it.
+  - Tests: `test/engine-quality.test.mjs` (9 tests): tiers, governor, and on each real car that only cabin and small
+    parts are left out, never painted panels or wheels.
+
 ## In progress
-- 4. Phone performance.
+- 5. Loading.
 
 ## Next
-- 5 to 9 in `AUTOTASK.md`, in order.
+- 6 to 9 in `AUTOTASK.md`, in order.
+
+## Phone performance (item 4, 2026-12-08)
+Measured with `node scripts/measure-phone.mjs`: a 412 x 915 screen at 2.625 device pixels per CSS pixel, touch,
+processor slowed four times, frames drawn on this PC's graphics card. **No real phone was used.** Frame time here is
+the work the page and driver do per frame; a phone's graphics chip adds the cost of filling pixels, which the "pixels
+drawn" column stands in for. Car seen from outside, three-quarter view.
+
+| Car | | Frame time | Frames a second | Draw calls | Triangles drawn | Megapixels drawn a frame | Graphics memory (counted) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| VW Golf | before | 19.2 ms | 52 | 777 | 1,275,000 | 6.1 | 75 MB |
+| | after | 12.5 ms | 80 | 385 | 790,000 | 0.8 | 41 MB |
+| BMW M5 | before | 29.4 ms | 34 | 559 | 769,000 | 6.1 | 109 MB |
+| | after | 21.1 ms | 47 | 325 | 488,000 | 0.8 | 75 MB |
+| BMW 1 Series | before | 8.6 ms | 116 | 166 | 213,000 | 6.1 | 70 MB |
+| | after | 9.0 ms | 111 | 126 | 144,000 | 1.1 | 42 MB |
+
+- "Megapixels drawn" is the screen plus the reflection plus (before only) the shadow map, every frame. Before, the
+  screen was drawn at pixel ratio 2; after, the cap is 1.5 and the governor took the Golf and M5 to 1.25 under the
+  slowed processor.
+- "Graphics memory" is a count of geometry, textures and drawing surfaces, not a reading from the graphics card. The
+  M5's 41 MB of textures is now the largest part and is unchanged.
+- JavaScript memory (heap, after a collection): 24 to 39 MB before and after; no real change.
+- Standing still, the phone tier now draws 2 frames a second instead of 60.
+- **Time for the car to arrive at 10 Mbit/s** (`node scripts/measure-phone-load.mjs`, model file fully in, middle of
+  three): Golf 7.6 s to 6.4 s, M5 9.0 s to 7.7 s, 1 Series 5.2 s to 4.0 s. This 1.2 s is what the lighting file
+  added in item 3 and deferring it takes away again; compared with before item 3 it is level.
+- **Seen but not changed (outside the engine):** the first 2.5 s on that connection go on three.js (1.3 MB) and the
+  page's fonts (about 1.2 MB of `.ttf`). Serving the fonts as `.woff2` would be the next largest gain for phones.
+- **Not done:** second, simpler copies of the models (the M5 still draws 260,000 triangles), and smaller textures
+  for phones. Both change files in `public/models/` and need the screenshot baseline for each, so they are left as
+  a next step rather than rushed.
 
 ## Decisions made without the owner
 - **"Lowered" is now a smaller drop: 20 mm on the Golf, 15 mm on the M5, 30 mm on the 1 Series** (it was 45, 40 and
@@ -89,6 +136,8 @@ Task list: `AUTOTASK.md`. Last updated 2026-12-08. The earlier engine session's 
 # Status: engine session (branch `engine-rebuild`)
 
 Plan: `docs/prompts/ENGINE_SESSION.md`. Last updated 2026-12-07.
+- **A real mid-range phone for item 4.** The numbers are from a desktop pretending (slowed processor, phone-sized
+  screen). Open the studio on a phone and tell us if orbiting the M5 is smooth; `?tier=full` shows the old behaviour.
 
 ## Done
 - Step 0: committed the setup files (`CLAUDE.md`, `docs/`).

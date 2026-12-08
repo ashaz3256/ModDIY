@@ -30,6 +30,8 @@ work on those named parts. Adding a car means writing a manifest (`docs/ADD_A_CA
 | `wheels.js` | Draws a catalogue wheel to a given size, and fits a wheel model file to a car's hubs. | yes |
 | `snapshot.js` | Takes a plain-background picture of the car from one of the four guided-photo angles. | yes |
 | `loader.js` | Opens a manifest and its model. | yes |
+| `quality.js` | Device tiers (what a phone draws and what a desktop draws) and the frame-rate governor that lowers the pixel ratio when frames run slow. Numbers in, numbers out. | no |
+| `detail.js` | Levels of detail: which parts of a car are cabin, small, or too small to see from here, and drawing with them left out. | yes |
 | `stage.js` | The room: renderer, floor, wall, lights, reflections, camera and orbit controls. | yes |
 | `camera.js` | Camera moves: the fly-in, the swing to a category, the named views, the glide to a changed part and back, and getting in and out of the seats. | yes |
 | `pad.js` | Puts a model on the turntable: centred, on the floor, 4.2 m long. | yes |
@@ -100,6 +102,7 @@ These are the contract with the photo scan (`docs/BUILD_SCHEMA.md`):
 | `test/engine-manifest.test.mjs` | `npm test` | Manifests are valid, selectors and cuts behave, every offered mod has its part. |
 | `test/engine-build.test.mjs` | `npm test` | Build records are read correctly for each car; the wheel catalogue. |
 | `test/engine-paint.test.mjs` | `npm test` | The four finishes as layers (base coat, lacquer, flake) on paint, roof and wheels of each real car; everything comes off again exactly; the flake sits under a smooth lacquer. |
+| `test/engine-quality.test.mjs` | `npm test` | A phone gets the phone tier and a desktop does not; the governor steps down and back; on each real car only cabin and small parts are left out of the reflection. |
 | `test/engine-camera.test.mjs` | `npm test` | Camera moves on the real models: each named view shows the whole car from the right angle, moves are eased with no jump, a glide returns exactly to where it began, seats, reduced motion. |
 | `test/engine-ride.test.mjs` | `npm test` | Ride height on the real models (loaded in Node by `test/engine-harness.mjs`): the body moves, the wheels stay on the ground, no tyre cuts an arch, limits hold. |
 | `test/prepare-model.test.mjs` | `npm test` | The manifest drafting and checking script. |
@@ -134,6 +137,12 @@ When a picture changes on purpose, refresh the baseline for that car (`node test
   flake, which tilts the base coat's normal per 1 mm cell and fades once a flake is smaller than a pixel.
 - **Shadow.** `contactShadow` in `stage.js` draws the car from below as height, blurs it, and lays it on the floor.
   `car.onShape` tells it when to redraw.
+
+## Phones
+`engine.js` picks a tier from the screen (`quality.js`) and hands it to `stage.js`. On the phone tier the engine also
+leaves parts out of the reflection and shadow (`detail.js`), skips frames in which nothing moved, and lets the governor
+lower the pixel ratio. `scripts/measure-phone.mjs` and `scripts/measure-phone-load.mjs` give the numbers;
+`?tier=full` or `?tier=phone` on the studio's address forces a tier.
 
 ## Known limits
 - The hand-built fallback car (`public/car.js`), shown when no model can be loaded, is still code for one car.

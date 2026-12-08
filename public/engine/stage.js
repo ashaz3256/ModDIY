@@ -3,15 +3,18 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { TIERS, startRatio } from './quality.js';
+import { without } from './detail.js';
 
 // The photo studio the car is lit by: a real one, photographed all the way round (see THIRD_PARTY.md)
 const STUDIO_HDR = '/env/studio_small_09_1k.hdr';
 // how bright it is, and which way it is turned so its big soft boxes sit over and beside the car
 export const ENV = { intensity: 0.3, turn: 0, fallbackIntensity: 1.5 };
 
-export function createStage(view) {
+// tier: what to draw on this kind of device (quality.js)
+export function createStage(view, tier = TIERS.full) {
   const renderer = new THREE.WebGLRenderer({ antialias:true, preserveDrawingBuffer:true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(startRatio(tier, devicePixelRatio));
   renderer.setSize(innerWidth, innerHeight);
   // Colours come out as they were asked for: the "neutral" curve only rolls off highlights, where the filmic one this
   // replaced also shifted and washed out strong colours (a customer's red paint came out orange)
@@ -45,14 +48,17 @@ export function createStage(view) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(studioEnv(), 0.03).texture;
   scene.environmentIntensity = scene.userData.envIntensity = ENV.fallbackIntensity;
-  const envReady = new RGBELoader().loadAsync(STUDIO_HDR).then(hdr => {
-    const drawn = scene.environment, lit = scene.environmentIntensity / scene.userData.envIntensity;      // lit: "Lights on" may have dimmed the room meanwhile
+  // (the file is 1.6 MB, so it is asked for only once lightUp() is called: after the car, not in its way)
+  let lit = null;
+  const lightUp = () => lit || (lit = new RGBELoader().loadAsync(STUDIO_HDR).then(hdr => {
+    const drawn = scene.environment, dim = scene.environmentIntensity / scene.userData.envIntensity;      // dim: "Lights on" may have dimmed the room meanwhile
     scene.environment = pmrem.fromEquirectangular(hdr).texture; hdr.dispose(); drawn.dispose();
     scene.environmentRotation.y = ENV.turn;
-scene.userData.studio = true;
-        scene.userData.envIntensity = ENV.intensity; scene.environmentIntensity = ENV.intensity * lit;
+    scene.userData.studio = true;
+    scene.userData.envIntensity = ENV.intensity; scene.environmentIntensity = ENV.intensity * dim;
     return true;
-  }).catch(() => false).finally(() => pmrem.dispose());
+  }).catch(() => false).finally(() => pmrem.dispose()));
+  let settle; const envReady = new Promise(done => { settle = done; });
 
   const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 100);
   camera.position.set(7.4, 2.3, 7.6);
@@ -71,8 +77,11 @@ scene.userData.studio = true;
   const flat = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; scene.add(m); return m; };
 
   // floor: a mirror underneath, with dark polished concrete laid over it at ~80% so reflections stay soft
-  const mirror = new Reflector(new THREE.CircleGeometry(30, 64), { clipBias:0.003, textureWidth:Math.min(1024, innerWidth), textureHeight:Math.min(1024, innerHeight), color:0x8a8f99 });
+  const mirror = new Reflector(new THREE.CircleGeometry(30, 64), { clipBias:0.003, textureWidth:Math.min(tier.mirror, innerWidth), textureHeight:Math.min(tier.mirror, innerHeight), color:0x8a8f99 });
   mirror.rotation.x = -Math.PI / 2; mirror.position.y = -0.002; scene.add(mirror);
+  // the reflection can be drawn with some meshes left out (see detail.js): set with trim.mirror([...])
+  const trim = { skip: [], mirror(meshes) { trim.skip = meshes; } }, drawMirror = mirror.onBeforeRender;
+  mirror.onBeforeRender = (...a) => without(trim.skip, () => drawMirror.apply(mirror, a));
   const floor = flat(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ color:0x24272d, roughness:0.7, metalness:0, transparent:true, opacity:0.86 }), 0);
   floor.receiveShadow = true;
   // pool of light on the floor under the overhead soft box
@@ -104,14 +113,20 @@ scene.userData.studio = true;
 
   // lights: soft key from the overhead box, cool fill, warm rim from behind
   const key = new THREE.DirectionalLight(0xffffff, 1.35); key.position.set(2.5, 8, 2.5); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+  key.shadow.mapSize.set(tier.shadowMap, tier.shadowMap); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
   Object.assign(key.shadow.camera, { left:-4, right:4, top:4, bottom:-4, near:1, far:20 }); scene.add(key);
   const fill = new THREE.DirectionalLight(0xcfdcff, 0.9); fill.position.set(5, 2.5, 7); scene.add(fill);
   const back = new THREE.DirectionalLight(0xdfe6ff, 0.7); back.position.set(-7, 3, 3); scene.add(back);
   const rim = new THREE.SpotLight(0xffd9a0, 24, 24, Math.PI / 6, 0.8); rim.position.set(-5, 5, -6); rim.target.position.set(0, 0.6, 0); scene.add(rim, rim.target);
   const rim2 = new THREE.SpotLight(0xdfe8ff, 28, 24, Math.PI / 5, 0.7); rim2.position.set(6, 3.5, -5); rim2.target.position.set(0, 0.6, 0); scene.add(rim2, rim2.target);
   const hemi = new THREE.HemisphereLight(0x8fa0b8, 0x08090b, 0.3); scene.add(hemi);
-  return { renderer, scene, camera, controls, contact, shadow, envReady, room: [key, fill, back, rim, rim2, hemi] };
+  return {
+    renderer, scene, camera, controls, contact, shadow, envReady, room: [key, fill, back, rim, rim2, hemi], tier, trim,
+    // fetch the photographed studio and light the room with it. Safe to call more than once
+    lightUp() { lightUp().then(settle); return envReady; },
+    // what the measuring script reports
+    sizes: () => ({ mirror: [Math.min(tier.mirror, innerWidth), Math.min(tier.mirror, innerHeight)], shadowMap: tier.shadowMap }),
+  };
 }
 
 // ---------- the soft shadow where the car meets the floor ----------

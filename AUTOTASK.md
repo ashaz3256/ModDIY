@@ -7,7 +7,7 @@ Tick an item when it is finished, tested, committed and pushed. Work top to bott
       part that was just changed, then returns.
 - [x] 3. Studio realism, no AI: environment lighting from a studio HDR (check its licence), physically based car paint
       per finish, soft contact shadows, subtle floor reflection, correct tone mapping. Before and after screenshots.
-- [ ] 4. Phone performance: measure frame rate and memory at a mid-range phone profile, cap pixel ratio, add levels of
+- [x] 4. Phone performance: measure frame rate and memory at a mid-range phone profile, cap pixel ratio, add levels of
       detail, lazy-load what is off screen. Numbers before and after in docs/status/engine.md.
 - [ ] 5. Loading: progress indicator, clear message when a model fails to load, no blank canvas.
 - [ ] 6. One source for mods: make `data/mods-catalogue.json` the list the engine reads (see docs/INTEGRATION.md,
