@@ -5,7 +5,7 @@ Tick an item when it is finished, tested, committed and pushed. Work top to bott
       do not clip. Tests for each car.
 - [x] 2. Camera: named views (front34, side, rear34, wheel, interior) with smooth moves, and the camera glides to the
       part that was just changed, then returns.
-- [ ] 3. Studio realism, no AI: environment lighting from a studio HDR (check its licence), physically based car paint
+- [x] 3. Studio realism, no AI: environment lighting from a studio HDR (check its licence), physically based car paint
       per finish, soft contact shadows, subtle floor reflection, correct tone mapping. Before and after screenshots.
 - [ ] 4. Phone performance: measure frame rate and memory at a mid-range phone profile, cap pixel ratio, add levels of
       detail, lazy-load what is off screen. Numbers before and after in docs/status/engine.md.

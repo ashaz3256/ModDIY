@@ -99,6 +99,7 @@ These are the contract with the photo scan (`docs/BUILD_SCHEMA.md`):
 | --- | --- | --- |
 | `test/engine-manifest.test.mjs` | `npm test` | Manifests are valid, selectors and cuts behave, every offered mod has its part. |
 | `test/engine-build.test.mjs` | `npm test` | Build records are read correctly for each car; the wheel catalogue. |
+| `test/engine-paint.test.mjs` | `npm test` | The four finishes as layers (base coat, lacquer, flake) on paint, roof and wheels of each real car; everything comes off again exactly; the flake sits under a smooth lacquer. |
 | `test/engine-camera.test.mjs` | `npm test` | Camera moves on the real models: each named view shows the whole car from the right angle, moves are eased with no jump, a glide returns exactly to where it began, seats, reduced motion. |
 | `test/engine-ride.test.mjs` | `npm test` | Ride height on the real models (loaded in Node by `test/engine-harness.mjs`): the body moves, the wheels stay on the ground, no tyre cuts an arch, limits hold. |
 | `test/prepare-model.test.mjs` | `npm test` | The manifest drafting and checking script. |
@@ -122,6 +123,17 @@ When a picture changes on purpose, refresh the baseline for that car (`node test
 | Add a wheel design | `WHEEL_DESIGNS` in `wheel-designs.js`; a new spoke style is drawn in `wheels.js`. |
 | Add a new kind of mod | A category in `CATS` with what it `needs`, its handling in `apply()` in `car.js`, the check in `manifest.js` if it needs a new kind of part, and the table in `docs/ENGINE_MANIFEST.md`. |
 | Something the manifest format cannot say | Extend the format in `docs/ENGINE_MANIFEST.md` first, with the reason under "Changes". Never add code for one car. |
+
+## The room's light, paint and shadow
+- **Light.** `stage.js` loads a photographed studio (`public/env/`, see `THIRD_PARTY.md`) as the scene's environment:
+  it gives the reflections and the soft fill. Six lamps add shape. `ENV` at the top of `stage.js` holds its
+  brightness. Until the file arrives, and if it fails, drawn panels stand in. `engine.envReady` settles either way.
+- **Tone mapping** is three.js's neutral curve, so a colour asked for is the colour shown.
+- **Paint.** `TUNING.finish` in `manifest.js` gives each finish a base coat (`metalness`, `roughness`, `flake`) and a
+  lacquer (`clearcoat`, `clearcoatRoughness`). `wipeKit` in `parts.js` is the paint shader: the colour wipe plus the
+  flake, which tilts the base coat's normal per 1 mm cell and fades once a flake is smaller than a pixel.
+- **Shadow.** `contactShadow` in `stage.js` draws the car from below as height, blurs it, and lays it on the floor.
+  `car.onShape` tells it when to redraw.
 
 ## Known limits
 - The hand-built fallback car (`public/car.js`), shown when no model can be loaded, is still code for one car.

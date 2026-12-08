@@ -8,6 +8,8 @@ What this project takes from other projects, and what was only read. Add a row b
 | What | Source | Licence | What was taken |
 | --- | --- | --- | --- |
 | three.js | https://github.com/mrdoob/three.js | MIT | The library and loaders in `public/vendor/three/` (already in the repo before the engine rebuild). |
+| three.js RGBELoader (r170) | https://github.com/mrdoob/three.js, `examples/jsm/loaders/RGBELoader.js`, fetched from the `three@0.170.0` npm package to match the copy already vendored | MIT | The file, unchanged, at `public/vendor/three/examples/jsm/loaders/RGBELoader.js`. It reads the studio lighting file below. |
+| Studio lighting: "Studio Small 09" HDRI, 1k | https://polyhaven.com/a/studio_small_09 by Sergej Majboroda (file: `https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr`, SHA-256 `e7cfda5f4e98e623db12b8bfd0184e048488e4855d9c83e2751fb44a32e80c45`, fetched 2026-12-08) | CC0 1.0 (public domain; https://polyhaven.com/license read 2026-12-08: "Our assets are all licensed as CC0") | The file, unchanged, at `public/env/studio_small_09_1k.hdr` (1.6 MB). The studio's reflections and soft light on the car come from it. No credit is required; it is given here anyway. |
 | Playwright | https://github.com/microsoft/playwright | Apache 2.0 | Dev dependency only, to drive Chromium in `test/studio-baseline.mjs`. Nothing is shipped to users. |
 | glTF Transform | https://github.com/donmccurdy/glTF-Transform | MIT | Dev dependency only (`@gltf-transform/core`, `extensions`, `functions`), used by `scripts/compress-model.mjs` to weld, quantize and pack models. Nothing is shipped to users. |
 | meshoptimizer | https://github.com/zeux/meshoptimizer | MIT | Dev dependency (the encoder, for `scripts/compress-model.mjs`). The decoder was already in `public/vendor/three/`. |
@@ -26,6 +28,7 @@ own code and drawings.
 
 | What | Source | Licence | Notes |
 | --- | --- | --- | --- |
+| three.js contact shadow example | `examples/webgl_shadow_contact.html` in three.js | MIT | The idea only: look at the object from below, draw height as darkness, blur, lay it on the floor. The shaders in `public/engine/stage.js` (`contactShadow`) are our own. |
 | three.js car materials example | `examples/webgl_materials_car.html` in three.js | MIT | How parts are found by name and share a few materials. See `docs/ENGINE_MANIFEST.md`. |
 
 ## Looked at and not used

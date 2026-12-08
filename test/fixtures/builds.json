@@ -57,8 +57,8 @@
     "sinkMm": 0,
     "tinted": false,
     "finish": {
-     "metalness": 0.7,
-     "roughness": 0.3,
+     "metalness": 0.75,
+     "roughness": 0.36,
      "clearcoat": 1
     },
     "wheel": "golf-5-spoke"
@@ -310,8 +310,8 @@
     "sinkMm": 0,
     "tinted": false,
     "finish": {
-     "metalness": 0.7,
-     "roughness": 0.3,
+     "metalness": 0.75,
+     "roughness": 0.36,
      "clearcoat": 1
     },
     "wheel": "stock"
@@ -454,7 +454,7 @@
     "tinted": false,
     "finish": {
      "metalness": 0,
-     "roughness": 0.9,
+     "roughness": 0.86,
      "clearcoat": 0
     },
     "wheel": "stock"
@@ -568,8 +568,8 @@
     "sinkMm": 0,
     "tinted": false,
     "finish": {
-     "metalness": 0.7,
-     "roughness": 0.3,
+     "metalness": 0.75,
+     "roughness": 0.36,
      "clearcoat": 1
     },
     "wheel": "stock"
@@ -715,9 +715,9 @@
     "sinkMm": 0,
     "tinted": false,
     "finish": {
-     "metalness": 0.2,
-     "roughness": 0.5,
-     "clearcoat": 0
+     "metalness": 0.1,
+     "roughness": 0.48,
+     "clearcoat": 0.12
     },
     "wheel": "stock"
    }

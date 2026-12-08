@@ -18,7 +18,7 @@ import { placeOnPad } from './pad.js';
 // onMove: called when the camera stops its slow orbit because a person or a move took over
 export function createEngine(view, { calm = false, show = false, prepared = null, onMove = () => {} } = {}) {
   session.calm = calm; session.prepared = prepared;
-  const stage = createStage(view), { renderer, scene, camera, controls, contact } = stage;
+  const stage = createStage(view), { renderer, scene, camera, controls, contact, shadow } = stage;
   controls.addEventListener('start', () => { controls.autoRotate = false; onMove(); });
   let car = null;                                   // the car the mods work on; null while a plain scan is on show
   const lamps = createLamps(stage, () => car);
@@ -30,7 +30,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
   function place(obj) {
     const fin = placeOnPad(obj, turns);
     obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    carGroup.clear(); carGroup.add(obj);
+    carGroup.clear(); carGroup.add(obj); shadow.touch();
     contact.scale.set(fin.x * 1.35, fin.z * 1.5, 1);
   }
   // a customer's scan: one fused shape, shown as it is. Mods are previewed in the render
@@ -45,7 +45,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     const { root, manifest } = await loadModel(entry.manifest);
     beforeSwap();
     shown = root; turns = entry.turn || 0;
-    car = createCar(root, manifest);
+    car = createCar(root, manifest); car.onShape = shadow.touch;
     // colours the customer gave on /scan become this car's standard paint and wheels
     if (session.prepared) car.base({ paint: { hex: session.prepared.paint }, wheels: { hex: session.prepared.wheels } });
     place(shown);
@@ -82,7 +82,9 @@ export function createEngine(view, { calm = false, show = false, prepared = null
   // no model file: the hand-built car, where every mod is a real part
   function showFallback() {
     car = buildCar(); car.apply(pick);
-    carGroup.clear(); carGroup.add(car.group);
+    // the hand-built car cannot say when its shape changes, so every apply counts
+    const apply = car.apply; car.apply = (...a) => { const r = apply(...a); shadow.touch(); return r; };
+    carGroup.clear(); carGroup.add(car.group); shadow.touch();
     contact.scale.set(car.length * 1.3, car.width * 1.45, 1);
     return car;
   }
@@ -105,6 +107,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     tickAnims();
     if (car) car.tick();
     controls.update();
+    shadow.update(carGroup);
     lamps.render();
   };
   renderer.setAnimationLoop(loop);
@@ -121,6 +124,8 @@ export function createEngine(view, { calm = false, show = false, prepared = null
 
   return {
     stage, pick, custom, finish, lamps, moves, loop, lookFrom, still,
+    // settles once the room's lighting is the photographed studio (true) or it could not be loaded (false)
+    envReady: stage.envReady,
     get car() { return car; },
     showScan, showModel, showFallback, turn, fit,
     loadCar, applyBuild, snapshot,

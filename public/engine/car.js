@@ -56,6 +56,9 @@ export function createCar(root, M) {
   // ---------- 3. roles: the named sets of parts that mods work on ----------
   // mats: the materials to recolour. meshes: whole meshes (shown or hidden as one). cuts: parts carved out of a shared mesh
   const R = {}, pending = new Map(), claimed = new Map();
+  // a role's own copy of a material. Paint, roof and rims take a lacquer, so theirs is always the kind of material that has one
+  const LACQUERED = ['paint', 'roof', 'rims'];
+  const copyFor = (role, m) => { if (!LACQUERED.includes(role) || m.isMeshPhysicalMaterial || !m.isMeshStandardMaterial) return m.clone(); const p = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(p, m); return p; };
   for (const [name, defs] of Object.entries(M.roles || {})) {
     const role = R[name] = { name, mats: [], meshes: [], cuts: [] }, clones = new Map();
     for (const def of defs) {
@@ -67,7 +70,7 @@ export function createCar(root, M) {
         if (def.where) { if (!pending.has(info.o)) pending.set(info.o, []); pending.get(info.o).push({ role, def }); continue; }
         const o = info.o;
         // a model that keeps its own look gets its own copy of each material for the role, so recolouring it cannot leak onto other parts
-        if (M.look === 'own' && !claimed.has(o)) { if (!clones.has(o.material)) clones.set(o.material, o.material.clone()); o.material = clones.get(o.material); claimed.set(o, role); }
+        if (M.look === 'own' && !claimed.has(o)) { if (!clones.has(o.material)) clones.set(o.material, copyFor(name, o.material)); o.material = clones.get(o.material); claimed.set(o, role); }
         if (def.set) setProps(o.material, def.set);
         if (!role.mats.includes(o.material)) role.mats.push(o.material);
         role.meshes.push(o);
@@ -84,7 +87,7 @@ export function createCar(root, M) {
     for (let i = 0; i < index.length; i += 3) { const a = index[i], b = index[i + 1], c = index[i + 2], k = tests.findIndex(t => t(a, b, c)); (k < 0 ? rest : taken[k]).push(a, b, c); }
     taken.forEach((q, k) => { if (!q.length) warn('role "' + cuts[k].role.name + '": the cut takes nothing from "' + o.name + '"'); });
     const original = o.material, mats = cuts.map(({ role, def }, k) => {
-      const m = def.palette ? palette[def.palette] : def.like ? R[def.like].mats[0].clone() : original.clone();
+      const m = def.palette ? palette[def.palette] : def.like ? R[def.like].mats[0].clone() : copyFor(role.name, original);
       if (def.like) m.map = null;
       if (def.set) setProps(m, def.set);
       if (!role.mats.includes(m)) role.mats.push(m);
@@ -99,7 +102,7 @@ export function createCar(root, M) {
   }
   const mats = name => R[name] ? (R[name].drawn ? [...R[name].mats, R[name].drawn] : R[name].mats) : [];
   // what "Stock" goes back to. `factory` is the car as modelled; `was` starts the same and base() below can change it
-  Object.values(R).forEach(role => role.mats.forEach(m => { m.userData.factory = m.userData.was = { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness, opacity: m.opacity, map: m.map, emissive: m.emissive ? m.emissive.clone() : null, emissiveIntensity: m.emissiveIntensity, emissiveMap: m.emissiveMap }; }));
+  Object.values(R).forEach(role => role.mats.forEach(m => { m.userData.factory = m.userData.was = { color: m.color.clone(), metalness: m.metalness, roughness: m.roughness, clearcoat: m.clearcoat, clearcoatRoughness: m.clearcoatRoughness, opacity: m.opacity, map: m.map, emissive: m.emissive ? m.emissive.clone() : null, emissiveIntensity: m.emissiveIntensity, emissiveMap: m.emissiveMap }; }));
   const glow = (M.lights && M.lights.glow) || [];
   glow.forEach(g => { if (g.init) mats(g.role).forEach(m => setProps(m, g.init)); });
 
@@ -275,7 +278,7 @@ export function createCar(root, M) {
   const seen = list => list[0] ? (list[0].map && T.wipeFrom ? new THREE.Color(T.wipeFrom) : list[0].color.clone()) : new THREE.Color();
   // ride and rideTo: metres the body sits below standard, now and where it is heading
   let lit = false, inside = false, first = true, rimWas = '', ride = 0, rideTo = 0, rideId = 0;
-  const pose = () => { extras.position.y = -ride; body.forEach(o => { o.position.copy(o.userData.p0).addScaledVector(o.userData.down, ride); }); };
+  const pose = () => { extras.position.y = -ride; body.forEach(o => { o.position.copy(o.userData.p0).addScaledVector(o.userData.down, ride); }); if (me.onShape) me.onShape(); };
   // the car before any mod: its own colour, finish, ride height and tint, from a build record (docs/BUILD_SCHEMA.md).
   // "Stock" in the menu then means this, not the model as it came. Call apply() afterwards
   const B = { finish: null, rims: null, sink: 0, tint: false };
@@ -300,19 +303,32 @@ export function createCar(root, M) {
     const wrap = sw('wrap'), satin = !!opt('wrap').satin;
     // a finish chosen for the colour wins; otherwise a wrap is gloss or satin as its option says
     const chosen = id => (sw(id) && T.finish[finish[id]]) || null, wrapFinish = chosen('wrap');
-    set(paint, wrap, wrapFinish || { metalness: T.wrap.metalness, roughness: satin ? T.wrap.satinRoughness : T.wrap.roughness });
-    paint.forEach(m => { m.clearcoat = wrapFinish ? wrapFinish.clearcoat : satin ? 0 : !wrap && B.finish ? B.finish.clearcoat : 1; });
+    // what the paint is made of: the finish chosen for a colour, else a wrap's own (gloss or satin vinyl), else the finish
+    // the car arrived with. With none of those it is the paint as modelled, under a full lacquer
+    const look = wrapFinish || (wrap ? { metalness: T.wrap.metalness, roughness: satin ? T.wrap.satinRoughness : T.wrap.roughness, clearcoat: satin ? 0 : 1, clearcoatRoughness: T.wrap.clearcoatRoughness, flake: 0 } : B.finish);
+    set(paint, wrap, look || {});
+    paint.forEach(m => {
+      if (!m.isMeshPhysicalMaterial) return;
+      const w = m.userData.was;
+      m.clearcoat = look ? look.clearcoat : T.lacquer.clearcoat;
+      m.clearcoatRoughness = look ? look.clearcoatRoughness : w.clearcoatRoughness || T.lacquer.clearcoatRoughness;
+    });
+    wipeBody.flake(look ? look.flake : 0);
     if (R.roof) {
       const original = T.roof.black === 'original';
       R.roof.cuts.forEach(c => { if (c.slot > 0) c.o.material[c.slot] = pick.roof && original ? c.original : c.mat; });
+      wipeRoof.flake(0);
       if (pick.roof && !original) roof.forEach(m => setProps(m, T.roof.black));
       else if (!pick.roof) roof.forEach(m => {
         if (!wrap && T.roof.unwrapped) return setProps(m, T.roof.unwrapped);
         const p = paint[0]; if (!p) return;
-        m.color.copy(p.color); m.metalness = p.metalness; m.roughness = p.roughness; if (T.roof.followClearcoat) m.clearcoat = p.clearcoat;
+        m.color.copy(p.color); m.metalness = p.metalness; m.roughness = p.roughness; if (T.roof.followClearcoat) { m.clearcoat = p.clearcoat; m.clearcoatRoughness = p.clearcoatRoughness; }
+        wipeRoof.flake(wipeBody.flakeNow);            // an unwrapped roof is the same paint as the body
       });
     }
-    set(mats('rims'), sw('wheels'), chosen('wheels') || T.rims); set(mats('calipers'), sw('calipers'), T.calipers);
+    const rimFinish = chosen('wheels');
+    set(mats('rims'), sw('wheels'), rimFinish || T.rims); set(mats('calipers'), sw('calipers'), T.calipers);
+    mats('rims').forEach(m => { if (!m.isMeshPhysicalMaterial) return; const w = m.userData.was; m.clearcoat = rimFinish ? rimFinish.clearcoat : w.clearcoat || 0; m.clearcoatRoughness = rimFinish ? rimFinish.clearcoatRoughness : w.clearcoatRoughness || 0; });
     set(mats('seats'), sw('seats'), T.seats); set(mats('stitching'), sw('stitch'), T.stitching);
     set(mats('dashTrim'), sw('dash'), T.dash[opt('dash').finish] || T.dash.other);
     set(mats('trim'), pick.trim ? T.trim.color : null, T.trim);
@@ -344,6 +360,7 @@ export function createCar(root, M) {
       if (want !== rideTo) { const a = ride, id = ++rideId; rideTo = want; run(600, e => { if (id !== rideId) return; ride = a + (want - a) * e; pose(); }); } else pose();
     }
     first = false; rimWas = rimNow;
+    if (me.onShape) me.onShape();
   }
 
   // ---------- 7b. where a part is, for the camera ----------
@@ -385,6 +402,8 @@ export function createCar(root, M) {
   const local = p => new THREE.Vector3(...p).applyMatrix4(frame.matrix).toArray();     // car space to the model's own space
   const me = {
     group: root, manifest: M, apply, base, tick() {}, arches, focus,
+    // set by the engine: called whenever the car's outline may have changed (a part shown, the body moved), for the shadow under it
+    onShape: null,
     // the wheel designs this car can wear (the one it came with first), which is on, and how to change it. Call apply() afterwards
     wheels: sites.length === 4 ? [{ id: fitted, label: fittedLabel, note: 'As fitted' }, ...WHEEL_DESIGNS.map(({ id, label, note }) => ({ id, label, note }))] : [],
     get wheel() { return wheelNow; }, setWheel,
@@ -392,7 +411,7 @@ export function createCar(root, M) {
     nose() { root.updateMatrixWorld(true); return new THREE.Vector3(0, 0, 1).transformDirection(frame.matrixWorld); },
     wheelBox() { root.updateMatrixWorld(true); return hubs[0] ? new THREE.Box3().setFromObject(hubs[0]) : wheelLocal ? wheelLocal.clone().applyMatrix4(root.matrixWorld) : new THREE.Box3().setFromObject(root); },
     // what is on show, in plain values, for tests
-    state() { const hex = list => list[0] ? '#' + list[0].color.getHexString() : null, g = mats('glassRear')[0]; return { paint: hex(paint), rims: hex(mats('rims')), finish: paint[0] ? { metalness: paint[0].metalness, roughness: paint[0].roughness, clearcoat: paint[0].clearcoat } : null, rimsFinish: mats('rims')[0] ? { metalness: mats('rims')[0].metalness, roughness: mats('rims')[0].roughness } : null, sinkMm: Math.round(rideTo * 1000), wheel: wheelNow, wheelLowMm: wheelLow(), tinted: !!g && g.opacity !== g.userData.factory.opacity, pick: { ...pick } }; },
+    state() { const hex = list => list[0] ? '#' + list[0].color.getHexString() : null, g = mats('glassRear')[0]; return { paint: hex(paint), rims: hex(mats('rims')), finish: paint[0] ? { metalness: paint[0].metalness, roughness: paint[0].roughness, clearcoat: paint[0].clearcoat } : null, lacquerRoughness: paint[0] ? paint[0].clearcoatRoughness : null, flake: wipeBody.flakeNow, rimsLacquer: mats('rims')[0] ? mats('rims')[0].clearcoat || 0 : null, rimsFinish: mats('rims')[0] ? { metalness: mats('rims')[0].metalness, roughness: mats('rims')[0].roughness } : null, sinkMm: Math.round(rideTo * 1000), wheel: wheelNow, wheelLowMm: wheelLow(), tinted: !!g && g.opacity !== g.userData.factory.opacity, pick: { ...pick } }; },
     lights(yes) { lit = yes; apply(); },
     cats: OUT, all: [...OUT, ...IN], hide: mods.hide || [], names: mods.labels || {},
   };

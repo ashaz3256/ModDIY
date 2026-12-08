@@ -34,6 +34,13 @@ const open = async url => {
   await page.goto(base + url, { waitUntil: 'commit', timeout: 120000 });
   await page.waitForFunction(() => window.__test, null, { timeout: 120000 });
   await page.evaluate(() => window.__test.ready);
+  // the room: the photographed studio is the lighting, colours are not shifted by the tone curve, and there is a shadow under the car
+  {
+    const light = await page.evaluate(() => window.__test.light()), ink = await page.evaluate(() => { window.__test.frame(); return window.__test.shadowInk(); });
+    if (!light.studio) problems.push(url + ': the studio lighting file did not load');
+    if (light.toneMapping !== 7) problems.push(url + ': tone mapping is ' + light.toneMapping + ', expected the neutral curve (7)');
+    if (!(ink[0] > 0.6 && ink[1] > 0.03 && ink[1] < 0.4)) problems.push(url + ': the contact shadow is wrong: darkest ' + ink[0] + ', average ' + ink[1]);
+  }
   return page;
 };
 // a hash of the canvas, to tell whether the picture changed

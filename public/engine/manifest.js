@@ -124,7 +124,7 @@ export function islandTest(points, index, rule) {
 
 // Engine numbers a manifest may override under "tuning". These are the finishes each mod applies.
 export const TUNING = {
-  wrap: { metalness: 0.2, roughness: 0.15, satinRoughness: 0.5 },
+  wrap: { metalness: 0.2, roughness: 0.15, satinRoughness: 0.5, clearcoatRoughness: 0.05 },
   roof: { black: { color: '#0a0a0b', metalness: 0.3, roughness: 0.2, clearcoat: 1 }, unwrapped: null, followClearcoat: true },
   rims: { metalness: 0.5, roughness: 0.3 },
   calipers: { metalness: 0.2 },
@@ -133,8 +133,20 @@ export const TUNING = {
   dash: { silver: { metalness: 0.9, roughness: 0.4 }, other: { metalness: 0, roughness: 0.12 } },
   trim: { color: '#07080a', metalness: 0.3, roughness: 0.22 },
   tint: { opacity: 0.93, color: '#030405' },
-  // the paint a car arrives with (paint.finish in a build record)
-  finish: { gloss: { metalness: 0.2, roughness: 0.15, clearcoat: 1 }, metallic: { metalness: 0.7, roughness: 0.3, clearcoat: 1 }, satin: { metalness: 0.2, roughness: 0.5, clearcoat: 0 }, matte: { metalness: 0, roughness: 0.9, clearcoat: 0 } },
+  // The four paint finishes, as layers: a base coat (metalness, roughness, flake) under a lacquer (clearcoat, clearcoatRoughness).
+  // Used for the paint a car arrives with (paint.finish in a build record), a wrap or colour with a finish chosen, and wheels.
+  //   gloss: solid pigment, which is not a metal, under a full mirror-smooth lacquer. All of its shine is the lacquer
+  //   metallic: aluminium flake in the base, so the base itself reflects in the paint's colour and sparkles close up; same lacquer
+  //   satin: no lacquer to speak of; a smooth-ish surface that spreads highlights wide
+  //   matte: a rough surface that scatters nearly everything
+  finish: {
+    gloss: { metalness: 0, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.03, flake: 0 },
+    metallic: { metalness: 0.75, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.03, flake: 0.28 },
+    satin: { metalness: 0.1, roughness: 0.48, clearcoat: 0.12, clearcoatRoughness: 0.5, flake: 0 },
+    matte: { metalness: 0, roughness: 0.86, clearcoat: 0, clearcoatRoughness: 1, flake: 0 },
+  },
+  // the lacquer on paint as modelled, where the model does not say
+  lacquer: { clearcoat: 1, clearcoatRoughness: 0.04 },
   wipeFrom: null,
   blades: null,
 };

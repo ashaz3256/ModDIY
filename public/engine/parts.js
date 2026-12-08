@@ -3,19 +3,39 @@ import { run } from './anim.js';
 
 // ---------- pieces both kinds of model car share. Everything here works in metres, front of the car towards +z ----------
 export const PM = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, metalness: 0, ...o });
-// colour wipe: a new paint colour sweeps from nose to tail instead of switching. The old colour is kept in the shader behind a moving edge
+// The paint shader: two things three.js's physical material does not do on its own.
+// Colour wipe: a new paint colour sweeps from nose to tail instead of switching. The old colour is kept behind a moving edge.
+// Metallic flake: tiny mirror flakes lying at slightly different angles in the base coat, under a lacquer that stays smooth.
+//   Each flake is a cell of FLAKE metres in the room, with its own tilt. Seen from far enough that a flake is smaller than
+//   a pixel they fade out, as real ones do, leaving the finish's own roughness to stand for them.
+const FLAKE = 0.0011;
 export function wipeKit(mats) {
-  const u = { wipeOld: { value: new THREE.Color() }, wipeEdge: { value: -99 } }; let turn = 0;
+  const u = { wipeOld: { value: new THREE.Color() }, wipeEdge: { value: -99 }, flake: { value: 0 } }; let turn = 0;
   mats.forEach(m => {
     m.onBeforeCompile = sh => {
-      sh.uniforms.wipeOld = u.wipeOld; sh.uniforms.wipeEdge = u.wipeEdge;
-      sh.vertexShader = 'varying float vWipe;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWipe = (modelMatrix * vec4(transformed, 1.0)).x;');
-      sh.fragmentShader = 'uniform vec3 wipeOld; uniform float wipeEdge; varying float vWipe;\n' + sh.fragmentShader.replace('#include <color_fragment>',
-        '#include <color_fragment>\n float wq = smoothstep(wipeEdge - 0.14, wipeEdge + 0.14, vWipe); diffuseColor.rgb = mix(wipeOld, diffuseColor.rgb, wq) + vec3(0.5) * (1.0 - abs(wq * 2.0 - 1.0));');
+      sh.uniforms.wipeOld = u.wipeOld; sh.uniforms.wipeEdge = u.wipeEdge; sh.uniforms.flake = u.flake;
+      sh.vertexShader = 'varying float vWipe; varying vec3 vFlake;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vFlake = (modelMatrix * vec4(transformed, 1.0)).xyz; vWipe = vFlake.x;');
+      sh.fragmentShader = 'uniform vec3 wipeOld; uniform float wipeEdge; uniform float flake; varying float vWipe; varying vec3 vFlake;\n' + sh.fragmentShader.replace('#include <color_fragment>',
+        '#include <color_fragment>\n float wq = smoothstep(wipeEdge - 0.14, wipeEdge + 0.14, vWipe); diffuseColor.rgb = mix(wipeOld, diffuseColor.rgb, wq) + vec3(0.5) * (1.0 - abs(wq * 2.0 - 1.0));')
+        // after the model's own normal map, before the lacquer takes its (smooth) normal
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          if (flake > 0.0) {
+            float px = max(length(dFdx(vFlake)), length(dFdy(vFlake))) / ${FLAKE.toFixed(4)};
+            float show = flake * (1.0 - smoothstep(0.5, 2.2, px));
+            if (show > 0.0) {
+              vec3 cell = floor(vFlake / ${FLAKE.toFixed(4)});
+              vec3 tilt = fract(sin(vec3(dot(cell, vec3(127.1, 311.7, 74.7)), dot(cell, vec3(269.5, 183.3, 246.1)), dot(cell, vec3(113.5, 271.9, 124.6)))) * 43758.5453) - 0.5;
+              normal = normalize(normal + tilt * show);
+            }
+          }`);
     };
-    m.customProgramCacheKey = () => 'wipe'; m.needsUpdate = true;
+    m.customProgramCacheKey = () => 'paint'; m.needsUpdate = true;
   });
-  return old => { const id = ++turn; u.wipeOld.value.copy(old); u.wipeEdge.value = 2.7; run(650, e => { if (id === turn) u.wipeEdge.value = e === 1 ? -99 : 2.7 - 5.4 * e; }); };
+  const wipe = old => { const id = ++turn; u.wipeOld.value.copy(old); u.wipeEdge.value = 2.7; run(650, e => { if (id === turn) u.wipeEdge.value = e === 1 ? -99 : 2.7 - 5.4 * e; }); };
+  // how strongly the flakes show, 0 (none: a solid colour) to about 0.5
+  wipe.flake = k => { u.flake.value = k || 0; };
+  Object.defineProperty(wipe, 'flakeNow', { get: () => u.flake.value });
+  return wipe;
 }
 // bolt-on blades, cut to the car's own outline so they follow the bumper and sills
 export function cutBlades(front, side, zF, zR) {

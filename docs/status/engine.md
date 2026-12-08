@@ -20,11 +20,28 @@ Task list: `AUTOTASK.md`. Last updated 2026-12-08. The earlier engine session's 
   - Tests: `test/engine-camera.test.mjs` (15 tests, in `npm test`): on each real car every view shows the whole car
     from the right angle, no frame jumps, glides return to the millimetre, grabbing the camera stops a move cleanly.
 
+- **3. Studio realism (no AI).** Before and after pictures: `docs/status/realism/` (left before, right after).
+  Retake them with `node scripts/realism-shots.mjs <folder> --gpu`.
+  - Lighting: the car is lit and reflected by a photographed studio (Poly Haven "Studio Small 09", CC0, 1.6 MB,
+    `public/env/`). The drawn light panels used before still light the car for the moment the file takes to arrive,
+    and stay if it never does. `server.mjs` now serves `.hdr` files.
+  - Tone mapping: the "neutral" curve replaces the filmic one, which shifted strong colours (the red wrap came out
+    orange-pink; it is now red). The room's lamps and exposure were rebalanced for it.
+  - Paint: each finish is now layers, a base coat under a lacquer, in `TUNING.finish` (`manifest.js`): gloss is
+    pigment under a mirror lacquer, metallic has metal flake that sparkles close up and fades with distance, satin
+    has almost no lacquer, matte none. Wheels take the same layers. Paint, roof and rims are always given a material
+    that can carry a lacquer.
+  - Shadow: the car is drawn from underneath and blurred into a soft shadow that is darkest where tyres touch and
+    follows the real outline (splitter, lowered body). Redrawn only when the car changes.
+  - Floor: darker polished floor, so the reflection reads fainter than before.
+  - Tests: `test/engine-paint.test.mjs` (8 tests), a lighting and shadow check in the smoke test, finish numbers in
+    `npm run test:builds` now read from the engine.
+
 ## In progress
-- 3. Studio realism.
+- 4. Phone performance.
 
 ## Next
-- 4 to 9 in `AUTOTASK.md`, in order.
+- 5 to 9 in `AUTOTASK.md`, in order.
 
 ## Decisions made without the owner
 - **"Lowered" is now a smaller drop: 20 mm on the Golf, 15 mm on the M5, 30 mm on the 1 Series** (it was 45, 40 and
@@ -51,6 +68,18 @@ Task list: `AUTOTASK.md`. Last updated 2026-12-08. The earlier engine session's 
 - **Status for this branch is kept in this file**, not in `docs/STATUS.md`, which is an index shared with the other
   branches and would conflict on merge.
 - Playwright's Chromium was downloaded into `.playwright-browsers/` inside this folder (gitignored), as before.
+
+- **Studio lighting file is CC0 (public domain), which is not on the "MIT, Apache 2.0 or BSD" list.** The task says to
+  use a studio HDR and check its licence; CC0 asks for less than any of the three (no credit, no conditions), so it
+  was used and recorded in `THIRD_PARTY.md`. To undo: delete `public/env/` and the engine falls back to drawn panels.
+- **The finish numbers changed** (for example metallic 0.7/0.3 became 0.75/0.36 with flake), so saved builds look a
+  little different. `test/fixtures/builds.json` was updated to the new numbers; nothing in `docs/BUILD_SCHEMA.md`
+  changed, it only names the finishes.
+- **Honest limits of item 3:** the floor is darker than before and metallic paint seen very close on the M5 is
+  flatter than the old look. Both are one-line changes in `stage.js` (`ENV`, the lamps, the floor colour) and
+  `TUNING.finish` if the owner prefers the earlier balance.
+- **The browser tests can use the graphics card** (`STUDIO_GPU=1`): software rendering on this machine draws about
+  two frames a second. The screenshot baseline still uses software rendering so its pictures stay comparable.
 
 ## Needs the owner
 - Nothing new from item 1. If a 15 to 30 mm drop is too subtle for the demo, say so: the options are above.

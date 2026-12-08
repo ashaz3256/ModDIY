@@ -32,6 +32,7 @@ const types = {
   '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.glb': 'model/gltf-binary',
+  '.hdr': 'image/vnd.radiance',
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.

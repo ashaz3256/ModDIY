@@ -9,6 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../server.mjs';
 import { readCatalogue } from '../lib/builds.mjs';
+import { TUNING } from '../public/engine/manifest.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(join(ROOT, '.playwright-browsers'))) process.env.PLAYWRIGHT_BROWSERS_PATH = join(ROOT, '.playwright-browsers');
@@ -20,7 +21,9 @@ const builds = JSON.parse(await readFile(join(ROOT, 'test/fixtures/builds.json')
 const server = createApp(await readCatalogue(), { providers: {} });
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 const base = 'http://127.0.0.1:' + server.address().port;
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// STUDIO_GPU=1 uses the graphics card instead of software rendering (much faster on some machines). Safe here: pictures
+// are only compared with others taken in the same run
+const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, args: process.env.STUDIO_GPU === '1' ? ['--use-angle=gl', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const context = await browser.newContext({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
 await context.route('**/api/config', r => r.fulfill({ json: {} }));
 for (const paid of ['**/api/preview', '**/api/scan**', '**/api/search']) await context.route(paid, r => r.abort());
@@ -49,6 +52,8 @@ for (const car of cars) {
   await page.evaluate(() => window.__test.still());
   await page.evaluate(id => window.__test.loadCar(id), car.id);
 
+  // (one picture first, thrown away: on a graphics card the very first picture of a car can differ from every later one)
+  await shot(page, { view: 'side', width: 480, height: 300 });
   const standard = (await shot(page, { view: 'side', width: 480, height: 300 })).hash;
   const ground = (await page.evaluate(() => window.__test.state())).wheelLowMm;
   for (const b of builds[car.id]) {
@@ -81,12 +86,13 @@ for (const car of cars) {
   if (await page.evaluate(() => window.__test.setWheel('no-such-wheel')) !== designs[0]) problems.push(tag + 'an unknown wheel did not fall back to the fitted one');
   if ((await shot(page, { view: 'wheel', width: 320, height: 200 })).hash !== faces.get(designs[0])) problems.push(tag + 'the fitted wheels do not come back as they were');
   // paint finishes: each of the four sets the numbers the engine promises, and no two look alike. The same four work on wheels
-  const looks = new Set(), want = { gloss: [0.2, 0.15, 1], metallic: [0.7, 0.3, 1], satin: [0.2, 0.5, 0], matte: [0, 0.9, 0] };
+  const looks = new Set(), want = Object.fromEntries(Object.entries(TUNING.finish).map(([f, n]) => [f, [n.metalness, n.roughness, n.clearcoat]]));
   for (const [f, [metalness, roughness, clearcoat]] of Object.entries(want)) {
     await page.evaluate(f => window.__test.setPick({ wrap: 'wrap_deep_blue', wheels: 'wheels_bronze' }, {}, { wrap: f, wheels: f }), f);
     const st = await page.evaluate(() => window.__test.state());
     if (!same(st.finish, { metalness, roughness, clearcoat })) problems.push(tag + f + ' paint is ' + JSON.stringify(st.finish));
     if (!same(st.rimsFinish, { metalness, roughness })) problems.push(tag + f + ' wheels are ' + JSON.stringify(st.rimsFinish));
+    if (st.flake !== TUNING.finish[f].flake || st.lacquerRoughness !== TUNING.finish[f].clearcoatRoughness || st.rimsLacquer !== clearcoat) problems.push(tag + f + ': flake ' + st.flake + ', lacquer roughness ' + st.lacquerRoughness + ', wheel lacquer ' + st.rimsLacquer);
     if (st.paint !== '#1d4596') problems.push(tag + f + ' changed the colour to ' + st.paint);
     looks.add((await shot(page, { view: 'front34', width: 480, height: 300 })).hash);
   }

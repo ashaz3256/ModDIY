@@ -7,7 +7,7 @@ export function createLamps({ renderer, scene, camera, room }, getCar) {
   const ROOM = room.map(l => [l, l.intensity]);
   let lamp = 0, lampId = 0, composer = null, bloom = null;
   function lampLevel(k) {
-    lamp = k; ROOM.forEach(([l, i]) => { l.intensity = i * (1 - 0.78 * k); }); scene.environmentIntensity = 1.5 * (1 - 0.7 * k);
+    lamp = k; ROOM.forEach(([l, i]) => { l.intensity = i * (1 - 0.78 * k); }); scene.environmentIntensity = scene.userData.envIntensity * (1 - 0.7 * k);
     if (kit) { kit.beams.forEach(l => { l.intensity = 90 * k; }); kit.glowMat.opacity = k; }
     if (bloom) bloom.strength = 0.8 * k;
   }
