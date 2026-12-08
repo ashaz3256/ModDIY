@@ -148,8 +148,8 @@ export function createApp(catalogue, options = {}) {
         const out = await buildRoute({ method: req.method, path, body: data, token, store: buildStore });
         return json(res, out.status, out.data);
       }
-      // "Request my car" (lib/scan/requests.mjs): POST /api/car-requests, GET /api/car-requests/counts.
-      if (path === '/api/car-requests' || path === '/api/car-requests/counts') {
+      // "Request my car" (lib/scan/requests.mjs): POST /api/scan/car-requests, GET /api/scan/car-requests/counts.
+      if (path === '/api/scan/car-requests' || path === '/api/scan/car-requests/counts') {
         const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1] || '';
         const data = req.method === 'POST' ? await body(req, 4000) : null;
         const out = await carRequestRoute({ method: req.method, path, body: data, auth: { token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch }, memory: requestMemory });

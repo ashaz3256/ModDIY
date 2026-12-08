@@ -40,7 +40,7 @@ test('an unsupported car gets a clear message and the nearest body shape, and is
   const calls = [];
   const fetchImpl = async (url, init) => { calls.push({ url: String(url), body: JSON.parse(init.body) }); return { ok: true }; };
   assert.equal(await logUnsupported(details, { token: 't', supabaseUrl: 'https://db.example.test', supabaseAnonKey: 'a', fetchImpl }), true);
-  assert.equal(calls[0].url, 'https://db.example.test/rest/v1/car_requests');
+  assert.equal(calls[0].url, 'https://db.example.test/rest/v1/scan_car_requests');
   assert.deepEqual(calls[0].body, { make: 'Ford', model: 'Focus', generation: 'Mk3', body_shape: 'estate', year: null, source: 'scan' });
   // a supported car, no accounts, or a failing database: nothing logged, the scan never fails over it
   assert.equal(await logUnsupported({ support: { supported: true } }, { token: 't', supabaseUrl: 'x', supabaseAnonKey: 'a', fetchImpl }), false);
