@@ -22,6 +22,12 @@ Task list: AUTOTASK.md.
   spin" hint sat behind the new top nav on desktop, and the demo's "Demo photos of our own car" line was shown in
   red as an error. Not in `npm test` because it needs a browser (it uses Playwright's Chromium, else Chrome).
 
+- Item 6: `node scripts/shape-fit.mjs` writes `docs/SHAPE_FIT.md`. On the only photos here (the demo Golf), the
+  base Golf's outline overlaps the photos by 0.776 on average. Ride height, wheel size and track together gain
+  +0.005 (at the edge of what the 48 x 32 grid resolves), and the best ride height (+40 mm) is the wrong way from the
+  car's real -10 mm: the fit follows the close, high camera and cropped photos, not the car. Nothing shipped.
+  Run again on real guided sets.
+
 ## In progress
 
 ## Next
