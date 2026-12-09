@@ -150,7 +150,7 @@
         <li>We check each photo as you take it, so you only need to retake the ones that are blurry, dark or cut off.</li>
       </ol>
       <label class="mono" for="carName">Your car (make, model, year)</label>
-      <input type="text" id="carName" maxlength="60" placeholder="e.g. 2014 BMW 1 Series or VW Golf Mk6" autocomplete="off">
+      <input type="text" id="carName" maxlength="60" placeholder="e.g. 2016 Ford Fiesta ST or Nissan Qashqai" autocomplete="off">
       <p id="modelMatch" class="fine" role="status">Type your car details to set up the preview.</p>
       <p class="fine" style="margin-top:4px"><button type="button" class="chip" id="reqOpen">Car not listed? Request it</button></p>
       <div id="regBox" hidden>
@@ -237,6 +237,7 @@ window.moddiyAuth = { recordScan };
 </script>
 <script type="module">
 import { demoModel } from "/demo-model.js";
+import { standIn, SHAPE_LABELS } from "/car-shapes.js";
 import { STEPS, outline } from "/scan/outlines.js";
 import { analysisSize, checkPhoto } from "/scan/photo-check.js";
 import { findObjects, loadDetector } from "/scan/detect.js";
@@ -255,7 +256,11 @@ window.moddiyScan = { STEPS, shots, checks };
 let step = 0, stream = null, demo = false;
 $('carName').oninput = () => {
   const model = demoModel($('carName').value);
-  $('modelMatch').textContent = model ? 'Preview ready for ' + model.label : 'This demo supports BMW 1 Series and VW Golf. Enter one car.';
+  const name = $('carName').value.trim(), g = standIn(name);
+  $('modelMatch').textContent = model ? 'Exact 3D model ready for the ' + model.label + '.'
+    : !name ? 'Type your car details to set up the preview.'
+    : g.known ? `Any car works. We will show a ${SHAPE_LABELS[g.type].toLowerCase()} the size of your car, plus an AI preview on your own photos.`
+    : 'Any car works. We will show a similar shape you can change, plus an AI preview on your own photos.';
 };
 
 function draw() {
@@ -437,19 +442,21 @@ $('build').onclick = async () => {
   $('err').textContent = ''; $('build').disabled = true;
   if (stream) stream.getTracks().forEach(t => t.stop());
   const name = $('carName').value.trim(), model = demoModel(name);
-  if (!model) {
+  if (!name) {
     $('build').disabled = false; $('intro').hidden = false; $('dock').hidden = true;
-    $('carName').oninput(); $('carName').focus(); return;
+    $('modelMatch').textContent = 'Type your car (make and model) so we can match its shape.'; $('carName').focus(); return;
   }
   // traction log: the user uploaded photos and was shown the sample 3D car (recorded as that, not as a real scan)
   try {
-    const file = model.file;
-    const response = await fetch('/models/' + file);
-    if (!response.ok) throw new Error('The preview model is unavailable. Please try again.');
-    await response.arrayBuffer();
+    // an exact model when we have one; any other car gets the stand-in shaped and sized like it (public/car-shapes.js)
+    let car = { generic: standIn(name) };
+    if (model) {
+      const response = await fetch('/models/' + model.file);
+      if (response.ok) { await response.arrayBuffer(); car = { file: model.file }; }
+    }
     // no scan here, so the plates are not known: the kept thumbnail is coarsened all over
     const photo = await keptThumbnail(images[0], checks[0]?.carShare, null);
-    sessionStorage.setItem('moddiy:prepared', JSON.stringify({ file, name, paint: $('basePaint').value, wheels: $('baseWheels').value, photo, count: images.length }));
+    sessionStorage.setItem('moddiy:prepared', JSON.stringify({ ...car, name, paint: $('basePaint').value, wheels: $('baseWheels').value, photo, count: images.length }));
     await forge(images, name);
   if (!demo && window.moddiyAuth) window.moddiyAuth.recordScan({ scanId: 'sample-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), carName: name, photoCount: images.length, status: 'sample_shown' });
 
@@ -502,6 +509,8 @@ function fieldRow(f, b, pending, control) {
   const badge = check ? 'Please check' : b.confirmedByUser.includes(f) ? 'Checked' : typeof c === 'number' ? 'Sure' : '';
   return `<div class="field${check ? ' check' : ''}" data-field="${f}"><div class="top"><b>${LABELS[f]}</b><span class="badge">${badge}</span></div><div class="row2">${control}${check && !(f === 'paint' && !b.paint.hex) ? `<button class="ok" type="button" data-ok="${f}" aria-label="${LABELS[f]} looks right">Looks right</button>` : ''}</div></div>`;
 }
+// the scan's body shapes onto the stand-in's (public/car-shapes.js); anything else: guess from the name
+const shapeOf = (bodyShape) => ({ hatchback: 'hatchback', saloon: 'saloon', estate: 'estate', coupe: 'coupe', convertible: 'coupe', suv: 'suv', mpv: 'suv', van: 'suv', pickup: 'suv' })[bodyShape] || null;
 function renderConfirm() {
   const { build: b, details: d = {} } = result, pending = needsConfirm(b);
   const known = CARS.find((c) => c.id === b.car);
@@ -518,14 +527,15 @@ function renderConfirm() {
     fieldRow('mods', b, pending, b.mods.length ? b.mods.map((m) => `<button class="chip" type="button" data-drop="${esc(m)}" aria-label="Remove ${esc(MOD_NAMES[m] || m)}">${esc(MOD_NAMES[m] || m)} ✕</button>`).join('') : '<span class="fine" style="margin:0">No aftermarket parts seen.</span>'),
   ];
   const sup = d.support;
-  const notice = sup && sup.supported === false
-    ? `<div class="field check" data-field="support"><div class="top"><b>Not supported yet</b></div><p class="fine" style="margin:0 0 8px">${esc(sup.message)}</p><div class="row2">${b.car ? '' : `<button class="ok" type="button" data-nearest="${esc(sup.nearest)}" style="margin-left:0">Use the ${esc(CARS.find((c) => c.id === sup.nearest)?.name || 'nearest shape')}</button>`}<button class="chip" type="button" data-request>Request my car</button></div></div>`
+  const notice = (sup && sup.supported === false) || !b.car
+    ? `<div class="field check" data-field="support"><div class="top"><b>No exact 3D model yet</b></div><p class="fine" style="margin:0 0 8px">${esc(sup?.message || 'We do not have an exact 3D model of this car yet.')} You can still see your mods on a similar shape in 3D, and on your own photos.</p><div class="row2"><button class="ok" type="button" data-standin style="margin-left:0">Open a ${esc((SHAPE_LABELS[shapeOf(sup?.bodyShape) || standIn($('carName').value).type] || 'similar').toLowerCase())} stand-in in 3D</button>${b.car || !sup?.nearest ? '' : `<button class="chip" type="button" data-nearest="${esc(sup?.nearest || '')}" style="margin-left:0">Use the ${esc(CARS.find((c) => c.id === sup?.nearest)?.name || 'nearest shape')}</button>`}<button class="chip" type="button" data-request>Request my car</button></div></div>`
     : '';
   $('cBody').innerHTML = notice + rows.join('');
   $('cSave').disabled = !canSave(b);
 }
 $('cBody').addEventListener('click', (e) => {
   const ok = e.target.closest('[data-ok]'), drop = e.target.closest('[data-drop]'), near = e.target.closest('[data-nearest]');
+  if (e.target.closest('[data-standin]')) return openStandIn();
   if (e.target.closest('[data-request]')) { const d = result.details || {}; return openRequest({ ...d.car, bodyShape: d.support?.bodyShape }); }
   if (near) result.build = editField(result.build, 'car', near.dataset.nearest);
   else if (ok) result.build = confirmField(result.build, ok.dataset.ok);
@@ -548,6 +558,15 @@ $('cBody').addEventListener('input', (e) => {
   renderConfirm();
   $('cBody').querySelector(`[data-f="${f}"]`)?.focus();   // the list was redrawn: keep focus on the control just changed
 });
+// an unsupported car: no saved build (builds need a car we have), straight to the stand-in with its colours and mods
+async function openStandIn() {
+  const { build: b, details: d = {} } = result;
+  const name = $('carName').value.trim() || [d.car?.make, d.car?.model, d.car?.generation].filter(Boolean).join(' ') || 'Your car';
+  const plates = (d.privacy?.plates || []).filter((p) => p.photo === STEPS[0].id).map((p) => p.box);
+  const photo = await keptThumbnail(shots[0], checks[0]?.carShare, plates);
+  sessionStorage.setItem('moddiy:prepared', JSON.stringify({ generic: standIn(name, shapeOf(d.support?.bodyShape)), name, paint: b.paint.hex || $('basePaint').value, wheels: b.wheels?.hex || $('baseWheels').value, photo, count: shots.length, mods: b.mods, lowered: b.rideOffsetMm <= -25, tint: !!b.tint?.rear }));
+  location.href = '/studio?prepared=1';
+}
 $('cSave').onclick = async () => {
   if (!result || !canSave(result.build)) return;
   $('cSave').disabled = true; $('cErr').textContent = '';

@@ -32,7 +32,7 @@
   .acct-name { color:var(--muted); font:600 13px Inter; max-width:10em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .acct-out { cursor:pointer; }
   .tab { border:1px solid var(--line2); background:rgba(8,9,11,.6); color:var(--ink); padding:8px 14px; font:600 13px Inter; text-decoration:none; border-radius:3px; }
-  .tab[aria-current=page] { border-color:var(--accent); color:var(--accent); }
+  .tab[aria-current=page], .tab[aria-pressed=true] { border-color:var(--accent); color:var(--accent); }
 
   /* car title, bottom-left over the scene */
   .title { position:fixed; left:22px; top:78px; z-index:4; pointer-events:none; }
@@ -42,6 +42,8 @@
   .scanrow { display:flex; gap:8px; margin-top:12px; pointer-events:auto; }
   .scanrow .tab { cursor:pointer; font:600 13px Inter; }
   .scanrow input { display:none; }
+  #myCar input { display:block; flex:1; min-width:0; max-width:240px; font:500 13px Inter; }
+  #myCar input::placeholder { color:#8a909c; }
 
   /* build sheet, right */
   .sheet { position:fixed; top:74px; right:22px; width:300px; z-index:5; background:var(--panel); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:4px; padding:16px; }
@@ -181,6 +183,9 @@
   <h1 id="carName">Your build<br><span>starts here</span></h1>
   <p id="lead">Spin it, pick your mods, then render a photoreal preview from the exact angle you like.</p>
   <div class="scanrow" id="demoCars" hidden></div>
+  <!-- any car: the stand-in takes the shape and size of what is typed here (public/car-shapes.js) -->
+  <form class="scanrow" id="myCar" aria-label="Show my car"><input class="tab" id="myCarName" type="text" maxlength="60" placeholder="Your car, e.g. Ford Fiesta" aria-label="Your car (make and model)" autocomplete="off"><button class="tab" type="submit">Show my car</button></form>
+  <div class="scanrow"><a class="tab" id="toGarage" href="/garage" hidden>Try these mods on your own photos</a></div>
   <div class="scanrow" id="views" role="group" aria-label="Camera view" hidden>
     <button class="tab" type="button" data-view="front34">Front</button><button class="tab" type="button" data-view="side">Side</button><button class="tab" type="button" data-view="rear34">Rear</button><button class="tab" type="button" data-view="wheel">Wheel</button>
   </div>
@@ -270,6 +275,7 @@ import { CATS, FINISHES, FINDER_PHRASES } from './engine/mods.js';
 import { createEngine } from './engine/engine.js';
 import { explainLoad, canRetry } from '/engine/loading.js';
 import { run } from './engine/anim.js';
+import { standIn, SHAPES, SHAPE_LABELS } from '/car-shapes.js';
 
 // This script is the page: buttons, text and the hand-off to the parts finder. Everything drawn in 3D is in /engine/.
 let cat = CATS[0].id;
@@ -283,7 +289,8 @@ let prepared = null;
 if (params.get('prepared') === '1') {
   try {
     const value = JSON.parse(sessionStorage.getItem('moddiy:prepared'));
-    if (/^[\w.-]+\.glb$/.test(value?.file || '') && /^#[0-9a-f]{6}$/i.test(value.paint) && /^#[0-9a-f]{6}$/i.test(value.wheels)) prepared = value;
+    const fits = /^[\w.-]+\.glb$/.test(value?.file || '') || SHAPES.includes(value?.generic?.type);
+    if (fits && /^#[0-9a-f]{6}$/i.test(value.paint) && /^#[0-9a-f]{6}$/i.test(value.wheels)) prepared = value;
   } catch {}
 }
 let carName = params.get('car') || '';
@@ -379,10 +386,61 @@ $('scanFile').onchange = async (e) => {
 $('turn').onclick = () => engine.turn();
 
 
+// ---------- any car: a stand-in with the customer's car's shape and size (public/car.js, public/car-shapes.js) ----------
+// shape: one of SHAPES, or 'auto' to guess from the name. given: a spec already worked out (from /scan)
+let standing = null;
+function showStandIn(shape, given) {
+  const spec = given && given.type === shape ? given : standIn(carName, SHAPES.includes(shape) ? shape : null);
+  car = engine.showFallback({ ...spec, paint: prepared?.paint, wheels: prepared?.wheels });
+  standing = spec; scan = false; $('turn').hidden = true; $('inside').hidden = true; $('lamps').hidden = true;
+  const label = SHAPE_LABELS[spec.type].toLowerCase();
+  $('carMeta').textContent = 'Similar shape · not your exact car';
+  $('lead').textContent = (spec.known === false ? `We do not have a 3D model of this car yet, so this is a ${label === 'suv' ? 'SUV' : label} you can change below.` : `${/^[aeiou]|^suv/i.test(label) ? 'An' : 'A'} ${label === 'suv' ? 'SUV' : label} the size of your car. We do not have its exact 3D model yet.`) + ' Pick mods, then see them on your own photos.';
+  $('credit').hidden = true;
+  const row = $('demoCars'); row.innerHTML = ''; row.hidden = false; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Body shape');
+  SHAPES.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = SHAPE_LABELS[t]; b.setAttribute('aria-pressed', t === spec.type); b.onclick = () => { showStandIn(t); }; row.appendChild(b); });
+  if (carName) { $('myCarName').value = carName; showName(); }
+  update();
+}
+// the scan's paint is already on the stand-in; its parts become picks where the stand-in has them
+function fromScan(p) {
+  const MAP = { lowered: ['stance', 'lowered'], chrome_delete: ['trim', 'chrome_delete'], diffuser: ['rear', 'diffuser'], spoiler: ['spoiler', 'spoiler'], led_headlights: ['lights', 'led_headlights'] };
+  for (const m of Array.isArray(p.mods) ? p.mods : []) if (MAP[m]) pick[MAP[m][0]] = MAP[m][1];
+  if (p.lowered) pick.stance = 'lowered';
+  if (p.tint) pick.tint = 'tint_rear';
+  update();
+}
+function photoReference() {
+  if (!/^data:image\/jpeg;base64,/.test(prepared?.photo || '')) return;
+  const reference = document.createElement('a'); reference.href = '/scan'; reference.className = 'photo-reference';
+  const img = new Image(); img.src = prepared.photo; img.alt = 'Your uploaded car reference';
+  const label = document.createElement('span'); label.textContent = (prepared.count || '') + ' photos added · Start again';
+  reference.append(img, label); $('lead').after(reference);
+}
+// "Show my car": the Golf has its exact model; any other car gets the stand-in
+$('myCar').onsubmit = (e) => {
+  e.preventDefault();
+  const name = $('myCarName').value.trim(); if (!name) { $('myCarName').focus(); return; }
+  sessionStorage.removeItem('moddiy:prepared');
+  location.href = /\bgolf\b/i.test(name) && !/\b(estate|variant|cabrio)/i.test(name) ? '/studio' : '/studio?generic=auto&car=' + encodeURIComponent(name);
+};
+// the AI preview on the customer's own photos: the garage picks up this build (and /scan's photos, if any)
+$('toGarage').hidden = false;
+$('toGarage').onclick = () => {
+  try { sessionStorage.setItem('moddiy:garage', JSON.stringify({ car: carName, picks: { ...pick } })); } catch {}
+};
 async function loadCar() {
   try {
+    await null;   // let the rest of this page's script run first: update() and its helpers are defined further down
     if (params.get('prepared') === '1') {
       if (!prepared) throw new Error('Your photo session has expired. Add your photos again.');
+      if (prepared.generic) {
+        carName = String(prepared.name).slice(0, 180);
+        showStandIn(prepared.generic.type, prepared.generic);
+        fromScan(prepared);
+        photoReference();
+        return;
+      }
       const templates = await (await fetch('/models/cars.json')).json();
       const template = templates.find(c => c.file === prepared.file);
       if (!template || !template.manifest) throw new Error('Preview model unavailable.');
@@ -391,14 +449,10 @@ async function loadCar() {
       $('carMeta').textContent = 'Your photo build · Demo preview';
       $('lead').textContent = 'Prepared model · Your chosen colours. Pick a mod below to build your look.';
       $('credit').textContent = template.credit || ''; $('credit').hidden = !template.credit;
-      if (/^data:image\/jpeg;base64,/.test(prepared.photo || '')) {
-        const reference = document.createElement('a'); reference.href = '/scan'; reference.className = 'photo-reference';
-        const img = new Image(); img.src = prepared.photo; img.alt = 'Your uploaded car reference';
-        const label = document.createElement('span'); label.textContent = prepared.count + ' photos added · Start again';
-        reference.append(img, label); $('lead').after(reference);
-      }
+      photoReference();
     }
     else if (params.get('model')) { await useScan(params.get('model')); }
+    else if (params.get('generic')) { carName = (params.get('car') || '').slice(0, 60); showStandIn(params.get('generic')); return; }
     else {
       // ready-scanned demo cars: listed in /models/cars.json, shown only if their file is really there
       // "hidden": true keeps a car out of the studio without deleting its files
@@ -424,7 +478,8 @@ async function loadCar() {
       return;
     }
     // no scan: use the editable car, where every mod is a real part
-    car = engine.showFallback();
+    const g = params.get('generic'), dims = ['length', 'width', 'height'].map(k => parseFloat(params.get(k)) || undefined);
+    car = engine.showFallback(g ? { type: g, length: dims[0], width: dims[1], height: dims[2] } : undefined);
     $('carMeta').textContent = '3D editor · live mods';
     // a model that failed to load (not a scan still on its way, and not a site with no demo cars): keep the reason
     // on screen, and say what is being shown instead

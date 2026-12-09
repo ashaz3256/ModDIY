@@ -195,11 +195,7 @@ ANGLES.forEach(a => {
   s.innerHTML = `<input type="file" accept="image/*" aria-label="${a.label} photo"><span class="lbl">+ ${a.label}</span><button class="x" type="button" aria-label="Remove ${a.label} photo">×</button>`;
   s.querySelector('input').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { photos[a.id] = await resize(f, 1024); } catch { showErr('Could not read that photo. Try a JPEG or PNG.'); return; }
-    delete renders[a.id];
-    let img = s.querySelector('img'); if (!img) { img = document.createElement('img'); img.alt = ''; s.prepend(img); }
-    img.src = photos[a.id]; s.classList.add('has'); s.querySelector('.lbl').textContent = a.label;
-    if (!current) current = a.id;
+    try { putPhoto(a, await resize(f, 1024)); } catch { showErr('Could not read that photo. Try a JPEG or PNG.'); return; }
     refresh();
   });
   s.querySelector('.x').addEventListener('click', e => {
@@ -211,6 +207,13 @@ ANGLES.forEach(a => {
   $('slots').appendChild(s);
 });
 
+function putPhoto(a, dataUrl) {
+  const s = $('slot-' + a.id);
+  photos[a.id] = dataUrl; delete renders[a.id];
+  let img = s.querySelector('img'); if (!img) { img = document.createElement('img'); img.alt = ''; s.prepend(img); }
+  img.src = dataUrl; s.classList.add('has'); s.querySelector('.lbl').textContent = a.label;
+  if (!current) current = a.id;
+}
 function resize(file, max) {
   return new Promise((res, rej) => {
     const img = new Image(), url = URL.createObjectURL(file);
@@ -239,6 +242,20 @@ GROUPS.forEach(g => {
   $('groups').appendChild(d);
 });
 
+// ---------- hand-off from /scan and the 3D studio ----------
+// moddiy:garage (from the studio): { car, picks: { group: modKey } }, in this tab only. Photos are never handed over:
+// /scan does not keep full photos (they can show number plates), so they are added here.
+let handedCar = '';
+try {
+  const from = JSON.parse(sessionStorage.getItem('moddiy:garage') || 'null');
+  if (from) {
+    handedCar = String(from.car || '').slice(0, 120);
+    for (const g of GROUPS) {
+      const k = from.picks?.[g.id] ?? (g.id === 'chrome' ? from.picks?.trim : undefined);
+      if (g.options.some(([key]) => key === k)) { pick[g.id] = k; $('groups').querySelectorAll('.chips')[GROUPS.indexOf(g)].children[g.options.findIndex(([key]) => key === k)].setAttribute('aria-pressed', 'true'); }
+    }
+  }
+} catch {}
 const chosen = side => GROUPS.filter(g => g.side === side && pick[g.id]).map(g => pick[g.id]);
 const angleSide = id => ANGLES.find(a => a.id === id).side;
 const keyFor = id => chosen(angleSide(id)).join(',');
@@ -321,7 +338,7 @@ function refresh() {
     $('sumText').innerHTML = `<strong>Your build</strong><ul>${zones}</ul>`;
     const text = 'Mod Garage build: ' + all.map(k => LABEL[k]).join('; ') + '. My car is: ';
     $('cta').textContent = 'Check prices for all selected mods';
-    $('cta').href = buildUrl('', GROUPS.filter(g => pick[g.id]).map(g => ({ mod: LABEL[pick[g.id]] })));
+    $('cta').href = buildUrl(handedCar, GROUPS.filter(g => pick[g.id]).map(g => ({ mod: LABEL[pick[g.id]] })));
   }
 }
 

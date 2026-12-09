@@ -9,6 +9,22 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Any car (integration, 2026-12-09)
+Done:
+- `public/car.js`: the hand-built car has five body shapes (hatchback, saloon, estate, coupe, SUV; van/MPV/pickup/
+  convertible map onto them) and scales to a car's length, width and height. It can take the customer's paint and rim colours.
+- `public/car-shapes.js`: guesses shape and size from any typed name (table of common UK cars, no network call).
+  Unknown names get an average hatchback, and the studio says so.
+- Studio: "Show my car" box, `?generic=auto&car=<name>` (or a shape), a shape picker, the label "Similar shape · not
+  your exact car", and "Try these mods on your own photos", which hands the car and picks to /garage.
+- /scan: the quick preview and the confirm screen never dead-end. A car with no exact model opens the stand-in with the
+  scan's colours and parts. No build is saved for those (builds need a car from the catalogue). BUILD_SCHEMA unchanged.
+- Copy on /, /scan and /request-car says "any car", with exact 3D only for the Golf Mk6.
+Decisions made without the owner:
+- Photos are not handed from /scan to /garage: the scan page never stores full photos (number plates), so people add
+  them again in the garage.
+Next: exact models for the most-requested cars (needs commercial-use models; costs money, owner decides).
+
 ## Polish branch (`auto/polish`)
 Task list: `AUTOTASK.md`.
 

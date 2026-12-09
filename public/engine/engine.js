@@ -142,8 +142,9 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     return snap(stage, carGroup, car, options);
   }
   // no model file: the hand-built car, where every mod is a real part
-  function showFallback() {
-    car = buildCar(); car.apply(pick);
+  // spec: optional { type, length, width, height } (public/car.js bodySpec) so the stand-in takes the customer's car's shape and size
+  function showFallback(spec) {
+    car = buildCar(spec); car.apply(pick);
     // the hand-built car cannot say when its shape changes, so every apply counts
     const apply = car.apply; car.apply = (...a) => { const r = apply(...a); reshaped(); return r; };
     carGroup.clear(); carGroup.add(car.group); reshaped(); stage.lightUp();

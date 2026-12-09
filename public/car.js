@@ -1,9 +1,11 @@
-// Parts-based hatchback for the Build Studio. Every mod on the menu is a real part or material here,
-// so picking one changes the 3D car straight away. Generic shape, no maker badges.
-// Car space: x runs rear (0) to nose (4.2), y is up, z is across. buildCar() centres it on the origin.
+// Parts-based generic car for the Build Studio. Every mod on the menu is a real part or material here,
+// so picking one changes the 3D car straight away. Generic shapes, no maker badges.
+// One body is drawn in a fixed space (x runs rear (0) to nose (4.2), y is up, z is across), with the rear of the
+// roof line changed per body type (PROFILES below), then scaled to the customer's car's size (buildCar(spec)).
+// It stands in for any car we have no 3D model of. buildCar() centres it on the origin.
 import * as THREE from 'three';
 
-const L = 4.2, AX = [0.74, 3.32], WY = 0.315, RA = 0.372, TRACK = 0.755;
+const AX = [0.74, 3.32], WY = 0.315, RA = 0.372, TRACK = 0.755;
 const lerp = THREE.MathUtils.lerp, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // monotone cubic through [x, y] points: smooth, never overshoots
@@ -25,13 +27,33 @@ function curve(pts) {
   };
 }
 
-// ---- body lines (metres) ----
-const top = curve([[0.06,0.70],[0.10,0.80],[0.15,0.92],[0.20,1.0],[0.28,1.10],[0.38,1.225],[0.47,1.33],[0.54,1.39],[0.64,1.415],[1.0,1.443],[1.7,1.468],[2.2,1.468],[2.42,1.45],[2.52,1.426],[2.7,1.325],[2.9,1.19],[3.05,1.085],[3.14,1.03],[3.4,0.995],[3.7,0.955],[3.95,0.895],[4.08,0.84],[4.14,0.80]]);
+// ---- body lines (metres), for the hatchback; PROFILES swaps the rear of the roof line for other body types ----
+const HATCH_TOP = [[0.06,0.70],[0.10,0.80],[0.15,0.92],[0.20,1.0],[0.28,1.10],[0.38,1.225],[0.47,1.33],[0.54,1.39],[0.64,1.415],[1.0,1.443],[1.7,1.468],[2.2,1.468],[2.42,1.45],[2.52,1.426],[2.7,1.325],[2.9,1.19],[3.05,1.085],[3.14,1.03],[3.4,0.995],[3.7,0.955],[3.95,0.895],[4.08,0.84],[4.14,0.80]];
+const HATCH_RAIL = [[0.06,0.64],[0.2,0.70],[0.54,0.615],[0.85,0.60],[2.3,0.60],[2.52,0.605],[2.85,0.67],[3.14,0.74],[3.5,0.755],[3.9,0.73],[4.08,0.68],[4.14,0.64]];
+// the front of every body is the hatchback's, from the windscreen forward
+const FRONT_TOP = HATCH_TOP.filter(p => p[0] >= 1.7), FRONT_RAIL = HATCH_RAIL.filter(p => p[0] >= 0.85);
+// Body types. top / rail: the roof line and the roof edge's half width from the tail to the B-pillar (x < 1.7).
+// glass: where the side windows end at the back (bottom, top). screen: the rear window's x range and the direction it
+// faces. spoiler: how the spoiler drawn for the hatch moves (dx, dy, x scale). tail: tail lamp heights.
+export const PROFILES = {
+  hatchback: { top: HATCH_TOP.filter(p => p[0] < 1.7), rail: HATCH_RAIL.filter(p => p[0] < 0.85), glass: [1.06, 1.36], screen: [0.245, 0.515, [0.7, -0.7]], spoiler: [0, 0, 1], tail: [0.8, 0.94] },
+  saloon: { top: [[0.06,0.80],[0.10,0.92],[0.16,1.0],[0.3,1.035],[0.5,1.05],[0.62,1.07],[0.74,1.15],[0.88,1.27],[1.02,1.37],[1.18,1.425],[1.4,1.452]],
+    rail: [[0.06,0.66],[0.25,0.74],[0.55,0.735],[0.75,0.66]], glass: [1.2, 1.4], screen: [0.66, 1.12, [0.6, -0.8]], spoiler: [-0.24, -0.36, 0.7], tail: [0.84, 0.99] },
+  estate: { top: [[0.06,0.72],[0.09,0.85],[0.13,1.0],[0.18,1.15],[0.24,1.28],[0.3,1.37],[0.36,1.415],[0.5,1.44],[1.0,1.455],[1.4,1.462]],
+    rail: [[0.06,0.64],[0.2,0.66],[0.4,0.625]], glass: [0.42, 0.52], screen: [0.15, 0.33, [0.9, -0.44]], spoiler: [-0.09, 0.03, 1], tail: [0.8, 0.94] },
+  coupe: { top: [[0.06,0.80],[0.12,0.93],[0.2,1.0],[0.32,1.05],[0.5,1.13],[0.7,1.24],[0.9,1.33],[1.1,1.40],[1.3,1.44]],
+    rail: [[0.06,0.66],[0.25,0.73],[0.5,0.70],[0.75,0.63]], glass: [1.25, 1.45], screen: [0.5, 1.12, [0.5, -0.86]], spoiler: [-0.24, -0.33, 0.7], tail: [0.84, 0.99] },
+};
+// other shapes the scan or the request form can name, drawn as the closest of the four (SUVs and vans are taller)
+export const BODY_ALIASES = { suv: 'estate', mpv: 'estate', van: 'estate', pickup: 'saloon', convertible: 'coupe', other: 'hatchback' };
+let top, rail, railW, profile;
+function useProfile(type) {
+  profile = PROFILES[type] || PROFILES.hatchback;
+  top = curve([...profile.top, ...FRONT_TOP]); railW = curve([...profile.rail, ...FRONT_RAIL]); rail = x => top(x) - crown(x);
+}
 const crown = curve([[0.06,0.03],[0.54,0.04],[0.75,0.055],[2.4,0.055],[2.52,0.05],[3.14,0.04],[4.14,0.035]]);
-const railW = curve([[0.06,0.64],[0.2,0.70],[0.54,0.615],[0.85,0.60],[2.3,0.60],[2.52,0.605],[2.85,0.67],[3.14,0.74],[3.5,0.755],[3.9,0.73],[4.08,0.68],[4.14,0.64]]);
 const belt = curve([[0.06,0.60],[0.12,0.74],[0.2,0.90],[0.3,0.975],[0.5,1.0],[1.2,0.985],[2.0,0.965],[2.6,0.95],[3.0,0.94],[3.14,0.93],[3.5,0.905],[3.8,0.865],[4.0,0.81],[4.14,0.74]]);
 const beltW = curve([[0.06,0.74],[0.12,0.79],[0.25,0.845],[0.5,0.88],[0.9,0.89],[3.2,0.89],[3.55,0.882],[3.8,0.86],[3.98,0.81],[4.09,0.74],[4.14,0.68]]);
-const rail = x => top(x) - crown(x);
 function bottomY(x) {
   for (const xc of AX) { const dx = x - xc; if (Math.abs(dx) <= RA + 1e-6) return WY + Math.sqrt(Math.max(0, RA * RA - dx * dx)); }
   return x < 0.5 ? 0.27 : x > 3.5 ? 0.2 : 0.17;
@@ -200,9 +222,31 @@ function wheel(spec, mats) {
   return g;
 }
 
-export function buildCar() {
+// The standard size of the drawn body, in metres: what the scale in buildCar is measured from.
+export const BASE = { length: 4.2, width: 1.78, height: 1.468 };
+// spec: { type: 'hatchback' | 'saloon' | 'estate' | 'coupe' | an alias, length, width, height } in metres (any left out:
+// the standard size). Sizes are kept to a range the shape still looks right at.
+export function bodySpec(spec = {}) {
+  const raw = String(spec.type || 'hatchback').toLowerCase(), type = PROFILES[raw] ? raw : BODY_ALIASES[raw] || 'hatchback';
+  const tall = raw === 'suv' || raw === 'van' || raw === 'mpv' || raw === 'pickup';
+  const num = (v, d, lo, hi) => (typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
+  const length = num(spec.length, type === 'saloon' ? 4.6 : type === 'estate' ? 4.55 : type === 'coupe' ? 4.4 : 4.2, 3.4, 5.2);
+  const width = num(spec.width, tall ? 1.85 : 1.78, 1.6, 2.0);
+  const height = num(spec.height, tall ? 1.68 : type === 'coupe' ? 1.36 : 1.468, 1.25, 1.95);
+  return { type, shape: raw, length, width, height };
+}
+export function buildCar(spec) {
+  const B = bodySpec(spec); useProfile(B.type);
+  const sx = B.length / BASE.length, sy = B.height / BASE.height, sz = B.width / BASE.width;
+  // the customer's own colours (from their photos) replace the stock silver paint and rims; mods still override them
+  const hex = v => /^#[0-9a-f]{6}$/i.test(v || '') ? parseInt(v.slice(1), 16) : null;
+  const ownPaint = hex(spec?.paint), ownWheels = hex(spec?.wheels);
+  const STOCK_PAINT = ownPaint === null ? PAINTS.stock : { ...PAINTS.stock, color: ownPaint };
+  const STOCK_WHEELS = ownWheels === null ? WHEELS.stock : { ...WHEELS.stock, color: ownWheels };
   const root = new THREE.Group(), car = new THREE.Group(), body = new THREE.Group(), wheels = new THREE.Group();
-  car.position.x = -L / 2; root.add(car); car.add(body, wheels);
+  car.position.x = -B.length / 2; root.add(car); car.add(body, wheels);
+  // the body is scaled to the car's size; the wheels keep their shape and grow with the height, so they stay round and fill the arches
+  body.scale.set(sx, sy, sz);
   const std = (o, cls = THREE.MeshStandardMaterial) => new cls({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...o });
   const M = {
     paint: new THREE.MeshPhysicalMaterial({ ...PAINTS.stock, clearcoatRoughness: 0.06 }),
@@ -227,13 +271,13 @@ export function buildCar() {
 
   const add = (m, to = body) => { to.add(m); return m; };
   const grp = () => add(new THREE.Group());
-  const D = { side: s => V3(0, 0, -s), front: V3(-1, 0, 0), rear: V3(1, 0, 0), frontD: s => V3(-0.77, 0, -s * 0.64), rearD: s => V3(0.77, 0, -s * 0.64), screen: V3(-0.55, -0.83, 0), back: V3(0.7, -0.7, 0) };
+  const D = { side: s => V3(0, 0, -s), front: V3(-1, 0, 0), rear: V3(1, 0, 0), frontD: s => V3(-0.77, 0, -s * 0.64), rearD: s => V3(0.77, 0, -s * 0.64), screen: V3(-0.55, -0.83, 0), back: V3(profile.screen[2][0], profile.screen[2][1], 0) };
   const pF = new Projector(geo, D.front), pR = new Projector(geo, D.rear), pW = new Projector(geo, D.screen), pB = new Projector(geo, D.back);
   const noseX = z => 4.2 - (z > 0.6 ? 0.25 * Math.pow((z - 0.6) / 0.23, 1.6) : 0), tailX = z => (z > 0.6 ? 0.2 * Math.pow((z - 0.6) / 0.25, 1.6) : 0);
   const rect = (x, z0, z1, y0, y1) => (u, v) => V3(x, lerp(y0, y1, v), lerp(z0, z1, u));
 
   const trimParts = [], S = {};
-  const gBottom = x => belt(x) + 0.032, gTop = x => lerp(belt(x), rail(x), 0.84), xRear = v => lerp(1.06, 1.36, v);
+  const gBottom = x => belt(x) + 0.032, gTop = x => lerp(belt(x), rail(x), 0.84), xRear = v => lerp(profile.glass[0], profile.glass[1], v);
   for (const s of [1, -1]) {
     const pS = new Projector(geo, D.side(s)), pFD = new Projector(geo, D.frontD(s)), pRD = new Projector(geo, D.rearD(s));
     // side glass: black surround, two panes, bright strip along the waist
@@ -259,8 +303,8 @@ export function buildCar() {
     S.lampLed.push(add(decal(pFD, (u, v) => { const z = lerp(0.425, 0.825, u); return V3(noseX(z), lerp(0.632, 0.668, u) + lerp(0, 0.013, v), s * z); }, 22, 1, M.drl, 0.006)));
     S.lampLed.push(add(decal(pFD, (u, v) => { const z = 0.812 + u * 0.014; return V3(noseX(z), lerp(0.67, 0.762, v), s * z); }, 1, 8, M.drl, 0.006)));
     // tail light
-    add(decal(pRD, (u, v) => { const z = lerp(0.5, 0.85, u); return V3(tailX(z) + 0.12, lerp(0.8, lerp(0.925, 0.955, u), v), s * z); }, 16, 8, M.tail, 0.004, 0.3));
-    add(decal(pRD, (u, v) => { const z = lerp(0.54, 0.82, u); return V3(tailX(z) + 0.12, lerp(0.845, 0.868, v), s * z); }, 14, 1, M.tailLit, 0.006));
+    add(decal(pRD, (u, v) => { const z = lerp(0.5, 0.85, u); const [t0, t1] = profile.tail; return V3(tailX(z) + 0.12, lerp(t0, lerp(t1 - 0.015, t1 + 0.015, u), v), s * z); }, 16, 8, M.tail, 0.004, 0.3));
+    add(decal(pRD, (u, v) => { const z = lerp(0.54, 0.82, u), t0 = profile.tail[0]; return V3(tailX(z) + 0.12, lerp(t0 + 0.045, t0 + 0.068, v), s * z); }, 14, 1, M.tailLit, 0.006));
     // front corners: fog recess as standard, fins for the hot-hatch bumper, big intake for the performance bumper
     const corner = (z0, z1, y0, y1) => (u, v) => { const z = lerp(z0, z1, u); return V3(noseX(z), lerp(y0, y1, v), s * z); };
     (S.frontStock ||= []).push(add(decal(pFD, corner(0.57, 0.77, 0.3, 0.4), 10, 5, M.matte, 0.004, 0.4)));
@@ -273,7 +317,7 @@ export function buildCar() {
   { const pT = new Projector(geo, V3(0, -1, 0)); for (const s of [1, -1]) add(decal(pT, (u, v) => { const x = lerp(3.12, 4.06, v); return V3(x, 1.2, s * (railW(x) - 0.012 + (u - 0.5) * 0.008)); }, 1, 40, M.line, 0.0015)); }
   // screens
   add(decal(pW, (u, v) => { const x = lerp(3.09, 2.575, v); return V3(x, top(x), (2 * u - 1) * (railW(x) - 0.065)); }, 24, 12, M.glass, 0.004, 0.25));
-  add(decal(pB, (u, v) => { const x = lerp(0.245, 0.515, v); return V3(x, top(x), (2 * u - 1) * (railW(x) - 0.075)); }, 24, 10, M.glassRear, 0.004, 0.25));
+  add(decal(pB, (u, v) => { const x = lerp(profile.screen[0], profile.screen[1], v); return V3(x, top(x), (2 * u - 1) * (railW(x) - 0.075)); }, 24, 10, M.glassRear, 0.004, 0.25));
   // nose: grille with two bright bars, plate, lower intake per bumper
   const grille = add(decal(pF, rect(4.2, -0.42, 0.42, 0.625, 0.73), 24, 4, M.gloss, 0.003, 0.15));
   for (const y of [0.655, 0.69]) trimParts.push(add(decal(pF, rect(4.2, -0.4, 0.4, y, y + 0.011), 24, 1, M.trim, 0.006)));
@@ -296,21 +340,22 @@ export function buildCar() {
   for (const z of [-0.47, 0.47]) { const t = add(new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.047, 0.16, 28, 1, true), (() => { const m = M.chrome.clone(); m.side = THREE.DoubleSide; return m; })())); t.rotation.z = Math.PI / 2; t.position.set(0.02, 0.325, z); S.diffuser.push(t);
     const i = add(new THREE.Mesh(new THREE.CircleGeometry(0.045, 24), new THREE.MeshBasicMaterial({ color: 0x020202 }))); i.rotation.y = -Math.PI / 2; i.position.set(0.05, 0.325, z); S.diffuser.push(i); }
   // roof spoiler: small lip as standard, longer blade as the mod (always body colour)
-  const blade = (pts, w) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1]))), { depth: w, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.006, bevelSegments: 3 }), M.paint); m.position.z = -w / 2; m.castShadow = true; return m; };
+  const [sdx, sdy, ssx] = profile.spoiler, at = (x, y) => [(x - 0.48) * ssx + 0.48 + sdx, y + sdy];
+  const blade = (pts, w) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...at(p[0], p[1])))), { depth: w, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.006, bevelSegments: 3 }), M.paint); m.position.z = -w / 2; m.castShadow = true; return m; };
   S.spoilerStock = [add(blade([[0.68, 1.412], [0.54, 1.404], [0.48, 1.392], [0.49, 1.376], [0.59, 1.382]], 1.15))];
   S.spoiler = [add(blade([[0.7, 1.423], [0.48, 1.428], [0.295, 1.42], [0.28, 1.4], [0.44, 1.372], [0.6, 1.386]], 1.23))];
-  for (const [arr, x, y] of [[S.spoilerStock, 0.474, 1.385], [S.spoiler, 0.276, 1.409]]) { const b = add(new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.34), M.red)); b.position.set(x, y, 0); arr.push(b); }
+  for (const [arr, x, y] of [[S.spoilerStock, 0.474, 1.385], [S.spoiler, 0.276, 1.409]]) { const b = add(new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 0.34), M.red)); b.position.set(...at(x, y), 0); arr.push(b); }
 
   // wheels
   let wheelKey = null;
   function setWheels(key) {
     if (key === wheelKey) return; wheelKey = key; wheels.clear();
-    for (const x of AX) for (const s of [1, -1]) { const w = wheel(WHEELS[key], M); w.position.set(x, WY, s * TRACK); if (s < 0) w.rotation.y = Math.PI; wheels.add(w); }
+    for (const x of AX) for (const s of [1, -1]) { const w = wheel(key === 'stock' ? STOCK_WHEELS : WHEELS[key], M); w.scale.set(sy, sy, sz); w.position.set(x * sx, WY * sy, s * TRACK * sz); if (s < 0) w.rotation.y = Math.PI; wheels.add(w); }
   }
   const show = (arr, on) => arr && arr.forEach(m => m.visible = on);
   let drop = 0, dropTo = 0;
   function apply(pick = {}) {
-    const p = PAINTS[pick.wrap] || PAINTS.stock; M.paint.color.setHex(p.color); M.paint.metalness = p.metalness; M.paint.roughness = p.roughness; M.paint.clearcoat = p.clearcoat;
+    const p = PAINTS[pick.wrap] || STOCK_PAINT; M.paint.color.setHex(p.color); M.paint.metalness = p.metalness; M.paint.roughness = p.roughness; M.paint.clearcoat = p.clearcoat;
     setWheels(WHEELS[pick.wheels] ? pick.wheels : 'stock');
     show(S.frontStock, !pick.front); show(S.frontGti, pick.front === 'bumper_gti_style'); show(S.frontR, pick.front === 'bumper_r_style'); grille.visible = pick.front !== 'bumper_gti_style';
     show(S.rearStock, pick.rear !== 'diffuser'); show(S.diffuser, pick.rear === 'diffuser');
@@ -323,5 +368,5 @@ export function buildCar() {
   // eases the ride height; call every frame
   function tick() { if (Math.abs(drop - dropTo) > 1e-4) { drop += (dropTo - drop) * 0.12; body.position.y = -drop; } }
   apply();
-  return { group: root, apply, tick, length: L, width: 1.78 };
+  return { group: root, apply, tick, length: B.length, width: B.width, body: B };
 }

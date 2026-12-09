@@ -131,6 +131,21 @@ for (const size of SIZES) {
     if (!(steps.kept < steps.raw / 3)) fail('the quick preview thumbnail is not coarsened (step ' + steps.kept.toFixed(1) + ', the photo as it was ' + steps.raw.toFixed(1) + ')');
     if (!(await page.locator('.photo-reference img').isVisible())) fail('quick preview: the photo reference is not shown');
     await shot('5-quick-preview');
+
+    // any car: a car with no exact model gets the stand-in (shape and size from its name), not a dead end
+    await page.goto(base + '/scan');
+    await page.click('#demo');
+    await page.waitForFunction(() => !document.querySelector('#build').disabled, null, { timeout: 30000 });
+    // (the demo has already moved past the name box, so the name is set as if typed before it)
+    await page.evaluate(() => { const box = document.querySelector('#carName'); box.value = 'Nissan Qashqai'; box.dispatchEvent(new Event('input')); });
+    const said = await page.textContent('#modelMatch');
+    if (!/Any car works/.test(said)) fail('any car: the name check says "' + said + '"');
+    await page.click('#build');
+    await page.waitForURL(/\/studio\?prepared=1$/, { timeout: 60000 });
+    await page.waitForFunction(() => document.querySelector('#carMeta')?.textContent.includes('Similar shape'), null, { timeout: 120000 }).catch(() => fail('any car: the studio did not open the stand-in'));
+    const standin = await page.evaluate(() => ({ shape: document.querySelector('#demoCars [aria-pressed=true]')?.textContent, stored: Object.keys(sessionStorage) }));
+    if (standin.shape !== 'SUV') fail('any car: a Qashqai opened as ' + standin.shape);
+    if (standin.stored.some((k) => k !== 'moddiy:prepared' && /photo/i.test(k))) fail('any car: photos stored: ' + standin.stored.join());
     console.log('     ' + name + ' quick preview thumbnail: mean step ' + steps.kept.toFixed(1) + ' (the photo as it was: ' + steps.raw.toFixed(1) + ')');
     console.log((problems.some(p => p.startsWith(tag)) ? 'FAIL ' : 'ok   ') + name + ' (' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
   } catch (e) {
