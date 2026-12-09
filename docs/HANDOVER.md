@@ -17,7 +17,7 @@ All served by one Node server, `server.mjs` (on Vercel through its default expor
 locally". Every setting: `.env.example`.
 
 ## What works
-"Tested" means covered by `npm test` (317 tests, no network, no keys) or `npm run test:e2e` (a real browser at phone
+"Tested" means covered by `npm test` (322 tests, no network, no keys) or `npm run test:e2e` (a real browser at phone
 and desktop sizes, sign-in mocked). Neither touches the real Supabase project or any paid API.
 
 - **Home, login, sign-up, log-out.** Tested in the browser against a mocked Supabase.
@@ -33,9 +33,11 @@ and desktop sizes, sign-in mocked). Neither touches the real Supabase project or
 - **Product finder** with the saved Golf example: tested. Live search needs `TAVILY_API_KEY` and a model key.
 - **Request my car**: one table and one set of routes for the public form, the form on /scan and scans of unsupported
   cars (`docs/CAR_REQUESTS.md`). Tested against a mock; the SQL has not been run on a real database.
-- **Accessibility**: the scan and studio controls have names, their dialogs handle focus and Escape, the studio tabs
-  answer the arrow keys, and "reduce motion" stops the camera moves and the slow orbit. Checked by the e2e run, not
-  with a screen reader.
+- **Accessibility**: the scan and studio controls have names, their dialogs handle focus and Escape and make the page
+  behind unreachable, the studio tabs answer the arrow keys, picks and photo steps are announced, colour pickers
+  say the colour, and "reduce motion" stops the camera moves and the slow orbit. What a screen-reader user gets,
+  page by page, and what is still missing: `docs/SCREEN_READER.md`. Checked against Chrome's accessibility tree and
+  by the e2e run, not yet by ear with a real screen reader.
 
 ## What is half done
 - **Database not set up for the merged app.** `supabase/schema.sql` (and the new
@@ -69,7 +71,7 @@ and desktop sizes, sign-in mocked). Neither touches the real Supabase project or
    only differs where expected.
 5. Merge `auto/polish` into `integration`, then `integration` into `main`.
 6. Then: make the engine read `data/mods-catalogue.json`; add the bloom files; bumper variant models for the Golf, if they are wanted;
-   unhide the two BMWs when they are wanted in the car list; a screen-reader pass on /scan and /studio.
+   listen to /scan and /studio once with NVDA and with VoiceOver on an iPhone (`docs/SCREEN_READER.md`).
 
 Open decisions for the owner are collected in `docs/STATUS.md` under "Needs the owner" and in each
 `docs/status/<session>.md`.

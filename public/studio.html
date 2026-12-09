@@ -32,7 +32,9 @@
   .acct-name { color:var(--muted); font:600 13px Inter; max-width:10em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .acct-out { cursor:pointer; }
   .tab { border:1px solid var(--line2); background:rgba(8,9,11,.6); color:var(--ink); padding:8px 14px; font:600 13px Inter; text-decoration:none; border-radius:3px; }
-  .tab[aria-current=page] { border-color:var(--accent); color:var(--accent); }
+  .tab[aria-current=page], .scanrow .tab[aria-pressed=true] { border-color:var(--accent); color:var(--accent); }
+  /* read by screen readers, not shown */
+  .sr { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
 
   /* car title, bottom-left over the scene */
   .title { position:fixed; left:22px; top:78px; z-index:4; pointer-events:none; }
@@ -51,7 +53,9 @@
   .sheet li:first-child { border-top:0; }
   .sheet li .find { margin-left:6px; color:var(--accent); font-size:12px; white-space:nowrap; }
 
-  .sheet .none { color:var(--muted); font-size:13.5px; padding:6px 0 12px; }
+  .sheet .none { color:var(--muted); font-size:13.5px; padding:6px 0 12px; cursor:default; }
+  .sheet li .item { background:none; border:0; padding:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+  .sheet li .item:focus-visible { outline:2px solid #7aa7ff; outline-offset:2px; }
   .z { font-family:"JetBrains Mono"; font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:2px 6px; border-radius:2px; white-space:nowrap; align-self:center; }
   .z-diy { color:var(--go); border:1px solid rgba(60,207,122,.4); }
   .z-amb { color:var(--warn); border:1px solid rgba(240,164,58,.4); }
@@ -78,7 +82,7 @@
   .chip { flex:0 0 auto; min-width:150px; text-align:left; background:rgba(20,22,27,.9); border:1px solid var(--line2); border-radius:3px; color:var(--ink); padding:10px 12px; cursor:pointer; font:600 14px Inter; display:flex; flex-direction:column; gap:6px; }
   .chip .sw { height:4px; border-radius:2px; }
   .chip small { font-weight:500; color:var(--muted); font-size:12px; }
-  .chip[aria-pressed=true] { border-color:var(--accent); background:#1d1a0d; }
+  .chip[aria-pressed=true], .chip[data-on=true] { border-color:var(--accent); background:#1d1a0d; }
   .chip.off { min-width:100px; justify-content:center; }
   .law { color:var(--muted); font-size:12px; margin:8px 0 0; }
 
@@ -92,7 +96,7 @@
   .divider::after { content:"\2039\00a0\203A"; position:absolute; top:50%; left:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; background:var(--accent); color:#111; font:700 17px/32px system-ui, sans-serif; text-align:center; }
   .divider:focus-visible { outline:2px solid #fff; outline-offset:3px; }
   .frame.peek .divider, .frame.peek .lab.l { display:none; }
-  body.showcase > :not(#view):not(#shot) { display:none !important; }
+  body.showcase > :not(main), body.showcase > main > :not(#view):not(#shot) { display:none !important; }
   body.showcase #view { pointer-events:none; }
   body.showcase .shot { place-items:center; pointer-events:none; }
   body.showcase .frame { margin:0; width:min(94vw, 86vh * 1.6); }
@@ -147,25 +151,25 @@
 </style>
 </head>
 <body>
-<div id="view" aria-label="3D view of the car. Drag to rotate, scroll or pinch to zoom."></div>
-
 <header class="top">
   <a class="brand" href="/"><b>Mod<span>DIY</span></b><i></i><span class="mono">Build Studio</span></a>
   <nav><a class="tab" href="/scan">Scan my car</a><a class="tab" href="/studio" aria-current="page">3D Studio</a><a class="tab" href="/garage">Your photos</a><a class="tab loi-tab" href="/loi">Letter of intent</a></nav>
   <div class="acct" id="acct" hidden></div>
 </header>
 
-<div class="hint mono" id="hint">Drag to spin · Scroll to zoom</div>
+<main>
+<div id="view" role="img" aria-label="3D view of the car"></div>
+<div class="hint mono" id="hint" aria-hidden="true">Drag to spin · Scroll to zoom</div>
 
 <div class="title" id="title">
   <div class="mono" id="carMeta">Demo car</div>
   <h1 id="carName">Your build<br><span>starts here</span></h1>
   <p id="lead">Spin it, pick your mods, then render a photoreal preview from the exact angle you like.</p>
-  <div class="scanrow" id="demoCars" hidden></div>
+  <div class="scanrow" id="demoCars" role="group" aria-label="Car" hidden></div>
   <div class="scanrow">
-    <label class="tab" for="scanFile">Use my scan</label><button class="tab" id="inside" type="button" aria-pressed="false" hidden>Sit inside</button>
+    <button class="tab" id="scanOpen" type="button" aria-label="Use my scan: open a 3D file">Use my scan</button><button class="tab" id="inside" type="button" hidden>Sit inside</button>
     <button class="tab" id="seatPos" type="button" hidden>Back seat</button>
-    <button class="tab" id="lamps" type="button" aria-pressed="false" hidden>Lights on</button>
+    <button class="tab" id="lamps" type="button" hidden>Lights on</button>
     <input type="file" id="scanFile" accept=".glb,.gltf,model/gltf-binary">
     <button class="tab" id="turn" type="button" hidden>Turn car 90°</button>
   </div>
@@ -191,16 +195,23 @@
     <img id="after" class="after" alt="AI concept render of your build">
     <span class="lab l" id="shotLabL" hidden>3D BUILD</span>
     <span class="lab r" id="shotLab">AI RENDER</span>
-    <div class="divider" id="divider" role="slider" tabindex="0" aria-label="Compare your 3D build with the AI render" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    <div class="divider" id="divider" role="slider" tabindex="0" aria-label="Compare your 3D build with the AI render" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="All AI render"></div>
     <button class="thumb" id="thumb" type="button" aria-label="Show your 3D build"><img id="thumbImg" alt=""><span id="thumbLab">YOUR 3D BUILD</span></button>
     <div class="cap">AI concept image. The real kit will look slightly different.</div>
   </div>
 </div>
 
+<section class="bar" aria-label="Mods">
+  <div class="cats" role="tablist" aria-label="Mod categories" id="cats"></div>
+  <div class="opts" id="opts" role="tabpanel"></div>
+  <p class="law" id="law"></p>
+</section>
+</main>
+
 <div class="guide" id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="card">
     <span class="z" id="gZone"></span>
-    <h3 id="gTitle"></h3>
+    <h3 id="gTitle" tabindex="-1"></h3>
     <p id="gWhat"></p>
     <h4>The kit</h4><div id="gKit"></div>
     <h4 id="gHow">How it's fitted</h4><div id="gSteps"></div>
@@ -209,12 +220,6 @@
 </div>
 
 <div class="busy" id="busy" hidden><div style="text-align:center"><div class="disp">Rendering your build</div><div class="mono" style="margin-top:6px">AI render · 10–30 seconds</div><div class="barline"><i></i></div></div></div>
-
-<section class="bar" aria-label="Mods">
-  <div class="cats" role="tablist" id="cats"></div>
-  <div class="opts" id="opts"></div>
-  <p class="law" id="law"></p>
-</section>
 
 <script type="module">
 // Signed-in users only (the ?showcase=1 demo reel stays open). Shows who is logged in, with a log-out button.
@@ -230,6 +235,8 @@ import { buildUrl } from "/build-selection.js";
 import { CATS, FINISHES } from './engine/mods.js';
 import { createEngine } from './engine/engine.js';
 import { run } from './engine/anim.js';
+import { announce, colourPhrase, createModals } from '/a11y.js';
+const modals = createModals();   // while the guide or the render overlay is open, the page behind cannot be reached or read
 
 // This script is the page: buttons, text and the hand-off to the parts finder. Everything drawn in 3D is in /engine/.
 let cat = CATS[0].id;
@@ -267,21 +274,24 @@ async function useModel(entry) {
   const next = await engine.showModel(entry, () => { if (moves.seated) $('inside').onclick(); });   // step out of the old car first
   scan = false; car = next; $('turn').hidden = true;
   if (!car.cats.includes(cat)) cat = car.cats[0];
-  $('inside').hidden = !car.sit; $('inside').setAttribute('aria-pressed', 'false'); $('inside').textContent = 'Sit inside';
-  $('lamps').hidden = false; $('lamps').setAttribute('aria-pressed', 'false'); $('lamps').textContent = 'Lights on'; lamps.off();
+  $('inside').hidden = !car.sit; $('inside').dataset.on = 'false'; $('inside').textContent = 'Sit inside';
+  $('lamps').hidden = false; $('lamps').dataset.on = 'false'; $('lamps').textContent = 'Lights on'; lamps.off();
   update();
 }
 // ---------- inside view: two places to sit, the driver's seat (dash, wheel, stitching up close) and the back seat (whole cabin) ----------
-$('seatPos').onclick = () => { if (moves.seated) $('seatPos').textContent = moves.swapSeat(car) ? "Driver's seat" : 'Back seat'; };
+$('seatPos').onclick = () => { if (moves.seated) { const back = moves.swapSeat(car); $('seatPos').textContent = back ? "Driver's seat" : 'Back seat'; announce(back ? 'In the back seat.' : "In the driver's seat."); } };
 $('inside').onclick = () => {
   if (!car || !car.sit) return;
   const on = moves.toggleSeat(car);
   if (on) $('seatPos').textContent = 'Back seat';
   $('seatPos').hidden = !on;
-  $('inside').setAttribute('aria-pressed', on); $('inside').textContent = on ? 'Back outside' : 'Sit inside';
+  $('inside').dataset.on = String(on); $('inside').textContent = on ? 'Back outside' : 'Sit inside';
   car.sit(on); cat = car.cats[0]; update();
+  announce(on ? 'Inside the car, in the back seat. The mods now are for the cabin.' : 'Back outside the car.');
 };
-$('lamps').onclick = () => { const on = $('lamps').getAttribute('aria-pressed') !== 'true'; $('lamps').setAttribute('aria-pressed', on); $('lamps').textContent = on ? 'Lights off' : 'Lights on'; lamps.set(on); };
+$('lamps').onclick = () => { const on = $('lamps').dataset.on !== 'true'; $('lamps').dataset.on = String(on); $('lamps').textContent = on ? 'Lights off' : 'Lights on'; lamps.set(on); announce(on ? 'Lights on.' : 'Lights off.'); };
+// a real button for the hidden file input: a label for it cannot be reached with the keyboard
+$('scanOpen').onclick = () => $('scanFile').click();
 $('scanFile').onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
   $('err').textContent = ''; const url = URL.createObjectURL(f);
@@ -318,12 +328,15 @@ async function loadCar() {
       const list = (await (await fetch('/models/cars.json')).json()).filter(c => !c.hidden);
       const have = (await Promise.all(list.map(async c => (await fetch('/models/' + c.file, { method:'HEAD' })).ok ? c : null))).filter(Boolean);
       if (!have.length) throw new Error('no demo cars');
+      let shown = false;   // the first car is not announced: the page has only just opened
       const show = async (c) => {
         if (c.live && c.manifest) await useModel(c); else await useScan('/models/' + c.file, c.turn || 0);
         carName = c.name; showName(); $('carMeta').textContent = c.label || 'Demo car';
+        if (shown) announce(c.name + ' is on show. Pick mods below.');
+        shown = true;
         $('lead').textContent = 'This is a demo car. Pick mods below to see them on it.';
         $('credit').textContent = c.credit || ''; $('credit').hidden = !c.credit;
-        [...$('demoCars').children].forEach(b => b.setAttribute('aria-current', b.textContent === c.name ? 'page' : 'false'));
+        [...$('demoCars').children].forEach(b => b.setAttribute('aria-pressed', String(b.textContent === c.name)));
       };
       $('demoCars').hidden = have.length < 2;
       have.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = c.name; b.onclick = () => show(c); $('demoCars').appendChild(b); });
@@ -341,7 +354,10 @@ async function loadCar() {
   }
   showName();
 }
-function showName() { if (carName) $('carName').innerHTML = esc(carName).replace(/^(\S+\s+\S+)\s*/, '$1<br><span>') + '</span>'; }
+function showName() {
+  if (carName) $('carName').innerHTML = esc(carName).replace(/^(\S+\s+\S+)\s*/, '$1<br><span>') + '</span>';
+  $('view').setAttribute('aria-label', '3D view of ' + (carName ? 'the ' + carName : 'the car') + '. Drag to turn it, scroll or pinch to zoom.');
+}
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const carReady = loadCar();
 moves.startIntro(carReady);     // the camera sweeps in once the car is there
@@ -373,8 +389,8 @@ $('cats').addEventListener('keydown', e => {
 function drawCats() {
   $('cats').innerHTML = '';
   CATS.filter(c => car && car.cats ? car.cats.includes(c.id) : !c.live).forEach(c => {
-    const b = document.createElement('button'); b.className = 'cat'; b.role = 'tab';
-    b.setAttribute('aria-selected', c.id === cat); b.tabIndex = c.id === cat ? 0 : -1; b.innerHTML = c.label + (pick[c.id] ? '<sup>●</sup>' : '');
+    const b = document.createElement('button'); b.className = 'cat'; b.role = 'tab'; b.type = 'button'; b.id = 'tab-' + c.id; b.setAttribute('aria-controls', 'opts');
+    b.setAttribute('aria-selected', c.id === cat); b.tabIndex = c.id === cat ? 0 : -1; b.innerHTML = c.label + (pick[c.id] ? '<sup aria-hidden="true">●</sup>' : ''); b.setAttribute('aria-label', c.label + (pick[c.id] ? ', picked' : ''));
     b.onclick = () => { cat = c.id; drawCats(); drawOpts(); moves.flyTo(c.id); };
     $('cats').appendChild(b);
   });
@@ -386,22 +402,27 @@ function drawCats() {
 const named = o => car && car.names && car.names[o[0]] ? [o[0], ...car.names[o[0]], o[3]] : o;
 function drawOpts() {
   const c = CATS.find(x => x.id === cat);
-  $('opts').innerHTML = '';
-  const none = document.createElement('button'); none.className = 'chip off'; none.textContent = 'Stock';
-  none.setAttribute('aria-pressed', !pick[c.id]); none.onclick = () => { pick[c.id] = null; update(); moves.glideTo(c.id, cat); };
+  $('opts').innerHTML = ''; $('opts').setAttribute('aria-label', c.label);   // the panel is named by its tab, without the tab's "picked"
+  const none = document.createElement('button'); none.className = 'chip off'; none.type = 'button'; none.textContent = 'Stock';
+  none.setAttribute('aria-pressed', !pick[c.id]); none.onclick = () => { const had = pick[c.id]; pick[c.id] = null; update(); moves.glideTo(c.id, cat); if (had) said(c.label + ': back to stock.'); };
   $('opts').appendChild(none);
   c.opts.filter(o => !(car && car.hide && car.hide.includes(o[0]))).map(named).forEach(([k, l, sub, col]) => {
-    const b = document.createElement('button'); b.className = 'chip'; b.setAttribute('aria-pressed', pick[c.id] === k);
+    const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.setAttribute('aria-pressed', pick[c.id] === k);
+    // read as "Satin black, vinyl wrap, pro job", not "Satin black Vinyl wrap Pro job" in one breath
+    b.setAttribute('aria-label', [l, sub, c.zone[1]].filter(Boolean).join(', '));
     b.innerHTML = `<span class="sw" style="background:${col}"></span><span>${l}</span><small>${sub}</small><span class="z ${c.zone[0]}" style="align-self:flex-start">${c.zone[1]}</span>`;
-    b.onclick = () => { pick[c.id] = pick[c.id] === k ? null : k; update(); moves.glideTo(c.id, cat); };
+    b.onclick = () => { const on = pick[c.id] !== k; pick[c.id] = on ? k : null; update(); moves.glideTo(c.id, cat); said(c.label + ': ' + (on ? l + ' picked.' : 'back to stock.')); };
     $('opts').appendChild(b);
   });
   if (c.any && car && car.cats) {
-    const b = document.createElement('label'); b.className = 'chip'; b.setAttribute('aria-pressed', pick[c.id] === 'custom');
-    b.innerHTML = `<span class="sw" style="background:conic-gradient(#e33,#ec3,#3c6,#3cf,#36e,#c3e,#e33)"></span><span>Any colour</span><small>Pick your own</small><input type="color" value="${custom[c.id] || '#c8141b'}" style="position:absolute;opacity:0;width:0;height:0">`;
+    // a label round a colour input; aria-pressed is not allowed on a label, so the look comes from data-on and the
+    // input itself says whether your own colour is the one picked
+    const on = pick[c.id] === 'custom', value = custom[c.id] || '#c8141b';
+    const b = document.createElement('label'); b.className = 'chip'; b.dataset.on = String(on);
+    b.innerHTML = `<span class="sw" style="background:conic-gradient(#e33,#ec3,#3c6,#3cf,#36e,#c3e,#e33)"></span><span aria-hidden="true">Any colour</span><small aria-hidden="true">Pick your own</small><input type="color" value="${value}" aria-label="Any colour: pick your own" aria-describedby="anyName" style="position:absolute;opacity:0;width:0;height:0"><span class="sr" id="anyName">${on ? 'Picked: ' : 'Ready: '}${colourPhrase(value)}</span>`;
     const inp = b.querySelector('input');
     inp.oninput = () => { custom[c.id] = inp.value; pick[c.id] = 'custom'; if (car) car.apply(pick); };   // live while dragging
-    inp.onchange = () => { custom[c.id] = inp.value; pick[c.id] = 'custom'; update(); moves.glideTo(c.id, cat); };
+    inp.onchange = () => { custom[c.id] = inp.value; pick[c.id] = 'custom'; update(); moves.glideTo(c.id, cat); said(c.label + ': your own colour, ' + colourPhrase(inp.value) + ', picked.'); };
     $('opts').appendChild(b);
   }
   // the finish of a picked colour: the same four for paint and wheels
@@ -409,8 +430,9 @@ function drawOpts() {
     const row = document.createElement('div'); row.className = 'designs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Finish');
     FINISHES.forEach(([id, label, note]) => {
       const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.setAttribute('aria-pressed', finish[c.id] === id);
+      b.setAttribute('aria-label', label + ', ' + note.toLowerCase());
       b.innerHTML = `<span>${label}</span><small>${note}</small>`;
-      b.onclick = () => { if (finish[c.id] === id) delete finish[c.id]; else finish[c.id] = id; update(); };
+      b.onclick = () => { const on = finish[c.id] !== id; if (on) finish[c.id] = id; else delete finish[c.id]; update(); announce(label + ' finish ' + (on ? 'on.' : 'off.')); };
       row.appendChild(b);
     });
     $('opts').appendChild(row);
@@ -420,14 +442,15 @@ function drawOpts() {
     const row = document.createElement('div'); row.className = 'designs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Wheel design');
     car.wheels.forEach(w => {
       const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.setAttribute('aria-pressed', car.wheel === w.id);
+      b.setAttribute('aria-label', [w.label, w.note].filter(Boolean).join(', '));
       b.innerHTML = `<span>${esc(w.label)}</span><small>${esc(w.note || '')}</small>`;
-      b.onclick = () => { engine.setWheel(w.id); update(); moves.glideTo('wheels', cat); };
+      b.onclick = () => { engine.setWheel(w.id); update(); moves.glideTo('wheels', cat); announce(w.label + ' wheels on.'); };
       row.appendChild(b);
     });
     $('opts').appendChild(row);
   }
   $('law').textContent = c.law || '';
-  if (pick[c.id]) { const b = document.createElement('button'); b.className = 'how'; b.type = 'button'; b.textContent = "How it's fitted"; b.onclick = () => openGuide(c.id); $('law').appendChild(b); }
+  if (pick[c.id]) { const b = document.createElement('button'); b.className = 'how'; b.type = 'button'; b.textContent = "How it's fitted"; b.setAttribute('aria-label', "How it's fitted: " + c.label.toLowerCase()); b.onclick = () => openGuide(c.id); $('law').appendChild(b); }
 }
 
 // ---------- guide for each mod: the words come from /guides.json, written from named sources only ----------
@@ -448,11 +471,11 @@ function openGuide(id) {
     : '<p class="soft">Guide not written yet. We only publish steps taken from the kit maker\'s instructions or a guide for this exact car, so it appears once the kit is chosen.</p>';
   $('gCta').textContent = ok ? 'Get this guide' : 'Find parts and guide'; $('gCta').href = $('cta').href;
   if (FINDER) { $('gCta').hidden = false; $('gCta').textContent = 'Find parts and prices'; $('gCta').href = buildUrl(carName || '', chosen().map(({ c, o }) => modSelection(c, o))); $('gCta').textContent = 'Find parts for the whole build'; }
-  guideOpener = document.activeElement; $('guide').hidden = false; $('gClose').focus();
+  guideOpener = document.activeElement; $('guide').hidden = false; modals.open($('guide')); $('gTitle').focus();
 }
 // closing the guide puts focus back on the button that opened it
 let guideOpener = null;
-const closeGuide = () => { if ($('guide').hidden) return; $('guide').hidden = true; guideOpener?.focus?.(); guideOpener = null; };
+const closeGuide = () => { if ($('guide').hidden) return; $('guide').hidden = true; modals.close($('guide')); guideOpener?.focus?.(); guideOpener = null; };
 $('gClose').onclick = closeGuide;
 $('guide').onclick = e => { if (e.target === $('guide')) closeGuide(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') closeGuide(); });
@@ -461,10 +484,11 @@ function update() {
   drawCats(); drawOpts();
   if (car) car.apply(pick);
   const ch = chosen();
-  $('count').textContent = ch.length + (ch.length === 1 ? ' mod' : ' mods');
-  $('list').innerHTML = ch.length ? ch.map(({ c, o }) => `<li data-cat="${c.id}" title="How it's fitted"><span>${c.label} · ${o[1]}</span><span class="z ${c.zone[0]}">${c.zone[1]}</span></li>`).join('') : '';
-  if (!ch.length) $('list').innerHTML = '<div class="none">Pick mods from the bar below.</div>';
-  [...$('list').querySelectorAll('li')].forEach(li => { li.onclick = e => { if (!e.target.closest('a')) openGuide(li.dataset.cat); }; });
+  const count = ch.length + (ch.length === 1 ? ' mod' : ' mods');
+  if ($('count').textContent !== count) $('count').textContent = count;
+  $('list').innerHTML = ch.length ? ch.map(({ c, o }) => `<li data-cat="${c.id}"><button class="item" type="button" title="How it's fitted" aria-label="${c.label} · ${esc(o[1])}: how it's fitted">${c.label} · ${esc(o[1])}</button><span class="z ${c.zone[0]}">${c.zone[1]}</span></li>`).join('') : '';
+  if (!ch.length) $('list').innerHTML = '<li class="none">Pick mods from the bar below.</li>';
+  [...$('list').querySelectorAll('li[data-cat]')].forEach(li => { li.onclick = e => { if (!e.target.closest('a')) openGuide(li.dataset.cat); }; });
   $('render').disabled = !ch.length;
   $('render').textContent = ch.length ? 'Render this angle' : 'Pick a mod';
   const text = 'Build Studio: ' + ch.map(({ c, o }) => c.label + ': ' + o[1]).join('; ') + '. My car is: ' + (carName ? carName + '. ' : '');
@@ -472,6 +496,8 @@ function update() {
   $('cta').textContent = 'Find all parts (' + ch.length + (ch.length === 1 ? ' mod)' : ' mods)');
   $('cta').href = buildUrl(carName || '', ch.map(({ c, o }) => modSelection(c, o)));
 }
+// what a pick changed, then how many mods the build now has: one sentence, read once
+function said(text) { const n = chosen().length; announce(text + ' ' + n + (n === 1 ? ' mod' : ' mods') + ' in your build.'); }
 // ---------- product finder: hand off the complete build, including every selected category ----------
 let FINDER = false;
 function modSelection(c, o) {
@@ -493,24 +519,34 @@ const capture = () => engine.capture(+(params.get('soft') || 400)), viewOf = eng
 $('render').onclick = async () => {
   $('err').textContent = '';
   const { sharp: shot, draft } = capture();
-  $('busy').hidden = false; $('render').disabled = true;
+  $('busy').hidden = false; modals.open($('busy')); $('render').disabled = true; announce('Rendering your build. This takes 10 to 30 seconds.');
   try {
     const r = await fetch('/api/preview', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify(scan ? { image: shot, angle:'scan', car: carName, mods: chosen().map(x => x.k) } : { image: draft, view: viewOf(), angle:'studio', car: carName, mods: chosen().map(x => x.k) }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.image) throw new Error(j.error || 'Render failed. Try again.');
-    showResult(shot, j.image);
+    $('busy').hidden = true; modals.close($('busy'));
+    showResult(shot, j.image, true);
   } catch (e) { $('err').textContent = e.message; }
-  finally { $('busy').hidden = true; $('render').disabled = !chosen().length; }
+  finally { $('busy').hidden = true; modals.close($('busy')); $('render').disabled = !chosen().length; }
 };
 // ---------- render reveal: the AI render wipes in over the 3D shot, then a divider lets you drag between the two ----------
 let cutId = 0;
-function setCut(p) { p = Math.max(0, Math.min(100, p)); $('frame').style.setProperty('--cut', p + '%'); $('divider').setAttribute('aria-valuenow', Math.round(p)); $('shotLabL').hidden = p < 14; }
-function showResult(shot, image) {
+// moving: the wipe is still running, so the slider's value is not updated (a screen reader would read every frame)
+function setCut(p, moving = false) {
+  p = Math.max(0, Math.min(100, p)); $('frame').style.setProperty('--cut', p + '%'); $('shotLabL').hidden = p < 14;
+  if (moving) return;
+  const n = Math.round(p);
+  $('divider').setAttribute('aria-valuenow', n);
+  $('divider').setAttribute('aria-valuetext', n <= 0 ? 'All AI render' : n >= 100 ? 'All your 3D build' : n + '% your 3D build, ' + (100 - n) + '% AI render');
+}
+// focus: a person asked for this render, so move to the result and say it is there (not for the showcase reel)
+function showResult(shot, image, focus = false) {
   $('before').src = shot; $('after').src = image; $('save').href = image; $('thumbImg').src = shot; peek(false);
   $('shot').hidden = false; $('shotRow').hidden = false; $('cta').hidden = false; $('title').hidden = true; $('hint').hidden = true;
   const id = ++cutId; setCut(100);
-  const go = () => run(1100, e => { if (id === cutId) setCut(100 - 92 * e); });
+  const go = () => run(1100, e => { if (id === cutId) setCut(100 - 92 * e, e < 1); });
   if ($('after').complete) go(); else $('after').onload = go;
+  if (focus) { $('divider').focus(); announce('Your AI render is ready. Use the left and right arrow keys to compare it with your 3D build.'); }
 }
 {
   const at = e => { const r = $('frame').getBoundingClientRect(); cutId++; setCut((e.clientX - r.left) / r.width * 100); };
@@ -563,9 +599,9 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
     frame() { engine.loop(); return engine.stage.renderer.domElement.toDataURL('image/png'); },
   };
 }
-$('back').onclick = () => { $('shot').hidden = true; $('shotRow').hidden = true; $('title').hidden = false; };
+$('back').onclick = () => { $('shot').hidden = true; $('shotRow').hidden = true; $('title').hidden = false; $('render').focus(); };
 // tap the small picture to swap between the AI render and your 3D build
-function peek(on) { $('frame').classList.toggle('peek', on); $('thumbImg').src = on ? $('after').src : $('before').src; $('thumbLab').textContent = on ? 'AI RENDER' : 'YOUR 3D BUILD'; $('shotLab').textContent = on ? '3D BUILD' : 'AI RENDER'; }
+function peek(on) { $('thumb').setAttribute('aria-label', on ? 'Show the AI render' : 'Show your 3D build'); $('frame').classList.toggle('peek', on); $('thumbImg').src = on ? $('after').src : $('before').src; $('thumbLab').textContent = on ? 'AI RENDER' : 'YOUR 3D BUILD'; $('shotLab').textContent = on ? '3D BUILD' : 'AI RENDER'; }
 $('thumb').onclick = () => peek(!$('frame').classList.contains('peek'));
 </script>
 </body>

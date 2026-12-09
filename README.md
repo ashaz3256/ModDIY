@@ -42,6 +42,7 @@ Tests, all free (saved fixtures and mocks, no keys needed):
 npm test                           # unit and route tests
 npx playwright install chromium    # once, for the browser tests
 npm run test:e2e                   # phone and desktop smoke run in a real browser
+node test/e2e.mjs --aria=out       # the same, also writing what a screen reader is given at each step (docs/SCREEN_READER.md)
 ```
 
 Reading fitting-guide PDF booklets during a live finder search uses Poppler's `pdftotext` and `pdftoppm`

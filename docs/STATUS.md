@@ -51,8 +51,17 @@ Task list: `AUTOTASK.md`.
   `docs/BUILD_SCHEMA.md` under "Changes". The studio's two concept bumper mods (`bumper_gti_style`,
   `bumper_r_style` in the mods list) are not part of the scan and were left alone; no car shows them either.
 
+- Screen-reader pass on /scan and /studio (`AUTOTASK.md`, second list, item 9). Written up page by page in
+  `docs/SCREEN_READER.md`. In short: one main landmark on each page; dialogs and overlays make the page behind
+  `inert`; photo steps, picks, car changes, lights and renders are announced once through one hidden live region
+  (`public/a11y.js`); colour pickers say a colour name; the ride-height and compare sliders read as words; mod buttons
+  read in parts; build-sheet lines, "Use photos I already have", "Gallery" and "Use my scan" are real buttons; the
+  demo note is no longer an alert. Checked by reading Chrome's accessibility tree at every stage before and after
+  (`node test/e2e.mjs --aria=<folder>`), by new e2e and unit assertions, and by a browser check of the render flow
+  with the paid call mocked. Screenshots before and after match except the demo note, now grey instead of red.
+
 ### In progress
-- `AUTOTASK.md`, second list: item 9 (screen-reader pass on /scan and /studio).
+- Nothing. All three items of the second list in `AUTOTASK.md` are done; it has no backlog section.
 
 ### Decisions made without the owner
 - **Second task list done on `auto/polish`, not directly on `integration`.** The task said "work on the integration
@@ -87,7 +96,21 @@ Task list: `AUTOTASK.md`.
   check that `gti` and `r` are refused, not asked for and not shown.
   To undo: `git revert` the commit "Remove the GTI and R bumper options from the scan".
 
+- **Screen-reader pass checked against the accessibility tree, not by ear.** No screen reader runs on this machine,
+  and installing one would be a global install. The tree is what screen readers read, but they differ in how they
+  speak it, so a listening pass is in "Needs the owner".
+- **Lights on and Sit inside lost their pressed state.** Their words already change ("Lights on" / "Lights off"), and
+  both together read as "Lights off, pressed". The look is unchanged (it never showed pressed). To undo: put the
+  `aria-pressed` lines back in `public/studio.html`.
+- **The fitting guide now opens with focus on its title, not on Close,** so it is read from the top. The earlier
+  test only checks that focus comes back when it closes, which still holds.
+- **Enter on a picked mod still opens the parts finder** (README feature). Left as it is and written down in
+  `docs/SCREEN_READER.md` as a decision for the owner.
+
 ### Needs the owner
+- **Listen to /scan and /studio once with a real screen reader**: NVDA (free) with Chrome on Windows, and VoiceOver
+  on an iPhone. `docs/SCREEN_READER.md` lists what each should hear. About 20 minutes.
+- **Decide on "Enter on a picked mod opens the finder"** (see `docs/SCREEN_READER.md`, "Still missing").
 - **Run `supabase/migrations/2026-12-08-one-car-requests-table.sql`** in the Supabase SQL editor (or the whole
   `schema.sql`). It has not been run against a real Postgres: there is none on this machine, and adding PGlite (an
   in-process Postgres for tests) as a dev dependency was blocked by the session's permissions. A test checks the
@@ -96,5 +119,5 @@ Task list: `AUTOTASK.md`.
 - **Reduced motion now stops the studio's slow orbit too.** The engine session had kept it on purpose; a car turning
   by itself is exactly what the setting asks to avoid, and `?motion=1` still turns all motion back on for demos.
 - **No axe-core.** Adding packages is blocked in this session, so the accessibility pass used a hand-written check
-  (names, target sizes, running animations, focus styles) and the e2e assertions above. An axe or screen-reader pass
-  by a person is still worth doing.
+  (names, target sizes, running animations, focus styles) and the e2e assertions above. The screen-reader pass
+  (9 December) read Chrome's accessibility tree instead; a pass by ear is still worth doing (above).

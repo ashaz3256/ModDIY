@@ -5,7 +5,7 @@
 // CDN is replaced by a small stand-in. The scan uses the built-in demo photos (no vision call).
 // three.js is served from /vendor, so the studio needs no network either.
 import { createServer } from 'node:http';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../server.mjs';
@@ -72,6 +72,9 @@ const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] }
 
 const failures = [];
 const ONLY = process.argv.find((a) => a.startsWith('--size='))?.slice(7);
+// --aria=<folder> also writes what a screen reader is given (Chrome's accessibility tree) at each stage, one file each
+const ARIA = process.argv.find((a) => a.startsWith('--aria='))?.slice(7);
+if (ARIA) mkdirSync(ARIA, { recursive: true });
 const SIZES = { phone: { width: 390, height: 844, isMobile: true, hasTouch: true }, desktop: { width: 1280, height: 800 } };
 
 async function newPage(size) {
@@ -90,6 +93,17 @@ const unnamed = (page, root = 'body') => page.evaluate((root) => [...document.qu
   .filter((el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && !el.closest('[hidden]') && getComputedStyle(el).visibility !== 'hidden'; })
   .filter((el) => !(el.getAttribute('aria-label') || (el.id && document.querySelector(`label[for="${el.id}"]`)) || el.closest('label') || el.textContent.trim() || el.getAttribute('title')))
   .map((el) => el.outerHTML.slice(0, 80)), root);
+// what the page last said to screen readers through its hidden live region (public/a11y.js)
+const spoken = (page, re, timeout = 15000) => page.waitForFunction((src) => new RegExp(src).test(document.querySelector('#srSay')?.textContent || ''), re.source, { polling: 100, timeout })
+  .catch(async () => { throw new Error('screen readers were not told ' + re + ', last said: ' + await page.evaluate(() => document.querySelector('#srSay')?.textContent)); });
+// with a dialog open, the rest of the page is inert: no Tab stop, nothing read in browse mode
+const onlyDialogLive = (page, dialog) => page.evaluate((dialog) => {
+  const d = document.querySelector(dialog), live = [];
+  for (const el of document.body.children) if (!el.contains(d) && !el.inert && !/^(SCRIPT|STYLE|INPUT)$/.test(el.tagName) && el.id !== 'srSay' && !el.hidden) live.push(el.tagName + (el.id ? '#' + el.id : el.className ? '.' + el.className : ''));
+  return live;
+}, dialog);
+const inertCount = (page) => page.evaluate(() => document.querySelectorAll('[inert]').length);
+const landmarks = (page) => page.evaluate(() => ({ main: document.querySelectorAll('main').length, banner: document.querySelectorAll('body > header').length }));
 const horizontalScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 async function journey(size) {
@@ -97,6 +111,8 @@ async function journey(size) {
     try { await fn(); } catch (e) { failures.push(`[${size}] ${name}: ${e.message.split('\n')[0]}`); }
   };
   const go = (path) => page.goto(base + path, { waitUntil: 'domcontentloaded' });
+  const tree = (root = 'body') => page.locator(root).ariaSnapshot();
+  const dump = async (name) => { if (ARIA) writeFileSync(join(ARIA, size + '-' + name + '.yml'), await tree()); };
 
   await step('home', async () => {
     await go('/');
@@ -126,9 +142,21 @@ async function journey(size) {
   });
   await step('scan with demo photos', async () => {
     await go('/scan');
+    await page.waitForSelector('#open');
+    await dump('scan-intro');
+    // screen readers: one banner and one main area; the gallery picker is a real button; colours have names
+    const marks = await landmarks(page);
+    if (marks.main !== 1 || marks.banner !== 1) throw new Error('scan landmarks: ' + JSON.stringify(marks));
+    if (await page.$eval('#pickOpen', (el) => el.tagName) !== 'BUTTON') throw new Error('"Use photos I already have" is not a button');
+    if (!/light grey, #b4b8bd/.test(await page.$eval('#basePaintName', (el) => el.textContent))) throw new Error('the starting paint has no colour name');
     await page.click('#demo');
     const say = () => page.evaluate(() => ['#err', '#cErr', '#cStatus'].map((s) => document.querySelector(s)?.textContent.trim()).filter(Boolean).join(' / '));
     await page.waitForFunction(() => !document.querySelector('#analyse').disabled, null, { polling: 250, timeout: 20000 }).catch(async () => { throw new Error('photos not taken: ' + await say()); });
+    await dump('scan-photos');
+    await spoken(page, /All 4 photos taken/);
+    if (await page.$eval('#slots', (el) => el.getAttribute('role') + '|' + el.getAttribute('aria-labelledby')) !== 'group|slotsName') throw new Error('the photo slots are not a named group');
+    if (await page.$eval('#slots [aria-current=step]', (el) => el.getAttribute('aria-label')) !== 'Front corner, taken. Tap to retake.') throw new Error('the current photo slot is not marked');
+    if (/^Demo photos/.test(await page.$eval('#err', (el) => el.textContent))) throw new Error('the demo note is read as an error');
     await page.click('#analyse');
     await page.waitForSelector('#cBody .field', { timeout: 15000 }).catch(async () => { throw new Error('confirm screen not shown: ' + await say()); });
     // the check panel is a dialog that takes focus, and every control in it has a name
@@ -136,6 +164,16 @@ async function journey(size) {
     if (!await page.evaluate(() => document.querySelector('#confirm').contains(document.activeElement))) throw new Error('focus did not move into the check panel');
     const nameless = await unnamed(page, '#confirm');
     if (nameless.length) throw new Error('unnamed controls in the check panel: ' + nameless.join(' | '));
+    await dump('scan-check');
+    const behindCheck = await onlyDialogLive(page, '#confirm');
+    if (behindCheck.length) throw new Error('with the check panel open these can still be reached: ' + behindCheck.join(', '));
+    // each row is a group named with its state, the colour pickers say the colour, the slider says what it means
+    const groups = await page.$$eval('#cBody [data-field]', (els) => els.map((el) => el.getAttribute('role') + ':' + el.getAttribute('aria-label')));
+    for (const want of ['group:Car, sure', 'group:Wheels, please check', 'group:Ride height, please check']) if (!groups.includes(want)) throw new Error('check rows are ' + groups.join(' | '));
+    if (!/^Looks like grey, #[0-9a-f]{6}$/.test(await page.$eval('#paintName', (el) => el.textContent))) throw new Error('the paint colour has no name');
+    if (!await page.$eval('#cBody [data-f=rideOffsetMm] + output', (el) => el.getAttribute('aria-hidden') === 'true')) throw new Error('the ride-height words are read twice');
+    if (!/than standard|Standard height/.test(await page.$eval('#cBody [data-f=rideOffsetMm]', (el) => el.getAttribute('aria-valuetext')))) throw new Error('the ride-height slider has no text value');
+    if (!/^Volkswagen Golf Mk6\. Check the 2 items/.test(await page.$eval('#cStatus', (el) => el.textContent))) throw new Error('the check panel does not say which car was found: ' + await page.$eval('#cStatus', (el) => el.textContent));
     // no model has a GTI or R bumper, so the check screen does not offer a front bumper at all
     const rows = await page.$$eval('#cBody [data-field]', (els) => els.map((el) => el.dataset.field));
     if (rows.join() !== 'car,paint,wheels,rideOffsetMm,tint,mods') throw new Error('check screen rows are ' + rows.join());
@@ -159,7 +197,11 @@ async function journey(size) {
     // Escape closes the request dialog and focus goes back to the button that opened it
     await page.keyboard.press('Escape');
     if (!await page.isHidden('#request') || await page.evaluate(() => document.activeElement?.id) !== 'reqOpen') throw new Error('Escape did not close the request dialog back to its button');
+    if (await inertCount(page)) throw new Error('the page stayed inert after the request dialog closed');
     await page.click('#reqOpen');
+    await dump('scan-request');
+    const behindRequest = await onlyDialogLive(page, '#request');
+    if (behindRequest.length) throw new Error('with the request dialog open these can still be reached: ' + behindRequest.join(', '));
     await page.fill('#rqMake', 'Ford');
     await page.fill('#rqModel', 'Focus');
     await page.click('#rqSend');
@@ -175,6 +217,16 @@ async function journey(size) {
     await page.waitForSelector('#opts .chip:nth-child(2)', { timeout: 45000 });
     // reduced motion (every e2e page asks for it): the car does not orbit on its own
     if ((await page.evaluate(() => window.__test.info())).orbit) throw new Error('the car still orbits with reduced motion on');
+    await dump('studio');
+    const studioMarks = await landmarks(page);
+    if (studioMarks.main !== 1 || studioMarks.banner !== 1) throw new Error('studio landmarks: ' + JSON.stringify(studioMarks));
+    if (!/^3D view of the VW Golf Mk6\./.test(await page.$eval('#view', (el) => el.getAttribute('role') + ' ' + el.getAttribute('aria-label')).then((t) => t.replace(/^img /, '')))) throw new Error('the 3D view does not say which car it is');
+    // the tabs point at their panel, and the panel is named by the tab on show
+    const tabs = await page.$eval('#cats [aria-selected=true]', (el) => [el.textContent, el.getAttribute('aria-controls'), document.querySelector('#opts').getAttribute('role'), document.querySelector('#opts').getAttribute('aria-label')]);
+    if (tabs[1] !== 'opts' || tabs[2] !== 'tabpanel' || tabs[3] !== tabs[0]) throw new Error('tabs and panel are not linked: ' + tabs.join(', '));
+    if (await page.evaluate(() => document.querySelectorAll('label[aria-pressed], #lamps[aria-pressed], #inside[aria-pressed]').length)) throw new Error('a pressed state on a label or on a button whose words change');
+    if (await page.$eval('#opts .chip:nth-child(2)', (el) => el.getAttribute('aria-label')) !== 'Satin black, Vinyl wrap, Pro job') throw new Error('mod buttons are read in one breath');
+    if (await page.$eval('#scanOpen', (el) => el.tagName) !== 'BUTTON') throw new Error('"Use my scan" is not a button');
     const namelessStudio = await unnamed(page);
     if (namelessStudio.length) throw new Error('unnamed controls on /studio: ' + namelessStudio.join(' | '));
     // the category tabs answer the arrow keys
@@ -189,6 +241,25 @@ async function journey(size) {
     await page.$eval('#opts .chip:nth-child(2)', (el) => el.click());
     await page.waitForFunction(() => /1 mod/.test(document.querySelector('#count').textContent), null, { polling: 250, timeout: 30000 });
     await page.waitForFunction(() => !document.querySelector('#cta').hidden, null, { polling: 250, timeout: 30000 });
+    await dump('studio-mod');
+    // the pick is said once, with the new count; the tab says something in it is picked
+    await spoken(page, /^Wrap: Satin black picked\. 1 mod in your build\.$/);
+    if (await page.$eval('#cats [aria-selected=true]', (el) => el.getAttribute('aria-label')) !== 'Wrap, picked') throw new Error('the tab does not say it has a pick');
+    if (await page.$eval('#opts [aria-label=Finish] .chip', (el) => el.getAttribute('aria-label')) !== 'Gloss, wet shine') throw new Error('finish buttons are read in one breath');
+    // the build sheet line is a button that opens the guide (on a phone the list is not shown, so the "How it's
+    // fitted" button under the options is used); the page behind goes inert; Escape gives focus back
+    const opener = await page.$eval('#list li[data-cat] button.item', (el) => el.getClientRects().length > 0) ? '#list li[data-cat] button.item' : '#law .how';
+    if (opener === '#law .how' && await page.$eval(opener, (el) => el.getAttribute('aria-label')) !== "How it's fitted: wrap") throw new Error('the guide button does not say which mod');
+    await page.$eval(opener, (el) => el.focus());
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => !document.querySelector('#guide')?.hidden && document.activeElement?.id === 'gTitle', null, { polling: 100, timeout: 8000 })
+      .catch(() => { throw new Error('the guide did not open from ' + opener + ' with focus on its title'); });
+    const behindGuide = await onlyDialogLive(page, '#guide');
+    if (behindGuide.length) throw new Error('with the guide open these can still be reached: ' + behindGuide.join(', '));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction((sel) => document.querySelector('#guide').hidden && document.activeElement === document.querySelector(sel), opener, { polling: 100, timeout: 8000 })
+      .catch(() => { throw new Error('Escape did not close the guide back to ' + opener); });
+    if (await inertCount(page)) throw new Error('the studio stayed inert after the guide closed');
     const href = await page.getAttribute('#cta', 'href');
     if (!/\/build\?/.test(href)) throw new Error('finder link is ' + href);
     await go(href);
@@ -208,7 +279,9 @@ async function journey(size) {
       await page.waitForFunction((name) => document.querySelector('#carName').textContent.replace(/\s+/g, '') === name.replace(/\s+/g, ''), name, { polling: 250, timeout: 90000 });
       const info = await page.evaluate(() => window.__test.info());
       if (!info.model || !info.cats.length) throw new Error(name + ' did not load as a car with mods');
-      if (await page.$eval('#demoCars [aria-current=page]', (el) => el.textContent) !== name) throw new Error(name + ' is not marked as the car on show');
+      if (await page.$eval('#demoCars [aria-pressed=true]', (el) => el.textContent) !== name) throw new Error(name + ' is not marked as the car on show');
+      await spoken(page, new RegExp('^' + name.replace(/[()]/g, '\\$&') + ' is on show'));
+      if (!(await page.$eval('#view', (el) => el.getAttribute('aria-label'))).includes(name)) throw new Error('the 3D view label does not follow the car');
       if (!await page.$('#opts .chip')) throw new Error(name + ' shows no options');
     }
   });

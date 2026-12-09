@@ -21,6 +21,9 @@
   .tab { border:1px solid var(--line2); color:var(--ink); padding:8px 14px; font:600 13px Inter; text-decoration:none; border-radius:3px; background:transparent; cursor:pointer; }
 
   /* viewfinder */
+  main { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+  /* read by screen readers, not shown */
+  .sr { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
   .stage { position:relative; flex:1 1 auto; min-height:0; background:#000; overflow:hidden; }
   .stage video, .stage img.still { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .guide { position:absolute; inset:18% 3% 6%; pointer-events:none; filter:drop-shadow(0 0 2px rgba(0,0,0,.9)); }
@@ -123,11 +126,12 @@
   <div class="acct"><span id="acct" hidden></span><a class="tab" href="/loi">Letter of intent</a><a class="tab" href="/studio">Skip to studio</a></div>
 </header>
 
+<main>
 <div class="stage">
-  <video id="cam" playsinline muted autoplay hidden></video>
+  <video id="cam" playsinline muted autoplay hidden aria-label="Camera view"></video>
   <img class="still" id="still" alt="" hidden>
   <div class="guide" id="guide" hidden></div>
-  <div class="checking" id="checking" role="status" hidden>Checking photo…</div>
+  <div class="checking" id="checking" aria-hidden="true" hidden>Checking photo…</div>
   <div class="say" id="say" hidden>
     <div class="mono" id="stepNo">Photo 1 of 4</div>
     <h1 id="stepName">Front corner</h1>
@@ -157,11 +161,11 @@
         <div style="display:flex;gap:8px"><input type="text" id="reg" maxlength="10" placeholder="AB12 CDE" autocomplete="off" style="text-transform:uppercase"><button class="btn ghost" id="regGo" type="button" style="flex:none">Look up</button></div>
         <p id="regOut" class="fine" role="status">Fills in the make, year and colour. Your plate is not saved.</p>
       </div>
-      <div class="setup"><label>Starting paint<input id="basePaint" type="color" value="#b4b8bd"></label><label>Starting wheels<input id="baseWheels" type="color" value="#303238"></label></div>
+      <div class="setup"><label>Starting paint<input id="basePaint" type="color" value="#b4b8bd" aria-describedby="basePaintName"></label><label>Starting wheels<input id="baseWheels" type="color" value="#303238" aria-describedby="baseWheelsName"></label><span class="sr" id="basePaintName"></span><span class="sr" id="baseWheelsName"></span></div>
       <p class="demo-note">Demo preview · Uses a prepared 3D model with your chosen colours. Photos are your visual reference; trim and geometry may differ.</p>
       <button class="btn ghost" id="review" type="button" hidden style="margin-bottom:8px">Continue with my photos</button>
       <button class="btn" id="open" type="button">Open camera</button>
-      <label class="btn ghost" for="pick" style="margin-top:8px">Use photos I already have</label>
+      <button class="btn ghost" id="pickOpen" type="button" style="margin-top:8px">Use photos I already have</button>
       <button class="btn ghost" id="demo" type="button" style="margin-top:8px">See a demo with our car</button>
       <p class="fine">Your photos stay on your device. Daylight works best. Keep people out of the shot.</p>
     </div>
@@ -169,17 +173,18 @@
 </div>
 
 <div class="dock" id="dock" hidden>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="mono">Your photo references</span><button class="tab" id="editCar" type="button">Edit car details</button></div>
-  <div class="slots" id="slots"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="mono" id="slotsName">Your photo references</span><button class="tab" id="editCar" type="button">Edit car details</button></div>
+  <div class="slots" id="slots" role="group" aria-labelledby="slotsName"></div>
   <button class="btn" id="analyse" type="button" disabled style="width:100%;margin-top:10px">Check my car</button>
   <div class="row">
-    <label class="tab" for="pick">Gallery</label>
+    <button class="tab" id="pickMore" type="button" aria-label="Gallery: use photos I already have">Gallery</button>
     <button class="shutter" id="shoot" type="button" aria-label="Take photo"></button>
     <button class="btn ghost" id="build" type="button" disabled>Open my 3D preview</button>
   </div>
   <div class="err" id="err" role="alert"></div>
   <div class="note" id="note" role="status"></div>
 </div>
+</main>
 <div class="confirm" id="confirm" hidden role="dialog" aria-modal="true" aria-labelledby="cTitle">
   <div class="card">
     <div class="mono">Check your car</div>
@@ -197,8 +202,8 @@
     <h1 id="rqTitle">Which car?</h1>
     <p class="fine">We build new cars in the order people ask for them. You will be able to scan it once it is added.</p>
     <div class="field"><div class="row2" style="flex-direction:column;align-items:stretch">
-      <label class="mono" for="rqMake">Make</label><input type="text" id="rqMake" maxlength="40" placeholder="e.g. Ford" autocomplete="off">
-      <label class="mono" for="rqModel">Model</label><input type="text" id="rqModel" maxlength="60" placeholder="e.g. Focus" autocomplete="off">
+      <label class="mono" for="rqMake">Make</label><input type="text" id="rqMake" maxlength="40" placeholder="e.g. Ford" autocomplete="off" aria-required="true">
+      <label class="mono" for="rqModel">Model</label><input type="text" id="rqModel" maxlength="60" placeholder="e.g. Focus" autocomplete="off" aria-required="true">
       <label class="mono" for="rqGen">Generation (optional)</label><input type="text" id="rqGen" maxlength="40" placeholder="e.g. Mk3" autocomplete="off">
       <label class="mono" for="rqYear">Year (optional)</label><input type="number" id="rqYear" min="1950" max="2100" inputmode="numeric">
       <label class="mono" for="rqShape">Body shape</label><select id="rqShape">
@@ -211,14 +216,14 @@
     <p class="fine" id="rqOut" role="status" aria-live="polite"></p>
   </div>
 </div>
-<div class="forge" id="forge" role="status" aria-live="polite" hidden>
+<div class="forge" id="forge" hidden>
   <div class="box">
     <div class="mono">Preparing your preview</div>
     <h2>Your build. <span>Coming into view.</span></h2>
-    <p class="stage-name" id="forgeStage">Reading your photos</p>
+    <p class="stage-name" id="forgeStage" role="status">Reading your photos</p>
     <div class="scanbed" id="scanbed"><div class="grid"></div><div class="dots" id="dots"></div><div class="beam"></div><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i></div>
-    <div class="bar"><i id="forgeBar"></i></div>
-    <div class="pct mono"><span id="forgeCar">Your car</span><span id="forgePct">0%</span></div>
+    <div class="bar" id="forgeProgress" role="progressbar" aria-label="Preparing your preview" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="forgeBar"></i></div>
+    <div class="pct mono"><span id="forgeCar">Your car</span><span id="forgePct" aria-hidden="true">0%</span></div>
     <ol id="forgeSteps"></ol>
   </div>
 </div>
@@ -243,7 +248,11 @@ import { authHeaders, recordScan } from "/auth.js";
 import { keepSignatures } from "/scan/studio-match.js";
 import { WHEEL_DESIGNS } from "/engine/wheel-designs.js";
 import { CARS, LABELS, BUMPER_NAMES, bumpersFor, hasBumperChoice, needsConfirm, confirmField, editField, canSave, rideLabel, preparedPreview } from "/scan/confirm.js";
+import { announce, colourPhrase, createModals } from "/a11y.js";
 const $ = id => document.getElementById(id);
+const modals = createModals();   // while a dialog is open the page behind it cannot be reached or read
+// the two starting colours, in words for screen readers
+for (const id of ['basePaint', 'baseWheels']) { const say = () => { $(id + 'Name').textContent = colourPhrase($(id).value); }; $(id).addEventListener('input', say); say(); }
 // four guided shots; angle is where to stand, measured round the car from the nose
 const shots = new Array(STEPS.length).fill(null);
 const checks = new Array(STEPS.length).fill(null);
@@ -251,16 +260,19 @@ window.moddiyScan = { STEPS, shots, checks };
 // start downloading the car detector now: it is large and the first photo should not wait for it
 (window.requestIdleCallback || setTimeout)(() => loadDetector());
 let step = 0, stream = null, demo = false;
+let saidStep = '', justKept = '';   // what was last read out about the photo steps (see draw)
 $('carName').oninput = () => {
   const model = demoModel($('carName').value);
-  $('modelMatch').textContent = model ? 'Preview ready for ' + model.label : 'This demo supports BMW 1 Series and VW Golf. Enter one car.';
+  const text = model ? 'Preview ready for ' + model.label : 'This demo supports BMW 1 Series and VW Golf. Enter one car.';
+  if ($('modelMatch').textContent !== text) $('modelMatch').textContent = text;   // a status line: only changed when the words change, so it is not read out on every key
 };
 
 function draw() {
   $('slots').innerHTML = '';
   STEPS.forEach(({ name }, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'slot' + (i === step ? ' on' : '');
-    b.setAttribute('aria-label', name + (shots[i] ? ', taken. Tap to retake.' : ''));
+    b.setAttribute('aria-label', name + (shots[i] ? ', taken. Tap to retake.' : ', not taken yet.'));
+    if (i === step) b.setAttribute('aria-current', 'step');
     b.innerHTML = (shots[i] ? `<img src="${shots[i]}" alt="">` : '') + `<b>${name}</b>`;
     b.onclick = () => { step = i; draw(); };
     $('slots').appendChild(b);
@@ -271,12 +283,19 @@ function draw() {
   $('stepName').textContent = name; $('stepTip').textContent = tip;
   const r = ang * Math.PI / 180; $('dot').setAttribute('cx', (Math.sin(r) * 38).toFixed(1)); $('dot').setAttribute('cy', (-Math.cos(r) * 38).toFixed(1));
   // without a live camera, show the photo already in this slot
-  $('still').hidden = !!stream || !shots[step]; if (!stream && shots[step]) $('still').src = shots[step];
+  $('still').hidden = !!stream || !shots[step]; if (!stream && shots[step]) { $('still').src = shots[step]; $('still').alt = 'Your ' + name.toLowerCase() + ' photo'; }
   $('review').hidden = taken < 1;
   $('build').disabled = taken < STEPS.length;
   $('build').textContent = taken < STEPS.length ? `${STEPS.length - taken} more to go` : 'Quick preview';
   $('analyse').disabled = taken < STEPS.length;
   $('analyse').textContent = taken < STEPS.length ? `Take ${STEPS.length - taken} more photo${STEPS.length - taken === 1 ? '' : 's'}` : 'Check my car';
+  // screen readers: say which photo is next (or that all four are in) whenever that changes
+  const key = step + ':' + taken;
+  if (!$('say').hidden && key !== saidStep) {
+    saidStep = key;
+    announce(justKept + (taken === STEPS.length ? 'All ' + STEPS.length + ' photos taken. Check my car is ready.' : `Photo ${step + 1} of ${STEPS.length}: ${name}. ${tip}`));
+  }
+  justKept = '';
 }
 
 // shrink every photo to 1600 px on its long side: enough detail for paint and ride height, quick to upload
@@ -332,7 +351,7 @@ async function add(dataUrl, trusted = false) {
   $('err').textContent = ''; $('note').textContent = '';
   let result = { ok: true, reasons: [], metrics: { framingChecked: true, trusted: true } };
   if (!trusted) {
-    $('checking').hidden = false;
+    $('checking').hidden = false; announce('Checking photo…');
     try { result = await inspect(dataUrl, shot); }
     catch { result = { ok: false, reasons: [{ code: 'unreadable', message: 'Could not read that photo. Try another.' }], metrics: {} }; }
     finally { $('checking').hidden = true; }
@@ -346,6 +365,7 @@ async function add(dataUrl, trusted = false) {
   if (!trusted && shot !== 'wheel' && !result.metrics.framingChecked)
     $('note').textContent = "We couldn't check the framing on this device. Make sure the whole car is inside the outline.";
   const next = shots.findIndex(s => !s); step = next === -1 ? at : next;
+  justKept = STEPS[at].name + ' photo kept. ';
   draw(); return true;
 }
 function fromFile(file) {
@@ -370,6 +390,7 @@ $('shoot').onclick = () => {
   if (stream && v.videoWidth) add(shrink(v, v.videoWidth, v.videoHeight)); else $('snap').click();
 };
 $('snap').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { add(await fromFile(f)); } catch { $('err').textContent = 'Could not read that photo.'; } };
+$('pickOpen').onclick = $('pickMore').onclick = () => $('pick').click();   // real buttons: a label for a hidden file input cannot be reached by keyboard
 $('pick').onchange = async e => {
   const files = [...e.target.files].slice(0, STEPS.length); e.target.value = ''; if (!files.length) return;
   show();
@@ -394,7 +415,7 @@ $('demo').onclick = async () => {
     for (let i = 0; i < pics.length; i++) { step = i; await add(pics[i], true); }
   } catch {}
   step = 0; draw();
-  $('err').textContent = 'Demo photos of our own car. The next step opens a sample 3D car.';
+  $('note').textContent = 'Demo photos of our own car. The next step opens a sample 3D car.';   // a note, not an error
 };
 // Prepared-model preview: keep photos local and carry the chosen model and colours into the studio.
 const FORGE = [
@@ -406,7 +427,7 @@ const FORGE = [
 ];
 function forge(images, name) {
   return new Promise(done => {
-    $('forge').hidden = false;
+    $('forge').hidden = false; modals.open($('forge'));
     $('forgeCar').textContent = name || 'Your car';
     const bed = $('scanbed');
     const pics = images.map(src => { const i = new Image(); i.src = src; i.alt = ''; bed.prepend(i); return i; });
@@ -421,7 +442,7 @@ function forge(images, name) {
       const [label, pct] = FORGE[i];
       rows.forEach((r, k) => { r.className = k < i ? 'done' : k === i ? 'now' : ''; });
       $('forgeStage').textContent = label + '…';
-      $('forgeBar').style.width = pct + '%'; $('forgePct').textContent = pct + '%';
+      $('forgeBar').style.width = pct + '%'; $('forgePct').textContent = pct + '%'; $('forgeProgress').setAttribute('aria-valuenow', pct);
       i++; setTimeout(next, 550);
     };
     next();
@@ -450,7 +471,7 @@ $('build').onclick = async () => {
   if (!demo && window.moddiyAuth) window.moddiyAuth.recordScan({ scanId: 'sample-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), carName: name, photoCount: images.length, status: 'sample_shown' });
 
     location.href = '/studio?prepared=1';
-  } catch (error) { $('forge').hidden = true; $('err').textContent = error.message || 'Could not prepare the preview. Please try again.'; $('build').disabled = false; }
+  } catch (error) { $('forge').hidden = true; modals.close($('forge')); $('err').textContent = error.message || 'Could not prepare the preview. Please try again.'; $('build').disabled = false; }
 
 };
 
@@ -462,8 +483,8 @@ const MOD_NAMES = { lowered: 'Lowered suspension', roof_black: 'Black roof', cal
 let result = null, scanId = null;
 // the check and request panels are dialogs: focus goes in when they open and back to where it was when they close
 let confirmOpener = null, requestOpener = null;
-function openConfirm() { confirmOpener = document.activeElement; $('confirm').hidden = false; $('cErr').textContent = ''; $('confirm').scrollTop = 0; $('cTitle').focus(); }
-function closeConfirm() { $('confirm').hidden = true; confirmOpener?.focus?.(); }
+function openConfirm() { confirmOpener = document.activeElement; $('confirm').hidden = false; modals.open($('confirm')); $('cErr').textContent = ''; $('confirm').scrollTop = 0; $('cTitle').focus(); }
+function closeConfirm() { $('confirm').hidden = true; modals.close($('confirm')); confirmOpener?.focus?.(); }
 $('cBack').onclick = closeConfirm;
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
@@ -487,7 +508,7 @@ $('analyse').onclick = async () => {
       scanId = 'scan-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       recordScan({ scanId, carName: $('carName').value.trim(), photoCount: shots.length, status: 'analysed' });
     }
-    result = j; renderConfirm();
+    result = j; renderConfirm(true);
   } catch (e) {
     $('cTitle').textContent = 'Could not check your car'; $('cStatus').textContent = '';
     $('cBody').innerHTML = ''; $('cErr').textContent = e.message || 'The scan failed. Try again.';
@@ -496,19 +517,22 @@ $('analyse').onclick = async () => {
 function fieldRow(f, b, pending, control) {
   const c = b.confidence?.[f], check = pending.includes(f);
   const badge = check ? 'Please check' : b.confirmedByUser.includes(f) ? 'Checked' : typeof c === 'number' ? 'Sure' : '';
-  return `<div class="field${check ? ' check' : ''}" data-field="${f}"><div class="top"><b>${LABELS[f]}</b><span class="badge">${badge}</span></div><div class="row2">${control}${check && !(f === 'paint' && !b.paint.hex) ? `<button class="ok" type="button" data-ok="${f}" aria-label="${LABELS[f]} looks right">Looks right</button>` : ''}</div></div>`;
+  return `<div class="field${check ? ' check' : ''}" data-field="${f}" role="group" aria-label="${LABELS[f]}${badge ? ', ' + badge.toLowerCase() : ''}"><div class="top"><b>${LABELS[f]}</b><span class="badge">${badge}</span></div><div class="row2">${control}${check && !(f === 'paint' && !b.paint.hex) ? `<button class="ok" type="button" data-ok="${f}" aria-label="Looks right: ${LABELS[f].toLowerCase()}">Looks right</button>` : ''}</div></div>`;
 }
-function renderConfirm() {
+// first: the scan has just come back, so the status line also says which car was found (the heading changes silently)
+function renderConfirm(first = false) {
   const { build: b, details: d = {} } = result, pending = needsConfirm(b);
   const known = CARS.find((c) => c.id === b.car);
   $('cTitle').textContent = d.car?.make ? [d.car.make, d.car.model, d.car.generation].filter(Boolean).join(' ') : known ? known.name : 'Car not recognised';
-  $('cStatus').textContent = pending.length ? `Check the ${pending.length === 1 ? 'item' : pending.length + ' items'} marked below, then save.` : 'Everything looks set. Save your build to open it in the studio.';
+  const status = pending.length ? `Check the ${pending.length === 1 ? 'item' : pending.length + ' items'} marked below, then save.` : 'Everything looks set. Save your build to open it in the studio.';
+  const spoken = first ? `<span class="sr">${esc($('cTitle').textContent)}. </span>` : '';
+  if (first || $('cStatus').textContent !== status) $('cStatus').innerHTML = spoken + esc(status);
   const opts = (list, val) => list.map(([v, t]) => `<option value="${esc(v)}"${v === val ? ' selected' : ''}>${esc(t)}</option>`).join('');
   const rows = [
     fieldRow('car', b, pending, `<select data-f="car" aria-label="Car">${opts([...CARS.map((c) => [c.id, c.name]), ['', 'Not listed yet']], b.car || '')}</select>`),
-    fieldRow('paint', b, pending, `<input type="color" data-f="paint.hex" value="${b.paint.hex || '#888888'}" aria-label="Paint colour"><select data-f="paint.finish" aria-label="Paint finish">${opts([['gloss', 'Gloss'], ['metallic', 'Metallic'], ['satin', 'Satin'], ['matte', 'Matte']], b.paint.finish)}</select>${b.paint.hex ? '' : '<span class="fine" style="margin:0">Pick the colour closest to your car.</span>'}`),
-    fieldRow('wheels', b, pending, `<select data-f="wheels.style" aria-label="Wheel type">${opts([['unknown', 'Factory or not sure'], ...(d.wheelOptions?.[b.car] || []).map((w) => [w.id, w.name]), ...WHEEL_DESIGNS.map((w) => [w.id, 'Aftermarket: ' + w.label.toLowerCase()]), ['aftermarket', 'Aftermarket, other']], b.wheels.style)}</select><input type="color" data-f="wheels.hex" value="${b.wheels.hex || '#303238'}" aria-label="Wheel colour"><span class="fine" style="margin:0">${esc(d.wheels)}</span>`),
-    fieldRow('rideOffsetMm', b, pending, `<input type="range" data-f="rideOffsetMm" min="-100" max="40" step="5" value="${b.rideOffsetMm}" aria-label="Ride height"><output>${rideLabel(b.rideOffsetMm)}</output>`),
+    fieldRow('paint', b, pending, `<input type="color" data-f="paint.hex" value="${b.paint.hex || '#888888'}" aria-label="Paint colour" aria-describedby="paintName"><span class="sr" id="paintName">${b.paint.hex ? 'Looks like ' + colourPhrase(b.paint.hex) : 'Not measured'}</span><select data-f="paint.finish" aria-label="Paint finish">${opts([['gloss', 'Gloss'], ['metallic', 'Metallic'], ['satin', 'Satin'], ['matte', 'Matte']], b.paint.finish)}</select>${b.paint.hex ? '' : '<span class="fine" style="margin:0">Pick the colour closest to your car.</span>'}`),
+    fieldRow('wheels', b, pending, `<select data-f="wheels.style" aria-label="Wheel type">${opts([['unknown', 'Factory or not sure'], ...(d.wheelOptions?.[b.car] || []).map((w) => [w.id, w.name]), ...WHEEL_DESIGNS.map((w) => [w.id, 'Aftermarket: ' + w.label.toLowerCase()]), ['aftermarket', 'Aftermarket, other']], b.wheels.style)}</select><input type="color" data-f="wheels.hex" value="${b.wheels.hex || '#303238'}" aria-label="Wheel colour" aria-describedby="wheelName"><span class="sr" id="wheelName">${b.wheels.hex ? 'Looks like ' + colourPhrase(b.wheels.hex) + '.' : 'Not measured.'}</span><span class="fine" style="margin:0">${esc(d.wheels)}</span>`),
+    fieldRow('rideOffsetMm', b, pending, `<input type="range" data-f="rideOffsetMm" min="-100" max="40" step="5" value="${b.rideOffsetMm}" aria-label="Ride height" aria-valuetext="${rideLabel(b.rideOffsetMm)}"><output aria-hidden="true">${rideLabel(b.rideOffsetMm)}</output>`),
     hasBumperChoice(b.car) && fieldRow('variants', b, pending, `<select data-f="variants.frontBumper" aria-label="Front bumper">${opts(bumpersFor(b.car).map((v) => [v, BUMPER_NAMES[v] || v]), b.variants.frontBumper)}</select>`),
     fieldRow('tint', b, pending, `<label class="chip"><input type="checkbox" data-f="tint.rear"${b.tint.rear ? ' checked' : ''}> Rear windows tinted</label>`),
     fieldRow('mods', b, pending, b.mods.length ? b.mods.map((m) => `<button class="chip" type="button" data-drop="${esc(m)}" aria-label="Remove ${esc(MOD_NAMES[m] || m)}">${esc(MOD_NAMES[m] || m)} ✕</button>`).join('') : '<span class="fine" style="margin:0">No aftermarket parts seen.</span>'),
@@ -540,13 +564,13 @@ $('cBody').addEventListener('input', (e) => {
   if (field === 'wheels' && key === 'style') v = ['aftermarket', ...WHEEL_DESIGNS.map((w) => w.id), ...(result.details?.wheelOptions?.[result.build.car] || []).map((w) => w.id)].includes(v) ? v : 'unknown';
   result.build = editField(result.build, field, key ? { [key]: v } : v);
   // a slider moves continuously: update its label without rebuilding the row under the user's finger
-  if (field === 'rideOffsetMm' && e.type === 'input') { e.target.nextElementSibling.textContent = rideLabel(v); $('cSave').disabled = !canSave(result.build); e.target.closest('.field').classList.remove('check'); return; }
+  if (field === 'rideOffsetMm' && e.type === 'input') { e.target.nextElementSibling.textContent = rideLabel(v); e.target.setAttribute('aria-valuetext', rideLabel(v)); $('cSave').disabled = !canSave(result.build); e.target.closest('.field').classList.remove('check'); return; }
   renderConfirm();
   $('cBody').querySelector(`[data-f="${f}"]`)?.focus();   // the list was redrawn: keep focus on the control just changed
 });
 $('cSave').onclick = async () => {
   if (!result || !canSave(result.build)) return;
-  $('cSave').disabled = true; $('cErr').textContent = '';
+  $('cSave').disabled = true; $('cErr').textContent = ''; announce('Saving your build…');
   try {
     const r = await fetch('/api/builds', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ build: result.build }) });
     const j = await r.json().catch(() => ({}));
@@ -594,10 +618,10 @@ function openRequest(pre = {}) {
   $('rqMake').value = pre.make || ''; $('rqModel').value = pre.model || ''; $('rqGen').value = pre.generation || '';
   $('rqShape').value = pre.bodyShape && [...$('rqShape').options].some((o) => o.value === pre.bodyShape) ? pre.bodyShape : 'other';
   requestOpener = document.activeElement;
-  $('rqOut').textContent = ''; $('rqSend').disabled = false; $('request').hidden = false; $('rqMake').focus();
+  $('rqOut').textContent = ''; $('rqSend').disabled = false; $('request').hidden = false; modals.open($('request')); $('rqMake').focus();
 }
 $('reqOpen').onclick = () => openRequest();
-$('rqClose').onclick = () => { $('request').hidden = true; requestOpener?.focus?.(); };
+$('rqClose').onclick = () => { $('request').hidden = true; modals.close($('request')); requestOpener?.focus?.(); };
 $('rqSend').onclick = async () => {
   const year = Number($('rqYear').value);
   const body = { make: $('rqMake').value, model: $('rqModel').value, generation: $('rqGen').value, bodyShape: $('rqShape').value, ...(Number.isInteger(year) && year ? { year } : {}) };
