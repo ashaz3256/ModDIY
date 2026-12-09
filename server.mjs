@@ -16,6 +16,9 @@ import { carRequestPaths, carRequestRoute, logUnsupported, memoryRequestStore } 
 import { createRegLookup } from './lib/scan/reg.mjs';
 import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 import { createSiteApi } from './lib/site/routes.mjs';
+import { createSupabase } from './lib/site/supabase.mjs';
+import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from './lib/community.mjs';
+import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
 const types = {
@@ -37,7 +40,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/request-car': '/request-car.html', '/stats': '/stats.html' };
+const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html' };
 // '/' is the landing page; the product finder is /demo and /build.
 const finderPaths = ['/demo', '/build'];
 // The studio's AI render and photo-scan endpoints are web-standard handlers (Request in, Response out).
@@ -160,6 +163,19 @@ export function createApp(catalogue, options = {}) {
   const requestMemory = memoryRequestStore();
   const regLookup = options.regLookup !== undefined ? options.regLookup : createRegLookup({ fetchImpl: options.fetchImpl });
   const site = options.site || createSiteApi();
+  // Community feed and price alerts (lib/community.mjs, lib/price-watch.mjs): Supabase with the service role when it is
+  // set up, otherwise memory (local work and tests). Sign-in is still checked with Supabase Auth whenever it is configured.
+  const env = options.env || process.env;
+  const sb = options.supabase || createSupabase(env, options.fetchImpl);
+  const community = createCommunityApi({
+    store: options.communityStore || (sb.hasService ? supabaseCommunityStore(sb) : memoryCommunityStore()),
+    supabase: sb, catalogue: readModsCatalogue, limit: site.limit, record: site.record,
+    owners: () => (env.OWNER_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean),
+  });
+  const priceWatch = createPriceWatchApi({
+    store: options.watchStore || (sb.hasService ? supabaseWatchStore(sb) : memoryWatchStore()),
+    supabase: sb, finder, mailer: options.mailer || createMailer({ env, fetchImpl: options.fetchImpl }), env, limit: site.limit, record: site.record,
+  });
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -177,6 +193,8 @@ export function createApp(catalogue, options = {}) {
       const carRequestAuth = () => ({ token: bearer(req), ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch });
       const signedInCarRequest = (data) => carRequestRoute({ method: 'POST', path: '/api/car-requests', body: data, auth: carRequestAuth(), memory: requestMemory });
       if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body, signedInCarRequest }))) return;
+      if (path.startsWith('/api/') && (await community(req, res, u, { json, readBody: body }))) return;
+      if (path.startsWith('/api/') && (await priceWatch(req, res, u, { json, readBody: body }))) return;
       if (studioApi[path]) return await studio(req, res, u, site);
       // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
       if (path === '/api/builds' || path.startsWith('/api/builds/')) {

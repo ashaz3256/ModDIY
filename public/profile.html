@@ -21,6 +21,9 @@
   .tag.ready { color:var(--go); border-color:var(--go); } .tag.failed { color:var(--stop); border-color:var(--stop); }
   .empty { color:var(--muted); margin:0 0 16px; }
   .danger { margin-top:20px; border-color:#5a2a26; }
+  li .acts { display:flex; gap:6px; flex:none; }
+  li .acts button { min-height:36px; padding:6px 10px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:3px; font:600 12.5px Inter, sans-serif; cursor:pointer; }
+  .tag.drop { color:var(--go); border-color:var(--go); }
   .btn.warn { background:transparent; color:var(--stop); border:1px solid var(--stop); }
   @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
 </style>
@@ -30,7 +33,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile" aria-current="page">Account</a></nav>
+  <nav aria-label="Main"><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile" aria-current="page">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
   <p class="mono">Your account</p>
@@ -59,6 +62,18 @@
       <ul id="scans" class="scans"></ul>
       <div class="row"><a class="btn" href="/scan">Scan my car</a><a class="btn ghost" href="/studio">Open the 3D studio</a></div>
     </section>
+    <section class="card" aria-labelledby="watchHead">
+      <p class="mono" id="watchHead">Price alerts</p>
+      <p class="empty" id="watchNote">Loading your saved parts…</p>
+      <ul id="watches" class="scans"></ul>
+      <div class="row"><a class="btn ghost" href="/demo">Find parts to watch</a></div>
+    </section>
+    <section class="card" aria-labelledby="postsHead">
+      <p class="mono" id="postsHead">Your shared builds</p>
+      <p class="empty" id="postsNote">Loading your shared builds…</p>
+      <ul id="posts" class="scans"></ul>
+      <div class="row"><a class="btn ghost" href="/community">See the community feed</a></div>
+    </section>
     <section class="card" aria-labelledby="pwHead">
       <p class="mono" id="pwHead">Password</p>
       <p class="empty">We will email you a link to choose a new password.</p>
@@ -67,7 +82,7 @@
     </section>
     <section class="card danger" aria-labelledby="delHead">
       <p class="mono" id="delHead">Delete my account</p>
-      <p class="empty">This removes your login, your scans, and any letters of intent or car requests made with your email. It cannot be undone. See the <a href="/privacy">privacy notice</a>.</p>
+      <p class="empty">This removes your login, your scans, your price alerts and shared builds, and any letters of intent or car requests made with your email. It cannot be undone. See the <a href="/privacy">privacy notice</a>.</p>
       <div class="field"><label class="mono" for="delConfirm">Type DELETE to confirm</label><input id="delConfirm" autocomplete="off" autocapitalize="characters"></div>
       <button class="btn warn" id="delGo" type="button" disabled>Delete my account</button>
       <p class="status" id="delStatus" role="status" aria-live="polite"></p>
@@ -121,6 +136,53 @@ if (!isConfigured()) {
     try { await deleteAccount(fetch, await authHeaders()); await supabase.auth.signOut().catch(() => {}); location.assign('/?deleted=1'); }
     catch (err) { d.className = 'status err'; d.textContent = err.message; $('delGo').disabled = false; }
   };
+
+  // Price alerts (lib/price-watch.mjs) and shared builds (lib/community.mjs), through the server
+  const money = (p) => '£' + (p / 100).toFixed(2);
+  const row = (title, sub, tag, tagCls, buttons) => {
+    const li = document.createElement('li'), left = document.createElement('div'), b = document.createElement('b'), small = document.createElement('small');
+    b.textContent = title; small.textContent = sub; left.append(b, small); li.append(left);
+    const acts = document.createElement('div'); acts.className = 'acts';
+    if (tag) { const t = document.createElement('span'); t.className = 'tag ' + (tagCls || ''); t.textContent = tag; acts.append(t); }
+    for (const [label, fn] of buttons) { const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = label; btn.onclick = () => fn(btn, li); acts.append(btn); }
+    li.append(acts); return li;
+  };
+  const call = async (url, opts = {}) => {
+    const r = await fetch(url, { ...opts, headers: { ...(opts.body ? { 'content-type': 'application/json' } : {}), ...(await authHeaders()) } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'That did not work. Try again.');
+    return j;
+  };
+  call('/api/price-watches').then(({ watches, emailOn }) => {
+    const note = $('watchNote');
+    if (!watches.length) { note.textContent = 'No saved parts yet. In the parts finder, press "Alert me if it drops" on a listing.'; return; }
+    note.textContent = emailOn ? 'We check once a day and email you when the cheapest listing drops.' : 'We check once a day. Price-drop emails are not switched on yet, so drops show here.';
+    for (const w of watches) {
+      const sub = w.car + ' · ' + w.mod + ' · saved at ' + money(w.startPence) + (w.drop ? ' · dropped to ' + money(w.drop.pence) + ' on ' + day(w.drop.at) : '');
+      $('watches').append(row(w.name || w.mod, sub, w.drop ? 'Price dropped' : w.active ? 'Watching' : 'Stopped', w.drop ? 'drop' : '', [
+        ...(w.drop?.url ? [['Open deal', () => window.open(w.drop.url, '_blank', 'noopener')]] : []),
+        ['Remove', async (btn, li) => { btn.disabled = true; try { await call('/api/price-watches/' + w.id, { method: 'DELETE' }); li.remove(); } catch (e) { btn.disabled = false; note.textContent = e.message; } }],
+      ]));
+    }
+  }).catch((e) => { $('watchNote').textContent = e.message; });
+  call('/api/community/mine').then(({ posts }) => {
+    const note = $('postsNote');
+    if (!posts.length) { note.textContent = 'Nothing shared yet. Build a car in the 3D studio and press "Share to community".'; return; }
+    note.hidden = true;
+    for (const p of posts) {
+      const tag = () => (p.hidden ? (p.hiddenBy === 'moderator' ? 'Hidden by ModDIY' : 'Hidden') : p.likes + (p.likes === 1 ? ' like' : ' likes'));
+      const li = row(p.title || p.car, p.car + ' · ' + day(p.createdAt) + ' · ' + p.mods.length + ' mods', tag(), '', [
+        [p.hidden ? 'Show' : 'Hide', async (btn) => {
+          btn.disabled = true;
+          try { const j = await call('/api/community/' + p.id + '/hide', { method: 'POST', body: JSON.stringify({ hidden: !p.hidden }) }); p.hidden = j.hidden; p.hiddenBy = j.hidden ? 'owner' : null; btn.textContent = p.hidden ? 'Show' : 'Hide'; li.querySelector('.tag').textContent = tag(); }
+          catch (e) { $('postsNote').hidden = false; $('postsNote').textContent = e.message; }
+          btn.disabled = false;
+        }],
+        ['Delete', async (btn) => { btn.disabled = true; try { await call('/api/community/' + p.id, { method: 'DELETE' }); li.remove(); } catch (e) { btn.disabled = false; $('postsNote').hidden = false; $('postsNote').textContent = e.message; } }],
+      ]);
+      $('posts').append(li);
+    }
+  }).catch((e) => { $('postsNote').textContent = e.message; });
 
   // The scans table is protected by row-level security, so this only ever returns the signed-in user's own rows.
   const { data: rows, error } = await supabase.from('scans')

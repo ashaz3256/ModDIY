@@ -117,6 +117,13 @@
   .guide ol { margin:0; padding-left:20px; }
   .guide .soft { color:var(--muted); }
   .guide a:not(.btn) { color:var(--accent); }
+  /* resale guidance (public/resale.json) and the share-to-community dialog */
+  .resale { font-size:13.5px !important; border-left:3px solid var(--line2); padding:6px 0 6px 10px; margin:12px 0 0 !important; }
+  .resale-adds { border-color:#5bd68a; } .resale-reduces { border-color:#ff6b5b; } .resale-depends { border-color:#ffb454; }
+  .resale-src { display:block; color:var(--muted); font-size:12px; margin-top:3px; }
+  .guide label.mono { display:block; margin:12px 0 6px; }
+  .guide input.sin { width:100%; box-sizing:border-box; min-height:44px; font-size:16px; }
+  #resaleSum { cursor:default; }
   .guide .row { display:flex; gap:8px; margin-top:18px; }
   .sheet li { cursor:pointer; }
   .how { background:none; border:0; padding:0; margin-left:8px; color:var(--accent); font:inherit; text-decoration:underline; cursor:pointer; }
@@ -202,12 +209,14 @@
   <h2>Build sheet <span class="mono" id="count" aria-live="polite">0 mods</span></h2>
   <ul id="list"></ul>
   <a class="btn" id="cta" href="/demo" hidden>Find all parts</a>
+  <button class="btn ghost" id="share" type="button" style="margin-top:8px" hidden>Share to community</button>
   <button class="btn ghost" id="render" style="margin-top:8px" disabled>Pick a mod</button>
   <div class="row" id="shotRow" hidden>
     <button class="btn ghost" id="back">Back to 3D</button>
     <a class="btn ghost" id="save" download="my-build.png">Save</a>
   </div>
   <p class="err" id="err" role="alert"></p>
+  <p class="fine" id="resaleSum" hidden></p>
   <p class="fine">Renders are AI concept images, not photos of real work or an exact kit.</p>
   <p class="fine" id="credit" hidden></p>
 </aside>
@@ -229,9 +238,25 @@
     <span class="z" id="gZone"></span>
     <h3 id="gTitle"></h3>
     <p id="gWhat"></p>
+    <div id="gResale"></div>
     <h4>The kit</h4><div id="gKit"></div>
     <h4 id="gHow">How it's fitted</h4><div id="gSteps"></div>
     <div class="row"><a class="btn" id="gCta" href="/demo"></a><button class="btn ghost" id="gClose" type="button">Close</button></div>
+  </div>
+</div>
+
+<!-- share to the community feed (lib/community.mjs): a picture of the 3D car only, never the customer's own photos -->
+<div class="guide" id="shareDlg" hidden role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="card">
+    <h3 id="sTitle">Share your build</h3>
+    <form id="shareForm">
+      <p class="soft">Your build goes on the public community feed with a picture of the 3D car. Your name, email and photos are never shown. Leave number plates and personal details out.</p>
+      <label class="mono" for="sCar">Car (make and model)</label><input id="sCar" class="tab sin" maxlength="60" required autocomplete="off">
+      <label class="mono" for="sName">Title (optional)</label><input id="sName" class="tab sin" maxlength="60" placeholder="e.g. Weekend Golf" autocomplete="off">
+      <p class="err" id="sErr" role="alert"></p>
+      <div class="row"><button class="btn" id="sGo" type="submit">Publish</button><button class="btn ghost" id="sClose" type="button">Cancel</button></div>
+    </form>
+    <div id="sDone" hidden><p>Your build is on the community feed.</p><div class="row"><a class="btn" id="sView" href="/community">See it in the feed</a><button class="btn ghost" id="sDoneClose" type="button">Back to the studio</button></div></div>
   </div>
 </div>
 
@@ -276,6 +301,7 @@ import { createEngine } from './engine/engine.js';
 import { explainLoad, canRetry } from '/engine/loading.js';
 import { run } from './engine/anim.js';
 import { standIn, SHAPES, SHAPE_LABELS } from '/car-shapes.js';
+import { loadResale, resaleNote, resaleHtml } from '/resale.js';
 
 // This script is the page: buttons, text and the hand-off to the parts finder. Everything drawn in 3D is in /engine/.
 let cat = CATS[0].id;
@@ -588,6 +614,7 @@ function openGuide(id) {
   $('gZone').className = 'z ' + c.zone[0]; $('gZone').textContent = c.zone[1];
   $('gTitle').textContent = c.label + ': ' + o[1];
   $('gWhat').textContent = g.what || '';
+  $('gResale').innerHTML = resaleHtml(resaleNote(RESALE, id, o[0]));
   $('gKit').innerHTML = g.kit && g.kit.name ? `<p>${link(g.kit.url, g.kit.name)}${g.kit.price ? ' · ' + esc(g.kit.price) : ''}</p>` : '<p class="soft">We are choosing the kit for this car now. It will be listed here with a link.</p>';
   // Show saved steps only when they come from a named source.
   const ok = Array.isArray(g.steps) && g.steps.length && g.source && g.source.name;
@@ -622,9 +649,87 @@ function update() {
   $('render').textContent = ch.length ? 'Render this angle' : 'Pick a mod';
   const text = 'Build Studio: ' + ch.map(({ c, o }) => c.label + ': ' + o[1]).join('; ') + '. My car is: ' + (carName ? carName + '. ' : '');
   $('cta').hidden = !FINDER || !ch.length;
+  $('share').hidden = !ch.length || SHOW;
+  // resale guidance for the whole build: which mods can cost value, which can add it
+  const notes = ch.map(({ c, o }) => ({ label: o[1], n: resaleNote(RESALE, c.id, o[0]) })).filter(x => x.n);
+  const down = notes.filter(x => x.n.effect === 'reduces').map(x => x.label), up = notes.filter(x => x.n.effect === 'adds').map(x => x.label);
+  $('resaleSum').hidden = !notes.length;
+  $('resaleSum').textContent = notes.length ? 'Resale: ' + (down.length ? down.join(', ') + ' can reduce value' : 'none of these is known to cut value much') + (up.length ? '; ' + up.join(', ') + ' can add value' : '') + '. Open a mod for why. General guidance, not a valuation.' : '';
   $('cta').textContent = 'Find all parts (' + ch.length + (ch.length === 1 ? ' mod)' : ' mods)');
   $('cta').href = buildUrl(carName || '', ch.map(({ c, o }) => modSelection(c, o)));
 }
+// ---------- resale notes (public/resale.json) ----------
+let RESALE = null;
+loadResale().then(r => { RESALE = r; update(); });
+
+// ---------- share to the community feed, and open a build from it ----------
+function applyPicks(stored) {
+  for (const id in pick) pick[id] = stored?.picks?.[id] || null;
+  Object.assign(custom, stored?.custom || {});
+  for (const id in finish) delete finish[id];
+  Object.assign(finish, stored?.finish || {});
+  update();
+}
+let shareOpener = null;
+const closeShare = () => { if ($('shareDlg').hidden) return; $('shareDlg').hidden = true; shareOpener?.focus?.(); shareOpener = null; };
+$('share').onclick = () => {
+  shareOpener = document.activeElement;
+  $('sCar').value = $('sCar').value || carName || ''; $('sErr').textContent = '';
+  $('shareForm').hidden = false; $('sDone').hidden = true; $('shareDlg').hidden = false;
+  ($('sCar').value ? $('sName') : $('sCar')).focus();
+};
+$('sClose').onclick = closeShare; $('sDoneClose').onclick = closeShare;
+$('shareDlg').onclick = e => { if (e.target === $('shareDlg')) closeShare(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
+// a JPEG of the 3D car from the front three-quarter view, small enough for the feed
+async function shareShot() {
+  let src;
+  try { src = await engine.snapshot({ view: 'front34', width: 960, height: 600 }); } catch { src = capture().sharp; }
+  const img = new Image(); img.src = src; await img.decode();
+  // the snapshot leaves wide margins round the car: keep the middle three quarters, so the car fills the feed's card
+  const sw = img.width * 0.75, sh = img.height * 0.75;
+  const c = document.createElement('canvas'); c.width = 960; c.height = Math.round(960 * sh / sw) || 600;
+  c.getContext('2d').drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+  for (const q of [0.82, 0.7, 0.55]) { const out = c.toDataURL('image/jpeg', q); if (out.length < 290000) return out; }
+  return null;
+}
+$('shareForm').onsubmit = async e => {
+  e.preventDefault(); $('sErr').textContent = ''; $('sGo').disabled = true;
+  try {
+    const body = { car: $('sCar').value, title: $('sName').value, picks: Object.fromEntries(chosen().map(x => [x.c.id, x.k])), custom: { ...custom }, finish: { ...finish } };
+    body.image = await shareShot().catch(() => null);
+    const { authHeaders } = await import('/auth.js');
+    const r = await fetch('/api/community', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) {
+      // keep the build through the login, and offer the dialog again on the way back
+      try { sessionStorage.setItem('moddiy:share-draft', JSON.stringify({ car: body.car, title: body.title, picks: body.picks, custom: body.custom, finish: body.finish })); } catch {}
+      const back = new URLSearchParams(location.search); back.set('resume', '1');
+      location.assign('/login?next=' + encodeURIComponent(location.pathname + '?' + back)); return;
+    }
+    if (!r.ok) throw new Error(j.error || 'Could not publish. Try again.');
+    $('sView').href = '/community#' + j.post.id;
+    $('shareForm').hidden = true; $('sDone').hidden = false; $('sView').focus();
+  } catch (err) { $('sErr').textContent = err.message; }
+  finally { $('sGo').disabled = false; }
+};
+if (params.get('resume') === '1') carReady.then(() => {
+  let draft = null; try { draft = JSON.parse(sessionStorage.getItem('moddiy:share-draft')); sessionStorage.removeItem('moddiy:share-draft'); } catch {}
+  if (!draft) return;
+  applyPicks(draft); $('sCar').value = draft.car || ''; $('sName').value = draft.title || '';
+  if (chosen().length) $('share').click();
+});
+if (params.get('community')) carReady.then(async () => {
+  const note = document.createElement('p'); note.className = 'mono'; note.id = 'communityNote'; $('lead').after(note);
+  try {
+    const r = await fetch('/api/community/' + encodeURIComponent(params.get('community')));
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'That community build could not be opened.');
+    applyPicks(j.post.picks);
+    note.textContent = 'Community build' + (j.post.title ? ': ' + j.post.title : '') + ' · change anything, it is yours now';
+  } catch (e) { note.textContent = e.message; }
+});
+
 // ---------- product finder: hand off the complete build, including every selected category ----------
 let FINDER = false;
 // What the finder is asked to search for: the catalogue's own search words for the option ("gloss black alloy wheels",

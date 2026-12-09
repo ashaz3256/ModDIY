@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Community builds · ModDIY</title>
+<meta name="description" content="Builds other drivers made in the ModDIY 3D studio. Filter by car, like the ones you would do, and open any of them on your own car.">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<meta property="og:title" content="Community builds · ModDIY"><meta property="og:description" content="Modded cars built in the ModDIY 3D studio. Open any build on your own car."><meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin:0 0 20px; }
+  .bar .field { margin:0; flex:1 1 220px; max-width:360px; }
+  .feed { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; list-style:none; padding:0; margin:0; }
+  .post { background:var(--panel); border:1px solid var(--line); border-radius:4px; overflow:hidden; display:flex; flex-direction:column; }
+  .post:target { border-color:var(--accent); }
+  .post .pic { aspect-ratio:16/10; background:#e9ebee; display:block; width:100%; height:auto; object-fit:cover; }
+  .post .pic.none { display:grid; place-items:center; color:#555; font:600 13px Inter, sans-serif; }
+  .post .body { padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .post h2 { margin:0; font-size:24px; }
+  .post .car { margin:0; }
+  .mods { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
+  .mods li { font:500 12px Inter, sans-serif; border:1px solid var(--line2); border-radius:2px; padding:3px 7px; color:#c9ccd2; }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+  .acts .btn { padding:10px 14px; min-height:44px; font-size:16px; flex:1 1 auto; width:auto; }
+  .like[aria-pressed=true] { border-color:var(--accent); color:var(--accent); }
+  .resale-line { font-size:12.5px; color:var(--muted); margin:0; }
+  .resale-line b { color:#c9ccd2; font-weight:600; }
+  .empty { color:var(--muted); }
+  #more { margin-top:20px; }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community" aria-current="page">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+  <p class="mono">Built in the 3D studio</p>
+  <h1>Community <span>builds</span></h1>
+  <p class="lede">Builds other drivers made in the studio. Like the ones you would do, or open one on your own car and change it. <a href="/studio">Make your own</a> and share it from the build sheet.</p>
+  <form class="bar" id="filter" role="search" aria-label="Filter builds by car">
+    <div class="field"><label class="mono" for="car">Car</label><input id="car" list="cars" maxlength="60" placeholder="All cars, or type one e.g. Ford Fiesta" autocomplete="off"><datalist id="cars"></datalist></div>
+    <button class="btn ghost" type="submit">Show</button>
+  </form>
+  <p class="status" id="status" role="status" aria-live="polite">Loading builds…</p>
+  <ul class="feed" id="feed"></ul>
+  <button class="btn ghost" id="more" type="button" hidden>Show more</button>
+  <p class="help">Pictures are the 3D studio's car, not photos of real cars. Resale notes are general guidance from published surveys, not a valuation. See something that should not be here? Use the request form on the <a href="/privacy">privacy page</a>.</p>
+</main>
+<script type="module">
+import { loadResale, resaleNote } from '/resale.js';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const day = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+let auth = null, next = null, car = new URLSearchParams(location.search).get('car') || '';
+const authed = async () => { auth ||= await import('/auth.js').catch(() => null); return auth ? auth.authHeaders() : {}; };
+const RESALE = loadResale();
+// the studio link: the Golf has its exact 3D model, any other car gets a stand-in of the same shape
+const studioLink = (p) => (/\bgolf\b/i.test(p.car) && !/\b(estate|variant|cabrio)/i.test(p.car) ? '/studio?' : '/studio?generic=auto&car=' + encodeURIComponent(p.car) + '&') + 'community=' + p.id;
+
+async function card(p) {
+  const r = await RESALE;
+  const down = p.mods.filter((m) => resaleNote(r, m.category, m.key)?.effect === 'reduces').map((m) => m.label);
+  const li = document.createElement('li'); li.className = 'post'; li.id = p.id;
+  li.innerHTML = (p.image ? `<img class="pic" src="${esc(p.image)}" alt="3D studio picture of this ${esc(p.car)} build" loading="lazy" width="960" height="600">` : '<div class="pic none">No picture</div>') +
+    `<div class="body"><h2>${esc(p.title || p.car)}</h2><p class="mono car">${esc(p.car)} · ${esc(day(p.createdAt))}</p>
+    <ul class="mods" aria-label="Mods">${p.mods.map((m) => `<li>${esc(m.categoryLabel)}: ${esc(m.label)}</li>`).join('')}</ul>
+    ${r ? `<p class="resale-line"><b>Resale:</b> ${down.length ? esc(down.join(', ')) + ' can reduce value; keep the original parts.' : 'nothing here is known to cut value much.'}</p>` : ''}
+    <div class="acts"><button class="btn ghost like" type="button" aria-pressed="${p.liked}" data-like="${p.id}">♥ <span>${p.likes}</span><span class="trap"> likes</span></button><a class="btn" href="${esc(studioLink(p))}">Try it on my car</a></div></div>`;
+  return li;
+}
+async function load(more = false) {
+  const s = $('status'); if (!more) { $('feed').innerHTML = ''; next = null; }
+  s.className = 'status'; s.textContent = 'Loading builds…';
+  try {
+    const q = new URLSearchParams(); if (car) q.set('car', car); if (more && next) q.set('before', next);
+    const r = await fetch('/api/community?' + q, { headers: await authed() });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Builds could not be loaded.');
+    for (const p of j.posts) $('feed').append(await card(p));
+    next = j.next; $('more').hidden = !next;
+    s.textContent = $('feed').children.length ? '' : car ? 'No shared builds for ' + car + ' yet. Be the first: build it in the studio and share it.' : 'No shared builds yet. Be the first: build one in the studio and share it.';
+    if (location.hash && !more) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' });
+  } catch (e) { s.className = 'status err'; s.textContent = e.message; }
+}
+$('car').value = car;
+$('filter').onsubmit = (e) => {
+  e.preventDefault(); car = $('car').value.trim();
+  history.replaceState(null, '', car ? '?car=' + encodeURIComponent(car) : location.pathname);
+  load();
+};
+$('more').onclick = () => load(true);
+$('feed').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-like]'); if (!b) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.disabled = true;
+  try {
+    const r = await fetch('/api/community/' + b.dataset.like + '/like', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authed()) }, body: JSON.stringify({ like: on }) });
+    if (r.status === 401) { location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search + '#' + b.dataset.like)); return; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Could not save your like.');
+    b.setAttribute('aria-pressed', String(j.liked)); b.querySelector('span').textContent = j.likes;
+  } catch (err) { $('status').className = 'status err'; $('status').textContent = err.message; }
+  finally { b.disabled = false; }
+});
+fetch('/api/community/cars').then((r) => (r.ok ? r.json() : { cars: [] })).then((j) => { $('cars').innerHTML = j.cars.map((c) => `<option value="${esc(c.name)}"></option>`).join(''); }).catch(() => {});
+load();
+</script>
+</body>
+</html>
