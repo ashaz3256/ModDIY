@@ -10,6 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from '../server.mjs';
 import { readCatalogue } from '../lib/builds.mjs';
+import { mockLookup } from '../lib/scan/reg.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(join(ROOT, '.playwright-browsers'))) process.env.PLAYWRIGHT_BROWSERS_PATH = join(ROOT, '.playwright-browsers');
@@ -42,7 +43,7 @@ process.env.SUPABASE_URL = mockUrl;
 process.env.SUPABASE_ANON_KEY = 'e2e-anon';
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-const app = createApp(await readCatalogue(), { cacheDir: join(ROOT, '.pitlane-cache-e2e'), regLookup: null });
+const app = createApp(await readCatalogue(), { cacheDir: join(ROOT, '.pitlane-cache-e2e'), regLookup: mockLookup() });
 const base = await listen(app);
 
 // ---- stand-in for supabase-js (browser side) ----
@@ -190,6 +191,54 @@ async function journey(size) {
     await go(href);
     await page.waitForSelector('body');
     if (await horizontalScroll(page) > 1) throw new Error('finder scrolls sideways');
+  });
+  await step('studio: number plate lookup, then pick the model', async () => {
+    await go('/studio');
+    await page.waitForFunction(() => window.__test?.ready, null, { polling: 250, timeout: 45000 });
+    await page.waitForSelector('#regRow button', { state: 'visible', timeout: 15000 });
+    await page.$eval('#regRow button', (b) => b.click());
+    await page.waitForSelector('#regRow input[name=reg]', { state: 'visible', timeout: 15000 });
+    await page.fill('#regRow input[name=reg]', 'ab12 cde');
+    await page.$eval('#regRow form', (f) => f.requestSubmit());
+    await page.waitForSelector('#regRow [data-model="Polo"]', { timeout: 15000 });
+    if (await page.inputValue('#regRow input[name=reg]') !== '') throw new Error('the plate stayed on the page');
+    await page.$eval('#regRow [data-model="Polo"]', (b) => b.click());
+    await page.waitForURL(/generic=auto&car=2012\+Volkswagen\+Polo&paint=b4b8bd|generic=auto&car=2012%20Volkswagen%20Polo&paint=b4b8bd/, { timeout: 15000 });
+  });
+  await step('studio: build cost and share my build', async () => {
+    await page.waitForFunction(() => window.__test?.ready, null, { polling: 250, timeout: 45000 });
+    await page.evaluate(() => window.__test.ready);
+    await page.evaluate(() => window.__test.setPick({ wheels: 'wheels_bronze', stance: 'lowered' }));
+    // what the finder saves once it has priced this build (public/build-cost.js)
+    await page.evaluate(async () => {
+      const { saveBuildCost } = await import('/build-cost.js');
+      const u = new URL(window.__test.finderUrl(), location.href);
+      saveBuildCost(localStorage, u.searchParams.get('car'), JSON.parse(u.searchParams.get('mods')), { totalPence: 64000, priced: [{}, {}], missing: [], postageUnknown: false });
+      window.__test.setPick({ wheels: 'wheels_bronze', stance: 'lowered' });
+    });
+    const cost = await page.textContent('#cost');
+    if (!/£640/.test(cost)) throw new Error('studio cost line says: ' + cost);
+    await page.$eval('#shareBtn', (b) => b.click());
+    await page.waitForSelector('#shImg', { state: 'visible', timeout: 20000 });
+    const nameless = await unnamed(page, '#sharePanel');
+    if (nameless.length) throw new Error('unnamed controls in the share panel: ' + nameless.join(' | '));
+    const link = await page.evaluate(() => window.__test.shareLink());
+    if (!/\/b\?shared=1&car=2012\+Volkswagen\+Polo&generic=hatchback&paint=b4b8bd&mods=wheels_bronze%2Clowered&cost=64000$/.test(link)) throw new Error('share link is ' + link);
+    await page.keyboard.press('Escape');
+    if (!await page.isHidden('#sharePanel')) throw new Error('Escape did not close the share panel');
+    // a friend opens the link: no account, the same mods, the owner's total
+    const ctx = await browser.newContext({ viewport: { width: SIZES[size].width, height: SIZES[size].height }, isMobile: SIZES[size].isMobile, hasTouch: SIZES[size].hasTouch, reducedMotion: 'reduce' });
+    await ctx.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/, (r) => r.fulfill({ contentType: 'text/javascript', body: STUB }));
+    const friend = await ctx.newPage();
+    try {
+      await friend.goto(link, { waitUntil: 'domcontentloaded' });
+      if (!/My 2012 Volkswagen Polo build/.test(await friend.title())) throw new Error('shared page title is ' + await friend.title());
+      await friend.waitForSelector('#sharedCard', { state: 'visible', timeout: 45000 });
+      if (/\/login/.test(friend.url())) throw new Error('a shared link asked for a login');
+      await friend.waitForFunction(() => /2 mods/.test(document.querySelector('#count').textContent), null, { polling: 250, timeout: 30000 });
+      const shown = await friend.textContent('#cost');
+      if (!/£640/.test(shown)) throw new Error('shared build cost says: ' + shown);
+    } finally { await ctx.close(); }
   });
   await step('public request-car form', async () => {
     await go('/request-car');

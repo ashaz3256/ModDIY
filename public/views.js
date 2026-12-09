@@ -116,10 +116,18 @@ export function resultsView(products, kind, checked, notice, sources = [], view 
       .join('')}</div>
     ${groups.length > limit ? `<div class="show-more"><span>Showing ${visible.length} of ${groups.length} kits</span><button class="btn secondary" data-action="show-more">Show more ${icon('plus')}</button></div>` : ''}${direct}${diagnostics}`;
 }
-export function buildResultsView(groups, views) {
+// total: public/build-cost.js buildTotal(groups), the cheapest offer for each mod added up
+function buildCostView(total, done) {
+  if (!total || total.totalPence == null) return '';
+  const of = total.priced.length + total.missing.length;
+  const note = !done ? 'So far, while the search runs.' : total.priced.length < of ? `Cheapest offer for ${total.priced.length} of ${of} modifications. The rest still need a price.` : 'The cheapest offer we found for every modification.';
+  return `<section class="build-total" aria-label="Build cost"><p class="eyebrow">YOUR BUILD COST</p><h2><strong>${esc(money(total.totalPence))}</strong> to get this look</h2><p class="small">${esc(note)}${total.postageUnknown ? ' Some listings did not show postage, so delivery may be extra.' : ''}</p>
+    <ul class="build-total-lines">${total.priced.map((r) => `<li><span>${esc(r.mod)}</span><span>${esc(money(r.pence))}${r.delivered ? ' delivered' : ''}${r.seller ? ' · ' + esc(r.seller) : ''}</span></li>`).join('')}</ul></section>`;
+}
+export function buildResultsView(groups, views, total = null) {
   const completed = groups.filter((g) => ['ready', 'error'].includes(g.status)).length;
   const summary = `<div class="build-overview"><div><p class="eyebrow">YOUR PARTS LIST</p><h2>${groups.length} modifications. One build.</h2></div><span class="build-count">${completed === groups.length ? 'Search complete' : completed + ' of ' + groups.length + ' checked'}</span></div><progress class="build-progress" max="${groups.length}" value="${completed}" aria-label="Modifications checked"></progress>
-    <nav class="build-jumps" aria-label="Jump to modification">${groups.map((g, i) => `<a href="#build-mod-${i}" data-action="jump-mod" data-index="${i}">${i + 1}. ${esc(g.mod)}</a>`).join('')}</nav>`;
+    <nav class="build-jumps" aria-label="Jump to modification">${groups.map((g, i) => `<a href="#build-mod-${i}" data-action="jump-mod" data-index="${i}">${i + 1}. ${esc(g.mod)}</a>`).join('')}</nav>${buildCostView(total, completed === groups.length)}`;
   return (
     summary +
     groups

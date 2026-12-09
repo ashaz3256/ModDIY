@@ -155,6 +155,16 @@
     .brand i, .brand .mono, .acct-name { display:none; }
     .loi-tab { display:none; }
   }
+.duo > .btn { margin-top:8px; }
+.sheet .cost { margin:0 0 10px; font-size:13px; color:var(--muted); }
+.sheet .cost b { display:block; font:800 26px "Barlow Condensed",sans-serif; letter-spacing:.02em; color:var(--accent); }
+.regrow { flex-direction:column; align-items:flex-start; gap:4px; max-width:340px; }
+.regrow p { margin:0; color:var(--muted); font-size:12px; }
+.regrow input { display:block; font:500 13px Inter; }
+.sharedcard { margin-top:12px; max-width:340px; padding:12px 14px; background:var(--panel); border:1px solid var(--accent); border-radius:4px; pointer-events:auto; font-size:13.5px; }
+.sharedcard b { color:var(--accent); }
+.sharedcard .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+@media (max-width: 860px) { .duo { display:flex; gap:8px; } .duo > .btn { flex:1; font-size:15px; padding:11px 8px; } .sheet .cost .why { display:none; } .sheet .cost { margin:0 0 6px; } .sheet .cost b { display:inline; font-size:20px; margin-right:6px; } .title .regrow p, .title .sharedcard p { display:block; } .sharedcard { max-width:none; margin-right:16px; } }
 .photo-reference { display:flex; align-items:center; gap:10px; margin:12px 0; color:#aab0bc; font:11px Inter; text-decoration:none; } .photo-reference img { width:64px; height:44px; object-fit:cover; border-radius:6px; border:1px solid #333; }
 </style>
 <!-- the mod menu's data: asked for at once, so it is in by the time the 3D engine (which waits for it) starts -->
@@ -185,6 +195,8 @@
   <div class="scanrow" id="demoCars" hidden></div>
   <!-- any car: the stand-in takes the shape and size of what is typed here (public/car-shapes.js) -->
   <form class="scanrow" id="myCar" aria-label="Show my car"><input class="tab" id="myCarName" type="text" maxlength="60" placeholder="Your car, e.g. Ford Fiesta" aria-label="Your car (make and model)" autocomplete="off"><button class="tab" type="submit">Show my car</button></form>
+  <div class="scanrow regrow" id="regRow" hidden></div>
+  <div class="sharedcard" id="sharedCard" hidden></div>
   <div class="scanrow"><a class="tab" id="toGarage" href="/garage" hidden>Try these mods on your own photos</a></div>
   <div class="scanrow" id="views" role="group" aria-label="Camera view" hidden>
     <button class="tab" type="button" data-view="front34">Front</button><button class="tab" type="button" data-view="side">Side</button><button class="tab" type="button" data-view="rear34">Rear</button><button class="tab" type="button" data-view="wheel">Wheel</button>
@@ -201,8 +213,10 @@
 <aside class="sheet" aria-label="Build sheet">
   <h2>Build sheet <span class="mono" id="count" aria-live="polite">0 mods</span></h2>
   <ul id="list"></ul>
+  <p class="cost" id="cost" hidden aria-live="polite"></p>
   <a class="btn" id="cta" href="/demo" hidden>Find all parts</a>
-  <button class="btn ghost" id="render" style="margin-top:8px" disabled>Pick a mod</button>
+  <div class="duo"><button class="btn ghost" id="shareBtn" type="button" hidden>Share my build</button>
+  <button class="btn ghost" id="render" disabled>Pick a mod</button></div>
   <div class="row" id="shotRow" hidden>
     <button class="btn ghost" id="back">Back to 3D</button>
     <a class="btn ghost" id="save" download="my-build.png">Save</a>
@@ -235,6 +249,21 @@
   </div>
 </div>
 
+<div class="guide" id="sharePanel" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="card">
+    <h3 id="shTitle">Share your build</h3>
+    <p class="soft" id="shNote">Making your picture…</p>
+    <img id="shImg" alt="Your build card" hidden style="width:100%;border:1px solid var(--line2);border-radius:4px;margin:6px 0 4px">
+    <div class="row" style="flex-wrap:wrap">
+      <button class="btn" id="shNative" type="button" hidden>Share</button>
+      <a class="btn ghost" id="shSave" download="my-moddiy-build.png" hidden>Save picture</a>
+      <button class="btn ghost" id="shCopy" type="button">Copy link</button>
+    </div>
+    <p class="soft" style="margin-top:10px;font-size:13px">For Instagram or TikTok: save the picture, post it, and put the link in your bio or story. The link opens your build in 3D; no account needed to look. Your number plate is never in it.</p>
+    <div class="row"><button class="btn ghost" id="shClose" type="button">Close</button></div>
+  </div>
+</div>
+
 <div class="busy" id="busy" hidden><div style="text-align:center"><div class="disp">Rendering your build</div><div class="mono" style="margin-top:6px">AI render · 10–30 seconds</div><div class="barline"><i></i></div></div></div>
 
 <section class="bar" aria-label="Mods">
@@ -246,7 +275,9 @@
 <script type="module">
 // Signed-in users only (the ?showcase=1 demo reel stays open). Shows who is logged in, with a log-out button.
 import { requireUser, mountAccount } from '/auth.js';
-if (new URLSearchParams(location.search).get('showcase') !== '1') {
+// a shared build (?shared=1) is open to anyone, so a friend tapping the link sees the car, not a login page
+const q = new URLSearchParams(location.search);
+if (q.get('showcase') !== '1' && q.get('shared') !== '1') {
   const user = await requireUser();
   mountAccount(document.getElementById('acct'), user);
 }
@@ -276,6 +307,8 @@ import { createEngine } from './engine/engine.js';
 import { explainLoad, canRetry } from '/engine/loading.js';
 import { run } from './engine/anim.js';
 import { standIn, SHAPES, SHAPE_LABELS } from '/car-shapes.js';
+import { readBuildCost, pounds } from '/build-cost.js';
+import { readShare, shareUrl, drawShareCard } from '/share.js';
 
 // This script is the page: buttons, text and the hand-off to the parts finder. Everything drawn in 3D is in /engine/.
 let cat = CATS[0].id;
@@ -295,6 +328,11 @@ if (params.get('prepared') === '1') {
 }
 let carName = params.get('car') || '';
 let car = null;
+// a shared build (public/share.js): the car, its paint and its mods come from the link
+const SHARED = readShare(params, CATS);
+// the body colour for a stand-in: from /scan, or from the link (?paint=rrggbb: a shared build, or a number plate lookup)
+const URL_PAINT = SHARED?.paint || (/^[0-9a-f]{6}$/i.test(params.get('paint') || '') ? '#' + params.get('paint').toLowerCase() : null);
+let demoIndex = null;     // which of our 3D demo cars is showing, for the share link
 // ---------- a car loading: how far along, and what went wrong if it did not arrive ----------
 // The card waits a moment before showing, so a model that is already in the browser's cache does not flash it.
 // retry: what "Try again" does; set by whoever started the load
@@ -391,7 +429,7 @@ $('turn').onclick = () => engine.turn();
 let standing = null;
 function showStandIn(shape, given) {
   const spec = given && given.type === shape ? given : standIn(carName, SHAPES.includes(shape) ? shape : null);
-  car = engine.showFallback({ ...spec, paint: prepared?.paint, wheels: prepared?.wheels });
+  car = engine.showFallback({ ...spec, paint: prepared?.paint || URL_PAINT || undefined, wheels: prepared?.wheels });
   standing = spec; scan = false; $('turn').hidden = true; $('inside').hidden = true; $('lamps').hidden = true;
   const label = SHAPE_LABELS[spec.type].toLowerCase(), aLabel = spec.type === 'suv' ? 'an SUV' : (/^[aeiou]/.test(label) ? 'an ' : 'a ') + label;
   $('carMeta').textContent = 'Similar shape · not your exact car';
@@ -424,8 +462,24 @@ $('myCar').onsubmit = (e) => {
   e.preventDefault();
   const name = $('myCarName').value.trim(); if (!name) { $('myCarName').focus(); return; }
   sessionStorage.removeItem('moddiy:prepared');
-  location.href = /\bgolf\b/i.test(name) && !/\b(estate|variant|cabrio)/i.test(name) ? '/studio' : '/studio?generic=auto&car=' + encodeURIComponent(name);
+  const paint = regPaint ? '&paint=' + regPaint.slice(1) : '';
+  location.href = /\bgolf\b/i.test(name) && !/\b(estate|variant|cabrio)/i.test(name) ? '/studio' : '/studio?generic=auto&car=' + encodeURIComponent(name) + paint;
 };
+// ---------- number plate lookup (public/reg-box.js): only when the server has one switched on ----------
+let regPaint = null;
+if (!SHOW) import('/reg-box.js').then(async ({ regLookupAvailable, mountRegBox }) => {
+  if (!(await regLookupAvailable())) return;
+  const { authHeaders } = await import('/auth.js');
+  // one small button until it is wanted, so the phone view keeps room for the car
+  $('regRow').hidden = false;
+  $('regRow').innerHTML = '<button class="tab" type="button">Look up my number plate</button>';
+  await new Promise(ok => { $('regRow').firstElementChild.onclick = ok; });
+  mountRegBox($('regRow'), { headers: authHeaders, classes: { input: 'tab', button: 'tab', chip: 'tab' }, onCar: (v) => {
+    $('myCarName').value = v.name; regPaint = v.colourHex || null;
+    $('myCar').requestSubmit();
+  } });
+  $('regRow').querySelector('input').focus();
+}).catch(() => {});
 // the AI preview on the customer's own photos: the garage picks up this build (and /scan's photos, if any)
 $('toGarage').hidden = false;
 $('toGarage').onclick = () => {
@@ -464,6 +518,7 @@ async function loadCar() {
       const show = async (c) => {
         load.retry = () => show(c).catch(() => {});
         if (c.live && c.manifest) await useModel(c); else await useScan('/models/' + c.file, c.turn || 0);
+        demoIndex = have.indexOf(c);
         carName = c.name; showName(); $('carMeta').textContent = c.label || 'Demo car';
         $('lead').textContent = 'This is a demo car. Pick mods below to see them on it.';
         $('credit').textContent = c.credit || ''; $('credit').hidden = !c.credit;
@@ -624,7 +679,29 @@ function update() {
   $('cta').hidden = !FINDER || !ch.length;
   $('cta').textContent = 'Find all parts (' + ch.length + (ch.length === 1 ? ' mod)' : ' mods)');
   $('cta').href = buildUrl(carName || '', ch.map(({ c, o }) => modSelection(c, o)));
+  drawCost(ch);
+  $('shareBtn').hidden = SHOW || !ch.length || !car;
 }
+// ---------- build cost (public/build-cost.js): the cheapest prices the parts finder found for this exact build ----------
+// The finder saves its total in this browser; a shared link carries the total the owner saw.
+function costNow(ch = chosen()) {
+  if (!ch.length) return null;
+  const saved = readBuildCost(localStorage, carName, ch.map(({ c, o }) => modSelection(c, o)));
+  if (saved) return { pence: saved.totalPence, line: saved.priced < saved.of ? `cheapest found for ${saved.priced} of ${saved.of} mods` : 'cheapest prices found' + (saved.postageUnknown ? ', some postage extra' : '') };
+  if (SHARED?.costPence && sharedUntouched()) return { pence: SHARED.costPence, line: 'cheapest prices found when this was shared' };
+  return null;
+}
+function drawCost(ch) {
+  const el = $('cost'), cost = costNow(ch);
+  el.hidden = !ch.length;
+  if (cost) el.innerHTML = `<b>${pounds(cost.pence)}</b>to get this look<span class="why"> · ${esc(cost.line)}</span>`;
+  else el.textContent = FINDER ? 'Find all parts to see what this build costs at the cheapest prices.' : '';
+  if (!cost && !FINDER) el.hidden = true;
+}
+// the shared total belongs to the shared build: once the visitor changes a mod it no longer applies
+const pickKey = () => JSON.stringify(Object.entries(pick).filter(([, v]) => v).sort());
+let sharedKey = null;
+const sharedUntouched = () => sharedKey !== null && sharedKey === pickKey();
 // ---------- product finder: hand off the complete build, including every selected category ----------
 let FINDER = false;
 // What the finder is asked to search for: the catalogue's own search words for the option ("gloss black alloy wheels",
@@ -643,6 +720,59 @@ document.addEventListener('keydown', e => {
 });
 update();
 fetch('/api/example').then(r => { if (r.ok && /json/.test(r.headers.get('content-type') || '')) { FINDER = true; document.body.classList.add('finder'); update(); } }).catch(() => {});
+
+// ---------- a shared build: put its mods on the car, and say whose it is and what it costs ----------
+if (SHARED) carReady.then(() => {
+  Object.assign(custom, SHARED.custom);
+  for (const id in pick) pick[id] = null;
+  Object.assign(pick, SHARED.picks);
+  sharedKey = pickKey();
+  update();
+  const n = Object.keys(SHARED.picks).length, card = $('sharedCard');
+  card.innerHTML = `<p style="margin:0"><b>A shared build</b> · ${n} ${n === 1 ? 'mod' : 'mods'}${SHARED.costPence ? ' · ' + pounds(SHARED.costPence) + ' in parts' : ''}</p>
+    <p class="soft" style="margin:4px 0 0">Spin it, change anything, then find the parts at the cheapest UK prices.</p>
+    <div class="row"><a class="tab" href="/studio">Build my own car</a><a class="tab" href="/scan">Use my photos</a></div>`;
+  card.hidden = false;
+  window.modTrack?.('share_opened');
+});
+
+// ---------- share my build (public/share.js): a link that opens this build, and a picture for Instagram and TikTok ----------
+let shareFile = null, shareLink = '', shareOpener = null;
+function shareBuild() {
+  const shape = standing?.type || null;
+  return { car: carName, shape, demo: shape ? null : demoIndex, paint: shape ? (prepared?.paint || URL_PAINT) : null, picks: { ...pick }, custom: { ...custom }, costPence: costNow()?.pence ?? null };
+}
+$('shareBtn').onclick = async () => {
+  shareOpener = document.activeElement;
+  const b = shareBuild(), ch = chosen(), cost = costNow(ch);
+  shareLink = shareUrl(location.origin, b);
+  $('sharePanel').hidden = false; $('shImg').hidden = true; $('shSave').hidden = true; $('shNative').hidden = true;
+  $('shNote').textContent = 'Making your picture…'; $('shClose').focus();
+  try {
+    const blob = await drawShareCard(capture().sharp, { car: carName || 'My build', mods: ch.map(({ c, o }) => c.label + ': ' + o[1].replace(/^Your colour #\w+$/, 'own colour')), costLine: cost ? pounds(cost.pence) + ' to get this look' : '', url: location.origin });
+    if (!blob) throw new Error('no picture');
+    shareFile = new File([blob], 'my-moddiy-build.png', { type: 'image/png' });
+    const url = URL.createObjectURL(blob);
+    $('shImg').src = url; $('shImg').hidden = false; $('shSave').href = url; $('shSave').hidden = false;
+    $('shNative').hidden = !(navigator.canShare && navigator.canShare({ files: [shareFile] }));
+    $('shNote').textContent = cost ? 'Your build card, with the cheapest total we found.' : 'Your build card. Find all parts first to add the price to it.';
+  } catch { $('shNote').textContent = 'Could not make the picture on this device. You can still copy the link.'; }
+};
+const shared = () => window.modTrack?.('build_shared');
+$('shNative').onclick = async () => {
+  try { await navigator.share({ files: [shareFile], title: 'My ' + (carName || 'car') + ' build', text: 'My build on ModDIY: ' + shareLink }); shared(); }
+  catch (e) { if (e.name !== 'AbortError') $('shNote').textContent = 'Sharing did not work here. Save the picture instead.'; }
+};
+$('shSave').addEventListener('click', shared);
+$('shCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(shareLink); $('shCopy').textContent = 'Link copied'; shared(); }
+  catch { $('shNote').textContent = 'Copy this link: ' + shareLink; }
+  setTimeout(() => { $('shCopy').textContent = 'Copy link'; }, 2500);
+};
+const closeShare = () => { if ($('sharePanel').hidden) return; $('sharePanel').hidden = true; shareOpener?.focus?.(); };
+$('shClose').onclick = closeShare;
+$('sharePanel').onclick = e => { if (e.target === $('sharePanel')) closeShare(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
 
 // ---------- render this angle ----------
 const capture = () => engine.capture(+(params.get('soft') || 400)), viewOf = engine.viewOf;
@@ -708,6 +838,7 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
     // what stands on the pad: 'car' (a model), 'fallback' (the hand-built car), 'ghost' (the loading stand-in) or 'empty'
     // where "Find all parts" goes for what is picked now
     finderUrl: () => $('cta').getAttribute('href'),
+    shareLink: () => shareLink,      // the link "Share my build" made last
     onPad: () => engine.onPad(),
     // the loading card as the customer sees it
     loading: () => ({ state: load.state, shown: !$('loading').hidden, bad: $('loading').classList.contains('bad'), text: $('loadingText').textContent, retry: !$('loadingRetry').hidden }),

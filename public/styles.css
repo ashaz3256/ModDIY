@@ -443,3 +443,10 @@ dialog::backdrop { background: #000000b0 }
 .finder-note { max-width: 1120px; margin: 8px auto 28px; padding: 0 18px; font-size: 13px; color: #a9afba }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s !important; animation-iteration-count: infinite !important } }
+/* build cost (public/build-cost.js): the cheapest offer for each mod, added up */
+.build-total { border:1px solid var(--accent, #ffcf33); border-radius:6px; padding:16px 18px; margin:0 0 18px; }
+.build-total h2 { font:700 26px/1.15 var(--display); margin:4px 0 6px; }
+.build-total h2 strong { color:var(--accent, #ffcf33); font-size:1.3em; }
+.build-total-lines { list-style:none; margin:10px 0 0; padding:0; }
+.build-total-lines li { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-top:1px solid var(--line, #24272e); font-size:14px; }
+.build-total-lines li span:last-child { text-align:right; color:var(--muted, #8b919c); }

@@ -303,16 +303,17 @@ create table if not exists public.site_events (
   id          bigint generated always as identity primary key,
   created_at  timestamptz not null default now(),
   day         date not null default current_date,
-  name        text not null check (name in ('visit','build_started','build_saved','scan_started','scan_finished','letter_signed','car_requested','parts_opened','part_clicked')),
+  name        text not null check (name in ('visit','build_started','build_saved','scan_started','scan_finished','letter_signed','car_requested','parts_opened','part_clicked','reg_looked_up','build_priced','build_shared','share_opened')),
   path        text check (length(path) <= 80),
   ref         text check (length(ref) <= 40),
   visitor     text
 );
 create index if not exists site_events_day_idx on public.site_events (day, name);
--- a database made before the funnel events were added gets the wider list too (migrations/2026-12-09-funnel-events.sql)
+-- a database made before the funnel events were added gets the wider list too (migrations/2026-12-09-funnel-events.sql,
+-- then migrations/2026-12-09-share-cost-events.sql)
 alter table public.site_events drop constraint if exists site_events_name_check;
 alter table public.site_events add constraint site_events_name_check
-  check (name in ('visit','build_started','build_saved','scan_started','scan_finished','letter_signed','car_requested','parts_opened','part_clicked'));
+  check (name in ('visit','build_started','build_saved','scan_started','scan_finished','letter_signed','car_requested','parts_opened','part_clicked','reg_looked_up','build_priced','build_shared','share_opened'));
 alter table public.site_events enable row level security;  -- no policies: written and read by the server with the service role
 
 create or replace function public.site_stats(p_from date)
