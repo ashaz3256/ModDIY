@@ -55,6 +55,11 @@ Task list: `AUTOTASK.md`.
 
 - `docs/HANDOVER.md`: what works, what is half done, what to do next, and how to add a car.
 
+- **MOT and legal check** (docs/ROAD_LEGAL.md): every studio mod says what the MOT, the law and insurers make of it,
+  with links to DVSA, GOV.UK, legislation.gov.uk and the Financial Ombudsman; a build-wide check with common traps.
+- **Fitting quotes** (docs/QUOTES.md): request form in the studio, `quote_requests` table, owner list on /stats,
+  optional owner email through Resend. Events `legal_checked`, `quote_opened`, `quote_requested`.
+
 ### In progress
 - Nothing. All six items in `AUTOTASK.md` are done; it has no backlog section.
 
@@ -77,6 +82,9 @@ Task list: `AUTOTASK.md`.
   is still made.
 
 ### Needs the owner
+- **Run `supabase/migrations/2026-12-09-quote-requests.sql`** (or the whole `schema.sql`) for quote requests and the
+  three new events. Until then a request is only kept if email is set up.
+- **Optional: set `RESEND_API_KEY`** in Vercel to get an email for each quote request (docs/QUOTES.md).
 - **Run `supabase/migrations/2026-12-08-one-car-requests-table.sql`** in the Supabase SQL editor (or the whole
   `schema.sql`). It has not been run against a real Postgres: there is none on this machine, and adding PGlite (an
   in-process Postgres for tests) as a dev dependency was blocked by the session's permissions. A test checks the

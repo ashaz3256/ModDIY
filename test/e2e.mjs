@@ -187,6 +187,35 @@ async function journey(size) {
     await page.waitForFunction(() => !document.querySelector('#cta').hidden, null, { polling: 250, timeout: 30000 });
     const href = await page.getAttribute('#cta', 'href');
     if (!/\/build\?/.test(href)) throw new Error('finder link is ' + href);
+    // MOT and legal check (public/road-legal.js): a line under the options, and the whole build in a dialog
+    await page.waitForFunction(() => !document.querySelector('#extraRow').hidden && /MOT and legal/.test(document.querySelector('#legalSum').textContent) && document.querySelector('#law .z'), null, { polling: 250, timeout: 30000 });
+    await page.$eval('#legalBtn', (el) => el.click());
+    await page.waitForFunction(() => !document.querySelector('#legalDlg').hidden && document.activeElement?.id === 'lClose' && document.querySelectorAll('#lBody .rule').length === 1 && /not legal advice/.test(document.querySelector('#lBody').textContent), null, { polling: 250, timeout: 15000 })
+      .catch(() => { throw new Error('the MOT check dialog did not open with one mod and the disclaimer'); });
+    const namelessLegal = await unnamed(page, '#legalDlg');
+    if (namelessLegal.length) throw new Error('unnamed controls in the MOT check: ' + namelessLegal.join(' | '));
+    if (!(await page.$$eval('#lBody a[href^="https://www.gov.uk/"], #lBody a[href^="https://www.legislation.gov.uk/"]', (a) => a.length))) throw new Error('the MOT check cites no official source');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.querySelector('#legalDlg').hidden, null, { polling: 250, timeout: 8000 });
+    // fitting quotes: the form sends the build, the car and a postcode (docs/QUOTES.md)
+    await page.$eval('#quoteBtn', (el) => el.click());
+    await page.waitForFunction(() => !document.querySelector('#quoteDlg').hidden && document.querySelectorAll('#qMods li').length === 1, null, { polling: 250, timeout: 15000 });
+    const namelessQuote = await unnamed(page, '#quoteDlg');
+    if (namelessQuote.length) throw new Error('unnamed controls in the quote form: ' + namelessQuote.join(' | '));
+    await page.fill('#qCar', 'Ford Fiesta 2017');
+    await page.fill('#qPostcode', 'm1 1ae');
+    await page.fill('#qName', 'E2E Driver');
+    await page.fill('#qEmail', 'e2e@example.com');
+    await page.waitForTimeout(3100);   // a form sent within three seconds of opening is treated as a script
+    await page.$eval('#qSend', (el) => el.click());
+    await page.waitForFunction(() => document.querySelector('[data-for="contact_ok"]').textContent.length > 0, null, { polling: 250, timeout: 8000 })
+      .catch(() => { throw new Error('sending without the consent tick did not say so'); });
+    await page.$eval('#qOk', (el) => el.click());
+    await page.$eval('#qSend', (el) => el.click());
+    await page.waitForFunction(() => !document.querySelector('#qDone').hidden && /M1 1AE/.test(document.querySelector('#qDoneText').textContent), null, { polling: 250, timeout: 10000 })
+      .catch(async () => { throw new Error('quote request did not finish: ' + await page.textContent('#qErr')); });
+    if (!posts.some((u) => u.startsWith('/rest/v1/quote_requests'))) throw new Error('quote request did not reach quote_requests: ' + posts.join(', '));
+    await page.$eval('#qDoneClose', (el) => el.click());
     await go(href);
     await page.waitForSelector('body');
     if (await horizontalScroll(page) > 1) throw new Error('finder scrolls sideways');
