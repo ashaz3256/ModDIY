@@ -393,9 +393,11 @@ function showStandIn(shape, given) {
   const spec = given && given.type === shape ? given : standIn(carName, SHAPES.includes(shape) ? shape : null);
   car = engine.showFallback({ ...spec, paint: prepared?.paint, wheels: prepared?.wheels });
   standing = spec; scan = false; $('turn').hidden = true; $('inside').hidden = true; $('lamps').hidden = true;
-  const label = SHAPE_LABELS[spec.type].toLowerCase();
+  const label = SHAPE_LABELS[spec.type].toLowerCase(), aLabel = spec.type === 'suv' ? 'an SUV' : (/^[aeiou]/.test(label) ? 'an ' : 'a ') + label;
   $('carMeta').textContent = 'Similar shape · not your exact car';
-  $('lead').textContent = (spec.known === false ? `We do not have a 3D model of this car yet, so this is a ${label === 'suv' ? 'SUV' : label} you can change below.` : `${/^[aeiou]|^suv/i.test(label) ? 'An' : 'A'} ${label === 'suv' ? 'SUV' : label} the size of your car. We do not have its exact 3D model yet.`) + ' Pick mods, then see them on your own photos.';
+  $('lead').textContent = (spec.known === false ? `We do not have a 3D model of this car yet, so this is ${aLabel} you can change below.` : `${aLabel[0].toUpperCase() + aLabel.slice(1)} the size of your car. We do not have its exact 3D model yet.`) + ' Try mods here, then see them on photos of your real car.';
+  // the realistic view of a car we have no model of is the AI preview on its own photos: make that the main button
+  $('toGarage').className = 'btn'; $('toGarage').textContent = 'See it on your real car (AI photo preview)';
   $('credit').hidden = true;
   const row = $('demoCars'); row.innerHTML = ''; row.hidden = false; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Body shape');
   SHAPES.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = SHAPE_LABELS[t]; b.setAttribute('aria-pressed', t === spec.type); b.onclick = () => { showStandIn(t); }; row.appendChild(b); });

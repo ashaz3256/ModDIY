@@ -5,7 +5,7 @@
 // It stands in for any car we have no 3D model of. buildCar() centres it on the origin.
 import * as THREE from 'three';
 
-const AX = [0.74, 3.32], WY = 0.315, RA = 0.372, TRACK = 0.755;
+const AX = [0.74, 3.32], WY = 0.315, RA = 0.372, TRACK = 0.772;
 const lerp = THREE.MathUtils.lerp, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // monotone cubic through [x, y] points: smooth, never overshoots
@@ -244,14 +244,17 @@ export function buildCar(spec) {
   const STOCK_PAINT = ownPaint === null ? PAINTS.stock : { ...PAINTS.stock, color: ownPaint };
   const STOCK_WHEELS = ownWheels === null ? WHEELS.stock : { ...WHEELS.stock, color: ownWheels };
   const root = new THREE.Group(), car = new THREE.Group(), body = new THREE.Group(), wheels = new THREE.Group();
+  const rugged = ['suv', 'van', 'mpv', 'pickup'].includes(B.shape);
+  // SUVs sit higher on bigger wheels: the body is lifted and the wheels grow to stay on the ground, filling the arches
+  const LIFT = rugged ? 0.045 : 0, WK = (WY * sy + LIFT) / (WY * sy);
   car.position.x = -B.length / 2; root.add(car); car.add(body, wheels);
   // the body is scaled to the car's size; the wheels keep their shape and grow with the height, so they stay round and fill the arches
-  body.scale.set(sx, sy, sz);
+  body.scale.set(sx, sy, sz); body.position.y = LIFT;
   const std = (o, cls = THREE.MeshStandardMaterial) => new cls({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...o });
   const M = {
     paint: new THREE.MeshPhysicalMaterial({ ...PAINTS.stock, clearcoatRoughness: 0.06 }),
-    glass: std({ color: 0x1a2229, metalness: 0.1, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.5 }, THREE.MeshPhysicalMaterial),
-    glassRear: std({ color: 0x1a2229, metalness: 0.1, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.5 }, THREE.MeshPhysicalMaterial),
+    glass: std({ color: 0x0a0e12, metalness: 0.35, roughness: 0.2, envMapIntensity: 0.45 }, THREE.MeshPhysicalMaterial),
+    glassRear: std({ color: 0x0a0e12, metalness: 0.35, roughness: 0.2, envMapIntensity: 0.45 }, THREE.MeshPhysicalMaterial),
     gloss: std({ color: 0x07080a, roughness: 0.22, metalness: 0.3 }), matte: std({ color: 0x0e0f10, roughness: 0.8 }), line: std({ color: 0x030303, roughness: 1 }),
     trim: std({ color: 0xe6e9ed, metalness: 1, roughness: 0.14 }), chrome: std({ color: 0xe6e9ed, metalness: 1, roughness: 0.12 }),
     lamp: std({ color: 0xc9d1d8, metalness: 1, roughness: 0.2, emissive: 0x20262b }), lens: std({ color: 0x3a444d, metalness: 1, roughness: 0.05 }), amber: std({ color: 0xd9861a, roughness: 0.3, metalness: 0.4 }), lampSmoke: std({ color: 0x14171b, metalness: 0.8, roughness: 0.15 }),
@@ -285,6 +288,16 @@ export function buildCar(spec) {
     add(decal(pS, (u, v) => { const x = lerp(2.0, 3.045, u); return V3(x, lerp(gBottom(x) + 0.014, gTop(x) - 0.014, v), s); }, 40, 8, M.glass, 0.004));
     add(decal(pS, (u, v) => { const x = lerp(xRear(v) + 0.035, 1.925, u); return V3(x, lerp(gBottom(x) + 0.014, gTop(x) - 0.014, v), s); }, 30, 8, M.glassRear, 0.004));
     trimParts.push(add(decal(pS, (u, v) => { const x = lerp(1.05, 3.08, u); return V3(x, belt(x) + lerp(0.012, 0.032, v), s); }, 70, 1, M.trim, 0.005)));
+    // sill and arch trims (SUVs: deep plastic cladding)
+    const clad = rugged ? 0.13 : 0.045, flare = rugged ? 0.07 : 0.022;
+    add(decal(pS, (u, v) => { const x = lerp(AX[0] + RA + 0.01, AX[1] - RA - 0.01, u), y0 = bottomY(x); return V3(x, lerp(y0 + 0.004, y0 + clad, v), s); }, 30, 2, M.matte, 0.003));
+    for (const xc of AX) add(decal(pS, (u, v) => { const a = Math.PI * u, r = RA + 0.004 + v * flare; return V3(xc + r * Math.cos(a), WY + r * Math.sin(a), s); }, 30, 2, rugged ? M.matte : M.gloss, 0.003));
+    // roof rails on SUVs
+    if (rugged) {
+      const pts = []; for (let x = 0.55; x <= 2.35; x += 0.15) pts.push(V3(x, rail(x) + 0.035, s * (railW(x) - 0.07)));
+      const bar = add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.014, 8), M.matte)); bar.castShadow = true;
+      for (const x of [0.6, 2.3]) { const f = add(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.04, 0.03), M.matte)); f.position.set(x, rail(x) + 0.018, s * (railW(x) - 0.07)); }
+    }
     // door shuts
     for (const [x0, y0] of [[2.9, 0.19], [1.96, 0.19], [1.14, 0.3]]) add(decal(pS, (u, v) => V3(x0 + (u - 0.5) * 0.009, lerp(y0, belt(x0) + 0.01, v), s), 1, 26, M.line, 0.0015));
     for (const [hx, hy] of [[2.13, 0.875], [1.34, 0.895]]) { const h = add(new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.028, 0.03), M.paint)); h.position.set(hx, hy, s * (sideZ(hx, hy) + 0.006)); }
@@ -350,7 +363,7 @@ export function buildCar(spec) {
   let wheelKey = null;
   function setWheels(key) {
     if (key === wheelKey) return; wheelKey = key; wheels.clear();
-    for (const x of AX) for (const s of [1, -1]) { const w = wheel(key === 'stock' ? STOCK_WHEELS : WHEELS[key], M); w.scale.set(sy, sy, sz); w.position.set(x * sx, WY * sy, s * TRACK * sz); if (s < 0) w.rotation.y = Math.PI; wheels.add(w); }
+    for (const x of AX) for (const s of [1, -1]) { const w = wheel(key === 'stock' ? STOCK_WHEELS : WHEELS[key], M); w.scale.set(sy * WK, sy * WK, sz); w.position.set(x * sx, WY * sy + LIFT, s * TRACK * sz); if (s < 0) w.rotation.y = Math.PI; wheels.add(w); }
   }
   const show = (arr, on) => arr && arr.forEach(m => m.visible = on);
   let drop = 0, dropTo = 0;
@@ -362,11 +375,11 @@ export function buildCar(spec) {
     show(S.spoilerStock, pick.spoiler !== 'spoiler'); show(S.spoiler, pick.spoiler === 'spoiler');
     show(S.lampStock, pick.lights !== 'led_headlights'); show(S.lampLed, pick.lights === 'led_headlights');
     const del = pick.trim === 'chrome_delete'; M.trim.color.setHex(del ? 0x07080a : 0xe6e9ed); M.trim.metalness = del ? 0.3 : 1; M.trim.roughness = del ? 0.22 : 0.14;
-    M.glassRear.color.setHex(pick.tint === 'tint_rear' ? 0x030405 : 0x1a2229); M.glassRear.envMapIntensity = pick.tint === 'tint_rear' ? 0.7 : 1.5;
+    M.glassRear.color.setHex(pick.tint === 'tint_rear' ? 0x020203 : 0x0a0e12); M.glassRear.envMapIntensity = pick.tint === 'tint_rear' ? 0.3 : 0.55;
     dropTo = pick.stance === 'lowered' ? 0.04 : 0;
   }
   // eases the ride height; call every frame
-  function tick() { if (Math.abs(drop - dropTo) > 1e-4) { drop += (dropTo - drop) * 0.12; body.position.y = -drop; } }
+  function tick() { if (Math.abs(drop - dropTo) > 1e-4) { drop += (dropTo - drop) * 0.12; body.position.y = LIFT - drop; } }
   apply();
   return { group: root, apply, tick, length: B.length, width: B.width, body: B };
 }
