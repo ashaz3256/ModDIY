@@ -60,6 +60,28 @@ Done: linked CC BY 4.0 credits in the studio (also on phones, as a link), a `/cr
 
 Needs the owner: the licence review found signs that 3 of the 4 Sketchfab car models were extracted from games or a maker's configurator, so their CC BY licence may not be valid. Fine for the demo; replace all four before charging users or running ads.
 
+## Reg lookup, sharing and build cost (`feat/reg-share-cost`, 2026-12-09)
+Done:
+- Number plate lookup in the studio ("Look up my number plate") and on /scan (`public/reg-box.js`). The DVLA gives make,
+  colour and year but no model, so the customer picks the model from a short list per make (`public/car-models.js`) or
+  types it. The studio then opens the stand-in in the DVLA colour (`?paint=`). Off until `REG_LOOKUP=dvla` and
+  `REG_LOOKUP_KEY` are set; `REG_LOOKUP=mock` works for demos (AB12 CDE, MD18 BMW).
+- Build cost (`public/build-cost.js`): the finder's build page shows "£640 to get this look", the cheapest offer per mod
+  (delivered price when known, leaving out listings the supplier says do not fit), and says which mods still need a
+  price. The total is kept in the browser for a week, and the studio's build sheet shows it for the same car and mods.
+- Share my build (`public/share.js`): a 1080x1350 picture (Instagram feed, TikTok photo posts) with the car, mods and
+  total, shared through the phone's share sheet or saved; and a link `/b?shared=1&...` that carries the whole build in
+  its query string (nothing stored, never a number plate). Anyone can open it without an account; the server gives it
+  its own preview title and text.
+- Funnel events: `reg_looked_up`, `build_priced`, `build_shared`, `share_opened` (on /stats).
+Needs the owner:
+- Run `supabase/migrations/2026-12-09-share-cost-events.sql` (or the whole `schema.sql`), or the four new events are
+  refused by the database.
+- Apply for a DVLA VES key (free): https://register-for-ves.driver-vehicle-licensing.api.gov.uk/ , then set
+  `REG_LOOKUP=dvla` and `REG_LOOKUP_KEY` in Vercel.
+Decisions made without the owner:
+- The studio shows a price only once the finder has priced that exact build; there are no guessed "typical" prices.
+
 ## Polish branch (`auto/polish`)
 Task list: `AUTOTASK.md`.
 

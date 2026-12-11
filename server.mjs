@@ -19,6 +19,7 @@ import { createSiteApi } from './lib/site/routes.mjs';
 import { createSupabase } from './lib/site/supabase.mjs';
 import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from './lib/community.mjs';
 import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
+import { shareSummary } from './public/share.js';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
 const types = {
@@ -112,6 +113,16 @@ async function errorPage(req, res, status) {
   } catch {
     return false;
   }
+}
+const attr = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export async function sharedStudio(html, searchParams) {
+  const cats = (await readModsCatalogue()).categories.map((c) => ({ id: c.id, any: c.any, opts: c.options.map((o) => [o.key]) }));
+  const s = shareSummary(searchParams, cats);
+  if (!s) return html;
+  const meta = `<title>${attr(s.title)}</title>
+<meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">
+<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">`;
+  return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, meta));
 }
 function json(res, status, data) {
   res.writeHead(status, {
@@ -367,11 +378,14 @@ export function createApp(catalogue, options = {}) {
       if (!['GET', 'HEAD'].includes(req.method)) fail(405, 'Method unavailable.');
       const file = resolve(
         publicRoot,
-        '.' + (finderPaths.includes(path) ? '/finder.html' : path === '/' ? '/index.html' : studioPages[path] || decodeURIComponent(path)),
+        '.' + (finderPaths.includes(path) ? '/finder.html' : path === '/' ? '/index.html' : path === '/b' ? '/studio.html' : studioPages[path] || decodeURIComponent(path)),
       );
       if (!file.startsWith(resolve(publicRoot) + sep) || !types[extname(file)])
         fail(404, 'File unavailable.');
-      const data = await readFile(file);
+      let data = await readFile(file);
+      // /b is a shared build link (public/share.js): the studio, with its own title and preview text for WhatsApp,
+      // iMessage and X. It has its own path because on Vercel /studio is a plain static file that never reaches this server.
+      if (path === '/b') data = await sharedStudio(data, u.searchParams);
       res.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-cache' });
       res.end(req.method === 'HEAD' ? undefined : data);
     } catch (e) {

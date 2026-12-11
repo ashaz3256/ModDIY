@@ -60,7 +60,7 @@
 import { isConfigured, getUser, authHeaders } from '/auth.js';
 const $ = (id) => document.getElementById(id);
 const say = (m, k = 'err') => { $('status').textContent = m; $('status').className = 'status ' + k; };
-const LABELS = { visit: 'Visits', build_started: 'Builds started', build_saved: 'Builds saved', scan_started: 'Scans started', scan_finished: 'Scans finished', letter_signed: 'Letters signed', car_requested: 'Cars requested', parts_opened: 'Parts searches from the studio', part_clicked: 'Clicks to a retailer' };
+const LABELS = { visit: 'Visits', build_started: 'Builds started', build_saved: 'Builds saved', scan_started: 'Scans started', scan_finished: 'Scans finished', letter_signed: 'Letters signed', car_requested: 'Cars requested', parts_opened: 'Parts searches from the studio', part_clicked: 'Clicks to a retailer', reg_looked_up: 'Number plate lookups', build_priced: 'Builds priced', build_shared: 'Builds shared', share_opened: 'Shared builds opened' };
 async function api(path) {
   const r = await fetch(path, { headers: await authHeaders() });
   const j = await r.json().catch(() => ({}));
@@ -79,7 +79,7 @@ async function load() {
     const t = $('tiles'); t.replaceChildren();
     const rowsOut = [
       ['Visits', s.totals.visit], ['Builds started', s.totals.build_started], ['Builds saved', s.totals.build_saved],
-      ['Parts searches from the studio', s.totals.parts_opened], ['Clicks to a retailer', s.totals.part_clicked],
+      ['Parts searches from the studio', s.totals.parts_opened], ['Clicks to a retailer', s.totals.part_clicked], ['Builds priced', s.totals.build_priced], ['Builds shared', s.totals.build_shared], ['Shared builds opened', s.totals.share_opened], ['Number plate lookups', s.totals.reg_looked_up],
       ['Scans started', s.tables.scansStarted], ['Scans finished', s.tables.scansFinished],
       ['Letters signed', s.tables.letters], ['Cars requested', s.tables.carRequests],
     ];

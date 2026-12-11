@@ -3,7 +3,7 @@
   "functions": {
     "server.mjs": {
       "maxDuration": 300,
-      "includeFiles": "{data,lib}/**,public/index.html,public/models/cars.json,public/models/manifests/**,public/scan/colour.js,public/engine/wheel-designs.js,public/finder.html,public/404.html,public/error.html"
+      "includeFiles": "{data,lib}/**,public/index.html,public/models/cars.json,public/models/manifests/**,public/scan/colour.js,public/engine/wheel-designs.js,public/finder.html,public/studio.html,public/404.html,public/error.html"
     }
   },
   "crons": [
