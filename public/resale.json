@@ -1,0 +1,33 @@
+{
+  "_about": "Resale guidance per mod: general guidance only, not a valuation. effect is one of adds, neutral, reduces, depends. cats holds the note for a whole tab; mods overrides it for one option, keyed by the option's code in data/mods-catalogue.json. Every note must be supported by a listed source or be plainly reasoned; never add a pound or percentage figure for one mod, because no source gives one. The only figure we quote is the carwow average for all modified cars.",
+  "updated": "2026-12-09",
+  "summary": "Across all modified cars, carwow found they sold for 94.4% of their valuation on average, against 97.1% for standard cars (about £380 less). Mods that can be undone, and keeping the original parts, protect value best.",
+  "sources": {
+    "carwow": { "name": "carwow: The modifications that devalue cars the most", "url": "https://www.carwow.co.uk/sell-my-car/guides/modifications-that-devalue-cars" },
+    "motorway": { "name": "Motorway: Do modifications impact the value of your car?", "url": "https://motorway.co.uk/sell-my-car/guides/do-modifications-impact-the-value-of-your-car" }
+  },
+  "cats": {
+    "front": { "effect": "depends", "why": "A well-fitted bumper in a factory-style design can appeal to some buyers, but poorly fitted body kits hurt value and big body changes narrow the number of buyers. Keep the original bumper.", "sources": ["motorway"] },
+    "wheels": { "effect": "depends", "why": "Good alloys can help a sale when they suit the car and the buyer. Refinished wheels in a subtle colour are usually fine; scuffed or very loud finishes put buyers off.", "sources": ["motorway"] },
+    "wrap": { "effect": "neutral", "why": "A wrap can be peeled off, and it covers the paint underneath, so it rarely hurts value if it is removed cleanly before you sell. Custom colours and decals left on put some buyers off: 44% of people in carwow's survey would not buy a car with a custom paint job.", "sources": ["carwow"] },
+    "roof": { "effect": "neutral", "why": "A black roof is usually a wrap that can be removed, and many cars offer it from the factory. It is unlikely to change value much either way.", "sources": [] },
+    "calipers": { "effect": "neutral", "why": "Painted calipers are a small, common change. They are unlikely to move the price, though a bright colour is a matter of taste.", "sources": [] },
+    "rear": { "effect": "depends", "why": "A subtle diffuser that looks factory-fitted is fine for most buyers; obvious add-on body parts narrow the market. Keep the original part.", "sources": ["motorway"] },
+    "spoiler": { "effect": "depends", "why": "A small, factory-style spoiler is fine for most buyers. Large add-on wings narrow the market, and drilled mounting holes are hard to undo.", "sources": ["motorway"] },
+    "splitter": { "effect": "depends", "why": "A neat lip is common and easy to remove. Low splitters get scraped, and visible damage is what buyers notice.", "sources": ["motorway"] },
+    "skirts": { "effect": "depends", "why": "Side blades are usually stuck on and can come off, but body add-ons narrow the market if they look aftermarket.", "sources": ["motorway"] },
+    "seats": { "effect": "depends", "why": "Motorway lists upholstery changes as something that can increase value. Quality leather in a classic colour suits most buyers; unusual colours suit fewer.", "sources": ["motorway"] },
+    "stitch": { "effect": "neutral", "why": "Contrast stitching is a small detail that many factory trims already have. It is unlikely to change value.", "sources": [] },
+    "ambient": { "effect": "neutral", "why": "Interior ambient lighting is a common factory option and does not affect the car's road legality. It is unlikely to change value. Underbody neon is different: 56% of people in carwow's survey would not buy a car with it.", "sources": ["carwow"] },
+    "dash": { "effect": "depends", "why": "Motorway says revamped dash hardware can increase value. Trim panels that look factory-quality are fine; cheap stick-on trim does the opposite.", "sources": ["motorway"] },
+    "lights": { "effect": "depends", "why": "Road-legal, approved LED headlight units can be an upgrade. Tinted headlights put buyers off (45% in carwow's survey would not buy one) and non-approved lights can fail an MOT.", "sources": ["carwow", "motorway"] },
+    "stance": { "effect": "reduces", "why": "Lowering is one of the least liked mods: 64% of people in carwow's survey would not buy a lowered car. Motorway warns that changes which make a car drive differently from factory can affect how easily it sells. Keep the original springs so you can put it back.", "sources": ["carwow", "motorway"] },
+    "trim": { "effect": "neutral", "why": "A chrome delete is usually a wrap and can be removed. Gloss-black trim is offered on many cars from the factory.", "sources": [] },
+    "tint": { "effect": "neutral", "why": "Rear window tint within the law is common and many cars have privacy glass from the factory. Front windows tinted beyond the legal limit make the car illegal to drive and put buyers off.", "sources": ["motorway"] },
+    "screen": { "effect": "adds", "why": "Motorway lists updated touchscreens and audio as popular added features that can increase value, as long as the fitting is neat and everything works.", "sources": ["motorway"] }
+  },
+  "mods": {
+    "wrap_red": { "effect": "depends", "why": "A wrap can be removed before you sell, which protects value. Left on, a bold colour suits fewer buyers: 44% in carwow's survey would not buy a car with a custom paint job.", "sources": ["carwow"] },
+    "wheels_silver": { "effect": "neutral", "why": "Silver is the most common factory wheel finish, so it is unlikely to change value.", "sources": [] }
+  }
+}

@@ -443,3 +443,4 @@ dialog::backdrop { background: #000000b0 }
 .finder-note { max-width: 1120px; margin: 8px auto 28px; padding: 0 18px; font-size: 13px; color: #a9afba }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s !important; animation-iteration-count: infinite !important } }
+.watch-status:empty { display:none; } .watch-status { margin:8px 0 0; } .watch-status a { color:inherit; }

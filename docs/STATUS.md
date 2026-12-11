@@ -9,6 +9,30 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Community builds, price alerts, resale guidance (2026-12-09)
+Done:
+- Community feed at `/community` (`lib/community.mjs`): "Share to community" on the studio's build sheet publishes the
+  car name, an optional title, the picks and a JPEG of the 3D car. Public feed with likes, a car filter and "Try it on my
+  car" (opens `/studio?community=<id>`). No user id, name, email or customer photo is ever sent to the browser; titles and
+  car names that look like a UK plate, email or phone number are refused. The poster can hide, show or delete a post
+  (profile page); the site owner (OWNER_EMAILS) can hide any post, and the poster cannot show it again.
+- Price-drop alerts (`lib/price-watch.mjs`): "Alert me if it drops" on priced finder listings. A daily Vercel cron
+  (`/api/cron/price-check`, 06:00 UTC, the Hobby limit is once a day) re-runs the finder search for up to
+  PRICE_CHECK_SEARCHES (default 3) car+mod pairs, oldest first, sharing one search per pair, and emails through Resend
+  when the cheapest priced listing that fits is at least £1 and 5% lower. Drops also show on the profile. Unsubscribe link
+  in every email.
+- Resale guidance (`public/resale.json`): one note per studio category (adds / little effect / reduces / depends) with
+  reasons, citing carwow and Motorway where they say something. Shown in the studio's mod guide, under the build sheet
+  and on feed cards. No per-mod money figures (no source gives them).
+- Funnel events: build_published, build_liked, price_watch_added, price_alert_sent.
+Needs the owner:
+- Run `supabase/migrations/2026-12-09-community-price-alerts.sql` in the Supabase SQL Editor (also in schema.sql).
+- Set CRON_SECRET in Vercel (any long random string) to switch the daily check on.
+- For emails: a Resend account, a verified sending domain, then RESEND_API_KEY and ALERT_FROM_EMAIL in Vercel.
+Decisions made without the owner:
+- Posts are made from the studio only, never from /garage or /scan, so no real photo (plates) can reach the feed.
+- Pictures are stored as a small JPEG in the table (no storage bucket to set up). Fine for hundreds of posts.
+
 ## Any car (integration, 2026-12-09)
 Done:
 - `public/car.js`: the hand-built car has five body shapes (hatchback, saloon, estate, coupe, SUV; van/MPV/pickup/

@@ -6,7 +6,7 @@
 // browser says Do Not Track or Global Privacy Control.
 (function () {
   var optOut = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
-  var EVENTS = ['visit', 'build_started', 'build_saved', 'scan_started', 'scan_finished', 'letter_signed', 'car_requested', 'parts_opened', 'part_clicked'];
+  var EVENTS = ['visit', 'build_started', 'build_saved', 'scan_started', 'scan_finished', 'letter_signed', 'car_requested', 'parts_opened', 'part_clicked', 'build_published', 'build_liked', 'price_watch_added', 'price_alert_sent'];
   window.modTrack = function (name) {
     if (optOut || EVENTS.indexOf(name) < 0) return;
     try {

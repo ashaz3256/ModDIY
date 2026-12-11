@@ -187,9 +187,35 @@ async function journey(size) {
     await page.waitForFunction(() => !document.querySelector('#cta').hidden, null, { polling: 250, timeout: 30000 });
     const href = await page.getAttribute('#cta', 'href');
     if (!/\/build\?/.test(href)) throw new Error('finder link is ' + href);
+    // the resale line under the build sheet, then share the build to the community feed (signed in from the steps above)
+    await page.waitForFunction(() => /Resale:/.test(document.querySelector('#resaleSum').textContent), null, { polling: 250, timeout: 15000 });
+    await page.$eval('#share', (el) => el.click());
+    await page.waitForSelector('#shareDlg:not([hidden])');
+    const namelessShare = await unnamed(page, '#shareDlg');
+    if (namelessShare.length) throw new Error('unnamed controls in the share dialog: ' + namelessShare.join(' | '));
+    await page.fill('#sCar', 'VW Golf Mk6');
+    await page.fill('#sName', 'E2E build ' + size);
+    await page.$eval('#sGo', (el) => el.click());
+    await page.waitForSelector('#sDone:not([hidden])', { timeout: 20000 }).catch(async () => { throw new Error('share failed: ' + await page.textContent('#sErr')); });
+    await page.keyboard.press('Escape');
     await go(href);
     await page.waitForSelector('body');
     if (await horizontalScroll(page) > 1) throw new Error('finder scrolls sideways');
+  });
+  await step('community feed: the shared build, a like, and opening it in the studio', async () => {
+    await go('/community');
+    await page.waitForFunction((t) => [...document.querySelectorAll('.post h2')].some((h) => h.textContent === t), 'E2E build ' + size, { polling: 250, timeout: 10000 });
+    if (await horizontalScroll(page) > 1) throw new Error('community scrolls sideways');
+    const nameless = await unnamed(page);
+    if (nameless.length) throw new Error('unnamed controls on /community: ' + nameless.join(' | '));
+    const post = page.locator('.post', { hasText: 'E2E build ' + size });
+    if (!(await post.locator('img.pic').count())) throw new Error('the post has no picture');
+    await post.locator('[data-like]').click();
+    await page.waitForFunction((t) => [...document.querySelectorAll('.post')].find((p) => p.textContent.includes(t))?.querySelector('[data-like]').getAttribute('aria-pressed') === 'true', 'E2E build ' + size, { polling: 250, timeout: 8000 });
+    const href = await post.locator('a.btn').getAttribute('href');
+    if (!/community=/.test(href)) throw new Error('studio link is ' + href);
+    await go(href);
+    await page.waitForFunction(() => /Community build/.test(document.querySelector('#communityNote')?.textContent || ''), null, { polling: 250, timeout: 45000 });
   });
   await step('public request-car form', async () => {
     await go('/request-car');
