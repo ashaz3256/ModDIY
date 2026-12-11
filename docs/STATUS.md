@@ -9,6 +9,14 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Repairs (feature/repairs, 2026-12-11)
+Done: `/repairs` page (docs/REPAIRS.md): 13 jobs with difficulty, tools, time, MOT notes, a DIY-or-garage call, the part
+lit up on a 3D stand-in, sourced typical garage prices, live part prices through the finder, and garage price requests
+through `/api/quotes`. Home page leads with "Fix it. Mod it." and every page's nav links Repairs.
+Needs the owner:
+- Run `supabase/migrations/2026-12-09-quote-requests.sql` (now also adds `repair_viewed`, `repair_parts_opened`).
+- Re-check the garage prices every few months; they are typical ranges read in December 2026.
+
 ## Any car (integration, 2026-12-09)
 Done:
 - `public/car.js`: the hand-built car has five body shapes (hatchback, saloon, estate, coupe, SUV; van/MPV/pickup/

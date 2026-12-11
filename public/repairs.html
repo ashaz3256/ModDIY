@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>Car repairs: see the fix, then DIY or garage | ModDIY</title>
+<meta name="description" content="Something wrong with your car? See where the part is, how hard the job is, the tools and time it takes, and what a garage usually charges, then decide whether to do it yourself.">
+<link rel="canonical" href="https://moddiy.vercel.app/repairs">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Car repairs: see the fix, then DIY or garage">
+<meta property="og:description" content="See where the part is on a 3D car, how hard the job is, and what a garage usually charges. Built for new drivers.">
+<meta property="og:url" content="https://moddiy.vercel.app/repairs">
+<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  .hero { padding:30px 0 6px; } .hero h1 { font-size:clamp(40px, 8vw, 72px); max-width:12em; }
+  .setup { display:grid; grid-template-columns:2fr 1fr; gap:12px; max-width:720px; }
+  @media (max-width:640px) { .setup { grid-template-columns:1fr; } }
+  .groups { margin:18px 0 8px; }
+  .groups h3 { margin:14px 0 8px; } .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid var(--line2); background:#0f1115; color:var(--ink); border-radius:3px; padding:10px 12px; min-height:44px; font:600 14px Inter, sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+  .chip[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:rgba(255,207,51,.07); }
+  .chip .lv { font:500 10px "JetBrains Mono", monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .job { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr); gap:16px; margin-top:18px; }
+  @media (max-width:860px) { .job { grid-template-columns:1fr; } }
+  .view { position:relative; height:clamp(260px, 42vw, 440px); border:1px solid var(--line); border-radius:4px; background:radial-gradient(500px 300px at 50% 30%, rgba(255,255,255,.05), transparent 70%), #0b0c0f; overflow:hidden; touch-action:none; }
+  .view canvas { display:block; width:100%; height:100%; }
+  .view .cap { position:absolute; left:10px; right:10px; bottom:8px; margin:0; font-size:12px; color:var(--muted); pointer-events:none; }
+  .view .where { position:absolute; left:10px; top:10px; margin:0; background:rgba(8,9,11,.8); border:1px solid var(--accent); color:var(--accent); border-radius:3px; padding:4px 8px; font-size:12.5px; font-weight:600; }
+  .view .no3d { position:absolute; inset:0; display:grid; place-items:center; padding:20px; text-align:center; color:var(--muted); }
+  .job h2 { margin:0 0 6px; }
+  .facts { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
+  .pill { font:500 10.5px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; padding:3px 7px; border-radius:2px; border:1px solid var(--line2); color:var(--muted); white-space:nowrap; }
+  .pill.easy { color:var(--go); border-color:var(--go); } .pill.medium { color:var(--accent); border-color:var(--accent); }
+  .pill.hard { color:#ff9d33; border-color:#ff9d33; } .pill.garage { color:var(--stop); border-color:var(--stop); }
+  .job h4 { margin:14px 0 4px; font:600 12px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .job p, .job li { color:#d5d8dd; margin:4px 0; } .job ul, .job ol { margin:4px 0; padding-left:1.2em; }
+  .verdict { border-radius:4px; padding:12px 14px; margin:12px 0; border:1px solid var(--line2); }
+  .verdict strong { display:block; font:800 22px "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; letter-spacing:.03em; }
+  .verdict.diy { border-color:var(--go); background:rgba(91,214,138,.07); } .verdict.diy strong { color:var(--go); }
+  .verdict.maybe { border-color:var(--accent); background:rgba(255,207,51,.07); } .verdict.maybe strong { color:var(--accent); }
+  .verdict.garage { border-color:var(--stop); background:rgba(255,107,91,.07); } .verdict.garage strong { color:var(--stop); }
+  .compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  @media (max-width:560px) { .compare { grid-template-columns:1fr; } }
+  .compare .card { padding:16px; display:flex; flex-direction:column; gap:6px; }
+  .compare .price { font:800 26px "Barlow Condensed", Inter, sans-serif; letter-spacing:.02em; color:var(--ink); }
+  .compare .src { font-size:12px; color:var(--muted); } .compare .src a { color:var(--muted); }
+  .compare .btn { margin-top:auto; font-size:16px; padding:12px 16px; }
+  .warn { border-left:3px solid var(--stop); background:rgba(255,107,91,.07); padding:10px 14px; margin:12px 0; color:#f1d6d2; font-size:13.5px; }
+  .quote { margin-top:16px; } .quote[hidden] { display:none; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; } @media (max-width:560px) { .two { grid-template-columns:1fr; } }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+</style>
+<script src="/site.js" defer></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/repairs" aria-current="page">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<section class="hero">
+  <span class="mono">Repairs · early demo</span>
+  <h1>See the fix. <span>Then decide.</span></h1>
+  <p class="lede">New to cars? Pick what needs doing and see where the part is, how hard the job is, the tools and time it takes, and what a garage usually charges. Then do it yourself or get a garage price, knowing what you are paying for.</p>
+</section>
+
+<div class="setup">
+  <div class="field"><label class="mono" for="car">Your car</label><input id="car" maxlength="80" autocomplete="off" placeholder="e.g. Ford Fiesta 2017"></div>
+  <div class="field"><label class="mono" for="xp">Your experience</label><select id="xp"></select></div>
+</div>
+
+<div class="groups" id="groups" aria-label="Repair jobs"></div>
+
+<section class="job" id="job" hidden aria-live="polite">
+  <div>
+    <div class="view" id="view"><p class="where" id="where"></p><p class="cap">Similar shape to your car, not an exact model. Shows roughly where this part sits on most front-engined cars. Drag to turn.</p></div>
+  </div>
+  <div>
+    <h2 id="jName"></h2>
+    <div class="facts" id="jFacts"></div>
+    <div class="verdict" id="verdict"><strong id="vCall"></strong><span id="vWhy"></span></div>
+    <h4>Signs you need it</h4><p id="jSigns"></p>
+    <h4>Tools</h4><ul id="jTools"></ul>
+    <div id="jStepsWrap"><h4>The job in short</h4><ol id="jSteps"></ol><p class="help" id="jGuide"></p></div>
+    <h4>MOT</h4><p id="jMot"></p>
+    <p class="warn" id="jWarn" hidden></p>
+  </div>
+</section>
+
+<section class="compare" id="compare" hidden aria-label="Do it yourself or garage">
+  <div class="card">
+    <span class="mono">Do it yourself</span>
+    <span class="price" id="diyPrice"></span>
+    <span class="src" id="diySrc"></span>
+    <a class="btn" id="diyBtn" href="/demo">See live part prices</a>
+  </div>
+  <div class="card">
+    <span class="mono">Garage</span>
+    <span class="price" id="garPrice"></span>
+    <span class="src" id="garSrc"></span>
+    <button class="btn ghost" id="garBtn" type="button">Get a garage price</button>
+  </div>
+</section>
+
+<section class="card quote" id="quote" hidden aria-labelledby="qTitle">
+  <div id="qForm">
+    <h3 id="qTitle">Get a garage price</h3>
+    <p>Tell us where you are and we'll ask garages near you what they'd charge for this job, then email you what they say.</p>
+    <p class="help">We're new and don't have partner garages yet, so a person at ModDIY does this by hand. It's free, and you don't have to book anything.</p>
+    <form id="quoteForm" novalidate>
+      <div class="field"><label class="mono" for="qCar">Your car</label><input id="qCar" name="car" maxlength="80" autocomplete="off" placeholder="e.g. Ford Fiesta 2017"><p class="hint" data-for="car"></p></div>
+      <div class="two">
+        <div class="field"><label class="mono" for="qPostcode">Postcode</label><input id="qPostcode" name="postcode" maxlength="10" autocomplete="postal-code" placeholder="M1 1AE"><p class="hint" data-for="postcode"></p></div>
+        <div class="field"><label class="mono" for="qTiming">When</label><select id="qTiming" name="timing"><option value="asap">As soon as possible</option><option value="month">Within a month</option><option value="later" selected>Just getting prices</option></select></div>
+      </div>
+      <div class="field"><label class="mono" for="qName">Your name</label><input id="qName" name="name" maxlength="120" autocomplete="name"><p class="hint" data-for="name"></p></div>
+      <div class="two">
+        <div class="field"><label class="mono" for="qEmail">Email</label><input id="qEmail" name="email" type="email" maxlength="200" autocomplete="email"><p class="hint" data-for="email"></p></div>
+        <div class="field"><label class="mono" for="qPhone">Phone (optional)</label><input id="qPhone" name="phone" type="tel" maxlength="30" autocomplete="tel"><p class="hint" data-for="phone"></p></div>
+      </div>
+      <div class="field"><label class="mono" for="qNotes">Anything else? (optional)</label><textarea id="qNotes" name="notes" maxlength="1000" placeholder="e.g. grinding from the front left when I brake"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="qWebsite">Leave this empty</label><input id="qWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" id="qOk"> <span>ModDIY can email me about this request, and share my car, the job and my postcode (not my name or contact details) with local garages to get prices. See the <a href="/privacy" target="_blank">privacy notice</a>.</span></label><p class="hint" data-for="contact_ok"></p>
+      <p class="status err" id="qErr" role="alert"></p>
+      <div class="row"><button class="btn" id="qSend" type="submit">Send request</button><button class="btn ghost" id="qClose" type="button">Close</button></div>
+    </form>
+  </div>
+  <div id="qDone" hidden role="status"><p id="qDoneText"></p></div>
+</section>
+
+<h2>Why we built this</h2>
+<p class="lede">Lots of new drivers don't know what a fair price for a repair is, or whether it is a ten-minute job they could do on the drive. Garage prices here come from published UK price guides, linked under each figure. Part prices come live from UK sellers through our parts finder, so they change.</p>
+<p class="notice"><strong>Guidance, not a workshop manual.</strong> Cars differ. Check a guide for your exact car and the part maker's instructions, use axle stands (never a jack alone), and use a qualified mechanic if you are unsure, especially for brakes. Prices are typical ranges, not quotes. See the <a href="/terms">terms</a>.</p>
+</main>
+
+<script type="module">
+import { JOBS, LEVELS, SOURCES, EXPERIENCE, CHECKED, SPOTS, jobByKey, priceText, advise } from '/repairs.js';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const srcLink = (id) => SOURCES[id] ? `<a href="${esc(SOURCES[id].url)}" target="_blank" rel="noopener">${esc(SOURCES[id].name)}</a>` : '';
+const params = new URLSearchParams(location.search);
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+for (const [k, label] of Object.entries(EXPERIENCE)) $('xp').add(new Option(label, k));
+$('car').value = (params.get('car') || localStorage.getItem('moddiy.repairs.car') || '').slice(0, 80);
+if (EXPERIENCE[params.get('xp')]) $('xp').value = params.get('xp');
+
+// the job buttons, grouped
+const groups = [...new Set(JOBS.map((j) => j.group))];
+$('groups').innerHTML = groups.map((g) => `<h3 class="mono">${esc(g)}</h3><div class="chips">${JOBS.filter((j) => j.group === g).map((j) =>
+  `<button class="chip" type="button" data-job="${j.key}" aria-pressed="false">${esc(j.name)} <span class="lv">${esc(LEVELS[j.level].label)}</span></button>`).join('')}</div>`).join('');
+
+let view = null, current = null;
+async function show3d(job) {
+  if (!view) {
+    try { const { createRepairView } = await import('/repairs-view.js'); view = createRepairView($('view'), { calm: CALM }); }
+    catch (e) { view = false; $('view').insertAdjacentHTML('beforeend', '<div class="no3d">This browser could not start 3D graphics. Everything else on this page still works.</div>'); }
+  }
+  if (view) view.show($('car').value || 'hatchback', job.spot);
+}
+
+function render() {
+  const job = current; if (!job) return;
+  document.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.job === job.key)));
+  $('job').hidden = false; $('compare').hidden = false;
+  $('jName').textContent = job.name;
+  $('where').textContent = SPOTS[job.spot]?.label || '';
+  $('jFacts').innerHTML = `<span class="pill ${job.level}">${esc(LEVELS[job.level].label)}</span><span class="pill">${esc(job.time)}</span>${job.safety ? '<span class="pill garage">Safety-critical</span>' : ''}`;
+  const v = advise(job, $('xp').value);
+  $('verdict').className = 'verdict ' + v.call;
+  $('vCall').textContent = { diy: 'Do it yourself', maybe: 'You could, with care', garage: 'Use a garage' }[v.call];
+  $('vWhy').textContent = v.why;
+  $('jSigns').textContent = job.signs;
+  $('jTools').innerHTML = job.tools.map((t) => `<li>${esc(t)}</li>`).join('');
+  $('jStepsWrap').hidden = !job.steps.length;
+  $('jSteps').innerHTML = job.steps.map((t) => `<li>${esc(t)}</li>`).join('');
+  $('jGuide').innerHTML = job.guide ? 'Step-by-step guide: ' + srcLink(job.guide) : '';
+  $('jMot').textContent = job.mot;
+  $('jWarn').hidden = !job.warn; $('jWarn').textContent = job.warn || '';
+  // DIY side: a sourced parts price where there is one, otherwise live prices from the finder
+  const car = $('car').value.trim();
+  $('diyPrice').textContent = job.level === 'garage' ? 'Not a DIY job' : job.parts ? 'Parts ' + priceText(job.parts) : 'Parts: live prices';
+  $('diySrc').innerHTML = job.parts ? 'Source: ' + srcLink(job.parts.source) + ', read ' + CHECKED + '. Plus any tools you don’t have.' : 'We search UK sellers for parts that fit your car. Plus any tools you don’t have.';
+  $('diyBtn').href = '/build?' + new URLSearchParams({ car: car || '', mod: job.finder });
+  $('diyBtn').textContent = job.level === 'garage' ? 'See part prices anyway' : 'See live part prices';
+  // garage side
+  $('garPrice').textContent = job.garage ? priceText(job.garage) : 'Ask for a price';
+  $('garSrc').innerHTML = [job.garage ? 'Typical UK price, ' + srcLink(job.garage.source) + ', read ' + CHECKED + '.' : '', esc(job.garageNote || ''), !job.garage && job.garageSource ? srcLink(job.garageSource) : ''].filter(Boolean).join(' ');
+  show3d(job);
+}
+
+function pick(key, push = true) {
+  const job = jobByKey(key); if (!job) return;
+  current = job; render();
+  window.modTrack?.('repair_viewed');
+  if (push) { const p = new URLSearchParams(location.search); p.set('job', key); if ($('car').value.trim()) p.set('car', $('car').value.trim()); history.replaceState(null, '', '?' + p); }
+}
+$('groups').addEventListener('click', (e) => { const b = e.target.closest('[data-job]'); if (b) { pick(b.dataset.job); $('job').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'start' }); } });
+$('xp').addEventListener('change', render);
+let typing = 0;
+$('car').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { localStorage.setItem('moddiy.repairs.car', $('car').value.trim()); render(); }, 400); });
+$('diyBtn').addEventListener('click', () => window.modTrack?.('repair_parts_opened'));
+if (jobByKey(params.get('job'))) pick(params.get('job'), false);
+
+// ---------- garage price request: same /api/quotes route as the studio (docs/QUOTES.md), done by hand ----------
+let openedAt = 0;
+$('garBtn').addEventListener('click', () => {
+  if (!current) return;
+  openedAt = Date.now();
+  $('quote').hidden = false; $('qForm').hidden = false; $('qDone').hidden = true;
+  $('qTitle').textContent = 'Get a garage price: ' + current.name;
+  if (!$('qCar').value) $('qCar').value = $('car').value.trim();
+  window.modTrack?.('quote_opened');
+  $('quote').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'start' });
+  ($('qCar').value ? $('qPostcode') : $('qCar')).focus({ preventScroll: true });
+});
+$('qClose').addEventListener('click', () => { $('quote').hidden = true; $('garBtn').focus(); });
+$('quoteForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = $('quoteForm'), v = (id) => $(id).value;
+  f.querySelectorAll('.hint').forEach((p) => { p.textContent = ''; });
+  $('qErr').textContent = ''; $('qSend').disabled = true;
+  try {
+    const { authHeaders } = await import('/auth.js');
+    const body = { car: v('qCar'), postcode: v('qPostcode'), timing: v('qTiming'), name: v('qName'), email: v('qEmail'), phone: v('qPhone'), notes: v('qNotes'), website: v('qWebsite'), contact_ok: $('qOk').checked,
+      mods: [{ key: 'repair_' + current.key, label: 'Repair: ' + current.name }], source: 'repairs' + (params.get('ref') ? '.' + params.get('ref') : ''), elapsed: Date.now() - openedAt };
+    const r = await fetch('/api/quotes', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders().catch(() => ({}))) }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) { const p = f.querySelector(`.hint[data-for="${k}"]`); if (p) p.textContent = m; else $('qErr').textContent = m; } return; }
+    if (!r.ok) throw new Error(j.error || 'Could not send. Try again.');
+    $('qDoneText').textContent = `Thanks, ${v('qName').trim().split(' ')[0]}. We'll ask garages near ${v('qPostcode').toUpperCase().trim()} what they'd charge for ${current.name.toLowerCase()} and email ${v('qEmail').trim()} with what they say. Nothing is booked until you choose.`;
+    $('qForm').hidden = true; $('qDone').hidden = false;
+  } catch (err) { $('qErr').textContent = err.message; }
+  finally { $('qSend').disabled = false; }
+});
+</script>
+</body>
+</html>

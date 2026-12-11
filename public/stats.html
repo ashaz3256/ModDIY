@@ -31,7 +31,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
 <p class="mono">Owner only</p>
@@ -85,7 +85,7 @@ async function load() {
       ['Parts searches from the studio', s.totals.parts_opened], ['Clicks to a retailer', s.totals.part_clicked],
       ['Scans started', s.tables.scansStarted], ['Scans finished', s.tables.scansFinished],
       ['Letters signed', s.tables.letters], ['Cars requested', s.tables.carRequests],
-      ['MOT checks opened', s.totals.legal_checked], ['Quote forms opened', s.totals.quote_opened], ['Quote requests', s.tables.quoteRequests ?? s.totals.quote_requested],
+      ['MOT checks opened', s.totals.legal_checked], ['Repair jobs viewed', s.totals.repair_viewed], ['Repair part prices opened', s.totals.repair_parts_opened], ['Quote forms opened', s.totals.quote_opened], ['Quote requests', s.tables.quoteRequests ?? s.totals.quote_requested],
     ];
     for (const [label, n] of rowsOut) { const d = document.createElement('div'); d.className = 'tile'; const b = document.createElement('b'); b.textContent = n; const sp = document.createElement('span'); sp.textContent = label; d.append(b, sp); t.append(d); }
     $('evNote').textContent = s.eventsAvailable

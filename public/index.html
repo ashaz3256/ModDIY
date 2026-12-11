@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
-<title>ModDIY: plan car mods, find the parts, fit them yourself</title>
-<meta name="description" content="ModDIY is an early demo for UK drivers: try mods on a 3D car, find matching parts and read the fitting guide for the exact product you pick.">
+<title>ModDIY: fix it or mod it yourself, and know what it takes</title>
+<meta name="description" content="ModDIY is an early demo for UK drivers: see where a repair is on a 3D car, how hard it is and what a garage usually charges, then do it yourself or get a price. Or try mods in 3D and find parts that fit.">
 <link rel="canonical" href="https://moddiy.vercel.app">
 <meta property="og:site_name" content="ModDIY">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ModDIY: plan car mods, find the parts, fit them yourself">
-<meta property="og:description" content="ModDIY is an early demo for UK drivers: try mods on a 3D car, find matching parts and read the fitting guide for the exact product you pick.">
+<meta property="og:title" content="ModDIY: fix it or mod it yourself, and know what it takes">
+<meta property="og:description" content="ModDIY is an early demo for UK drivers: see where a repair is on a 3D car, how hard it is and what a garage usually charges, then do it yourself or get a price. Or try mods in 3D and find parts that fit.">
 <meta property="og:url" content="https://moddiy.vercel.app">
 <meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -33,18 +33,18 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
 <p class="notice" id="deleted" role="status" hidden><strong>Your account has been deleted.</strong> Your login, scans and any letters or car requests made with your email are gone.</p>
 <section class="hero">
   <span class="mono tag">Early demo</span>
-  <h1>Mod your car. <span>Know what fits.</span></h1>
-  <p class="lede">ModDIY helps UK drivers plan modifications on any car: try a mod on a 3D car shaped like yours, see it on your own photos with an AI preview, find real listings for the part, and read the fitting guide for the exact product you choose. It is an early demo built for the A:ME hackathon, so some parts are finished and some are placeholders. This page says which is which.</p>
+  <h1>Fix it. Mod it. <span>Know what it takes.</span></h1>
+  <p class="lede">ModDIY is for UK drivers, especially new ones. When something needs fixing, see where the part is on a 3D car, how hard the job is, the tools and time it takes, and what a garage usually charges. Then do it yourself or get a garage price. When you want to change how your car looks, try mods in 3D and find parts that fit. It is an early demo built for the A:ME hackathon, so some parts are finished and some are placeholders. This page says which is which.</p>
   <div class="row">
-    <a class="btn" href="/studio">Open the 3D studio</a>
+    <a class="btn" href="/repairs">Fix something</a>
+    <a class="btn ghost" href="/studio">Try mods in 3D</a>
     <a class="btn ghost" href="/demo">Find parts</a>
-    <a class="btn ghost" href="/request-car">Request my car</a>
   </div>
 </section>
 
@@ -53,6 +53,7 @@
   <section class="card" aria-labelledby="w1">
     <h3 id="w1">Works today</h3>
     <ul>
+      <li><strong>Repairs: DIY or garage</strong> <span class="pill ok">new</span><br>Pick a job, from wiper blades to brake pads to a clutch. See roughly where the part sits on a 3D car shaped like yours, how hard the job is, the tools and time, the MOT angle, and what a garage usually charges (from published UK price guides, linked). Then see live part prices or ask us for a garage price.</li>
       <li><strong>Parts finder</strong> <span class="pill ok">live</span><br>Type your car and a mod. ModDIY searches UK listings (eBay UK, AliExpress and specialist shops), shows prices it could read, delivery where stated, and what fitment evidence the listing gives. Prices and stock change, so check the seller.</li>
       <li><strong>Fitting guide</strong> <span class="pill ok">live</span><br>For the product you pick, ModDIY looks for the maker’s instructions and turns them into steps, with the original page numbers. If it cannot find them you can paste a link or upload the booklet.</li>
       <li><strong>Saved Golf example</strong> <span class="pill ok">works offline</span><br>One fully checked example: Golf GTI mirror caps.</li>
@@ -72,14 +73,15 @@
     <ul>
       <li>A real photo-to-3D scan of your own car <span class="pill soon">planned</span></li>
       <li>Exact 3D models for more makes and models, in place of the stand-in. Tell us which one you want on <a href="/request-car">Request my car</a>; the most-asked-for come first. <span class="pill soon">planned</span></li>
-      <li>Local garages that can fit the parts for you <span class="pill soon">idea</span></li>
+      <li>Local garages that quote and fit through ModDIY. Today a person at ModDIY rings round garages by hand when you ask for a price; there are no partner garages yet. <span class="pill soon">planned</span></li>
+      <li>Repair guides for your exact car, and more jobs <span class="pill soon">planned</span></li>
     </ul>
   </section>
 </div>
 
 <h2>Help shape it</h2>
-<p class="lede">We are asking whether people would actually use this. If you run a garage, a parts shop or a car club, or you simply mod your own car, a short non-binding <a href="/loi">letter of intent</a> helps more than anything. No sign-up needed. Or watch the <a href="/launch">launch video</a>.</p>
-<p class="notice"><strong>Read before you buy or fit anything.</strong> Fitting guides are guidance. Always check the kit’s own instructions and, if you are unsure, use a qualified fitter. Tell your insurer about modifications. See the <a href="/terms">terms</a> and <a href="/privacy">privacy notice</a>.</p>
+<p class="lede">We are asking whether people would actually use this. If you run a garage, a parts shop or a car club, or you fix or mod your own car, a short non-binding <a href="/loi">letter of intent</a> helps more than anything. No sign-up needed. Or watch the <a href="/launch">launch video</a>.</p>
+<p class="notice"><strong>Read before you buy or fit anything.</strong> Fitting and repair guides are guidance. Always check the kit’s own instructions or a guide for your exact car and, if you are unsure, especially with brakes, use a qualified mechanic. Tell your insurer about modifications. See the <a href="/terms">terms</a> and <a href="/privacy">privacy notice</a>.</p>
 </main>
 <footer class="site-footer">
   <div class="in">

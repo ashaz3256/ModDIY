@@ -1,5 +1,5 @@
 -- MOT check and fitting quotes: adds the quote_requests table and three funnel events (legal_checked: the MOT and
--- legal check was opened; quote_opened: the quote form was opened; quote_requested: a request was sent).
+-- legal check was opened; quote_opened: the quote form was opened; quote_requested: a request was sent; repair_viewed: a repair job was opened on /repairs; repair_parts_opened: live part prices were opened from /repairs).
 -- Self-contained like 2026-12-09-funnel-events.sql: creates public.site_events and site_stats() if this database never
 -- had them. Safe to run again. supabase/schema.sql has the same end state, so running that whole file also works.
 begin;
@@ -16,7 +16,7 @@ create table if not exists public.site_events (
 create index if not exists site_events_day_idx on public.site_events (day, name);
 alter table public.site_events drop constraint if exists site_events_name_check;
 alter table public.site_events add constraint site_events_name_check
-  check (name in ('visit','build_started','build_saved','scan_started','scan_finished','letter_signed','car_requested','parts_opened','part_clicked','legal_checked','quote_opened','quote_requested'));
+  check (name in ('visit','build_started','build_saved','scan_started','scan_finished','letter_signed','car_requested','parts_opened','part_clicked','legal_checked','quote_opened','quote_requested','repair_viewed','repair_parts_opened'));
 alter table public.site_events enable row level security;  -- no policies: written and read by the server with the service role
 
 create or replace function public.site_stats(p_from date)
