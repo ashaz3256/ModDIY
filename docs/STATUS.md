@@ -25,6 +25,11 @@ Decisions made without the owner:
   them again in the garage.
 Next: exact models for the most-requested cars (needs commercial-use models; costs money, owner decides).
 
+## Affiliate links (#16)
+
+- Done: `AFFILIATE_LINKS` rules can carry a `params` object, so eBay Partner Network links (five tracking parameters) work. Still off unless the variable is set.
+- Needs the owner: join eBay Partner Network UK and Awin (AliExpress UK, Euro Car Parts, Demon Tweeks), then set `AFFILIATE_LINKS` on Preview first.
+
 ## Polish branch (`auto/polish`)
 Task list: `AUTOTASK.md`.
 

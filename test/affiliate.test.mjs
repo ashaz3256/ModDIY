@@ -36,6 +36,31 @@ test('a parameter rule adds one query parameter and keeps the rest of the link',
   assert.equal(out.searchParams.get('utm_source'), 'x');
 });
 
+test('a params rule adds every eBay Partner Network parameter and keeps the variation id', () => {
+  const r = rules({
+    ebay: { params: { mkevt: '1', mkcid: '1', mkrid: '710-53481-19255-0', campid: '5338000000', toolid: '10001', customid: 'moddiy' } },
+  });
+  for (const item of ['https://www.ebay.co.uk/itm/123456789012', 'https://www.ebay.co.uk/itm/123456789012?var=42']) {
+    const out = new URL(affiliateUrl(r, item));
+    assert.equal(out.hostname, 'www.ebay.co.uk');
+    assert.equal(out.pathname, '/itm/123456789012');
+    assert.equal(out.searchParams.get('mkevt'), '1');
+    assert.equal(out.searchParams.get('mkcid'), '1');
+    assert.equal(out.searchParams.get('mkrid'), '710-53481-19255-0');
+    assert.equal(out.searchParams.get('campid'), '5338000000');
+    assert.equal(out.searchParams.get('toolid'), '10001');
+    assert.equal(out.searchParams.get('customid'), 'moddiy');
+    if (item.includes('var=')) assert.equal(out.searchParams.get('var'), '42');
+  }
+});
+
+test('a params rule with any bad entry is dropped whole', () => {
+  for (const params of [{}, [], { campid: '' }, { campid: 5 }, { 'bad name': '1', campid: '2' }, { campid: '1', mkevt: null }])
+    assert.equal(parseAffiliateConfig(JSON.stringify({ ebay: { params } })).size, 0, JSON.stringify(params));
+  const many = Object.fromEntries(Array.from({ length: 13 }, (_, i) => ['p' + i, 'v']));
+  assert.equal(parseAffiliateConfig(JSON.stringify({ ebay: { params: many } })).size, 0, 'too many parameters');
+});
+
 test('lane ids match marketplaces, hosts match their subdomains, and a host beats a lane', () => {
   const r = rules({
     ebay: 'https://network.example/ebay?to={url}',
