@@ -84,6 +84,26 @@
   .chip[aria-pressed=true] { border-color:var(--accent); background:#1d1a0d; }
   .chip.off { min-width:100px; justify-content:center; }
   .law { color:var(--muted); font-size:12px; margin:8px 0 0; }
+  .law .z { margin-right:6px; }
+  /* MOT and legal check, and fitting quotes (public/road-legal.js, docs/ROAD_LEGAL.md, docs/QUOTES.md) */
+  .sheet li .lv { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:7px; vertical-align:1px; }
+  .lv.ok { background:var(--go); } .lv.care { background:var(--warn); } .lv.law { background:var(--stop); }
+  .sheet .legalsum { margin:10px 0 0; }
+  .guide .rule { border-top:1px solid var(--line); padding:12px 0 4px; }
+  .guide .rule:first-of-type { border-top:0; }
+  .guide .rh { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:6px; }
+  .guide .rh b { font-size:15px; }
+  .guide .rule p { font-size:14px; }
+  .guide .rule .soft, .guide .disc { font-size:12.5px; }
+  .guide .tally { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 4px; }
+  .guide form label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  .guide form input, .guide form select, .guide form textarea { width:100%; box-sizing:border-box; background:#08090b; color:var(--ink); border:1px solid var(--line2); border-radius:3px; padding:9px 10px; font:500 14px Inter; }
+  .guide form textarea { min-height:64px; resize:vertical; }
+  .guide form .two { display:flex; gap:10px; } .guide form .two > div { flex:1; min-width:0; }
+  .guide form .tick { display:flex; gap:8px; align-items:flex-start; color:var(--ink); font-size:13px; }
+  .guide form .tick input { width:auto; margin-top:3px; }
+  .guide form .bad { color:var(--stop); font-size:12px; min-height:0; margin:3px 0 0; }
+  .guide .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
 
   /* render overlay */
   .shot { position:fixed; inset:0; z-index:4; background:var(--bg); display:grid; place-items:center; }
@@ -164,6 +184,9 @@
     .top { padding:12px 14px; }
     .brand i, .brand .mono, .acct-name { display:none; }
     .loi-tab { display:none; }
+    /* the MOT line under the options: chip and link only, so the mod bar stays its usual height */
+    .law .lawtext { display:none; }
+    .sheet #extraRow .btn { padding:8px; font-size:14px; }
   }
 .duo > .btn { margin-top:8px; }
 .sheet .cost { margin:0 0 10px; font-size:13px; color:var(--muted); }
@@ -228,6 +251,11 @@
   <div class="duo"><button class="btn ghost" id="shareBtn" type="button" hidden>Share my build</button>
   <button class="btn ghost" id="render" disabled>Pick a mod</button></div>
   <button class="btn ghost" id="share" type="button" style="margin-top:8px" hidden>Share to community</button>
+  <p class="fine legalsum" id="legalSum" hidden></p>
+  <div class="row" id="extraRow" hidden>
+    <button class="btn ghost" id="legalBtn" type="button">MOT check</button>
+    <button class="btn ghost" id="quoteBtn" type="button">Fitting quotes</button>
+  </div>
   <div class="row" id="shotRow" hidden>
     <button class="btn ghost" id="back">Back to 3D</button>
     <a class="btn ghost" id="save" download="my-build.png">Save</a>
@@ -293,6 +321,47 @@
   </div>
 </div>
 
+<div class="guide" id="legalDlg" hidden role="dialog" aria-modal="true" aria-labelledby="lTitle">
+  <div class="card">
+    <span class="mono">Guidance, not legal advice</span>
+    <h3 id="lTitle">MOT and legal check</h3>
+    <div id="lBody"></div>
+    <div class="row"><button class="btn" id="lQuote" type="button">Get fitting quotes</button><button class="btn ghost" id="lClose" type="button">Close</button></div>
+  </div>
+</div>
+<div class="guide" id="quoteDlg" hidden role="dialog" aria-modal="true" aria-labelledby="qTitle">
+  <div class="card">
+    <span class="mono">Don't want to DIY?</span>
+    <h3 id="qTitle">Get fitting quotes</h3>
+    <div id="qForm">
+      <p>Tell us where you are and we'll ask garages near you what they'd charge to fit this build, then email you what they say.</p>
+      <p class="soft">We're new and don't have partner garages yet, so a person at ModDIY does this by hand. It's free, and you don't have to book anything.</p>
+      <h4>Your build</h4><ul id="qMods" style="margin:0;padding-left:18px"></ul>
+      <form id="quoteForm" novalidate>
+        <label for="qCar">Your car</label><input id="qCar" name="car" maxlength="80" autocomplete="off" placeholder="e.g. Ford Fiesta 2017" required><p class="bad" data-for="car"></p>
+        <div class="two">
+          <div><label for="qPostcode">Postcode</label><input id="qPostcode" name="postcode" maxlength="10" autocomplete="postal-code" placeholder="M1 1AE" required><p class="bad" data-for="postcode"></p></div>
+          <div><label for="qTiming">When</label><select id="qTiming" name="timing"><option value="asap">As soon as possible</option><option value="month">Within a month</option><option value="later" selected>Just getting prices</option></select></div>
+        </div>
+        <label for="qName">Your name</label><input id="qName" name="name" maxlength="120" autocomplete="name" required><p class="bad" data-for="name"></p>
+        <div class="two">
+          <div><label for="qEmail">Email</label><input id="qEmail" name="email" type="email" maxlength="200" autocomplete="email" required><p class="bad" data-for="email"></p></div>
+          <div><label for="qPhone">Phone (optional)</label><input id="qPhone" name="phone" type="tel" maxlength="30" autocomplete="tel"><p class="bad" data-for="phone"></p></div>
+        </div>
+        <label for="qNotes">Anything else? (optional)</label><textarea id="qNotes" name="notes" maxlength="1000" placeholder="e.g. I already have the parts"></textarea>
+        <div class="hp" aria-hidden="true"><label for="qWebsite">Leave this empty</label><input id="qWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+        <label class="tick"><input type="checkbox" id="qOk" name="contact_ok"> <span>ModDIY can email me about this request, and share my car, mods and postcode (not my name or contact details) with local garages to get prices. See the <a href="/privacy" target="_blank">privacy notice</a>.</span></label><p class="bad" data-for="contact_ok"></p>
+        <p class="err" id="qErr" role="alert"></p>
+        <div class="row"><button class="btn" id="qSend" type="submit">Send request</button><button class="btn ghost" id="qClose" type="button">Close</button></div>
+      </form>
+    </div>
+    <div id="qDone" hidden role="status">
+      <p id="qDoneText"></p>
+      <div class="row"><button class="btn ghost" id="qDoneClose" type="button">Close</button></div>
+    </div>
+  </div>
+</div>
+
 <div class="busy" id="busy" hidden><div style="text-align:center"><div class="disp">Rendering your build</div><div class="mono" style="margin-top:6px">AI render · 10–30 seconds</div><div class="barline"><i></i></div></div></div>
 
 <section class="bar" aria-label="Mods">
@@ -340,6 +409,7 @@ import { standIn, SHAPES, SHAPE_LABELS } from '/car-shapes.js';
 import { loadResale, resaleNote, resaleHtml } from '/resale.js';
 import { readBuildCost, pounds } from '/build-cost.js';
 import { readShare, shareUrl, drawShareCard } from '/share.js';
+import { ruleFor, checkBuild, summaryLine, LEVELS, TRAPS, DISCLAIMER, SOURCES } from '/road-legal.js';
 
 // This script is the page: buttons, text and the hand-off to the parts finder. Everything drawn in 3D is in /engine/.
 let cat = CATS[0].id;
@@ -660,9 +730,83 @@ function drawOpts() {
     });
     $('opts').appendChild(row);
   }
-  $('law').textContent = c.law || '';
+  drawLaw(c);
   if (pick[c.id]) { const b = document.createElement('button'); b.className = 'how'; b.type = 'button'; b.textContent = "How it's fitted"; b.onclick = () => openGuide(c.id); $('law').appendChild(b); }
 }
+
+// ---------- MOT and legal check (public/road-legal.js): one line under the options, and the whole build in a dialog ----------
+const legalPicks = () => chosen().map(({ c, k, o }) => ({ cat: c.id, key: k === 'custom' ? null : k, label: c.label + ': ' + o[1] }));
+function drawLaw(c) {
+  const k = pick[c.id], r = ruleFor(c.id, k && k !== 'custom' ? k : null);
+  $('law').innerHTML = '';
+  if (!r) { $('law').textContent = c.law || ''; return; }
+  const chip = document.createElement('span'); chip.className = 'z ' + LEVELS[r.level].css; chip.textContent = LEVELS[r.level].label;
+  const more = document.createElement('button'); more.className = 'how'; more.type = 'button'; more.textContent = 'MOT & law';
+  more.onclick = () => openLegal([{ cat: c.id, key: k && k !== 'custom' ? k : null, label: c.label + (k ? ': ' + ((chosen().find(x => x.c.id === c.id) || {}).o || [])[1] : '') }]);
+  const words = document.createElement('span'); words.className = 'lawtext'; words.textContent = r.law;
+  $('law').append(chip, words, more);
+}
+const srcLinks = list => list.map(s => link(s.url, s.name)).join(' · ');
+function ruleHtml(label, r) {
+  return `<div class="rule"><div class="rh"><b>${esc(label)}</b><span class="z ${LEVELS[r.level].css}">${LEVELS[r.level].label}</span></div>
+    <p><b>MOT:</b> ${esc(r.mot)}</p><p><b>The law:</b> ${esc(r.law)}</p>
+    <p><b>Insurer:</b> ${r.insurer === 'yes' ? 'Tell them.' : 'Check your policy.'} ${esc(r.insurerNote || '')}</p>
+    ${r.dvla ? '<p><b>DVLA:</b> Update the colour on your V5C log book.</p>' : ''}
+    <p class="soft">Sources: ${srcLinks(r.sources)}</p></div>`;
+}
+let dlgOpener = null;
+const openDlg = (id, focus) => { dlgOpener = document.activeElement; $(id).hidden = false; $(focus).focus({ preventScroll: true }); $(id).querySelector('.card').scrollTop = 0; };
+const closeDlg = id => { if ($(id).hidden) return; $(id).hidden = true; dlgOpener?.focus?.(); dlgOpener = null; };
+function openLegal(picks) {
+  const whole = !picks;
+  const check = checkBuild(picks || legalPicks());
+  if (!check.items.length) return;
+  $('lTitle').textContent = whole ? 'MOT and legal check' : check.items[0].label;
+  const n = check.counts, tally = [n.law && `<span class="z z-red">${n.law} legal limit${n.law > 1 ? 's' : ''}</span>`, n.care && `<span class="z z-amb">${n.care} checked at MOT</span>`, n.ok && `<span class="z z-diy">${n.ok} cosmetic</span>`, n.declare && `<span class="z z-amb">${n.declare} to tell your insurer</span>`, n.dvla && '<span class="z z-amb">Tell DVLA</span>'].filter(Boolean).join('');
+  $('lBody').innerHTML = (whole ? `<p>${esc(carName ? 'For your ' + carName + ', ' : '')}here is what the MOT, the law and insurers say about each mod in this build.</p><div class="tally">${tally}</div>` : '')
+    + check.items.map(i => ruleHtml(whole ? i.label : 'What to know', i.rule)).join('')
+    + (whole ? `<h4>Also catches people out</h4>${TRAPS.map(t => `<p><b>${esc(t.title)}.</b> ${esc(t.text)} <span class="soft">(${srcLinks(t.sources.map(id => SOURCES[id]))})</span></p>`).join('')}` : '')
+    + `<p class="soft disc">${esc(DISCLAIMER)}</p>`;
+  window.modTrack?.('legal_checked');
+  openDlg('legalDlg', 'lClose');
+}
+$('legalBtn').onclick = () => openLegal();
+$('lClose').onclick = () => closeDlg('legalDlg');
+$('lQuote').onclick = () => { closeDlg('legalDlg'); openQuote(); };
+$('legalDlg').onclick = e => { if (e.target === $('legalDlg')) closeDlg('legalDlg'); };
+
+// ---------- fitting quotes (docs/QUOTES.md): the build, the car and a postcode go to the owner, who rings round garages ----------
+let quoteOpenedAt = 0;
+function openQuote() {
+  if (!chosen().length) return;
+  $('qMods').innerHTML = chosen().map(({ c, o }) => `<li>${esc(c.label + ': ' + o[1])}</li>`).join('');
+  if (!$('qCar').value) $('qCar').value = carName || '';
+  $('qForm').hidden = false; $('qDone').hidden = true; $('qErr').textContent = '';
+  quoteOpenedAt = Date.now();
+  window.modTrack?.('quote_opened');
+  openDlg('quoteDlg', $('qCar').value ? 'qPostcode' : 'qCar');
+}
+$('quoteBtn').onclick = openQuote;
+['qClose', 'qDoneClose'].forEach(id => { $(id).onclick = () => closeDlg('quoteDlg'); });
+$('quoteDlg').onclick = e => { if (e.target === $('quoteDlg')) closeDlg('quoteDlg'); };
+$('quoteForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = $('quoteForm'), v = n => f.elements[n].value;
+  f.querySelectorAll('.bad').forEach(p => { p.textContent = ''; });
+  $('qErr').textContent = ''; $('qSend').disabled = true;
+  try {
+    const { authHeaders } = await import('/auth.js');
+    const body = { car: v('car'), postcode: v('postcode'), timing: v('timing'), name: v('name'), email: v('email'), phone: v('phone'), notes: v('notes'), website: v('website'), contact_ok: $('qOk').checked,
+      mods: chosen().map(({ c, k, o }) => ({ key: k === 'custom' ? c.id + '_custom' : k, label: c.label + ': ' + o[1] })), source: params.get('ref') || '', elapsed: Date.now() - quoteOpenedAt };
+    const r = await fetch('/api/quotes', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders().catch(() => ({}))) }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) { const p = f.querySelector(`.bad[data-for="${k}"]`); if (p) p.textContent = m; else $('qErr').textContent = m; } return; }
+    if (!r.ok) throw new Error(j.error || 'Could not send. Try again.');
+    $('qDoneText').textContent = `Thanks, ${v('name').trim().split(' ')[0]}. We'll ask garages near ${v('postcode').toUpperCase().trim()} what they'd charge to fit your build and email ${v('email').trim()} with what they say. Nothing is booked until you choose.`;
+    $('qForm').hidden = true; $('qDone').hidden = false; $('qDoneClose').focus();
+  } catch (err) { $('qErr').textContent = err.message; }
+  finally { $('qSend').disabled = false; }
+});
 
 // ---------- guide for each mod: the words come from /guides.json, written from named sources only ----------
 let GUIDES = { cats: {}, mods: {} };
@@ -691,7 +835,7 @@ const closeGuide = () => { if ($('guide').hidden) return; $('guide').hidden = tr
 $('gClose').onclick = closeGuide;
 ['cta', 'gCta'].forEach(id => $(id).addEventListener('click', () => window.modTrack?.('parts_opened')));
 $('guide').onclick = e => { if (e.target === $('guide')) closeGuide(); };
-addEventListener('keydown', e => { if (e.key === 'Escape') closeGuide(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeGuide(); closeDlg('legalDlg'); closeDlg('quoteDlg'); } });
 const chosen = () => CATS.filter(c => pick[c.id] && (!car || !car.all || car.all.includes(c.id))).map(c => ({ c, k: pick[c.id], o: named(c.opts.find(o => o[0] === pick[c.id]) || []).length > 1 ? named(c.opts.find(o => o[0] === pick[c.id])) : ['custom', 'Your colour ' + custom[c.id], '', custom[c.id]] }));
 // funnel counts (public/site.js): the first mod picked on this visit, and every hand-off to the parts finder
 let started = false;
@@ -702,7 +846,11 @@ function update() {
   if (car) car.apply(pick);
   const ch = chosen();
   $('count').textContent = ch.length + (ch.length === 1 ? ' mod' : ' mods');
-  $('list').innerHTML = ch.length ? ch.map(({ c, o }) => `<li data-cat="${c.id}" title="How it's fitted"><span>${c.label} · ${o[1]}</span><span class="z ${c.zone[0]}">${c.zone[1]}</span></li>`).join('') : '';
+  $('list').innerHTML = ch.length ? ch.map(({ c, k, o }) => { const r = ruleFor(c.id, k === 'custom' ? null : k); return `<li data-cat="${c.id}" title="How it's fitted"><span>${r ? `<i class="lv ${r.level}" title="${LEVELS[r.level].label}"></i>` : ''}${c.label} · ${o[1]}</span><span class="z ${c.zone[0]}">${c.zone[1]}</span></li>`; }).join('') : '';
+  const legal = checkBuild(legalPicks());
+  $('legalSum').hidden = $('extraRow').hidden = !ch.length;
+  $('legalSum').textContent = 'MOT and legal: ' + summaryLine(legal);
+  $('legalBtn').textContent = 'MOT check';
   if (!ch.length) $('list').innerHTML = '<div class="none">Pick mods from the bar below.</div>';
   [...$('list').querySelectorAll('li')].forEach(li => { li.onclick = e => { if (!e.target.closest('a')) openGuide(li.dataset.cat); }; });
   $('render').disabled = !ch.length;

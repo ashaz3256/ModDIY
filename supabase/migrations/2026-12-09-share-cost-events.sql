@@ -4,5 +4,5 @@
 begin;
 alter table public.site_events drop constraint if exists site_events_name_check;
 alter table public.site_events add constraint site_events_name_check
-  check (name in ('visit','build_started','build_saved','scan_started','scan_finished','letter_signed','car_requested','parts_opened','part_clicked','reg_looked_up','build_priced','build_shared','share_opened'));
+  check (name in ('visit','build_started','build_saved','scan_started','scan_finished','letter_signed','car_requested','parts_opened','part_clicked','build_published','build_liked','price_watch_added','price_alert_sent','reg_looked_up','build_priced','build_shared','share_opened','legal_checked','quote_opened','quote_requested','repair_viewed','repair_parts_opened'));
 commit;

@@ -33,6 +33,14 @@ Decisions made without the owner:
 - Posts are made from the studio only, never from /garage or /scan, so no real photo (plates) can reach the feed.
 - Pictures are stored as a small JPEG in the table (no storage bucket to set up). Fine for hundreds of posts.
 
+## Repairs (feature/repairs, 2026-12-11)
+Done: `/repairs` page (docs/REPAIRS.md): 13 jobs with difficulty, tools, time, MOT notes, a DIY-or-garage call, the part
+lit up on a 3D stand-in, sourced typical garage prices, live part prices through the finder, and garage price requests
+through `/api/quotes`. Home page leads with "Fix it. Mod it." and every page's nav links Repairs.
+Needs the owner:
+- Run `supabase/migrations/2026-12-09-quote-requests.sql` (now also adds `repair_viewed`, `repair_parts_opened`).
+- Re-check the garage prices every few months; they are typical ranges read in December 2026.
+
 ## Any car (integration, 2026-12-09)
 Done:
 - `public/car.js`: the hand-built car has five body shapes (hatchback, saloon, estate, coupe, SUV; van/MPV/pickup/
@@ -112,6 +120,11 @@ Task list: `AUTOTASK.md`.
 
 - `docs/HANDOVER.md`: what works, what is half done, what to do next, and how to add a car.
 
+- **MOT and legal check** (docs/ROAD_LEGAL.md): every studio mod says what the MOT, the law and insurers make of it,
+  with links to DVSA, GOV.UK, legislation.gov.uk and the Financial Ombudsman; a build-wide check with common traps.
+- **Fitting quotes** (docs/QUOTES.md): request form in the studio, `quote_requests` table, owner list on /stats,
+  optional owner email through Resend. Events `legal_checked`, `quote_opened`, `quote_requested`.
+
 ### In progress
 - Nothing. All six items in `AUTOTASK.md` are done; it has no backlog section.
 
@@ -134,6 +147,9 @@ Task list: `AUTOTASK.md`.
   is still made.
 
 ### Needs the owner
+- **Run `supabase/migrations/2026-12-09-quote-requests.sql`** (or the whole `schema.sql`) for quote requests and the
+  three new events. Until then a request is only kept if email is set up.
+- **Optional: set `RESEND_API_KEY`** in Vercel to get an email for each quote request (docs/QUOTES.md).
 - **Run `supabase/migrations/2026-12-08-one-car-requests-table.sql`** in the Supabase SQL editor (or the whole
   `schema.sql`). It has not been run against a real Postgres: there is none on this machine, and adding PGlite (an
   in-process Postgres for tests) as a dev dependency was blocked by the session's permissions. A test checks the

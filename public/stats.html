@@ -31,7 +31,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
 <p class="mono">Owner only</p>
@@ -44,6 +44,9 @@
   <h2>Traction</h2>
   <div class="tiles" id="tiles"></div>
   <p class="help" id="evNote"></p>
+  <h2>Fitting quote requests <span id="qTotal" class="mono"></span></h2>
+  <p class="help" id="qNote">From "Get fitting quotes" in the studio. Ring local garages with the car, mods and postcode, then reply to the customer. Change the status as you go.</p>
+  <div class="wide"><table style="max-width:none"><thead><tr><th>When</th><th>Car and postcode</th><th>Mods</th><th>Customer</th><th>Status</th></tr></thead><tbody id="quotes"></tbody></table></div>
   <h2>Letters of intent <span id="loiTotal" class="mono"></span></h2>
   <div class="wide"><table><caption class="mono" style="text-align:left;padding:6px 0">By role</caption><thead><tr><th>Role</th><th class="n">Letters</th></tr></thead><tbody id="byRole"></tbody></table></div>
   <div class="wide" style="margin-top:16px"><table><caption class="mono" style="text-align:left;padding:6px 0">By source (<code>?ref=</code>)</caption><thead><tr><th>Source</th><th class="n">Letters</th></tr></thead><tbody id="bySource"></tbody></table></div>
@@ -82,16 +85,43 @@ async function load() {
       ['Parts searches from the studio', s.totals.parts_opened], ['Clicks to a retailer', s.totals.part_clicked], ['Builds priced', s.totals.build_priced], ['Builds shared', s.totals.build_shared], ['Shared builds opened', s.totals.share_opened], ['Number plate lookups', s.totals.reg_looked_up],
       ['Scans started', s.tables.scansStarted], ['Scans finished', s.tables.scansFinished],
       ['Letters signed', s.tables.letters], ['Cars requested', s.tables.carRequests],
+      ['MOT checks opened', s.totals.legal_checked], ['Repair jobs viewed', s.totals.repair_viewed], ['Repair part prices opened', s.totals.repair_parts_opened], ['Quote forms opened', s.totals.quote_opened], ['Quote requests', s.tables.quoteRequests ?? s.totals.quote_requested],
     ];
     for (const [label, n] of rowsOut) { const d = document.createElement('div'); d.className = 'tile'; const b = document.createElement('b'); b.textContent = n; const sp = document.createElement('span'); sp.textContent = label; d.append(b, sp); t.append(d); }
     $('evNote').textContent = s.eventsAvailable
       ? 'Visits, builds, parts searches and retailer clicks cover the chosen period and only count what the pages report. Scans, letters and car requests are counted from the database (all time).'
       : 'Event counts are unavailable: run the site tables block in supabase/schema.sql.';
+    loadQuotes();
     $('loiTotal').textContent = '· ' + l.total + ' total';
     rows($('byRole'), l.byRole); rows($('bySource'), l.bySource);
     $('lede').textContent = 'Anonymous counts: no cookies, no IP addresses.';
     $('out').hidden = false;
   } catch (e) { $('out').hidden = true; $('lede').textContent = 'You cannot see this page.'; say(e.message); }
+}
+// quote requests: newest first, with a status the owner moves along (new, contacted, quoted, booked, closed)
+const WHEN = { asap: 'ASAP', month: 'Within a month', later: 'Just prices' };
+async function loadQuotes() {
+  const body = $('quotes');
+  try {
+    const { quotes, statuses } = await api('/api/quotes');
+    $('qTotal').textContent = '· ' + quotes.length + ' total, ' + quotes.filter((q) => q.status === 'new').length + ' new';
+    body.replaceChildren();
+    if (!quotes.length) { const td = body.insertRow().insertCell(); td.colSpan = 5; td.textContent = 'None yet'; return; }
+    for (const q of quotes) {
+      const tr = body.insertRow();
+      tr.insertCell().textContent = new Date(q.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + (WHEN[q.timing] || q.timing);
+      tr.insertCell().textContent = q.car + ', ' + q.postcode;
+      tr.insertCell().textContent = (q.mods || []).map((m) => m.label).join('; ') + (q.notes ? ' · Notes: ' + q.notes : '');
+      const who = tr.insertCell(); const a = document.createElement('a'); a.href = 'mailto:' + q.email + '?subject=' + encodeURIComponent('Your ModDIY fitting quote: ' + q.car); a.textContent = q.name + ' <' + q.email + '>'; who.append(a, document.createTextNode(q.phone ? ' · ' + q.phone : ''));
+      const sel = document.createElement('select'); sel.style.width = 'auto'; sel.setAttribute('aria-label', 'Status for ' + q.name);
+      for (const st of statuses) { const o = document.createElement('option'); o.value = st; o.textContent = st; o.selected = st === q.status; sel.append(o); }
+      sel.onchange = async () => {
+        const r = await fetch('/api/quotes/' + q.id, { method: 'PATCH', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ status: sel.value }) });
+        if (r.ok) say('Saved.', 'ok'); else say((await r.json().catch(() => ({}))).error || 'Could not save.');
+      };
+      tr.insertCell().append(sel);
+    }
+  } catch (e) { body.replaceChildren(); $('qTotal').textContent = ''; $('qNote').textContent = e.message; }
 }
 $('days').onchange = load;
 $('csv').onclick = async () => {

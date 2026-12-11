@@ -16,6 +16,7 @@ and finder sessions; this session did not change them.
 | `/login` | `login.html` (+ `auth-forms.js`) | Log in, create account, forgot password, set new password (`?mode=reset`, `?mode=signup`, `?next=/path`). | site |
 | `/profile` | `profile.html` | Name, email, scans, password reset email, delete account. Needs login. | site |
 | `/loi` | `loi.html` | Letter of intent with a live letter preview. `?ref=instagram` records where it came from. | site |
+| `/repairs` | `repairs.html` (+ `repairs.js`, `repairs-view.js`) | Repairs: pick a job, see roughly where the part is on a 3D stand-in, difficulty, tools, time, MOT, DIY parts vs typical garage price (sourced), and a garage price request. See docs/REPAIRS.md. | site |
 | `/request-car` | `request-car.html` | Ask for a car to be added; public top-10 list. | site |
 | `/launch` | `launch.html` | Launch video. | site |
 | `/privacy`, `/terms` | `privacy.html`, `terms.html` | Plain-English privacy notice (with a deletion request form) and terms. Lawyer-check notes are marked. | site |

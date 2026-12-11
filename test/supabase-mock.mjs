@@ -6,7 +6,7 @@ import { once } from 'node:events';
 export const ANON = 'anon-key', SERVICE = 'service-key';
 
 export async function startSupabaseMock() {
-  const db = { letters_of_intent: [], car_requests: [], data_requests: [], scans: [], site_events: [], rate_limits: new Map() };
+  const db = { letters_of_intent: [], car_requests: [], data_requests: [], quote_requests: [], scans: [], site_events: [], rate_limits: new Map() };
   const users = new Map(); // token -> user
   const deletedUsers = [];
   const log = [];
@@ -75,7 +75,7 @@ export async function startSupabaseMock() {
     if (!table || !Array.isArray(db[table])) return send(404, { message: 'no table' });
     if (failTable === table) return send(500, { message: 'boom' });
     // anon may only insert into the public sign-up tables, as in schema.sql
-    if (key === ANON && !(req.method === 'POST' && ['letters_of_intent', 'car_requests', 'data_requests'].includes(table))) return send(401, { message: 'permission denied' });
+    if (key === ANON && !(req.method === 'POST' && ['letters_of_intent', 'car_requests', 'data_requests', 'quote_requests'].includes(table))) return send(401, { message: 'permission denied' });
     if (req.method === 'POST') {
       const conflict = u.searchParams.get('on_conflict');
       if (conflict) {
@@ -91,6 +91,7 @@ export async function startSupabaseMock() {
       return send(201);
     }
     if (req.method === 'GET') return send(200, filter(db[table], u.searchParams));
+    if (req.method === 'PATCH') { for (const r of filter(db[table], u.searchParams)) Object.assign(r, body); return send(204); }
     if (req.method === 'DELETE') { const gone = new Set(filter(db[table], u.searchParams)); db[table] = db[table].filter((r) => !gone.has(r)); return send(204); }
     return send(405, {});
   });
