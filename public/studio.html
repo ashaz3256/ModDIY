@@ -309,6 +309,17 @@
 <div class="guide" id="sharePanel" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="card">
     <h3 id="shTitle">Share your build</h3>
+    <div id="shVideoBox" hidden style="margin:4px 0 12px;padding:12px;border:1px solid var(--accent);border-radius:4px">
+      <p style="margin:0 0 8px"><b>TikTok video</b> <span class="soft">· 11 seconds, stock to modded, with the price</span></p>
+      <canvas id="shVidLive" width="180" height="320" hidden style="display:block;width:180px;height:320px;margin:0 auto 6px;border-radius:4px;background:#000"></canvas>
+      <video id="shVid" hidden muted loop playsinline controls style="display:block;width:180px;height:320px;margin:0 auto 6px;border-radius:4px;background:#000"></video>
+      <p class="soft" id="shVidNote" aria-live="polite" style="margin:0 0 8px;font-size:13px"></p>
+      <div class="row" style="flex-wrap:wrap;margin-top:0">
+        <button class="btn" id="shVidMake" type="button">Make my TikTok video</button>
+        <button class="btn" id="shVidShare" type="button" hidden>Share video</button>
+        <a class="btn ghost" id="shVidSave" hidden>Save video</a>
+      </div>
+    </div>
     <p class="soft" id="shNote">Making your picture…</p>
     <img id="shImg" alt="Your build card" hidden style="width:100%;border:1px solid var(--line2);border-radius:4px;margin:6px 0 4px">
     <div class="row" style="flex-wrap:wrap">
@@ -316,7 +327,7 @@
       <a class="btn ghost" id="shSave" download="my-moddiy-build.png" hidden>Save picture</a>
       <button class="btn ghost" id="shCopy" type="button">Copy link</button>
     </div>
-    <p class="soft" style="margin-top:10px;font-size:13px">For Instagram or TikTok: save the picture, post it, and put the link in your bio or story. The link opens your build in 3D; no account needed to look. Your number plate is never in it.</p>
+    <p class="soft" style="margin-top:10px;font-size:13px">For Instagram or TikTok: save the video or picture, post it, and put the link in your bio or story (videos come with a link already marked as from TikTok). The link opens your build in 3D; no account needed to look. Your number plate is never in it.</p>
     <div class="row"><button class="btn ghost" id="shClose" type="button">Close</button></div>
   </div>
 </div>
@@ -409,6 +420,7 @@ import { standIn, SHAPES, SHAPE_LABELS } from '/car-shapes.js';
 import { loadResale, resaleNote, resaleHtml } from '/resale.js';
 import { readBuildCost, pounds } from '/build-cost.js';
 import { readShare, shareUrl, drawShareCard } from '/share.js';
+import { canMakeVideo, recordBuildVideo } from '/build-video.js';
 import { ruleFor, checkBuild, summaryLine, LEVELS, TRAPS, DISCLAIMER, SOURCES } from '/road-legal.js';
 
 // This script is the page: buttons, text and the hand-off to the parts finder. Everything drawn in 3D is in /engine/.
@@ -1005,6 +1017,7 @@ $('shareBtn').onclick = async () => {
   const b = shareBuild(), ch = chosen(), cost = costNow(ch);
   shareLink = shareUrl(location.origin, b);
   $('sharePanel').hidden = false; $('shImg').hidden = true; $('shSave').hidden = true; $('shNative').hidden = true;
+  resetVideo();
   $('shNote').textContent = 'Making your picture…'; $('shClose').focus();
   try {
     const blob = await drawShareCard(capture().sharp, { car: carName || 'My build', mods: ch.map(({ c, o }) => c.label + ': ' + o[1].replace(/^Your colour #\w+$/, 'own colour')), costLine: cost ? pounds(cost.pence) + ' to get this look' : '', url: location.origin });
@@ -1027,7 +1040,59 @@ $('shCopy').onclick = async () => {
   catch { $('shNote').textContent = 'Copy this link: ' + shareLink; }
   setTimeout(() => { $('shCopy').textContent = 'Copy link'; }, 2500);
 };
-const closeShare = () => { if ($('sharePanel').hidden) return; $('sharePanel').hidden = true; shareOpener?.focus?.(); };
+// ---------- the TikTok video (public/build-video.js): stock to modded, turning, with the price, recorded in this browser ----------
+let videoFile = null, videoUrl = '', recording = false;
+const videoLink = () => shareLink + '&ref=tiktok';      // so visits from the video show up as TikTok on /stats
+function resetVideo() {
+  $('shVideoBox').hidden = SHOW || !canMakeVideo(window);
+  if (recording) return;
+  $('shVidMake').hidden = false; $('shVidMake').disabled = false; $('shVidMake').textContent = 'Make my TikTok video';
+  $('shVidShare').hidden = true; $('shVidSave').hidden = true; $('shVidLive').hidden = true;
+  $('shVid').hidden = true; $('shVid').pause(); $('shVidNote').textContent = '';
+}
+$('shVidMake').onclick = async () => {
+  if (recording || !engine.car) return;
+  recording = true; $('shVidMake').disabled = true; $('shClose').disabled = true;
+  $('shVidMake').textContent = 'Recording…'; $('shVid').hidden = true; $('shVidLive').hidden = false;
+  const ch = chosen(), cost = costNow(ch), saved = { ...pick }, wheelWas = engine.car.wheel;
+  try {
+    const { blob, ext } = await recordBuildVideo({
+      engine, preview: $('shVidLive'),
+      // stock: every mod off and the car's own wheels; modded: the build exactly as it was
+      stock: () => { for (const id in pick) pick[id] = null; if (engine.car.setWheel) engine.car.setWheel(null); engine.apply(); },
+      modded: () => { Object.assign(pick, saved); if (engine.car.setWheel && wheelWas) engine.car.setWheel(wheelWas); engine.apply(); },
+      car: carName || 'My build',
+      mods: ch.map(({ c, o }) => c.label + ': ' + o[1].replace(/^Your colour #\w+$/, 'own colour')),
+      costPence: cost ? cost.pence : null,
+      site: location.host,
+      onTime: t => { $('shVidNote').textContent = 'Recording · ' + Math.ceil(t) + ' of 11 seconds. Keep this tab open.'; },
+    });
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    videoUrl = URL.createObjectURL(blob);
+    videoFile = new File([blob], 'my-moddiy-build.' + ext, { type: blob.type });
+    $('shVidLive').hidden = true; $('shVid').src = videoUrl; $('shVid').hidden = false; $('shVid').play().catch(() => {});
+    $('shVidSave').href = videoUrl; $('shVidSave').download = videoFile.name; $('shVidSave').hidden = false;
+    $('shVidShare').hidden = !(navigator.canShare && navigator.canShare({ files: [videoFile] }));
+    $('shVidMake').hidden = true;
+    $('shVidNote').textContent = cost ? 'Ready. Post it on TikTok and add a sound there.' : 'Ready. Tip: find all parts first and the price goes in the video.';
+    window.modTrack?.('video_made');
+  } catch (e) {
+    $('shVidLive').hidden = true; $('shVidMake').textContent = 'Try again';
+    $('shVidNote').textContent = 'Could not record the video on this device. The picture below still works.';
+  } finally {
+    // the build is back as it was (recordBuildVideo puts the mods back even when it fails); redraw the menus to match
+    Object.assign(pick, saved); update();
+    recording = false; $('shVidMake').disabled = false; $('shClose').disabled = false;
+  }
+};
+const videoShared = () => window.modTrack?.('video_shared');
+$('shVidShare').onclick = async () => {
+  try { await navigator.share({ files: [videoFile], title: 'My ' + (carName || 'car') + ' build', text: 'Built on ModDIY: ' + videoLink() }); videoShared(); }
+  catch (e) { if (e.name !== 'AbortError') $('shVidNote').textContent = 'Sharing did not work here. Save the video instead.'; }
+};
+$('shVidSave').addEventListener('click', videoShared);
+
+const closeShare = () => { if ($('sharePanel').hidden || recording) return; $('sharePanel').hidden = true; $('shVid').pause(); shareOpener?.focus?.(); };
 $('shClose').onclick = closeShare;
 $('sharePanel').onclick = e => { if (e.target === $('sharePanel')) closeShare(); };
 addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });

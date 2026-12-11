@@ -44,6 +44,7 @@
   <h2>Traction</h2>
   <div class="tiles" id="tiles"></div>
   <p class="help" id="evNote"></p>
+  <div class="wide" style="margin-top:16px"><table><caption class="mono" style="text-align:left;padding:6px 0">Where visitors came from (<code>?ref=</code>, e.g. links shared with a TikTok video)</caption><thead><tr><th>Source</th><th class="n">Visits</th><th class="n">Builds started</th><th class="n">Shares</th></tr></thead><tbody id="byRef"></tbody></table></div>
   <h2>Fitting quote requests <span id="qTotal" class="mono"></span></h2>
   <p class="help" id="qNote">From "Get fitting quotes" in the studio. Ring local garages with the car, mods and postcode, then reply to the customer. Change the status as you go.</p>
   <div class="wide"><table style="max-width:none"><thead><tr><th>When</th><th>Car and postcode</th><th>Mods</th><th>Customer</th><th>Status</th></tr></thead><tbody id="quotes"></tbody></table></div>
@@ -63,7 +64,7 @@
 import { isConfigured, getUser, authHeaders } from '/auth.js';
 const $ = (id) => document.getElementById(id);
 const say = (m, k = 'err') => { $('status').textContent = m; $('status').className = 'status ' + k; };
-const LABELS = { visit: 'Visits', build_started: 'Builds started', build_saved: 'Builds saved', scan_started: 'Scans started', scan_finished: 'Scans finished', letter_signed: 'Letters signed', car_requested: 'Cars requested', parts_opened: 'Parts searches from the studio', part_clicked: 'Clicks to a retailer', reg_looked_up: 'Number plate lookups', build_priced: 'Builds priced', build_shared: 'Builds shared', share_opened: 'Shared builds opened' };
+const LABELS = { visit: 'Visits', build_started: 'Builds started', build_saved: 'Builds saved', scan_started: 'Scans started', scan_finished: 'Scans finished', letter_signed: 'Letters signed', car_requested: 'Cars requested', parts_opened: 'Parts searches from the studio', part_clicked: 'Clicks to a retailer', reg_looked_up: 'Number plate lookups', build_priced: 'Builds priced', build_shared: 'Builds shared', share_opened: 'Shared builds opened', video_made: 'TikTok videos made', video_shared: 'TikTok videos shared' };
 async function api(path) {
   const r = await fetch(path, { headers: await authHeaders() });
   const j = await r.json().catch(() => ({}));
@@ -82,7 +83,7 @@ async function load() {
     const t = $('tiles'); t.replaceChildren();
     const rowsOut = [
       ['Visits', s.totals.visit], ['Builds started', s.totals.build_started], ['Builds saved', s.totals.build_saved],
-      ['Parts searches from the studio', s.totals.parts_opened], ['Clicks to a retailer', s.totals.part_clicked], ['Builds priced', s.totals.build_priced], ['Builds shared', s.totals.build_shared], ['Shared builds opened', s.totals.share_opened], ['Number plate lookups', s.totals.reg_looked_up],
+      ['Parts searches from the studio', s.totals.parts_opened], ['Clicks to a retailer', s.totals.part_clicked], ['Builds priced', s.totals.build_priced], ['Builds shared', s.totals.build_shared], ['Shared builds opened', s.totals.share_opened], ['TikTok videos made', s.totals.video_made], ['TikTok videos shared', s.totals.video_shared], ['Number plate lookups', s.totals.reg_looked_up],
       ['Scans started', s.tables.scansStarted], ['Scans finished', s.tables.scansFinished],
       ['Letters signed', s.tables.letters], ['Cars requested', s.tables.carRequests],
       ['MOT checks opened', s.totals.legal_checked], ['Repair jobs viewed', s.totals.repair_viewed], ['Repair part prices opened', s.totals.repair_parts_opened], ['Quote forms opened', s.totals.quote_opened], ['Quote requests', s.tables.quoteRequests ?? s.totals.quote_requested],
@@ -91,6 +92,9 @@ async function load() {
     $('evNote').textContent = s.eventsAvailable
       ? 'Visits, builds, parts searches and retailer clicks cover the chosen period and only count what the pages report. Scans, letters and car requests are counted from the database (all time).'
       : 'Event counts are unavailable: run the site tables block in supabase/schema.sql.';
+    const refBody = $('byRef'); refBody.replaceChildren();
+    for (const r of s.refs || []) { const tr = refBody.insertRow(); tr.insertCell().textContent = r.ref; for (const n of [r.visits, r.builds, r.shared]) { const td = tr.insertCell(); td.className = 'n'; td.textContent = n; } }
+    if (!(s.refs || []).length) { const td = refBody.insertRow().insertCell(); td.colSpan = 4; td.textContent = 'None yet. Links shared with a TikTok video carry ?ref=tiktok.'; }
     loadQuotes();
     $('loiTotal').textContent = '· ' + l.total + ' total';
     rows($('byRole'), l.byRole); rows($('bySource'), l.bySource);

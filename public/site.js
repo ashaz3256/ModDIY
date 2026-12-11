@@ -6,11 +6,20 @@
 // browser says Do Not Track or Global Privacy Control.
 (function () {
   var optOut = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
-  var EVENTS = ['visit', 'build_started', 'build_saved', 'scan_started', 'scan_finished', 'letter_signed', 'car_requested', 'parts_opened', 'part_clicked', 'build_published', 'build_liked', 'price_watch_added', 'price_alert_sent', 'reg_looked_up', 'build_priced', 'build_shared', 'share_opened', 'legal_checked', 'quote_opened', 'quote_requested', 'repair_viewed', 'repair_parts_opened'];
+  var EVENTS = ['visit', 'build_started', 'build_saved', 'scan_started', 'scan_finished', 'letter_signed', 'car_requested', 'parts_opened', 'part_clicked', 'build_published', 'build_liked', 'price_watch_added', 'price_alert_sent', 'reg_looked_up', 'build_priced', 'build_shared', 'share_opened', 'legal_checked', 'quote_opened', 'quote_requested', 'repair_viewed', 'repair_parts_opened', 'video_made', 'video_shared'];
+  // where this visit came from: ?ref=tiktok on the link (share links made for TikTok carry it), else a TikTok or
+  // Instagram page that linked here. Kept for the rest of the visit (this tab only), so a build started two pages later
+  // still counts for TikTok
+  var REF = '';
+  try {
+    REF = (new URLSearchParams(location.search).get('ref') || '').replace(/[^a-z0-9_.-]/gi, '').slice(0, 40).toLowerCase();
+    if (!REF) { var from = document.referrer || ''; REF = /tiktok\./i.test(from) ? 'tiktok' : /instagram\./i.test(from) ? 'insta' : ''; }
+    if (REF) sessionStorage.setItem('moddiy:ref', REF); else REF = sessionStorage.getItem('moddiy:ref') || '';
+  } catch (e) { /* storage blocked: count without it */ }
   window.modTrack = function (name) {
     if (optOut || EVENTS.indexOf(name) < 0) return;
     try {
-      var body = JSON.stringify({ name: name, path: location.pathname, ref: new URLSearchParams(location.search).get('ref') || '' });
+      var body = JSON.stringify({ name: name, path: location.pathname, ref: REF });
       if (!(navigator.sendBeacon && navigator.sendBeacon('/api/events', new Blob([body], { type: 'application/json' })))) {
         fetch('/api/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
       }
