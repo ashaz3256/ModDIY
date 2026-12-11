@@ -9,6 +9,20 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## TikTok before/after video (`feature/tiktok-video`, 2026-12-11)
+- Done: "Share my build" now offers "Make my TikTok video": an 11 s vertical 720x1280 clip recorded in the browser from
+  the 3D view (public/build-video.js). Stock car turning, a flash, the mods go on ("MODDED"), the mods and the price
+  count in ("£340 to get this look"), then an end card with the price, "Build yours free" and the site address.
+  MP4 where the browser can write it (Safari, Chrome 126+), WebM otherwise; no sound (people add a TikTok sound).
+  Share video (phones, Web Share API with files) or Save video. Hidden where MediaRecorder or canvas streams are missing.
+- Tracking: video_made and video_shared events. The video's share text carries the build link with `&ref=tiktok`.
+  site.js keeps a visit's `?ref=` (or a tiktok.com / instagram.com referrer) for the rest of that tab, so builds started
+  later in the visit count for the source. /stats has a "Where visitors came from" table (site_ref_stats()).
+- Needs the owner: run `supabase/migrations/2026-12-11-video-events.sql` in Supabase (until then those two events are
+  refused by the database and the source table stays empty; nothing else breaks).
+- Decision: the video button sits inside the share dialog rather than as a fourth studio button, to keep the phone
+  build sheet uncluttered. Easy to move.
+
 ## Community builds, price alerts, resale guidance (2026-12-09)
 Done:
 - Community feed at `/community` (`lib/community.mjs`): "Share to community" on the studio's build sheet publishes the
