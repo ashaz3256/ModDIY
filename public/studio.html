@@ -880,17 +880,17 @@ function applyPicks(stored) {
   Object.assign(finish, stored?.finish || {});
   update();
 }
-let shareOpener = null;
-const closeShare = () => { if ($('shareDlg').hidden) return; $('shareDlg').hidden = true; shareOpener?.focus?.(); shareOpener = null; };
+let feedOpener = null;
+const closeFeedShare = () => { if ($('shareDlg').hidden) return; $('shareDlg').hidden = true; feedOpener?.focus?.(); feedOpener = null; };
 $('share').onclick = () => {
-  shareOpener = document.activeElement;
+  feedOpener = document.activeElement;
   $('sCar').value = $('sCar').value || carName || ''; $('sErr').textContent = '';
   $('shareForm').hidden = false; $('sDone').hidden = true; $('shareDlg').hidden = false;
   ($('sCar').value ? $('sName') : $('sCar')).focus();
 };
-$('sClose').onclick = closeShare; $('sDoneClose').onclick = closeShare;
-$('shareDlg').onclick = e => { if (e.target === $('shareDlg')) closeShare(); };
-addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
+$('sClose').onclick = closeFeedShare; $('sDoneClose').onclick = closeFeedShare;
+$('shareDlg').onclick = e => { if (e.target === $('shareDlg')) closeFeedShare(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closeFeedShare(); });
 // a JPEG of the 3D car from the front three-quarter view, small enough for the feed
 async function shareShot() {
   let src;
