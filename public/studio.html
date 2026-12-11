@@ -66,6 +66,7 @@
   @media (prefers-reduced-motion: reduce) { .busy .barline i { animation-duration:3s; } .frame .after { transition:none; } }
   .err { color:var(--stop); font-size:13px; min-height:1.2em; margin:8px 0 0; }
   .fine { color:var(--muted); font-size:12px; margin:10px 0 0; }
+  .fine a { color:inherit; text-decoration:underline; }
   .sheet .row { display:flex; gap:8px; margin-top:8px; }
   .sheet .row .btn { font-size:15px; padding:11px; }
 
@@ -146,6 +147,8 @@
     body:has(#shot:not([hidden])) .sheet { bottom:12px; }
     .sheet { top:auto; bottom:168px; right:12px; left:12px; width:auto; padding:12px; }
     .sheet ul, .sheet .fine, .sheet h2 { display:none; }
+    .sheet #credit:not([hidden]) { display:block; font-size:11px; margin-top:6px; }
+    .sheet #credit .credit-full { display:none; }
     .title { bottom:auto; top:64px; left:16px; }
     .title p { display:none; }
     .hint { display:none; }
@@ -210,6 +213,7 @@
   <p class="err" id="err" role="alert"></p>
   <p class="fine">Renders are AI concept images, not photos of real work or an exact kit.</p>
   <p class="fine" id="credit" hidden></p>
+  <p class="fine">ModDIY is not affiliated with or endorsed by Volkswagen AG or BMW AG. Car names and badges belong to their owners and are shown only to identify the cars.</p>
 </aside>
 
 <div class="shot" id="shot" hidden>
@@ -274,6 +278,7 @@ import { buildUrl } from "/build-selection.js";
 import { CATS, FINISHES, FINDER_PHRASES } from './engine/mods.js';
 import { createEngine } from './engine/engine.js';
 import { explainLoad, canRetry } from '/engine/loading.js';
+import { renderCredit } from '/model-credit.js';
 import { run } from './engine/anim.js';
 import { standIn, SHAPES, SHAPE_LABELS } from '/car-shapes.js';
 
@@ -450,7 +455,7 @@ async function loadCar() {
       carName = String(prepared.name).slice(0,180); showName(); update();
       $('carMeta').textContent = 'Your photo build · Demo preview';
       $('lead').textContent = 'Prepared model · Your chosen colours. Pick a mod below to build your look.';
-      $('credit').textContent = template.credit || ''; $('credit').hidden = !template.credit;
+      renderCredit($('credit'), template);
       photoReference();
     }
     else if (params.get('model')) { await useScan(params.get('model')); }
@@ -466,7 +471,7 @@ async function loadCar() {
         if (c.live && c.manifest) await useModel(c); else await useScan('/models/' + c.file, c.turn || 0);
         carName = c.name; showName(); $('carMeta').textContent = c.label || 'Demo car';
         $('lead').textContent = 'This is a demo car. Pick mods below to see them on it.';
-        $('credit').textContent = c.credit || ''; $('credit').hidden = !c.credit;
+        renderCredit($('credit'), c);
         [...$('demoCars').children].forEach(b => b.setAttribute('aria-current', b.textContent === c.name ? 'page' : 'false'));
       };
       $('demoCars').hidden = have.length < 2;

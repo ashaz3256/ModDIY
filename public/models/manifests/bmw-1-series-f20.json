@@ -3,7 +3,7 @@
  "id": "bmw-1-series-f20",
  "name": "BMW 1 Series (F20)",
  "file": "bmw.glb",
- "credit": "3D model: 2018 BMW M140i by Ddiaz Design on Sketchfab, CC BY 4.0, recoloured.",
+ "credit": "3D model: 2018 BMW M140i by Ddiaz Design on Sketchfab, CC BY 4.0. Modified by ModDIY: recoloured, cut into parts, some logos hidden and compressed.",
  "notes": "The file is 1/100 size. Parts are found by material name. The roof is cut from the body, the seats from the one-piece cabin. The four wheels are one mesh.",
  "frame": {"scale": 100, "forward": "+z"},
  "cleanup": {"noTransmission": true},

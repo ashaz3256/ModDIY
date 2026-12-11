@@ -15,7 +15,10 @@ What this project takes from other projects, and what was only read. Add a row b
 | meshoptimizer | https://github.com/zeux/meshoptimizer | MIT | Dev dependency (the encoder, for `scripts/compress-model.mjs`). The decoder was already in `public/vendor/three/`. |
 | sharp | https://github.com/lovell/sharp | Apache 2.0 | Dev dependency, rewrites PNG textures as lossless WebP in `scripts/compress-model.mjs`. |
 | draco3dgltf | https://github.com/google/draco | Apache 2.0 | Dev dependency, so `scripts/compress-model.mjs` can open a Draco-packed model. |
-| Car models | Sketchfab, see the `credit` of each car in `public/models/cars.json` | CC BY 4.0 | `golf.glb`, `golf-wheel.glb`, `m5.glb`, `bmw.glb`, recoloured; `m5.glb` and `bmw.glb` repacked smaller in step 7 (same shapes and names). Demo only; README says to replace them before a public launch. |
+| Car model: VW Golf Mk6 body | [Volkswagen Golf R MK6](https://sketchfab.com/3d-models/volkswagen-golf-r-mk6-463c9e0a7f1b49b3819c8dc454614345) by [DR1KING100K](https://sketchfab.com/DR1KING100K) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `golf.glb`: recoloured, cut into parts, some logos hidden, compressed. |
+| Car model: VW Golf Mk6 wheels | [Volkswagen Golf MK 6](https://sketchfab.com/3d-models/volkswagen-golf-mk-6-72ff1ac5981e4b77a0aa2c22437eca82) by [DR1KING100K](https://sketchfab.com/DR1KING100K) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `golf-wheel.glb`: wheels only, recoloured. |
+| Car model: BMW M5 F90 | [2018 Bmw M5 F90](https://sketchfab.com/3d-models/2018-bmw-m5-f90-5478e978bd634337adc8e3dc413fbfa3) by [Res1n](https://sketchfab.com/Res1n) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `m5.glb`: recoloured, cut into parts, repacked smaller. |
+| Car model: BMW 1 Series F20 | [2018 BMW M140i](https://sketchfab.com/3d-models/2018-bmw-m140i-24f09cc46773424fb2a3922427f1c37d) by [Ddiaz Design](https://sketchfab.com/ddiaz-design) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `bmw.glb`: recoloured, cut into parts, repacked smaller. |
 | MediaPipe Tasks Vision 1.3.0 | https://www.npmjs.com/package/@mediapipe/tasks-vision (loaded from cdn.jsdelivr.net at runtime, not copied into the repo) | Apache 2.0 | `ObjectDetector` to find the car's bounding box in the browser for the photo framing check (`public/scan/detect.js`), and `ImageSegmenter` for the car's outline in the step 7 studio match (`public/scan/segment.js`). |
 | jpeg-js 0.4.4 | https://github.com/eugeneware/jpeg-js (npm dependency) | BSD-3-Clause | Decoding the scan photos on the server so paint and ride height can be measured from pixels (`lib/scan/analyse.mjs`). |
 | EfficientDet-Lite0 (int8) object detection model | https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite (MediaPipe model, loaded at runtime) | Apache 2.0 | COCO `car` / `truck` detections (`public/scan/detect.js`). |
@@ -23,6 +26,8 @@ What this project takes from other projects, and what was only read. Add a row b
 
 The scan's blur and exposure checks (`public/scan/photo-check.js`) and the shot outlines (`public/scan/outlines.js`) are our
 own code and drawings.
+
+Credits are shown in the 3D studio and on `/credits`. Demo only: the README says to replace these models before a public launch, and the 2026-12-08 licence review found signs that some were extracted from games or a maker's configurator, so their CC BY licence may not be valid. Do not charge users while they are in the app.
 
 ## Read for ideas only (no code copied)
 

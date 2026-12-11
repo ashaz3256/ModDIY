@@ -30,6 +30,12 @@ Next: exact models for the most-requested cars (needs commercial-use models; cos
 - Done: `AFFILIATE_LINKS` rules can carry a `params` object, so eBay Partner Network links (five tracking parameters) work. Still off unless the variable is set.
 - Needs the owner: join eBay Partner Network UK and Awin (AliExpress UK, Euro Car Parts, Demon Tweeks), then set `AFFILIATE_LINKS` on Preview first.
 
+## Model credits (`fix/model-credits`, 2026-12-08)
+
+Done: linked CC BY 4.0 credits in the studio (also on phones, as a link), a `/credits` page, and a "not affiliated with VW or BMW" line in the footer, studio and terms.
+
+Needs the owner: the licence review found signs that 3 of the 4 Sketchfab car models were extracted from games or a maker's configurator, so their CC BY licence may not be valid. Fine for the demo; replace all four before charging users or running ads.
+
 ## Polish branch (`auto/polish`)
 Task list: `AUTOTASK.md`.
 
