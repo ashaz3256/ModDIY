@@ -9,6 +9,16 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Mod fitter leads (feature/mod-fitter-leads, 2026-12-14)
+Done: "Get this fitted near me" in the studio passes a build to up to 3 active local specialist shops (docs/FITTERS.md);
+`/fitters` shop sign-up (pending until the owner switches it on); leads per shop with Sent and Billed ticks on /stats.
+Events `fitter_signed_up`, `lead_matched` (in every event-name list). Removed a stray `=======` conflict line from
+supabase/schema.sql that would have stopped the file from running.
+Needs the owner:
+- Run `supabase/migrations/2026-12-14-mod-fitters.sql` (after `2026-12-09-quote-requests.sql`), or all of schema.sql.
+- Sign up shops and set them to active on /stats. Billing is manual; agree any price with a shop first.
+- Optional: a verified Resend domain plus NOTIFY_FROM so shops get leads by email; until then forward from /stats.
+
 ## Community builds, price alerts, resale guidance (2026-12-09)
 Done:
 - Community feed at `/community` (`lib/community.mjs`): "Share to community" on the studio's build sheet publishes the
