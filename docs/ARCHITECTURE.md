@@ -102,7 +102,7 @@ they already own), `/api/fitment` settles a fitment question, and `/api/guide` f
 | AI renders | `AI_GATEWAY_API_KEY` or Google key | renders disabled |
 | Accounts | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | pages stay open, nothing is recorded |
 | Durable cache | `SUPABASE_SERVICE_ROLE_KEY` (server only) | cache is lost on cold starts |
-| Affiliate links | `AFFILIATE_LINKS` | plain links |
+| Affiliate links | `EBAY_CAMPAIGN_ID`, `AWIN_PUBLISHER_ID` + `AWIN_PROGRAMMES`, or `AFFILIATE_LINKS` | plain links |
 
 Tests never use paid services: they use saved fixtures and fake providers.
 

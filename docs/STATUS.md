@@ -74,7 +74,8 @@ Next: exact models for the most-requested cars (needs commercial-use models; cos
 ## Affiliate links (#16)
 
 - Done: `AFFILIATE_LINKS` rules can carry a `params` object, so eBay Partner Network links (five tracking parameters) work. Still off unless the variable is set.
-- Needs the owner: join eBay Partner Network UK and Awin (AliExpress UK, Euro Car Parts, Demon Tweeks), then set `AFFILIATE_LINKS` on Preview first.
+- Done: ready-made rules for eBay Partner Network UK and Awin (AliExpress UK 7035, Euro Car Parts 3997, Demon Tweeks 6538) in `lib/affiliate-programmes.mjs`. Each switches on only when the owner's ID is set: `EBAY_CAMPAIGN_ID`, and `AWIN_PUBLISHER_ID` with `AWIN_PROGRAMMES` listing the advertisers that approved them.
+- Needs the owner: join eBay Partner Network UK and Awin, join the three advertisers on Awin, then set those variables on Vercel Preview first and check a few part links.
 
 ## Model credits (`fix/model-credits`, 2026-12-08)
 

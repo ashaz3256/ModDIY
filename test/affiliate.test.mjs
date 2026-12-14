@@ -162,3 +162,45 @@ test('no affiliate id is committed to the repository', async () => {
   const source = await readFile(new URL('../lib/affiliate.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /campid|tag=|partnerId|awin|amzn/i);
 });
+
+test('programme IDs switch on ready-made eBay and Awin rules, and nothing else', async () => {
+  const { programmeConfig } = await import('../lib/affiliate-programmes.mjs');
+  assert.deepEqual(programmeConfig({}), {});
+  const env = { EBAY_CAMPAIGN_ID: ' 5338000000 ', AWIN_PUBLISHER_ID: '123456', AWIN_PROGRAMMES: 'AliExpress, eurocarparts, unknown' };
+  const r = affiliateRules(env);
+  assert.deepEqual([...r.keys()].sort(), ['aliexpress', 'ebay', 'eurocarparts.com']);
+
+  const ebay = new URL(affiliateUrl(r, 'https://www.ebay.co.uk/itm/123456789012?var=7'));
+  assert.equal(ebay.hostname, 'www.ebay.co.uk');
+  assert.equal(ebay.searchParams.get('campid'), '5338000000');
+  assert.equal(ebay.searchParams.get('mkrid'), '710-53481-19255-0');
+  assert.equal(ebay.searchParams.get('var'), '7');
+
+  const item = 'https://www.aliexpress.com/item/1005001234567890.html';
+  const ali = new URL(affiliateUrl(r, item));
+  assert.equal(ali.hostname, 'www.awin1.com');
+  assert.equal(ali.searchParams.get('awinmid'), '7035');
+  assert.equal(ali.searchParams.get('awinaffid'), '123456');
+  assert.equal(ali.searchParams.get('ued'), item);
+  assert.equal(new URL(affiliateUrl(r, 'https://www.eurocarparts.com/p/brake-pads')).searchParams.get('awinmid'), '3997');
+  assert.equal(affiliateUrl(r, 'https://www.demon-tweeks.com/p'), null, 'Demon Tweeks not listed as approved');
+});
+
+test('programme IDs must be digits, Awin needs approved advertisers, and AFFILIATE_LINKS wins', () => {
+  assert.equal(affiliateRules({ EBAY_CAMPAIGN_ID: 'abc' }).size, 0);
+  assert.equal(affiliateRules({ EBAY_CAMPAIGN_ID: '12&x=1' }).size, 0);
+  assert.equal(affiliateRules({ AWIN_PUBLISHER_ID: '123456' }).size, 0, 'no advertiser listed');
+  assert.equal(affiliateRules({ AWIN_PUBLISHER_ID: 'x', AWIN_PROGRAMMES: 'aliexpress' }).size, 0);
+  const r = affiliateRules({
+    EBAY_CAMPAIGN_ID: '5338000000',
+    AFFILIATE_LINKS: JSON.stringify({ ebay: { param: 'ref', value: 'override' } }),
+  });
+  assert.equal(new URL(affiliateUrl(r, 'https://www.ebay.co.uk/itm/1')).searchParams.get('ref'), 'override');
+  assert.equal(new URL(affiliateUrl(r, 'https://www.ebay.co.uk/itm/1')).searchParams.get('campid'), null);
+});
+
+test('the programme presets hold advertiser IDs only, never the owner\'s own IDs', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../lib/affiliate-programmes.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /awinaffid=\d|campid: '\d|campid=\d|tag: '\d/i);
+});
