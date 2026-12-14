@@ -1,0 +1,5 @@
+[
+  { "id": "vw-golf-mk6", "name": "VW Golf Mk6", "file": "golf.glb", "manifest": "manifests/vw-golf-mk6.json" },
+  { "id": "bmw-m5-f90", "name": "BMW M5 F90", "file": "m5.glb", "manifest": "manifests/missing.json" },
+  { "id": "bmw-1-series-f20", "name": "BMW 1 Series (F20)", "file": "bmw.glb", "manifest": "manifests/vw-golf-mk6.json", "wheelOptions": [{ "id": "f20-style-a", "name": "Style A" }] }
+]

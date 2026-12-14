@@ -1,0 +1,187 @@
+# Status
+
+Each session kept its own status file. They are in `docs/status/`:
+
+- [engine](status/engine.md)
+- [scan](status/scan.md)
+- [finder](status/finder.md)
+- [site](status/site.md)
+
+This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
+
+## TikTok before/after video (`feature/tiktok-video`, 2026-12-11)
+- Done: "Share my build" now offers "Make my TikTok video": an 11 s vertical 720x1280 clip recorded in the browser from
+  the 3D view (public/build-video.js). Stock car turning, a flash, the mods go on ("MODDED"), the mods and the price
+  count in ("£340 to get this look"), then an end card with the price, "Build yours free" and the site address.
+  MP4 where the browser can write it (Safari, Chrome 126+), WebM otherwise; no sound (people add a TikTok sound).
+  Share video (phones, Web Share API with files) or Save video. Hidden where MediaRecorder or canvas streams are missing.
+- Tracking: video_made and video_shared events. The video's share text carries the build link with `&ref=tiktok`.
+  site.js keeps a visit's `?ref=` (or a tiktok.com / instagram.com referrer) for the rest of that tab, so builds started
+  later in the visit count for the source. /stats has a "Where visitors came from" table (site_ref_stats()).
+- Needs the owner: run `supabase/migrations/2026-12-11-video-events.sql` in Supabase (until then those two events are
+  refused by the database and the source table stays empty; nothing else breaks).
+- Decision: the video button sits inside the share dialog rather than as a fourth studio button, to keep the phone
+  build sheet uncluttered. Easy to move.
+
+## Mod fitter leads (feature/mod-fitter-leads, 2026-12-14)
+Done: "Get this fitted near me" in the studio passes a build to up to 3 active local specialist shops (docs/FITTERS.md);
+`/fitters` shop sign-up (pending until the owner switches it on); leads per shop with Sent and Billed ticks on /stats.
+Events `fitter_signed_up`, `lead_matched` (in every event-name list). Removed a stray `=======` conflict line from
+supabase/schema.sql that would have stopped the file from running.
+Needs the owner:
+- Run `supabase/migrations/2026-12-14-mod-fitters.sql` (after `2026-12-09-quote-requests.sql`), or all of schema.sql.
+- Sign up shops and set them to active on /stats. Billing is manual; agree any price with a shop first.
+- Optional: a verified Resend domain plus NOTIFY_FROM so shops get leads by email; until then forward from /stats.
+
+## Community builds, price alerts, resale guidance (2026-12-09)
+Done:
+- Community feed at `/community` (`lib/community.mjs`): "Share to community" on the studio's build sheet publishes the
+  car name, an optional title, the picks and a JPEG of the 3D car. Public feed with likes, a car filter and "Try it on my
+  car" (opens `/studio?community=<id>`). No user id, name, email or customer photo is ever sent to the browser; titles and
+  car names that look like a UK plate, email or phone number are refused. The poster can hide, show or delete a post
+  (profile page); the site owner (OWNER_EMAILS) can hide any post, and the poster cannot show it again.
+- Price-drop alerts (`lib/price-watch.mjs`): "Alert me if it drops" on priced finder listings. A daily Vercel cron
+  (`/api/cron/price-check`, 06:00 UTC, the Hobby limit is once a day) re-runs the finder search for up to
+  PRICE_CHECK_SEARCHES (default 3) car+mod pairs, oldest first, sharing one search per pair, and emails through Resend
+  when the cheapest priced listing that fits is at least £1 and 5% lower. Drops also show on the profile. Unsubscribe link
+  in every email.
+- Resale guidance (`public/resale.json`): one note per studio category (adds / little effect / reduces / depends) with
+  reasons, citing carwow and Motorway where they say something. Shown in the studio's mod guide, under the build sheet
+  and on feed cards. No per-mod money figures (no source gives them).
+- Funnel events: build_published, build_liked, price_watch_added, price_alert_sent.
+Needs the owner:
+- Run `supabase/migrations/2026-12-09-community-price-alerts.sql` in the Supabase SQL Editor (also in schema.sql).
+- Set CRON_SECRET in Vercel (any long random string) to switch the daily check on.
+- For emails: a Resend account, a verified sending domain, then RESEND_API_KEY and ALERT_FROM_EMAIL in Vercel.
+Decisions made without the owner:
+- Posts are made from the studio only, never from /garage or /scan, so no real photo (plates) can reach the feed.
+- Pictures are stored as a small JPEG in the table (no storage bucket to set up). Fine for hundreds of posts.
+
+## Repairs (feature/repairs, 2026-12-11)
+Done: `/repairs` page (docs/REPAIRS.md): 13 jobs with difficulty, tools, time, MOT notes, a DIY-or-garage call, the part
+lit up on a 3D stand-in, sourced typical garage prices, live part prices through the finder, and garage price requests
+through `/api/quotes`. Home page leads with "Fix it. Mod it." and every page's nav links Repairs.
+Needs the owner:
+- Run `supabase/migrations/2026-12-09-quote-requests.sql` (now also adds `repair_viewed`, `repair_parts_opened`).
+- Re-check the garage prices every few months; they are typical ranges read in December 2026.
+
+## Any car (integration, 2026-12-09)
+Done:
+- `public/car.js`: the hand-built car has five body shapes (hatchback, saloon, estate, coupe, SUV; van/MPV/pickup/
+  convertible map onto them) and scales to a car's length, width and height. It can take the customer's paint and rim colours.
+- `public/car-shapes.js`: guesses shape and size from any typed name (table of common UK cars, no network call).
+  Unknown names get an average hatchback, and the studio says so.
+- Studio: "Show my car" box, `?generic=auto&car=<name>` (or a shape), a shape picker, the label "Similar shape · not
+  your exact car", and "Try these mods on your own photos", which hands the car and picks to /garage.
+- /scan: the quick preview and the confirm screen never dead-end. A car with no exact model opens the stand-in with the
+  scan's colours and parts. No build is saved for those (builds need a car from the catalogue). BUILD_SCHEMA unchanged.
+- Copy on /, /scan and /request-car says "any car", with exact 3D only for the Golf Mk6.
+Decisions made without the owner:
+- Photos are not handed from /scan to /garage: the scan page never stores full photos (number plates), so people add
+  them again in the garage.
+Next: exact models for the most-requested cars (needs commercial-use models; costs money, owner decides).
+
+## Affiliate links (#16)
+
+- Done: `AFFILIATE_LINKS` rules can carry a `params` object, so eBay Partner Network links (five tracking parameters) work. Still off unless the variable is set.
+- Done: ready-made rules for eBay Partner Network UK and Awin (AliExpress UK 7035, Euro Car Parts 3997, Demon Tweeks 6538) in `lib/affiliate-programmes.mjs`. Each switches on only when the owner's ID is set: `EBAY_CAMPAIGN_ID`, and `AWIN_PUBLISHER_ID` with `AWIN_PROGRAMMES` listing the advertisers that approved them.
+- Needs the owner: join eBay Partner Network UK and Awin, join the three advertisers on Awin, then set those variables on Vercel Preview first and check a few part links.
+
+## Model credits (`fix/model-credits`, 2026-12-08)
+
+Done: linked CC BY 4.0 credits in the studio (also on phones, as a link), a `/credits` page, and a "not affiliated with VW or BMW" line in the footer, studio and terms.
+
+Needs the owner: the licence review found signs that 3 of the 4 Sketchfab car models were extracted from games or a maker's configurator, so their CC BY licence may not be valid. Fine for the demo; replace all four before charging users or running ads.
+
+## Reg lookup, sharing and build cost (`feat/reg-share-cost`, 2026-12-09)
+Done:
+- Number plate lookup in the studio ("Look up my number plate") and on /scan (`public/reg-box.js`). The DVLA gives make,
+  colour and year but no model, so the customer picks the model from a short list per make (`public/car-models.js`) or
+  types it. The studio then opens the stand-in in the DVLA colour (`?paint=`). Off until `REG_LOOKUP=dvla` and
+  `REG_LOOKUP_KEY` are set; `REG_LOOKUP=mock` works for demos (AB12 CDE, MD18 BMW).
+- Build cost (`public/build-cost.js`): the finder's build page shows "£640 to get this look", the cheapest offer per mod
+  (delivered price when known, leaving out listings the supplier says do not fit), and says which mods still need a
+  price. The total is kept in the browser for a week, and the studio's build sheet shows it for the same car and mods.
+- Share my build (`public/share.js`): a 1080x1350 picture (Instagram feed, TikTok photo posts) with the car, mods and
+  total, shared through the phone's share sheet or saved; and a link `/b?shared=1&...` that carries the whole build in
+  its query string (nothing stored, never a number plate). Anyone can open it without an account; the server gives it
+  its own preview title and text.
+- Funnel events: `reg_looked_up`, `build_priced`, `build_shared`, `share_opened` (on /stats).
+Needs the owner:
+- Run `supabase/migrations/2026-12-09-share-cost-events.sql` (or the whole `schema.sql`), or the four new events are
+  refused by the database.
+- Apply for a DVLA VES key (free): https://register-for-ves.driver-vehicle-licensing.api.gov.uk/ , then set
+  `REG_LOOKUP=dvla` and `REG_LOOKUP_KEY` in Vercel.
+Decisions made without the owner:
+- The studio shows a price only once the finder has priced that exact build; there are no guessed "typical" prices.
+
+## Polish branch (`auto/polish`)
+Task list: `AUTOTASK.md`.
+
+### Done
+- `npm run test:e2e`: one Playwright smoke run at phone and desktop sizes (home, sign up and log in against a mock,
+  demo scan through to saving the build, studio with one mod and the finder link, both "request my car" forms,
+  privacy). Needs Chromium (`npx playwright install chromium`, or `BROWSER_EXECUTABLE`). Fixed on the way: saving a
+  build crashed with a 500 when the database insert returned no row (now a 502 that says so).
+- Removed what the merge left dead: the studio's polling of the old photo-to-3D route (`/studio?scan=`), the
+  `markScan` helper it used, its status pill, and three copies of the Bearer-token regex in `server.mjs`.
+
+- One "request my car": the public form, the form on /scan and scans of unsupported cars all write to
+  `public.car_requests`; one set of routes (`POST /api/car-requests`, `GET /api/car-requests/top`,
+  `GET /api/car-requests/counts`). Design in `docs/CAR_REQUESTS.md`, migration in
+  `supabase/migrations/2026-12-08-one-car-requests-table.sql` (also folded into `schema.sql`).
+
+- `.env.example` lists all 36 variables the app reads, one note each, no values; a test fails when code reads one
+  that is not listed, and checks the server starts from an unedited copy. README "Run it locally" (checked from a
+  fresh clone: `npm ci`, copy `.env.example`, `npm run local`, every page answers, `npm test` passes). New script
+  `npm run local` loads `.env` (Node 22.9+). Fixed on the way: an empty `ANTHROPIC_EFFORT` was sent to the API as ''.
+
+- Accessibility and reduced motion on /scan and /studio. Scan: the check and request panels are dialogs that take
+  focus, give it back when they close, and close on Escape; focus stays put when the check list redraws; each "Looks
+  right" button names its item; the ride-height slider is a 32px target; the spinner and photo zoom calm down with
+  reduced motion. Studio: no slow orbit with reduced motion; the category tabs use arrow keys (one tab stop); the mod
+  count is announced; the render images have alt text; the guide gives focus back when it closes; the "Any colour"
+  chip shows a focus ring. The e2e run checks names, dialog focus, Escape, the tabs and the orbit.
+
+- `docs/HANDOVER.md`: what works, what is half done, what to do next, and how to add a car.
+
+- **MOT and legal check** (docs/ROAD_LEGAL.md): every studio mod says what the MOT, the law and insurers make of it,
+  with links to DVSA, GOV.UK, legislation.gov.uk and the Financial Ombudsman; a build-wide check with common traps.
+- **Fitting quotes** (docs/QUOTES.md): request form in the studio, `quote_requests` table, owner list on /stats,
+  optional owner email through Resend. Events `legal_checked`, `quote_opened`, `quote_requested`.
+
+### In progress
+- Nothing. All six items in `AUTOTASK.md` are done; it has no backlog section.
+
+### Decisions made without the owner
+- **Old `/api/scan` route kept.** Nothing in the site calls it any more (the scan page uses `/api/scan/analyse`), but it
+  is switched off by default (`SCAN_MODE=reconstruct` turns it on) and has its own tests, which the rules say not to
+  delete. Deleting `lib/studio/scan.js`, its `studioApi` entry in `server.mjs` and `test/scan-mode.test.mjs` is the
+  next step if the owner does not want photo-to-3D back.
+- **E2E clicks the studio's mod chip through the DOM.** Headless Chromium renders the car with software WebGL, which
+  starves animation frames, so Playwright's "stable" check and frame-based polling time out. The test waits for the
+  car (`window.__test.ready`, local only), then clicks the chip's own `onclick`, and polls every 250 ms.
+- **Car requests keep the site's table name** (`car_requests`), because the public insert policy, account deletion and
+  the owner's stats already use it. The scan's table is copied in and left in place, not dropped; the drop is written
+  at the end of the migration, commented out.
+- **`/api/scan/car-requests` kept as an alias** for one release, so a page cached before the deploy still works.
+- **Scan requests need a 2-letter make**, the same as the public form and the shared table's check (one scan test now
+  uses `MG` instead of `A`, and a new assertion checks `A` is refused).
+- **Scan and signed-in counts now count one row per person per car**, not one per request (docs/CAR_REQUESTS.md).
+  Two existing scan tests were updated to the new table name, URL and row (with `car_key`); every assertion they made
+  is still made.
+
+### Needs the owner
+- **Run `supabase/migrations/2026-12-09-quote-requests.sql`** (or the whole `schema.sql`) for quote requests and the
+  three new events. Until then a request is only kept if email is set up.
+- **Optional: set `RESEND_API_KEY`** in Vercel to get an email for each quote request (docs/QUOTES.md).
+- **Run `supabase/migrations/2026-12-08-one-car-requests-table.sql`** in the Supabase SQL editor (or the whole
+  `schema.sql`). It has not been run against a real Postgres: there is none on this machine, and adding PGlite (an
+  in-process Postgres for tests) as a dev dependency was blocked by the session's permissions. A test checks the
+  script's guards as text. Try it on a Supabase branch or a copy first, then check the counts with the queries at the
+  end of the file before dropping `scan_car_requests`.
+- **Reduced motion now stops the studio's slow orbit too.** The engine session had kept it on purpose; a car turning
+  by itself is exactly what the setting asks to avoid, and `?motion=1` still turns all motion back on for demos.
+- **No axe-core.** Adding packages is blocked in this session, so the accessibility pass used a hand-written check
+  (names, target sizes, running animations, focus styles) and the e2e assertions above. An axe or screen-reader pass
+  by a person is still worth doing.

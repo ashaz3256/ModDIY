@@ -1,5 +1,6 @@
 import { normaliseMods, buildUrl, readBuildMods, parseModText } from './build-selection.js';
 import { parsePence } from './costs.js';
+import { buildTotal, saveBuildCost } from './build-cost.js';
 import {
   esc,
   icon,
@@ -137,7 +138,14 @@ function paint(data) {
 }
 function renderResults() {
   if (last?.groups) {
-    results().innerHTML = buildResultsView(last.groups, buildViews);
+    const total = buildTotal(last.groups);
+    results().innerHTML = buildResultsView(last.groups, buildViews, total);
+    // once every mod has been searched, keep the total so the studio and its share card can show it
+    if (last.groups.every((g) => ['ready', 'error'].includes(g.status)) && total.totalPence != null) {
+      saveBuildCost(localStorage, last.car, last.mods, total);
+      const key = last.path + '|' + total.totalPence;
+      if (readStorage(sessionStorage, 'moddiy:priced', '') !== key) { writeStorage(sessionStorage, 'moddiy:priced', key); window.modTrack?.('build_priced'); }
+    }
     return;
   }
   results().innerHTML = resultsView(
@@ -749,6 +757,8 @@ document.addEventListener('click', (e) => {
       return backResults();
     case 'install':
       return openInstall(p);
+    case 'watch':
+      return watchPrice(b, card, p);
     case 'retry-guide':
       return openInstall(active, { lookup: true });
     case 'prev':
@@ -807,6 +817,32 @@ document.addEventListener('click', (e) => {
       return dialog.close();
   }
 });
+// Price-drop alert for one listing (lib/price-watch.mjs): checked once a day, emailed when the cheapest price drops.
+async function watchPrice(button, card, p) {
+  const out = card.querySelector('.watch-status');
+  button.disabled = true;
+  out.textContent = 'Saving…';
+  try {
+    const auth = await import('/auth.js').catch(() => null);
+    const r = await fetch('/api/price-watches', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...(auth ? await auth.authHeaders() : {}) },
+      body: JSON.stringify({ productId: p.id }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) {
+      out.innerHTML = 'Log in to get price alerts. <a href="/login?next=' + encodeURIComponent(location.pathname + location.search) + '">Log in</a>';
+      button.disabled = false;
+      return;
+    }
+    if (!r.ok) throw new Error(j.error || 'The alert was not saved. Try again.');
+    button.innerHTML = icon('check') + 'Watching this price';
+    out.innerHTML = (j.emailOn ? 'We check once a day and email you if the cheapest listing for this part drops.' : 'We check once a day. Drops show on your profile.') + ' <a href="/profile">Your saved parts</a>';
+  } catch (e) {
+    out.textContent = e.message;
+    button.disabled = false;
+  }
+}
 document.addEventListener(
   'error',
   (e) => {

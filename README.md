@@ -4,14 +4,50 @@ AME hackathon — ModDIY.
 
 ModDIY finds UK listings for a driver’s car and chosen modification, checks costs, and opens fitting instructions for the exact product. The 3D viewer only needs to supply two strings.
 
-## Run locally
+## Run it locally
 
-Use Node.js 20 or later. PDF booklets use Poppler’s `pdftotext` and `pdftoppm` commands, available in the `poppler-utils` package on Debian and Ubuntu. The Cloud preview already has these tools.
+From a fresh clone, with [Node.js](https://nodejs.org) 22.9 or later (`node -v` to check):
 
 ```sh
-npm ci
-npm start
+git clone <this repo> moddiy && cd moddiy
+npm ci                      # installs the exact versions in package-lock.json
+cp .env.example .env        # optional: every setting is empty, and that works
+npm run local               # loads .env, restarts on file changes
 ```
+
+Open <http://localhost:3000/>. With nothing set in `.env` you get the full site without any accounts or paid calls:
+
+- `/` home, `/studio` the 3D studio (Golf, BMW M5 and 1 Series models are in the repo), `/scan` with
+  **Use demo photos** (worked out in advance, no model call), `/demo` the product finder's saved Golf example,
+  `/request-car`, `/privacy`.
+- Login is off, so `/scan` and `/studio` open without one. Saved builds and car requests live in memory until you
+  stop the server. Forms that need the database (letters of intent, the public request form, data requests) say they
+  are not switched on yet.
+
+Turn things on by filling in `.env`; every variable has a one-line note there. The usual ones:
+
+| To get | Set |
+|---|---|
+| Accounts, saved builds, forms | `SUPABASE_URL`, `SUPABASE_ANON_KEY` (run `supabase/schema.sql` once first); `SUPABASE_SERVICE_ROLE_KEY` and `OWNER_EMAILS` for owner pages |
+| Live product search | `TAVILY_API_KEY` and `GROQ_API_KEY`, or `ANTHROPIC_API_KEY` |
+| Real photo scans | `ANTHROPIC_API_KEY` or `GROQ_API_KEY` (paid per scan). Without Supabase there is no daily limit per user |
+| Studio AI renders | `AI_GATEWAY_API_KEY` |
+
+Set `PORT` to use another port. The server listens on all interfaces, so a phone on the same Wi-Fi can open
+`http://<laptop-LAN-IP>:3000/`. `npm start` runs the same server without loading `.env` (as on Vercel).
+
+Tests, all free (saved fixtures and mocks, no keys needed):
+
+```sh
+npm test                           # unit and route tests
+npx playwright install chromium    # once, for the browser tests
+npm run test:e2e                   # phone and desktop smoke run in a real browser
+```
+
+Reading fitting-guide PDF booklets during a live finder search uses Poppler's `pdftotext` and `pdftoppm`
+(`poppler-utils` on Debian and Ubuntu). Nothing else needs them.
+
+### Finder details
 
 Open [the product finder](http://localhost:3000/demo). The page starts with the labelled saved Golf example. Edit either field and select **Find all parts** to run a live search. The server listens on all interfaces. To open it on another phone on the same Wi-Fi, use `http://<laptop-LAN-IP>:3000/demo`. Set `PORT` to change the port.
 
@@ -21,7 +57,7 @@ To use Claude instead of Groq, set `ANTHROPIC_API_KEY`: every model call (extrac
 
 ## Live deployment
 
-The combined app runs at <https://moddiy.vercel.app> on Vercel. `server.mjs` has a default export that Vercel serves, and `vercel.json` sets the time limit and bundled files. Every push to `main` deploys automatically; other branches get a preview link. Live search needs `TAVILY_API_KEY` and `GROQ_API_KEY` set in the Vercel project, and photo scan needs `FAL_KEY`. Poppler is not available there, so PDF booklet reading only works when run locally. The cache is in `/tmp` and is not kept between cold starts.
+The combined app runs at <https://moddiy.vercel.app> on Vercel. `server.mjs` has a default export that Vercel serves, and `vercel.json` sets the time limit and bundled files. Every push to `main` deploys automatically; other branches get a preview link. Live search needs `TAVILY_API_KEY` and `GROQ_API_KEY` set in the Vercel project, and the photo scan needs `ANTHROPIC_API_KEY` or `GROQ_API_KEY` (`FAL_KEY` only for the old photo-to-3D route, which is off). Poppler is not available there, so PDF booklet reading only works when run locally. The cache is in `/tmp` and is not kept between cold starts, unless the optional Supabase cache is on: run `supabase/finder-cache.sql` once and set `SUPABASE_SERVICE_ROLE_KEY` (server only) next to `SUPABASE_URL`.
 
 ## Accounts and database
 
@@ -33,7 +69,9 @@ Sign-in uses Supabase Auth, and a `scans` table records each user's photo scans.
 
 For the demo, **Build my 3D car** on `/scan` no longer calls the paid photo scan: any photos play a short loading screen, then open the Golf in the studio. These uploads are recorded as `sample_shown`, not `model_ready`, so the traction numbers stay honest. `/api/scan` still exists for when real scans return.
 
-**Letters of intent.** `/loi` lets a driver, garage, retailer or club sign a short, non-binding letter with their name, role, contact details and what they would pay. The date is filled in automatically. Letters go to the `letters_of_intent` table, which anyone can add to and no one can read through the API. Read them in the Supabase Table Editor, or export them as CSV for the judges. The Studio links to it as **Back us**. Add `?ref=instagram` (or similar) to a shared link to see where letters come from.
+**Letters of intent.** `/loi` lets a driver, garage, retailer or club sign a short, non-binding letter with their name, role, contact details and what they would pay. The date is filled in automatically. The page posts to `/api/loi`, which checks the fields, drops spam (a hidden field and a minimum fill time) and rate-limits by connection and email before saving to the `letters_of_intent` table. Nobody can read that table through the public API. The owner can download all letters as CSV and see counts by role and by `ref` source at `/stats`. Add `?ref=instagram` (or similar) to a shared link to see where letters come from.
+
+**Site pages, owner stats and privacy.** `/` is a landing page that says what works today. The finder is at `/demo`. `/privacy`, `/terms` and `/request-car` are new, and `/profile` can delete an account. Owner features (`/stats`, CSV export, account deletion, event counts, rate limits kept in Supabase) need two more server settings: `SUPABASE_SERVICE_ROLE_KEY` (secret, server only) and `OWNER_EMAILS` (the owner's login email). Run the "Site tables" block at the end of `supabase/schema.sql`. `SITE_BANNER` shows a message on every site page. Every page and route is listed in [docs/SITE.md](docs/SITE.md).
 
 Without the two keys, the pages stay open and nothing is recorded. Each scan row starts as `uploaded` and becomes `model_ready` when the user's 3D car loads in the studio, or `failed`. The traction queries (accounts, users who uploaded, users who got a finished 3D car) are at the bottom of `supabase/schema.sql`.
 
@@ -42,8 +80,8 @@ Without the two keys, the pages stay open and nothing is recorded. Each scan row
 The viewer now lives in this app. Open [the studio](http://localhost:3000/studio), pick mods on a demo car, and select **Find all parts** to search the complete build. All categories can be searched; installation steps depend on the selected kit and its source instructions.
 
 - Pages: `/studio` (3D editor), `/scan` (photos to 3D) and `/garage` (mods on a photo). Add `?showcase=1` to `/studio` for the looping demo reel, which uses a saved render and makes no paid calls.
-- Files: `public/studio.html`, `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
-- AI render (`POST /api/preview`) and photo scan (`/api/scan`) are in `lib/studio/` and load on first use, so the finder and its tests run without them. Renders need `AI_GATEWAY_API_KEY` (Vercel AI Gateway) or `PREVIEW_PROVIDER=google` with `GOOGLE_GENERATIVE_AI_API_KEY`. Scans need `FAL_KEY`. Both cost money per call. They need Node.js 22 or later.
+- Files: `public/studio.html` (the page), `public/engine/` (everything drawn in 3D), `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
+- AI render (`POST /api/preview`) and photo scan (`/api/scan`) are in `lib/studio/` and load on first use, so the finder and its tests run without them. Renders need `AI_GATEWAY_API_KEY` (Vercel AI Gateway) or `PREVIEW_PROVIDER=google` with `GOOGLE_GENERATIVE_AI_API_KEY`. The old photo-to-3D route needs `FAL_KEY`. Both cost money per call. `SCAN_MODE` picks the scan: `configure` (the default) turns four photos into a build record for a shared base car (`POST /api/scan/analyse`, see `docs/BUILD_SCHEMA.md`); `reconstruct` switches the old fal photo-to-3D route at `/api/scan` back on, which otherwise answers 404. The analysis makes one vision call through `lib/providers.mjs` (Claude with structured output when `ANTHROPIC_API_KEY` is set, otherwise Groq) and then measures paint colour and ride height from the photo pixels (`lib/scan/`). They need Node.js 22 or later.
 - Demo car models are labelled "Demo car" with a credit line. The Golf and M5 models are for the demo only and should be replaced before any public launch.
 
 ## Viewer handoff
@@ -106,5 +144,17 @@ Open `/scan`, type the actual car details (BMW selects the F20; Golf selects the
 The preview preserves the entered car details for **Find all parts**. Starting colours are the base appearance, not extra modifications in the shopping list. Refresh preserves the photo session in the same tab. A missing session sends the user back to photos rather than displaying a different car. Existing sign-in and sample-use logging remain in place.
 
 The viewer engine, model decoders and Studio/upload fonts are served locally for demo reliability. Parts searches, AI renders and configured account services still need network access. Third-party licences are included under `public/vendor`; model credits remain visible in the Studio.
+
+## 3D studio screenshot baseline
+
+`node test/studio-baseline.mjs` (or `npm run test:studio`) loads `/studio` for every car in `public/models/cars.json`, plus the hand-built fallback car, and photographs the 3D canvas: stock, each mod the car supports, lights on, a custom colour and the prepared-photo path, from three fixed angles (interior mods from the two seats). It compares each picture with `test/studio-baseline/baseline.json` and exits 1 on any difference, writing the new picture and a diff to `test/studio-baseline/_out/`. `--update` saves a new baseline; `--car=golf` and `--only=wrap` narrow a run. It uses software rendering, so results do not depend on the graphics card, and makes no paid calls. It needs Playwright's Chromium: `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npx playwright install chromium`, or set `BROWSER_EXECUTABLE`. Only the hashes are committed; the images stay on disk in `test/studio-baseline/images/`.
+
+`node test/studio-smoke.mjs` is the quick companion (about two minutes): it clicks through tabs, options, seats, lights, the showcase reel and a scan file with animation on, and fails on any page error.
+
+`node test/studio-builds.mjs` (about a minute) checks the build interface from `docs/BUILD_SCHEMA.md` on the real models: it loads each car with `loadCar`, shows the builds in `test/fixtures/builds.json` with `applyBuild`, checks what was skipped and what the car then looks like, and takes the four `snapshot` views. The same builds are checked without a browser by `npm test` (`test/engine-build.test.mjs`).
+
+To add a car to the studio, follow `docs/ADD_A_CAR.md`: `node scripts/prepare-model.mjs` lists what is in a model, drafts its manifest (`--draft`) and checks a manifest against its model (`--check`).
+
+`node scripts/compress-model.mjs public/models/<file>.glb` makes a model file smaller without changing its shapes or the names a manifest relies on (add `--dry` to see the saving first), and `node scripts/measure-load.mjs` prints what each car downloads and how long it takes to appear. Run the screenshot test after compressing a model.
 
 Run `python test/scan.py` for the photo → prepared BMW → multi-mod parts handoff regression (Python Playwright and Chromium required).

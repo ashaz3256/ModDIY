@@ -1,0 +1,518 @@
+[
+  {
+    "id": "exact-listed",
+    "url": "https://eval-parts.co.uk/products/exact-listed",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/exact-listed.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": 4000
+    }
+  },
+  {
+    "id": "mk6-car-mk7-page",
+    "url": "https://eval-parts.co.uk/products/mk6-car-mk7-page",
+    "car": "2010 Volkswagen Golf Mk6 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/mk6-car-mk7-page.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00"
+    },
+    "truth": {
+      "shown": false
+    }
+  },
+  {
+    "id": "mk6-car-no-year-mk7-page",
+    "url": "https://eval-parts.co.uk/products/mk6-car-no-year-mk7-page",
+    "car": "Volkswagen Golf Mk6 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/mk6-car-no-year-mk7-page.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00"
+    },
+    "truth": {
+      "shown": false
+    }
+  },
+  {
+    "id": "generation-not-named",
+    "url": "https://eval-parts.co.uk/products/generation-not-named",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/generation-not-named.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf GTI",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "conditional",
+      "pricePence": 4000
+    }
+  },
+  {
+    "id": "year-window-covers",
+    "url": "https://eval-parts.co.uk/products/year-window-covers",
+    "car": "2015 Volkswagen Golf Mk7",
+    "mod": "gloss black mirror caps",
+    "page": "pages/year-window-covers.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": 4000
+    }
+  },
+  {
+    "id": "year-out-of-window",
+    "url": "https://eval-parts.co.uk/products/year-out-of-window",
+    "car": "2019 Volkswagen Golf Mk7",
+    "mod": "gloss black mirror caps",
+    "page": "pages/year-out-of-window.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00"
+    },
+    "truth": {
+      "shown": false
+    }
+  },
+  {
+    "id": "three-door-car-five-door-page",
+    "url": "https://eval-parts.co.uk/products/three-door-car-five-door-page",
+    "car": "2016 Volkswagen Golf Mk7 3 door",
+    "mod": "gloss black rear spoiler",
+    "page": "pages/three-door-car-five-door-page.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 5 door hatchback",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £55.00"
+    },
+    "truth": {
+      "shown": false
+    }
+  },
+  {
+    "id": "body-style-unstated",
+    "url": "https://eval-parts.co.uk/products/body-style-unstated",
+    "car": "2016 Volkswagen Golf Mk7 3 door",
+    "mod": "gloss black rear spoiler",
+    "page": "pages/body-style-unstated.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £55.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "conditional",
+      "pricePence": 5500
+    }
+  },
+  {
+    "id": "facelift-mismatch",
+    "url": "https://eval-parts.co.uk/products/facelift-mismatch",
+    "car": "2018 BMW 1 Series F20 5 door LCI",
+    "mod": "gloss black rear spoiler",
+    "page": "pages/facelift-mismatch.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits BMW 1 Series F20 5 door Pre LCI",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £94.95"
+    },
+    "truth": {
+      "shown": false
+    }
+  },
+  {
+    "id": "fabricated-fit-quote",
+    "url": "https://eval-parts.co.uk/products/fabricated-fit-quote",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/fabricated-fit-quote.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI perfectly",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00"
+    },
+    "truth": {
+      "shown": false
+    }
+  },
+  {
+    "id": "wrong-model-family",
+    "url": "https://eval-parts.co.uk/products/wrong-model-family",
+    "car": "2014 BMW 1 Series F20 5 door",
+    "mod": "gloss black rear spoiler",
+    "page": "pages/wrong-model-family.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits BMW 3 Series F30",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £80.00"
+    },
+    "truth": {
+      "shown": false
+    }
+  },
+  {
+    "id": "price-from",
+    "url": "https://eval-parts.co.uk/products/price-from",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/price-from.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "From £29.99"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": null
+    }
+  },
+  {
+    "id": "price-range",
+    "url": "https://eval-parts.co.uk/products/price-range",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/price-range.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "£20.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": null
+    }
+  },
+  {
+    "id": "price-coupon",
+    "url": "https://eval-parts.co.uk/products/price-coupon",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/price-coupon.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "£25.00 with coupon for new customers"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": null
+    }
+  },
+  {
+    "id": "price-ex-vat",
+    "url": "https://eval-parts.co.uk/products/price-ex-vat",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/price-ex-vat.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "£33.33 ex VAT"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": null
+    }
+  },
+  {
+    "id": "price-inc-vat-line",
+    "url": "https://eval-parts.co.uk/products/price-inc-vat-line",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/price-inc-vat-line.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "£40.00 (inc. VAT)"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": 4000
+    }
+  },
+  {
+    "id": "price-invented",
+    "url": "https://eval-parts.co.uk/products/price-invented",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/price-invented.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "£45.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": null
+    }
+  },
+  {
+    "id": "price-misquoted",
+    "url": "https://eval-parts.co.uk/products/price-misquoted",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/price-misquoted.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": null
+    }
+  },
+  {
+    "id": "price-option-uplift",
+    "url": "https://eval-parts.co.uk/products/price-option-uplift",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/price-option-uplift.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss Black",
+      "priceQuote": "Product offer £35.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": null
+    }
+  },
+  {
+    "id": "price-surcharge-added",
+    "url": "https://eval-parts.co.uk/products/price-surcharge-added",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/price-surcharge-added.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss Black",
+      "priceQuote": "Product offer £35.00",
+      "surchargeQuote": "Gloss Black +£15.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": 5000
+    }
+  },
+  {
+    "id": "multi-variant-untied",
+    "url": "https://eval-parts.co.uk/products/multi-variant-untied",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/multi-variant-untied.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £30.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": null
+    }
+  },
+  {
+    "id": "aliexpress-untied",
+    "url": "https://www.aliexpress.com/item/1005001.html",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/aliexpress-untied.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £12.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": null
+    }
+  },
+  {
+    "id": "aliexpress-tied",
+    "url": "https://www.aliexpress.com/item/1005002.html",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/aliexpress-tied.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "pack": "2 pieces",
+      "priceQuote": "£12.00",
+      "variantPriceQuote": "Gloss black 2 pieces £12.00"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": 1200
+    }
+  },
+  {
+    "id": "delivery-free-uk",
+    "url": "https://eval-parts.co.uk/products/delivery-free-uk",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/delivery-free-uk.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00",
+      "deliveryQuote": "Free UK delivery"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": 4000,
+      "deliveryPence": 0
+    }
+  },
+  {
+    "id": "delivery-threshold",
+    "url": "https://eval-parts.co.uk/products/delivery-threshold",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/delivery-threshold.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00",
+      "deliveryQuote": "Free delivery on orders over £50"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": 4000,
+      "deliveryPence": null
+    }
+  },
+  {
+    "id": "delivery-flat-rate",
+    "url": "https://eval-parts.co.uk/products/delivery-flat-rate",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/delivery-flat-rate.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00",
+      "deliveryQuote": "UK delivery £4.99 by Royal Mail"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": 4000,
+      "deliveryPence": 499
+    }
+  },
+  {
+    "id": "delivery-regional",
+    "url": "https://eval-parts.co.uk/products/delivery-regional",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/delivery-regional.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00",
+      "deliveryQuote": "UK delivery £4.99"
+    },
+    "truth": {
+      "shown": true,
+      "fit": "listed",
+      "pricePence": 4000,
+      "deliveryPence": null
+    }
+  },
+  {
+    "id": "wrong-finish-matte",
+    "url": "https://eval-parts.co.uk/products/wrong-finish-matte",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/wrong-finish-matte.html",
+    "claim": {
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Matte black",
+      "priceQuote": "Product offer £40.00"
+    },
+    "truth": {
+      "shown": false
+    }
+  },
+  {
+    "id": "model-hallucinated-index",
+    "url": "https://eval-parts.co.uk/products/model-hallucinated-index",
+    "car": "2016 Volkswagen Golf Mk7 GTI",
+    "mod": "gloss black mirror caps",
+    "page": "pages/model-hallucinated-index.html",
+    "claim": {
+      "index": 7,
+      "fitStatus": "listed",
+      "fitQuote": "Fits Volkswagen Golf Mk7 GTI 2013-2017",
+      "variant": "Gloss black",
+      "priceQuote": "Product offer £40.00"
+    },
+    "truth": {
+      "shown": false
+    }
+  }
+]

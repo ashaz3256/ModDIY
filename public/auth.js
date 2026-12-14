@@ -64,7 +64,7 @@ export async function signOut() {
   location.assign('/login');
 }
 
-// ---- traction log: one row per scan, marked finished when the 3D car loads ----
+// ---- traction log: one row per scan, updated as it moves on (analysed, build saved) ----
 export async function recordScan({ scanId, carName, photoCount, status = 'uploaded' }) {
   if (!client) return;
   const { error } = await client.from('scans').upsert(
@@ -72,13 +72,6 @@ export async function recordScan({ scanId, carName, photoCount, status = 'upload
     { onConflict: 'user_id,scan_id' },
   );
   if (error) console.warn('[auth] could not record the scan:', error.message);
-}
-
-export async function markScan(scanId, status) {
-  if (!client) return;
-  const patch = { status, ...(status === 'model_ready' ? { completed_at: new Date().toISOString() } : {}) };
-  const { error } = await client.from('scans').update(patch).eq('scan_id', scanId);
-  if (error) console.warn('[auth] could not update the scan:', error.message);
 }
 
 // Name (links to /profile) and a log-out button, for a page header.

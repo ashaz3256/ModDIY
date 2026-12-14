@@ -1,14 +1,25 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
+import { readModsCatalogue } from './lib/mods.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSheet, guideInfo, matchBuild, readCatalogue } from './lib/builds.mjs';
 import { answerInstall, validPhoto } from './lib/fit-help.mjs';
 import { createProviders, remoteFile, WorkshopError } from './lib/providers.mjs';
-import { createFinder, productCard, costSheet } from './lib/finder.mjs';
+import { createFinder, costSheet } from './lib/finder.mjs';
 import { createGuides, publicGuide } from './lib/guides.mjs';
-import { createStore } from './lib/store.mjs';
+import { createConfiguredStore } from './lib/store-supabase.mjs';
 import { clean } from './lib/sources.mjs';
+import { analyseScan, validateInput } from './lib/scan/analyse.mjs';
+import { useScan } from './lib/scan/limit.mjs';
+import { carRequestPaths, carRequestRoute, logUnsupported, memoryRequestStore } from './lib/scan/requests.mjs';
+import { createRegLookup } from './lib/scan/reg.mjs';
+import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
+import { createSiteApi } from './lib/site/routes.mjs';
+import { createSupabase } from './lib/site/supabase.mjs';
+import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from './lib/community.mjs';
+import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
+import { shareSummary } from './public/share.js';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
 const types = {
@@ -23,11 +34,16 @@ const types = {
   '.txt': 'text/plain',
   '.jpg': 'image/jpeg',
   '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.svg': 'image/svg+xml',
   '.glb': 'model/gltf-binary',
+  '.hdr': 'image/vnd.radiance',
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html' };
+const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html' };
+// '/' is the landing page; the product finder is /demo and /build.
+const finderPaths = ['/demo', '/build'];
 // The studio's AI render and photo-scan endpoints are web-standard handlers (Request in, Response out).
 // They load on first use, so the product finder starts and its tests run without their packages or keys.
 // The paths are written out in full so a bundler can see which packages these need.
@@ -36,6 +52,8 @@ const studioApi = {
   '/api/scan': () => import('./lib/studio/scan.js'),
 };
 // Accounts (Supabase Auth). The URL and anon key are public by design; row-level security protects the data.
+// The user's access token from an `Authorization: Bearer <token>` header, or ''.
+const bearer = (req) => /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1] || '';
 const supabaseConfig = () => ({
   supabaseUrl: process.env.SUPABASE_URL || '',
   supabaseAnonKey: process.env.SUPABASE_ANON_KEY || '',
@@ -43,18 +61,21 @@ const supabaseConfig = () => ({
 async function requireSignedIn(req) {
   const { supabaseUrl, supabaseAnonKey } = supabaseConfig();
   if (!supabaseUrl || !supabaseAnonKey) return; // accounts not configured: keep local work open
-  const token = /^Bearer (.+)$/i.exec(req.headers.authorization || '')?.[1];
+  const token = bearer(req);
   if (!token) fail(401, 'Log in to scan your car.');
   const r = await fetch(new URL('/auth/v1/user', supabaseUrl), {
     headers: { apikey: supabaseAnonKey, authorization: 'Bearer ' + token },
   }).catch(() => null);
   if (!r || !r.ok) fail(401, 'Your session has ended. Log in again to scan your car.');
 }
-async function studio(req, res, u) {
+async function studio(req, res, u, site) {
   const handler = (await studioApi[u.pathname]())[req.method];
   if (!handler) fail(405, 'Method unavailable.');
   // Photo scans cost money per call: when accounts are switched on, only signed-in users can start one.
-  if (u.pathname === '/api/scan' && req.method === 'POST') await requireSignedIn(req);
+  if (u.pathname === '/api/scan' && req.method === 'POST') {
+    await requireSignedIn(req);
+    await site.record(req, 'scan_started', '/scan');
+  }
   const headers = new Headers();
   for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v);
   if (!headers.has('x-forwarded-for')) headers.set('x-forwarded-for', req.socket.remoteAddress || 'unknown');
@@ -78,6 +99,30 @@ async function studio(req, res, u) {
   );
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
+}
+// A browser asking for a page gets a proper HTML 404/500 page. API calls and everything else keep the JSON error.
+async function errorPage(req, res, status) {
+  const file = status === 404 ? '404.html' : status >= 500 ? 'error.html' : '';
+  const asksForPage = req.method === 'GET' && req.headers.accept?.includes('text/html') && !String(req.url).startsWith('/api/');
+  if (!file || !asksForPage) return false;
+  try {
+    const data = await readFile(new URL('./public/' + file, import.meta.url));
+    res.writeHead(status, { 'Content-Type': types['.html'], 'Cache-Control': 'no-store' });
+    res.end(data);
+    return true;
+  } catch {
+    return false;
+  }
+}
+const attr = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export async function sharedStudio(html, searchParams) {
+  const cats = (await readModsCatalogue()).categories.map((c) => ({ id: c.id, any: c.any, opts: c.options.map((o) => [o.key]) }));
+  const s = shareSummary(searchParams, cats);
+  if (!s) return html;
+  const meta = `<title>${attr(s.title)}</title>
+<meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">
+<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">`;
+  return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, meta));
 }
 function json(res, status, data) {
   res.writeHead(status, {
@@ -121,10 +166,27 @@ function booklet(data) {
 }
 export function createApp(catalogue, options = {}) {
   const providers = options.providers || createProviders(options);
-  const store = options.store || createStore(options.cacheDir);
+  const store = options.store || createConfiguredStore(options.cacheDir);
   const finder = createFinder(catalogue, providers, store, options);
   const guides = createGuides(providers, store, options);
   const images = new Map();
+  const buildStore = options.buildStore || createBuildStore({ ...supabaseConfig(), fetchImpl: options.fetchImpl });
+  const requestMemory = memoryRequestStore();
+  const regLookup = options.regLookup !== undefined ? options.regLookup : createRegLookup({ fetchImpl: options.fetchImpl });
+  const site = options.site || createSiteApi();
+  // Community feed and price alerts (lib/community.mjs, lib/price-watch.mjs): Supabase with the service role when it is
+  // set up, otherwise memory (local work and tests). Sign-in is still checked with Supabase Auth whenever it is configured.
+  const env = options.env || process.env;
+  const sb = options.supabase || createSupabase(env, options.fetchImpl);
+  const community = createCommunityApi({
+    store: options.communityStore || (sb.hasService ? supabaseCommunityStore(sb) : memoryCommunityStore()),
+    supabase: sb, catalogue: readModsCatalogue, limit: site.limit, record: site.record,
+    owners: () => (env.OWNER_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean),
+  });
+  const priceWatch = createPriceWatchApi({
+    store: options.watchStore || (sb.hasService ? supabaseWatchStore(sb) : memoryWatchStore()),
+    supabase: sb, finder, mailer: options.mailer || createMailer({ env, fetchImpl: options.fetchImpl }), env, limit: site.limit, record: site.record,
+  });
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -132,13 +194,49 @@ export function createApp(catalogue, options = {}) {
       const u = new URL(req.url, 'http://localhost'),
         path = u.pathname,
         params = Object.fromEntries(u.searchParams);
-      if (studioApi[path]) return await studio(req, res, u);
+      // The mods catalogue (data/mods-catalogue.json), for the 3D engine: public/engine/mods.js reads its menu from here.
+      if (path === '/api/mods-catalogue' && req.method === 'GET') {
+        const body = JSON.stringify(await readModsCatalogue());
+        res.writeHead(200, { 'Content-Type': types['.json'], 'Cache-Control': 'public, max-age=300' });
+        return res.end(body);
+      }
+      // a car request with no email is a signed-in one (docs/CAR_REQUESTS.md): the site route hands it to this
+      const carRequestAuth = () => ({ token: bearer(req), ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch });
+      const signedInCarRequest = (data) => carRequestRoute({ method: 'POST', path: '/api/car-requests', body: data, auth: carRequestAuth(), memory: requestMemory });
+      if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body, signedInCarRequest }))) return;
+      if (path.startsWith('/api/') && (await community(req, res, u, { json, readBody: body }))) return;
+      if (path.startsWith('/api/') && (await priceWatch(req, res, u, { json, readBody: body }))) return;
+      if (studioApi[path]) return await studio(req, res, u, site);
+      // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
+      if (path === '/api/builds' || path.startsWith('/api/builds/')) {
+        const token = bearer(req);
+        const data = req.method === 'POST' ? await body(req, 64000) : null;
+        const out = await buildRoute({ method: req.method, path, body: data, token, store: buildStore });
+        return json(res, out.status, out.data);
+      }
+      // Signed-in car requests (lib/scan/requests.mjs): GET /api/car-requests/counts, and the old /api/scan/ aliases.
+      if (carRequestPaths.includes(path)) {   // a POST to /api/car-requests is answered by the site route above
+        const data = req.method === 'POST' ? await body(req, 4000) : null;
+        const out = await carRequestRoute({ method: req.method, path, body: data, auth: carRequestAuth(), memory: requestMemory });
+        return json(res, out.status, out.data);
+      }
+      // Optional number plate lookup (lib/scan/reg.mjs): GET says whether it is on; POST {reg} looks one up.
+      if (path === '/api/scan/reg') {
+        if (req.method === 'GET') return json(res, 200, { available: !!regLookup });
+        if (req.method !== 'POST') fail(405, 'Method unavailable.');
+        if (!regLookup) fail(404, 'Number plate lookup is not switched on.');
+        await requireSignedIn(req);
+        const data = await body(req, 2000);
+        const vehicle = await regLookup.lookup(data.reg);
+        if (!vehicle) fail(404, 'No car found for that number plate. Type your car instead.');
+        return json(res, 200, { vehicle });
+      }
       if (req.method === 'GET') {
         if (path === '/api/config') return json(res, 200, supabaseConfig());
         if (path === '/api/example') {
           if (u.search && !matchBuild(catalogue, params))
             fail(404, 'This saved selection is unavailable. Search by car and modification.');
-          return json(res, 200, productCard(finder.saved));
+          return json(res, 200, finder.card(finder.saved));
         }
         // Existing viewer links and read-only catalogue endpoints continue to resolve.
         if (path === '/api/build' || path === '/api/guide') {
@@ -158,7 +256,7 @@ export function createApp(catalogue, options = {}) {
         const item = path.match(/^\/api\/products\/([a-f0-9]{32})(\/photo)?$/);
         if (item) {
           const product = await finder.product(item[1]);
-          if (!item[2]) return json(res, 200, productCard(product));
+          if (!item[2]) return json(res, 200, finder.card(product));
           if (!product.image) fail(404, 'The retailer did not supply a product photo.');
           let file = images.get(product.id);
           if (!file) {
@@ -202,10 +300,24 @@ export function createApp(catalogue, options = {}) {
         }
       }
       if (req.method === 'POST' && path.startsWith('/api/')) {
+        // Scans cost money per call: when accounts are switched on, only signed-in users can start one.
+        if (path === '/api/scan/analyse') await requireSignedIn(req);
         const data = await body(
           req,
-          path === '/api/guide' ? 17 * 1024 * 1024 : path === '/api/help' ? 5 * 1024 * 1024 : 32000,
+          path === '/api/guide' ? 17 * 1024 * 1024 : path === '/api/scan/analyse' ? 16 * 1024 * 1024 : path === '/api/help' ? 5 * 1024 * 1024 : 32000,
         );
+        if (path === '/api/scan/analyse') {
+          // per-user daily limit, counted in Supabase only once the request is known to be well formed
+          validateInput(data);
+          const token = bearer(req);
+          const auth = { token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch };
+          await useScan(auth);
+          await site.record(req, 'scan_started', '/scan');
+          const result = await analyseScan(data, { providers });
+          await logUnsupported(result.details, auth);
+          await site.record(req, 'scan_finished', '/scan');
+          return json(res, 200, result);
+        }
         if (path === '/api/search') {
           // JSON whitespace heartbeats prevent idle reverse proxies from discarding a live search.
           const heartbeat = setInterval(() => {
@@ -264,18 +376,22 @@ export function createApp(catalogue, options = {}) {
       }
       if (path.startsWith('/api/')) fail(404, 'Unknown API request.');
       if (!['GET', 'HEAD'].includes(req.method)) fail(405, 'Method unavailable.');
-      const entry = ['/', '/demo', '/build'].includes(path);
       const file = resolve(
         publicRoot,
-        '.' + (entry ? '/index.html' : studioPages[path] || decodeURIComponent(path)),
+        '.' + (finderPaths.includes(path) ? '/finder.html' : path === '/' ? '/index.html' : path === '/b' ? '/studio.html' : studioPages[path] || decodeURIComponent(path)),
       );
       if (!file.startsWith(resolve(publicRoot) + sep) || !types[extname(file)])
         fail(404, 'File unavailable.');
-      const data = await readFile(file);
+      let data = await readFile(file);
+      // /b is a shared build link (public/share.js): the studio, with its own title and preview text for WhatsApp,
+      // iMessage and X. It has its own path because on Vercel /studio is a plain static file that never reaches this server.
+      if (path === '/b') data = await sharedStudio(data, u.searchParams);
       res.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-cache' });
       res.end(req.method === 'HEAD' ? undefined : data);
     } catch (e) {
       if (res.headersSent || res.destroyed) return;
+      const status = e instanceof WorkshopError ? e.status : e.code === 'ENOENT' || e.code === 'EISDIR' ? 404 : e instanceof URIError ? 400 : 500;
+      if (await errorPage(req, res, status)) return;
       if (e instanceof WorkshopError)
         return json(res, e.status, { error: e.message, code: e.code, provider: e.provider });
       if (e.code === 'ENOENT' || e.code === 'EISDIR')

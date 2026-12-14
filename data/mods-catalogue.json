@@ -1,0 +1,590 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "front",
+      "label": "Front",
+      "zone": {
+        "class": "z-amb",
+        "label": "Fitter"
+      },
+      "live": false,
+      "any": false,
+      "options": [
+        {
+          "key": "bumper_gti_style",
+          "label": "Hot-hatch bumper",
+          "note": "Honeycomb grille, red line",
+          "swatch": "#c0392b",
+          "finderPhrase": "hot hatch style front bumper",
+          "preview": {
+            "side": "ext",
+            "text": "Fit a sporty hot-hatch style front bumper with a honeycomb mesh grille and lower intakes, with a thin red accent line across the grille. Keep the headlights and bonnet."
+          }
+        },
+        {
+          "key": "bumper_r_style",
+          "label": "Performance bumper",
+          "note": "Big black intakes, splitter",
+          "swatch": "#111",
+          "finderPhrase": "performance style front bumper with splitter",
+          "preview": {
+            "side": "ext",
+            "text": "Fit an aggressive performance-style front bumper with large gloss-black side air intakes and a gloss-black splitter. Keep the headlights and bonnet."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wheels",
+      "label": "Wheels",
+      "zone": {
+        "class": "z-amb",
+        "label": "Fitter"
+      },
+      "live": false,
+      "any": true,
+      "options": [
+        {
+          "key": "wheels_gloss_black",
+          "label": "Gloss black",
+          "note": "Same wheels, new colour",
+          "swatch": "#0b0b0b",
+          "finderPhrase": "gloss black alloy wheels",
+          "preview": {
+            "side": "ext",
+            "text": "Change the wheels to gloss black multi-spoke alloy wheels of the same size. Keep the tyres."
+          }
+        },
+        {
+          "key": "wheels_bronze",
+          "label": "Bronze",
+          "note": "Same wheels, new colour",
+          "swatch": "#8c6a3c",
+          "finderPhrase": "bronze alloy wheels",
+          "preview": {
+            "side": "ext",
+            "text": "Change the wheels to satin bronze multi-spoke alloy wheels of the same size. Keep the tyres."
+          }
+        },
+        {
+          "key": "wheels_silver",
+          "label": "Silver",
+          "note": "Same wheels, new colour",
+          "swatch": "#c9ccd1",
+          "finderPhrase": "silver alloy wheels",
+          "preview": {
+            "side": "ext",
+            "text": "Change the wheels to bright silver five-spoke alloy wheels of the same size. Keep the tyres."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrap",
+      "label": "Wrap",
+      "zone": {
+        "class": "z-amb",
+        "label": "Pro job"
+      },
+      "live": false,
+      "any": true,
+      "options": [
+        {
+          "key": "wrap_satin_black",
+          "label": "Satin black",
+          "note": "Vinyl wrap",
+          "swatch": "#1b1b1b",
+          "finderPhrase": "satin black vinyl wrap",
+          "preview": {
+            "side": "ext",
+            "text": "Wrap the body paint in satin black vinyl. Keep trim, glass, lights and wheels as they are."
+          }
+        },
+        {
+          "key": "wrap_nardo_grey",
+          "label": "Flat grey",
+          "note": "Vinyl wrap",
+          "swatch": "#8a8d8f",
+          "finderPhrase": "flat grey vinyl wrap",
+          "preview": {
+            "side": "ext",
+            "text": "Wrap the body paint in flat solid mid-grey vinyl. Keep trim, glass, lights and wheels as they are."
+          }
+        },
+        {
+          "key": "wrap_deep_blue",
+          "label": "Deep blue",
+          "note": "Gloss vinyl",
+          "swatch": "#1d4596",
+          "finderPhrase": "deep blue gloss vinyl wrap",
+          "preview": {
+            "side": "ext",
+            "text": "Wrap the body paint in gloss deep metallic blue vinyl. Keep trim, glass, lights and wheels as they are."
+          }
+        },
+        {
+          "key": "wrap_british_green",
+          "label": "Racing green",
+          "note": "Gloss vinyl",
+          "swatch": "#0f4a31",
+          "finderPhrase": "racing green gloss vinyl wrap",
+          "preview": {
+            "side": "ext",
+            "text": "Wrap the body paint in gloss dark racing green vinyl. Keep trim, glass, lights and wheels as they are."
+          }
+        },
+        {
+          "key": "wrap_red",
+          "label": "Gloss red",
+          "note": "Gloss vinyl",
+          "swatch": "#b3121b",
+          "finderPhrase": "gloss red vinyl wrap",
+          "preview": {
+            "side": "ext",
+            "text": "Wrap the body paint in gloss bright red vinyl. Keep trim, glass, lights and wheels as they are."
+          }
+        },
+        {
+          "key": "wrap_white",
+          "label": "Gloss white",
+          "note": "Gloss vinyl",
+          "swatch": "#e9eaec",
+          "finderPhrase": "gloss white vinyl wrap",
+          "preview": {
+            "side": "ext",
+            "text": "Wrap the body paint in gloss white vinyl. Keep trim, glass, lights and wheels as they are."
+          }
+        }
+      ]
+    },
+    {
+      "id": "roof",
+      "label": "Roof",
+      "zone": {
+        "class": "z-amb",
+        "label": "Pro job"
+      },
+      "live": true,
+      "any": false,
+      "options": [
+        {
+          "key": "roof_black",
+          "label": "Black roof",
+          "note": "Gloss black vinyl",
+          "swatch": "#0a0a0b",
+          "finderPhrase": "gloss black roof vinyl wrap",
+          "preview": {
+            "side": "ext",
+            "text": "Wrap only the roof panel in gloss black vinyl. Keep the rest of the body its current colour."
+          }
+        }
+      ]
+    },
+    {
+      "id": "calipers",
+      "label": "Calipers",
+      "zone": {
+        "class": "z-amb",
+        "label": "Advanced"
+      },
+      "legal": "Check whether the kit paints existing calipers or replaces brake components. Follow its exact instructions.",
+      "live": true,
+      "any": true,
+      "options": [
+        {
+          "key": "calipers_red",
+          "label": "Red",
+          "note": "Painted calipers",
+          "swatch": "#c8141b",
+          "finderPhrase": "red brake caliper paint kit",
+          "preview": {
+            "side": "ext",
+            "text": "Paint the brake calipers visible behind the wheel spokes bright red. Change nothing else on the wheels."
+          }
+        },
+        {
+          "key": "calipers_yellow",
+          "label": "Yellow",
+          "note": "Painted calipers",
+          "swatch": "#f2c21a",
+          "finderPhrase": "yellow brake caliper paint kit",
+          "preview": {
+            "side": "ext",
+            "text": "Paint the brake calipers visible behind the wheel spokes bright yellow. Change nothing else on the wheels."
+          }
+        },
+        {
+          "key": "calipers_blue",
+          "label": "Blue",
+          "note": "Painted calipers",
+          "swatch": "#1f55c4",
+          "finderPhrase": "blue brake caliper paint kit",
+          "preview": {
+            "side": "ext",
+            "text": "Paint the brake calipers visible behind the wheel spokes bright blue. Change nothing else on the wheels."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rear",
+      "label": "Rear",
+      "zone": {
+        "class": "z-amb",
+        "label": "Fitter"
+      },
+      "live": false,
+      "any": false,
+      "options": [
+        {
+          "key": "diffuser",
+          "label": "Diffuser",
+          "note": "Gloss black, twin tips",
+          "swatch": "#222",
+          "finderPhrase": "gloss black rear diffuser",
+          "preview": {
+            "side": "ext",
+            "text": "Fit a gloss-black rear diffuser to the lower rear bumper with exactly two round exhaust tips. Keep the rest of the bumper as it is."
+          }
+        }
+      ]
+    },
+    {
+      "id": "spoiler",
+      "label": "Spoiler",
+      "zone": {
+        "class": "z-amb",
+        "label": "Fitter"
+      },
+      "live": false,
+      "any": false,
+      "options": [
+        {
+          "key": "spoiler",
+          "label": "Roof spoiler",
+          "note": "Body colour",
+          "swatch": "#777",
+          "finderPhrase": "roof spoiler",
+          "preview": {
+            "side": "ext",
+            "text": "Fit a larger roof spoiler extension at the top of the tailgate, painted in exactly the same colour as the body paint (not black)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "splitter",
+      "label": "Splitter",
+      "zone": {
+        "class": "z-amb",
+        "label": "Fitter"
+      },
+      "live": true,
+      "any": false,
+      "options": [
+        {
+          "key": "front_lip",
+          "label": "Front lip",
+          "note": "Slim, gloss black",
+          "swatch": "#111",
+          "finderPhrase": "gloss black front lip",
+          "preview": {
+            "side": "ext",
+            "text": "Fit a slim gloss-black lip along the bottom edge of the front bumper. Keep the bumper itself unchanged."
+          }
+        },
+        {
+          "key": "front_splitter",
+          "label": "Splitter",
+          "note": "Wide, with end plates",
+          "swatch": "#111",
+          "finderPhrase": "front splitter with end plates",
+          "preview": {
+            "side": "ext",
+            "text": "Fit a flat gloss-black front splitter under the front bumper, sticking out a few centimetres, with a small vertical end plate at each corner."
+          }
+        }
+      ]
+    },
+    {
+      "id": "skirts",
+      "label": "Skirts",
+      "zone": {
+        "class": "z-amb",
+        "label": "Fitter"
+      },
+      "live": true,
+      "any": false,
+      "options": [
+        {
+          "key": "side_blades",
+          "label": "Side blades",
+          "note": "Gloss black",
+          "swatch": "#111",
+          "finderPhrase": "gloss black side skirts",
+          "preview": {
+            "side": "ext",
+            "text": "Fit flat gloss-black side skirt blades under the sills between the front and rear wheels."
+          }
+        }
+      ]
+    },
+    {
+      "id": "seats",
+      "label": "Seats",
+      "zone": {
+        "class": "z-amb",
+        "label": "Pro job"
+      },
+      "live": true,
+      "any": true,
+      "options": [
+        {
+          "key": "seats_tan",
+          "label": "Tan leather",
+          "note": "Retrim",
+          "swatch": "#a8763f",
+          "finderPhrase": "tan leather seat covers"
+        },
+        {
+          "key": "seats_red",
+          "label": "Red leather",
+          "note": "Retrim",
+          "swatch": "#8e1418",
+          "finderPhrase": "red leather seat covers"
+        },
+        {
+          "key": "seats_cream",
+          "label": "Cream leather",
+          "note": "Retrim",
+          "swatch": "#d9cfbd",
+          "finderPhrase": "cream leather seat covers"
+        }
+      ]
+    },
+    {
+      "id": "stitch",
+      "label": "Stitching",
+      "zone": {
+        "class": "z-amb",
+        "label": "Pro job"
+      },
+      "live": true,
+      "any": true,
+      "options": [
+        {
+          "key": "stitch_red",
+          "label": "Red",
+          "note": "Contrast stitching",
+          "swatch": "#d0161d",
+          "finderPhrase": "red contrast stitching kit"
+        },
+        {
+          "key": "stitch_blue",
+          "label": "Blue",
+          "note": "Contrast stitching",
+          "swatch": "#2a63d8",
+          "finderPhrase": "blue contrast stitching kit"
+        },
+        {
+          "key": "stitch_yellow",
+          "label": "Yellow",
+          "note": "Contrast stitching",
+          "swatch": "#f0c419",
+          "finderPhrase": "yellow contrast stitching kit"
+        }
+      ]
+    },
+    {
+      "id": "ambient",
+      "label": "Ambient",
+      "zone": {
+        "class": "z-diy",
+        "label": "DIY"
+      },
+      "live": true,
+      "any": true,
+      "options": [
+        {
+          "key": "ambient_white",
+          "label": "Warm white",
+          "note": "Footwell and door LEDs",
+          "swatch": "#ffe9c4",
+          "finderPhrase": "warm white ambient interior LED kit",
+          "preview": {
+            "side": "int",
+            "text": "Add soft warm-white ambient LED lighting along the lower dashboard, door cards and footwells. Make the cabin slightly darker so the lighting shows."
+          }
+        },
+        {
+          "key": "ambient_blue",
+          "label": "Ice blue",
+          "note": "Footwell and door LEDs",
+          "swatch": "#4aa8ff",
+          "finderPhrase": "ice blue ambient interior LED kit",
+          "preview": {
+            "side": "int",
+            "text": "Add soft ice-blue ambient LED lighting along the lower dashboard, door cards and footwells. Make the cabin slightly darker so the lighting shows."
+          }
+        },
+        {
+          "key": "ambient_purple",
+          "label": "Purple",
+          "note": "Footwell and door LEDs",
+          "swatch": "#a24dff",
+          "finderPhrase": "purple ambient interior LED kit",
+          "preview": {
+            "side": "int",
+            "text": "Add soft purple ambient LED lighting along the lower dashboard, door cards and footwells. Make the cabin slightly darker so the lighting shows."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dash",
+      "label": "Dash trim",
+      "zone": {
+        "class": "z-amb",
+        "label": "Fitter"
+      },
+      "live": true,
+      "any": true,
+      "options": [
+        {
+          "key": "dash_silver",
+          "label": "Brushed silver",
+          "note": "Trim wrap",
+          "swatch": "#b9bdc2",
+          "finderPhrase": "brushed silver dash trim"
+        },
+        {
+          "key": "dash_red",
+          "label": "Gloss red",
+          "note": "Trim wrap",
+          "swatch": "#b3121b",
+          "finderPhrase": "gloss red dash trim"
+        }
+      ]
+    },
+    {
+      "id": "lights",
+      "label": "Lights",
+      "zone": {
+        "class": "z-amb",
+        "label": "Advanced"
+      },
+      "legal": "Exterior lights must be road legal and correctly aimed.",
+      "live": false,
+      "any": false,
+      "options": [
+        {
+          "key": "led_headlights",
+          "label": "LED headlights",
+          "note": "Smoked, white DRL",
+          "swatch": "#e8f4ff",
+          "finderPhrase": "LED headlights with DRL",
+          "preview": {
+            "side": "ext",
+            "text": "Replace the headlights with modern smoked-housing LED headlights with a bright white daytime running light strip."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stance",
+      "label": "Stance",
+      "zone": {
+        "class": "z-amb",
+        "label": "Advanced"
+      },
+      "legal": "Check vehicle compatibility, required tools and alignment requirements in the kit instructions.",
+      "live": false,
+      "any": false,
+      "options": [
+        {
+          "key": "lowered",
+          "label": "Lowered",
+          "note": "Tighter arch gap",
+          "swatch": "#555",
+          "finderPhrase": "lowering springs",
+          "preview": {
+            "side": "ext",
+            "text": "Lower the car slightly on its suspension so there is a smaller, even gap between the tyres and the wheel arches."
+          }
+        }
+      ]
+    },
+    {
+      "id": "trim",
+      "label": "Trim",
+      "zone": {
+        "class": "z-diy",
+        "label": "DIY"
+      },
+      "live": false,
+      "any": false,
+      "options": [
+        {
+          "key": "chrome_delete",
+          "label": "Chrome delete",
+          "note": "Gloss black trim",
+          "swatch": "#000",
+          "finderPhrase": "gloss black chrome delete trim kit",
+          "preview": {
+            "side": "ext",
+            "text": "Replace any chrome trim (window surrounds, grille surround, badges) with gloss black."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tint",
+      "label": "Tint",
+      "zone": {
+        "class": "z-amb",
+        "label": "Fitter"
+      },
+      "legal": "UK law: front side windows must let 70% of light through and the windscreen 75%. We only tint rear glass.",
+      "live": false,
+      "any": false,
+      "options": [
+        {
+          "key": "tint_rear",
+          "label": "Rear tint",
+          "note": "Rear glass only",
+          "swatch": "#222",
+          "finderPhrase": "rear window tint film",
+          "preview": {
+            "side": "ext",
+            "text": "Add dark tint to the rear side windows and rear windscreen only. Leave the front side windows and the windscreen clear."
+          }
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "label": "Screen",
+      "zone": {
+        "class": "z-amb",
+        "label": "Fitter"
+      },
+      "live": false,
+      "any": false,
+      "studio": false,
+      "options": [
+        {
+          "key": "carplay_screen",
+          "label": "Touchscreen",
+          "note": "Preview prompt only; not offered in the studio",
+          "swatch": "#222",
+          "finderPhrase": "Apple CarPlay touchscreen head unit",
+          "preview": {
+            "side": "int",
+            "text": "Show a modern touchscreen in the centre of the dashboard displaying a generic phone-style map and music interface with no logos. If there is already a screen, make it show that interface."
+          }
+        }
+      ]
+    }
+  ]
+}

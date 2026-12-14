@@ -2,7 +2,10 @@ export function estimate(items, prices = {}) {
   const rows = items.map(item => {
     const override = prices[item.id];
     const unit = Number.isSafeInteger(override) && override >= 0 ? override : item.unitPence;
-    const amount = Number.isSafeInteger(unit) && unit >= 0 ? unit * item.quantity : null;
+    // A row with a missing, fractional, zero or negative quantity is unknown, never NaN or a negative total.
+    const quantity = Number.isSafeInteger(item.quantity) && item.quantity >= 1 ? item.quantity : null;
+    const product = Number.isSafeInteger(unit) && unit >= 0 && quantity !== null ? unit * quantity : null;
+    const amount = Number.isSafeInteger(product) ? product : null;
     return { ...item, amount, isOwnPrice: Number.isSafeInteger(override) && override >= 0 };
   });
   const unknown = rows.filter(row => row.amount === null);

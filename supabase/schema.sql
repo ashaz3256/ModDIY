@@ -8,16 +8,17 @@ create table if not exists public.scans (
   scan_id       text not null,                      -- id returned by /api/scan
   car_name      text,
   photo_count   smallint check (photo_count between 1 and 10),
-  status        text not null default 'uploaded' check (status in ('uploaded', 'model_ready', 'failed', 'sample_shown')),
+  status        text not null default 'uploaded' check (status in ('uploaded', 'model_ready', 'failed', 'sample_shown', 'analysed', 'build_saved')),
   created_at    timestamptz not null default now(),
   completed_at  timestamptz,
   unique (user_id, scan_id)
 );
 
 -- 'sample_shown': the user uploaded photos and was shown the sample 3D car (no real scan ran).
--- For a project created before that status existed:
+-- 'analysed': the four photos were analysed into a build record. 'build_saved': the user confirmed and saved it.
+-- For a project created before these statuses existed:
 --   alter table public.scans drop constraint if exists scans_status_check;
---   alter table public.scans add constraint scans_status_check check (status in ('uploaded', 'model_ready', 'failed', 'sample_shown'));
+--   alter table public.scans add constraint scans_status_check check (status in ('uploaded', 'model_ready', 'failed', 'sample_shown', 'analysed', 'build_saved'));
 
 create index if not exists scans_user_idx on public.scans (user_id, created_at desc);
 
@@ -66,3 +67,432 @@ alter table public.letters_of_intent enable row level security;
 grant insert on public.letters_of_intent to anon, authenticated;
 drop policy if exists "anyone can sign" on public.letters_of_intent;
 create policy "anyone can sign" on public.letters_of_intent for insert to anon, authenticated with check (agreed and (user_id is null or user_id = auth.uid()));
+
+-- ---- Builds (docs/BUILD_SCHEMA.md): a base car plus a small JSON record, never a new 3D file ----
+-- Safe to run again: it only creates what is missing.
+
+-- Base cars the 3D engine can load. ids match public/models/cars.json.
+create table if not exists public.cars (
+  id         text primary key check (id ~ '^[a-z0-9-]{2,40}$'),
+  name       text not null,
+  supported  boolean not null default true,
+  created_at timestamptz not null default now()
+);
+insert into public.cars (id, name) values
+  ('vw-golf-mk6', 'VW Golf Mk6'),
+  ('bmw-m5-f90', 'BMW M5 F90'),
+  ('bmw-1-series-f20', 'BMW 1 Series (F20)')
+on conflict (id) do nothing;
+alter table public.cars enable row level security;
+grant select on public.cars to anon, authenticated;
+drop policy if exists "cars: anyone can read" on public.cars;
+create policy "cars: anyone can read" on public.cars for select to anon, authenticated using (true);
+
+-- One row per saved build. The server checks the record against the schema before saving (lib/scan/builds.mjs);
+-- the database keeps the basics true as well.
+create table if not exists public.builds (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  car_id      text references public.cars (id),
+  source      text not null check (source in ('scan', 'studio')),
+  build       jsonb not null check (jsonb_typeof(build) = 'object' and build->>'schema' = '1' and pg_column_size(build) < 16000),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists builds_user_idx on public.builds (user_id, created_at desc);
+alter table public.builds enable row level security;
+grant select, insert, update, delete on public.builds to authenticated;
+drop policy if exists "own builds: read"   on public.builds;
+drop policy if exists "own builds: insert" on public.builds;
+drop policy if exists "own builds: update" on public.builds;
+drop policy if exists "own builds: delete" on public.builds;
+create policy "own builds: read"   on public.builds for select to authenticated using (user_id = auth.uid());
+create policy "own builds: insert" on public.builds for insert to authenticated with check (user_id = auth.uid());
+create policy "own builds: update" on public.builds for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "own builds: delete" on public.builds for delete to authenticated using (user_id = auth.uid());
+
+-- Daily scan limit (step 6). Scans cost money per call, so each user gets a number per day (SCAN_DAILY_LIMIT on the
+-- server, default 10). The count is changed only by use_scan(), which counts one scan for the calling user and
+-- returns how many they have used today, or -1 when the limit is reached (nothing is counted then).
+-- Users can read their own count; they cannot write it directly.
+create table if not exists public.scan_usage (
+  user_id  uuid not null references auth.users (id) on delete cascade,
+  day      date not null default (now() at time zone 'utc')::date,
+  count    integer not null default 0 check (count >= 0),
+  primary key (user_id, day)
+);
+alter table public.scan_usage enable row level security;
+grant select on public.scan_usage to authenticated;
+drop policy if exists "own scan usage: read" on public.scan_usage;
+create policy "own scan usage: read" on public.scan_usage for select to authenticated using (user_id = auth.uid());
+
+create or replace function public.use_scan(day_limit integer)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  uid uuid := auth.uid();
+  today date := (now() at time zone 'utc')::date;
+  used integer;
+begin
+  if uid is null then raise exception 'not signed in' using errcode = '28000'; end if;
+  insert into public.scan_usage (user_id, day, count) values (uid, today, 0) on conflict (user_id, day) do nothing;
+  update public.scan_usage set count = count + 1
+    where user_id = uid and day = today and count < greatest(day_limit, 0)
+    returning count into used;
+  return coalesce(used, -1);
+end;
+$$;
+revoke all on function public.use_scan(integer) from public, anon;
+grant execute on function public.use_scan(integer) to authenticated;
+
+-- Car requests from signed-in users and from scans of unsupported cars now share public.car_requests with the public
+-- form: see the "Request my car" block below and docs/CAR_REQUESTS.md. (This used to create public.scan_car_requests.)
+-- =====================================================================================================
+-- Site tables (site-polish session). Run this block once in the SQL Editor. It is safe to run again.
+-- The server (server.mjs) needs SUPABASE_SERVICE_ROLE_KEY to use most of these. That key is secret: set it only
+-- in the Vercel project / your shell, never in a page or in git. Also set OWNER_EMAILS to the owner's login email.
+-- =====================================================================================================
+
+-- ---- Rate limits (one helper for every route: lib/site/ratelimit.mjs) ----
+-- Fixed windows. rate_limit_hit('loi-ip:abc', 5, 3600) counts a hit and says whether it is still allowed.
+create table if not exists public.rate_limits (
+  key          text not null,
+  window_start timestamptz not null,
+  hits         int not null default 0,
+  primary key (key, window_start)
+);
+alter table public.rate_limits enable row level security;  -- no policies: only the service role can touch it
+
+create or replace function public.rate_limit_hit(p_key text, p_limit int, p_window_seconds int)
+returns table (ok boolean, n int, retry_after int)
+language plpgsql security definer set search_path = public as $$
+declare
+  w timestamptz := to_timestamp(floor(extract(epoch from now()) / p_window_seconds) * p_window_seconds);
+  h int;
+begin
+  insert into public.rate_limits as r (key, window_start, hits) values (p_key, w, 1)
+    on conflict (key, window_start) do update set hits = r.hits + 1
+    returning r.hits into h;
+  if random() < 0.02 then delete from public.rate_limits where window_start < now() - interval '2 days'; end if;
+  return query select h <= p_limit, h,
+    greatest(1, ceil(extract(epoch from (w + make_interval(secs => p_window_seconds) - now())))::int);
+end $$;
+revoke all on function public.rate_limit_hit(text, int, int) from public, anon, authenticated;
+grant execute on function public.rate_limit_hit(text, int, int) to service_role;
+
+-- ---- Letters of intent: database-side spam brake for anyone who calls the API directly ----
+-- (The website posts through /api/loi, which also rate-limits by IP. Once SUPABASE_SERVICE_ROLE_KEY is set you can
+--  close the direct door completely:  revoke insert on public.letters_of_intent from anon, authenticated; )
+create or replace function public.loi_brake() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from public.letters_of_intent where lower(email) = lower(new.email) and created_at > now() - interval '1 day') >= 2 then
+    raise exception 'Too many letters from this email today.' using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+drop trigger if exists loi_brake on public.letters_of_intent;
+create trigger loi_brake before insert on public.letters_of_intent for each row execute function public.loi_brake();
+
+-- ---- "Request my car": the public /request-car form, the form on /scan and scans of unsupported cars ----
+-- One table for all three (docs/CAR_REQUESTS.md). The same steps as
+-- supabase/migrations/2026-12-08-one-car-requests-table.sql, so this file brings an older database up to date too.
+-- 1. The table, if this database never had the site's version.
+create table if not exists public.car_requests (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  make        text not null check (length(make) between 2 and 40),
+  model       text not null check (length(model) between 1 and 60),
+  year        smallint check (year between 1950 and 2100),
+  email       text check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  car_key     text not null,                       -- lower(make|model|year), year empty when unknown
+  unique (car_key, email)
+);
+
+-- 2. The scan's columns, and year and email made optional (a signed-in request has no email; a scan rarely knows the
+--    year). The public form still requires both: lib/site/validate.mjs checks them.
+alter table public.car_requests alter column year drop not null;
+alter table public.car_requests alter column email drop not null;
+alter table public.car_requests add column if not exists user_id uuid default auth.uid() references auth.users (id) on delete cascade;
+alter table public.car_requests add column if not exists generation text check (char_length(generation) <= 40);
+alter table public.car_requests add column if not exists body_shape text not null default 'other'
+  check (body_shape in ('hatchback','saloon','estate','coupe','convertible','suv','mpv','pickup','van','other'));
+alter table public.car_requests add column if not exists source text not null default 'form'
+  check (source in ('form', 'request', 'scan'));
+
+do $$
+begin
+  -- every request names someone: an email (public form) or an account (signed in)
+  if not exists (select 1 from pg_constraint where conname = 'car_requests_names_someone' and conrelid = 'public.car_requests'::regclass) then
+    alter table public.car_requests add constraint car_requests_names_someone check (email is not null or user_id is not null);
+  end if;
+  -- one signed-in person counts once per car, as one email already does
+  if not exists (select 1 from pg_constraint where conname = 'car_requests_car_key_user_id_key' and conrelid = 'public.car_requests'::regclass) then
+    alter table public.car_requests add constraint car_requests_car_key_user_id_key unique (car_key, user_id);
+  end if;
+end $$;
+create index if not exists car_requests_model_idx on public.car_requests (lower(make), lower(model));
+
+-- 3. Copy the scan's rows across. A row already copied (same person, same car) is skipped, so running this again adds
+--    nothing. Makes shorter than 2 letters are left behind: the shared table does not accept them.
+do $$
+begin
+  if to_regclass('public.scan_car_requests') is not null then
+    insert into public.car_requests (created_at, make, model, year, generation, body_shape, source, user_id, car_key)
+    select s.created_at, s.make, s.model, s.year, s.generation, s.body_shape, s.source, s.user_id,
+           lower(s.make || '|' || s.model || '|' || coalesce(s.year::text, ''))
+    from public.scan_car_requests s
+    where char_length(s.make) between 2 and 40
+    order by s.created_at
+    on conflict (car_key, user_id) do nothing;
+  end if;
+end $$;
+
+-- 4. Who may do what. Anyone may add a request with no account or with their own; a signed-in user may read theirs.
+alter table public.car_requests enable row level security;
+grant insert on public.car_requests to anon, authenticated;
+grant select on public.car_requests to authenticated;
+drop policy if exists "anyone can request a car" on public.car_requests;
+create policy "anyone can request a car" on public.car_requests for insert to anon, authenticated
+  with check (user_id is null or user_id = auth.uid());
+drop policy if exists "own car requests: read" on public.car_requests;
+create policy "own car requests: read" on public.car_requests for select to authenticated using (user_id = auth.uid());
+
+-- 5. Reading it back. Counts only: no emails or user ids leave the database.
+-- Public top list (/request-car), now over every source.
+create or replace function public.top_car_requests(p_limit int default 10)
+returns table (make text, model text, year smallint, requests bigint)
+language sql security definer set search_path = public stable as $$
+  select min(make), min(model), min(year), count(*) from public.car_requests
+  group by car_key order by count(*) desc, min(created_at) asc limit least(greatest(p_limit, 1), 50);
+$$;
+grant execute on function public.top_car_requests(int) to anon, authenticated, service_role;
+
+-- Demand per make and model for signed-in users (GET /api/car-requests/counts). Replaces scan_car_request_counts().
+create or replace function public.car_request_counts()
+returns table (make text, model text, people bigint, requests bigint, last_at timestamptz)
+language sql security definer set search_path = public stable as $$
+  select initcap(lower(make)), initcap(lower(model)),
+         count(distinct coalesce(user_id::text, lower(email))), count(*), max(created_at)
+  from public.car_requests
+  group by lower(make), lower(model), initcap(lower(make)), initcap(lower(model))
+  order by count(distinct coalesce(user_id::text, lower(email))) desc, max(created_at) desc
+  limit 200;
+$$;
+revoke all on function public.car_request_counts() from public, anon;
+grant execute on function public.car_request_counts() to authenticated;
+
+-- ---- Deletion and data-access requests from the privacy page ----
+create table if not exists public.data_requests (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  email       text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  kind        text not null check (kind in ('delete', 'export', 'other')),
+  details     text check (length(details) <= 1000),
+  status      text not null default 'open' check (status in ('open', 'done'))
+);
+alter table public.data_requests enable row level security;
+grant insert on public.data_requests to anon, authenticated;
+drop policy if exists "anyone can ask about their data" on public.data_requests;
+create policy "anyone can ask about their data" on public.data_requests for insert to anon, authenticated with check (status = 'open');
+
+-- ---- Privacy-friendly event counts (no cookies, no IP stored, visitor id is a daily salted hash) ----
+create table if not exists public.site_events (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  day         date not null default current_date,
+  name        text not null check (name in ('visit','build_started','build_saved','scan_started','scan_finished','letter_signed','car_requested','parts_opened','part_clicked','build_published','build_liked','price_watch_added','price_alert_sent','reg_looked_up','build_priced','build_shared','share_opened','legal_checked','quote_opened','quote_requested','repair_viewed','repair_parts_opened','video_made','video_shared','fitter_signed_up','lead_matched')),
+  path        text check (length(path) <= 80),
+  ref         text check (length(ref) <= 40),
+  visitor     text
+);
+create index if not exists site_events_day_idx on public.site_events (day, name);
+-- a database made before the funnel events were added gets the wider list too (migrations/2026-12-09-funnel-events.sql,
+-- then migrations/2026-12-09-share-cost-events.sql and migrations/2026-12-09-quote-requests.sql)
+alter table public.site_events drop constraint if exists site_events_name_check;
+alter table public.site_events add constraint site_events_name_check
+  check (name in ('visit','build_started','build_saved','scan_started','scan_finished','letter_signed','car_requested','parts_opened','part_clicked','build_published','build_liked','price_watch_added','price_alert_sent','reg_looked_up','build_priced','build_shared','share_opened','legal_checked','quote_opened','quote_requested','repair_viewed','repair_parts_opened','video_made','video_shared','fitter_signed_up','lead_matched'));
+alter table public.site_events enable row level security;  -- no policies: written and read by the server with the service role
+
+create or replace function public.site_stats(p_from date)
+returns table (day date, name text, events bigint, visitors bigint)
+language sql security definer set search_path = public stable as $$
+  select day, name, count(*), count(distinct visitor) from public.site_events where day >= p_from group by day, name order by day;
+$$;
+revoke all on function public.site_stats(date) from public, anon, authenticated;
+grant execute on function public.site_stats(date) to service_role;
+
+-- visits and events by source (?ref=tiktok, ?ref=insta...), for /stats: where people come from
+create or replace function public.site_ref_stats(p_from date)
+returns table (ref text, name text, events bigint, visitors bigint)
+language sql security definer set search_path = public stable as $$
+  select ref, name, count(*), count(distinct visitor) from public.site_events where day >= p_from and ref is not null group by ref, name;
+$$;
+revoke all on function public.site_ref_stats(date) from public, anon, authenticated;
+grant execute on function public.site_ref_stats(date) to service_role;
+
+-- Letters of intent report (also at /stats and /api/loi/export.csv for the owner):
+--   select customer_type, count(*) from public.letters_of_intent group by 1 order by 2 desc;
+--   select coalesce(source, '(none)') as source, count(*) from public.letters_of_intent group by 1 order by 2 desc;
+
+-- ==============================================================================================-- Community builds feed and price-drop alerts (lib/community.mjs, lib/price-watch.mjs). Safe to run again.
+-- Also in supabase/migrations/2026-12-09-community-price-alerts.sql, for a database that already has the rest.
+-- =====================================================================================================
+
+-- ---- Community builds: a studio build someone chose to make public. No name, email or plate is stored with it. ----
+create table if not exists public.community_builds (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null references auth.users (id) on delete cascade,   -- never sent to the browser
+  car_name    text not null check (length(car_name) between 2 and 60),
+  car_key     text not null check (length(car_key) <= 60),                   -- lower-case name, for the car filter
+  title       text check (length(title) <= 60),
+  picks       jsonb not null check (jsonb_typeof(picks) = 'object' and pg_column_size(picks) < 4000),
+  image       text check (image is null or (length(image) <= 300000 and image like 'data:image/jpeg;base64,%')),
+  has_image   boolean generated always as (image is not null) stored,
+  hidden      boolean not null default false,
+  hidden_by   text check (hidden_by in ('owner', 'moderator')),
+  like_count  integer not null default 0 check (like_count >= 0),
+  created_at  timestamptz not null default now()
+);
+create index if not exists community_builds_feed_idx on public.community_builds (hidden, created_at desc);
+create index if not exists community_builds_car_idx on public.community_builds (car_key, created_at desc);
+create index if not exists community_builds_user_idx on public.community_builds (user_id, created_at desc);
+alter table public.community_builds enable row level security;
+
+create table if not exists public.community_likes (
+  build_id    uuid not null references public.community_builds (id) on delete cascade,
+  user_id     uuid not null references auth.users (id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  primary key (build_id, user_id)
+);
+create index if not exists community_likes_user_idx on public.community_likes (user_id);
+alter table public.community_likes enable row level security;
+
+-- keeps community_builds.like_count in step with community_likes
+create or replace function public.community_like_count() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = 'INSERT' then update public.community_builds set like_count = like_count + 1 where id = new.build_id;
+  elsif tg_op = 'DELETE' then update public.community_builds set like_count = greatest(like_count - 1, 0) where id = old.build_id;
+  end if;
+  return null;
+end;
+$$;
+drop trigger if exists community_likes_count on public.community_likes;
+create trigger community_likes_count after insert or delete on public.community_likes
+  for each row execute function public.community_like_count();
+
+-- cars that have visible posts, for the feed's filter
+create or replace function public.community_cars(p_limit integer default 40)
+returns table (car_key text, car_name text, posts bigint)
+language sql security definer set search_path = public stable as $$
+  select car_key, min(car_name), count(*) from public.community_builds where not hidden
+  group by car_key order by count(*) desc, car_key limit least(greatest(p_limit, 1), 100);
+$$;
+revoke all on function public.community_cars(integer) from public, anon, authenticated;
+grant execute on function public.community_cars(integer) to service_role;
+
+-- ---- Price-drop alerts: one row per part a signed-in user watches ----
+create table if not exists public.price_watches (
+  id                 uuid primary key default gen_random_uuid(),
+  user_id            uuid not null references auth.users (id) on delete cascade,
+  email              text not null check (length(email) <= 320),            -- copied from the login, for the alert email
+  product_id         text not null check (product_id ~ '^[a-f0-9]{32}$'),
+  product_name       text check (length(product_name) <= 200),
+  retailer           text check (length(retailer) <= 80),
+  url                text not null check (url ~ '^https?://' and length(url) <= 2000),
+  car                text not null check (length(car) <= 180),
+  mod                text not null check (length(mod) <= 180),
+  search_key         text not null check (length(search_key) <= 400),
+  start_pence        integer not null check (start_pence > 0),
+  last_pence         integer not null check (last_pence > 0),              -- the price we last told them about
+  active             boolean not null default true,
+  unsubscribe_token  uuid not null default gen_random_uuid() unique,
+  last_checked_at    timestamptz,
+  last_alert_at      timestamptz,
+  last_alert_pence   integer,
+  last_alert_url     text check (length(last_alert_url) <= 2000),
+  last_alert_name    text check (length(last_alert_name) <= 200),
+  created_at         timestamptz not null default now(),
+  unique (user_id, product_id)
+);
+create index if not exists price_watches_due_idx on public.price_watches (active, last_checked_at nulls first);
+alter table public.price_watches enable row level security;
+-- ---- Fitting quote requests from the studio ("Get fitting quotes", docs/QUOTES.md) ----
+-- Anyone can send one; nobody can read them through the API. The server saves them with the service key and the owner
+-- reads them on /stats. Safe to run again: it only creates what is missing.
+create table if not exists public.quote_requests (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  user_id     uuid default auth.uid() references auth.users (id) on delete set null,
+  name        text not null check (length(name) between 2 and 120),
+  email       text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  phone       text check (length(phone) <= 30),
+  postcode    text not null check (postcode ~ '^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$'),
+  car         text not null check (length(car) between 2 and 80),
+  mods        jsonb not null check (jsonb_typeof(mods) = 'array' and jsonb_array_length(mods) between 1 and 25),
+  timing      text not null default 'later' check (timing in ('asap', 'month', 'later')),
+  notes       text check (length(notes) <= 1000),
+  contact_ok  boolean not null check (contact_ok),
+  source      text check (length(source) <= 60),
+  status      text not null default 'new' check (status in ('new', 'contacted', 'quoted', 'booked', 'closed')),
+  owner_note  text check (length(owner_note) <= 1000)
+);
+create index if not exists quote_requests_created_idx on public.quote_requests (created_at desc);
+alter table public.quote_requests enable row level security;
+grant insert on public.quote_requests to anon, authenticated;
+drop policy if exists "anyone can ask for quotes" on public.quote_requests;
+create policy "anyone can ask for quotes" on public.quote_requests for insert to anon, authenticated
+  with check (contact_ok and status = 'new' and owner_note is null and (user_id is null or user_id = auth.uid()));
+
+-- ---- Mod fitters and the leads passed to them ("Get this fitted near me", docs/FITTERS.md) ----
+-- Shops sign up on /fitters and start as 'pending'; the owner checks them and switches them on at /stats. Leads link a
+-- request to a shop. Nobody can read either table through the API: the server uses the service key. Nothing here
+-- charges anyone; billed_at is the owner's own note that a lead was invoiced by hand. Safe to run again.
+alter table public.quote_requests add column if not exists share_ok boolean not null default false;
+
+create table if not exists public.fitters (
+  id             uuid primary key default gen_random_uuid(),
+  created_at     timestamptz not null default now(),
+  business_name  text not null check (length(business_name) between 2 and 120),
+  contact_name   text not null check (length(contact_name) between 2 and 120),
+  email          text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  phone          text check (length(phone) <= 30),
+  link           text check (length(link) <= 200),
+  postcode       text not null check (postcode ~ '^[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}$'),
+  areas          text[] not null default '{}' check (cardinality(areas) <= 40),
+  trades         text[] not null check (cardinality(trades) between 1 and 9 and trades <@ array['wrap','tint','wheels','suspension','bodykit','lighting','interior','audio','tuning']),
+  notes          text check (length(notes) <= 1000),
+  agreed         boolean not null check (agreed),
+  status         text not null default 'pending' check (status in ('pending', 'active', 'paused')),
+  owner_note     text check (length(owner_note) <= 1000)
+);
+create index if not exists fitters_status_idx on public.fitters (status);
+alter table public.fitters enable row level security;  -- no policies: written and read by the server with the service role
+
+create table if not exists public.fitter_leads (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  quote_id    uuid not null references public.quote_requests (id) on delete cascade,
+  fitter_id   uuid not null references public.fitters (id) on delete cascade,
+  trades      text[] not null default '{}',
+  sent_via    text check (sent_via in ('email', 'manual')),
+  sent_at     timestamptz,
+  billed_at   timestamptz,
+  unique (quote_id, fitter_id)
+);
+create index if not exists fitter_leads_fitter_idx on public.fitter_leads (fitter_id, created_at desc);
+alter table public.fitter_leads enable row level security;  -- no policies: server only
+
+-- =====================================================================================================
+-- Rights for the server's service role key (supabase/migrations/2026-12-14-service-role-grants.sql). Keep this last.
+-- =====================================================================================================
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to service_role;
+alter default privileges in schema public grant execute on functions to service_role;
