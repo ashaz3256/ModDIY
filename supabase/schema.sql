@@ -485,3 +485,14 @@ create table if not exists public.fitter_leads (
 );
 create index if not exists fitter_leads_fitter_idx on public.fitter_leads (fitter_id, created_at desc);
 alter table public.fitter_leads enable row level security;  -- no policies: server only
+
+-- =====================================================================================================
+-- Rights for the server's service role key (supabase/migrations/2026-12-14-service-role-grants.sql). Keep this last.
+-- =====================================================================================================
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
+alter default privileges in schema public grant usage, select on sequences to service_role;
+alter default privileges in schema public grant execute on functions to service_role;
