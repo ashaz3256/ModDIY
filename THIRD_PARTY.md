@@ -23,6 +23,10 @@ What this project takes from other projects, and what was only read. Add a row b
 | jpeg-js 0.4.4 | https://github.com/eugeneware/jpeg-js (npm dependency) | BSD-3-Clause | Decoding the scan photos on the server so paint and ride height can be measured from pixels (`lib/scan/analyse.mjs`). |
 | EfficientDet-Lite0 (int8) object detection model | https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite (MediaPipe model, loaded at runtime) | Apache 2.0 | COCO `car` / `truck` detections (`public/scan/detect.js`). |
 | DeepLab v3 image segmentation model (float32) | https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite (loaded at runtime); the same file is published with its licence at https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-DeepLab-V3 (checked 2026-12-07, identical SHA-256) | Apache 2.0 | The `car` class mask, for the car's outline in each photo (`public/scan/segment.js`). |
+| TRELLIS (image-large model and code, commit 193e050) | https://github.com/microsoft/TRELLIS, weights https://huggingface.co/JeffreyXiang/TRELLIS-image-large | MIT | Tool only, run in Google Colab by `tools/car-models/ModDIY_TRELLIS.ipynb` to turn a brandless car picture into a `.glb`. No TRELLIS code is in the app. The models it makes are ours. |
+| FlexiCubes (TRELLIS submodule) | https://github.com/MaxtirError/FlexiCubes | Apache 2.0 | Part of TRELLIS, used by the same notebook only. |
+| DINOv2 (image encoder TRELLIS loads) | https://github.com/facebookresearch/dinov2 | Apache 2.0 | Loaded by TRELLIS inside the notebook only. |
+| fast-simplification | https://github.com/pyvista/fast-simplification | MIT | Notebook only, cuts the raw mesh down to about 150k triangles. |
 
 The scan's blur and exposure checks (`public/scan/photo-check.js`) and the shot outlines (`public/scan/outlines.js`) are our
 own code and drawings.
