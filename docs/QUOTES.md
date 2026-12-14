@@ -1,7 +1,7 @@
-# Fitting quotes
+# Fitting requests ("Get this fitted near me")
 
-"Don't want to DIY? Get fitting quotes" in the studio. There are no partner garages yet, so the copy says a person at
-ModDIY rings local garages by hand and emails back what they quote. Nothing is booked.
+Studio requests now go to up to 3 matching local mod fitters (docs/FITTERS.md, 2026-12-14); requests with no match, and
+garage price requests from /repairs, are still handled by hand. The site promises no prices or quotes. Nothing is booked.
 
 ## Flow
 1. Studio: "Fitting quotes" in the build sheet (or "Get fitting quotes" in the MOT check) opens a form with the build's

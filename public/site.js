@@ -6,7 +6,7 @@
 // browser says Do Not Track or Global Privacy Control.
 (function () {
   var optOut = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
-  var EVENTS = ['visit', 'build_started', 'build_saved', 'scan_started', 'scan_finished', 'letter_signed', 'car_requested', 'parts_opened', 'part_clicked', 'build_published', 'build_liked', 'price_watch_added', 'price_alert_sent', 'reg_looked_up', 'build_priced', 'build_shared', 'share_opened', 'legal_checked', 'quote_opened', 'quote_requested', 'repair_viewed', 'repair_parts_opened', 'video_made', 'video_shared'];
+  var EVENTS = ['visit', 'build_started', 'build_saved', 'scan_started', 'scan_finished', 'letter_signed', 'car_requested', 'parts_opened', 'part_clicked', 'build_published', 'build_liked', 'price_watch_added', 'price_alert_sent', 'reg_looked_up', 'build_priced', 'build_shared', 'share_opened', 'legal_checked', 'quote_opened', 'quote_requested', 'repair_viewed', 'repair_parts_opened', 'video_made', 'video_shared', 'fitter_signed_up', 'lead_matched'];
   // where this visit came from: ?ref=tiktok on the link (share links made for TikTok carry it), else a TikTok or
   // Instagram page that linked here. Kept for the rest of the visit (this tab only), so a build started two pages later
   // still counts for TikTok

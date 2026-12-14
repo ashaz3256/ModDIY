@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>For fitters: get local mod jobs · ModDIY</title>
+<meta name="description" content="Wrap, tint, wheel, suspension and tuning shops in Greater Manchester: list your shop on ModDIY and get drivers who have already designed their build.">
+<link rel="canonical" href="https://moddiy.vercel.app/fitters">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:title" content="For fitters: get local mod jobs · ModDIY">
+<meta property="og:description" content="Wrap, tint, wheel, suspension and tuning shops in Greater Manchester: list your shop on ModDIY and get drivers who have already designed their build.">
+<meta property="og:url" content="https://moddiy.vercel.app/fitters">
+<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  .split { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:24px; align-items:start; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  fieldset { border:1px solid var(--line); border-radius:4px; padding:10px 12px 12px; margin:0 0 14px; }
+  legend { padding:0 6px; }
+  .ticks { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:6px 14px; }
+  .ticks label, label.tick { display:flex; gap:8px; align-items:flex-start; font-size:14px; text-transform:none; letter-spacing:0; margin:0; }
+  .ticks input, label.tick input { width:auto; margin-top:3px; flex:none; }
+  ol.how { margin:0; padding-left:20px; } ol.how li { margin:0 0 10px; }
+  @media (max-width:860px) { .split { grid-template-columns:1fr; } }
+  @media (max-width:520px) { .two { grid-template-columns:1fr; } }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/fitters" aria-current="page">For fitters</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<p class="mono">For wrap, tint, wheel, suspension and tuning shops</p>
+<h1>Get local <span>mod jobs</span></h1>
+<p class="lede">Drivers design their build on their own car in the ModDIY studio, then ask to get it fitted near them. We pass each request to up to 3 local shops that fit those mods. We're starting in Greater Manchester.</p>
+<div class="split">
+  <form class="card" id="form" novalidate>
+    <div class="field"><label class="mono" for="business_name">Shop name</label><input id="business_name" maxlength="120" autocomplete="organization" required aria-describedby="business_name_h"><div class="hint" id="business_name_h"></div></div>
+    <div class="two">
+      <div class="field"><label class="mono" for="contact_name">Your name</label><input id="contact_name" maxlength="120" autocomplete="name" required aria-describedby="contact_name_h"><div class="hint" id="contact_name_h"></div></div>
+      <div class="field"><label class="mono" for="postcode">Shop postcode</label><input id="postcode" maxlength="10" autocomplete="postal-code" placeholder="M12 4AB" required aria-describedby="postcode_h"><div class="hint" id="postcode_h"></div></div>
+    </div>
+    <div class="two">
+      <div class="field"><label class="mono" for="email">Email for leads</label><input id="email" type="email" maxlength="200" autocomplete="email" inputmode="email" required aria-describedby="email_h"><div class="hint" id="email_h"></div></div>
+      <div class="field"><label class="mono" for="phone">Phone (optional)</label><input id="phone" type="tel" maxlength="30" autocomplete="tel" aria-describedby="phone_h"><div class="hint" id="phone_h"></div></div>
+    </div>
+    <div class="field"><label class="mono" for="link">Website or Instagram (optional)</label><input id="link" maxlength="200" autocomplete="url" placeholder="https://… or @yourshop" aria-describedby="link_h"><div class="hint" id="link_h"></div></div>
+    <fieldset aria-describedby="trades_h"><legend class="mono">What you fit</legend>
+      <div class="ticks" id="trades">
+        <label><input type="checkbox" name="trades" value="wrap"> Wraps and paint protection</label>
+        <label><input type="checkbox" name="trades" value="tint"> Window tint</label>
+        <label><input type="checkbox" name="trades" value="wheels"> Wheels, tyres and calipers</label>
+        <label><input type="checkbox" name="trades" value="suspension"> Suspension and lowering</label>
+        <label><input type="checkbox" name="trades" value="bodykit"> Body kits, spoilers and splitters</label>
+        <label><input type="checkbox" name="trades" value="lighting"> Lighting and ambient LEDs</label>
+        <label><input type="checkbox" name="trades" value="interior"> Interior trim and upholstery</label>
+        <label><input type="checkbox" name="trades" value="audio"> Screens, audio and electrics</label>
+        <label><input type="checkbox" name="trades" value="tuning"> Tuning, remaps and exhausts</label>
+      </div>
+      <div class="hint" id="trades_h"></div>
+    </fieldset>
+    <fieldset><legend class="mono">Areas you cover</legend>
+      <div class="ticks" id="areas">
+        <label><input type="checkbox" name="areas" value="M"> M · Manchester, Salford, Trafford</label>
+        <label><input type="checkbox" name="areas" value="SK"> SK · Stockport, Tameside, Cheshire East</label>
+        <label><input type="checkbox" name="areas" value="OL"> OL · Oldham, Rochdale</label>
+        <label><input type="checkbox" name="areas" value="BL"> BL · Bolton, Bury</label>
+        <label><input type="checkbox" name="areas" value="WN"> WN · Wigan</label>
+        <label><input type="checkbox" name="areas" value="WA"> WA · Warrington, Leigh</label>
+      </div>
+      <div class="field" style="margin-top:10px"><label class="mono" for="moreAreas">Only some districts? (optional)</label><input id="moreAreas" maxlength="200" placeholder="e.g. M14, M20, SK4"><div class="help">Postcode districts, separated by commas. Your own postcode area is always included.</div></div>
+    </fieldset>
+    <div class="field"><label class="mono" for="notes">Anything else? (optional)</label><textarea id="notes" maxlength="1000" placeholder="e.g. we only do German cars, mobile fitting available"></textarea></div>
+    <div class="trap" aria-hidden="true"><label>Website <input id="website" tabindex="-1" autocomplete="off"></label></div>
+    <label class="tick"><input type="checkbox" id="agreed" aria-describedby="agreed_h"> <span>I can speak for this shop. ModDIY can list it and email me drivers' requests, and I'll contact those drivers only about their request. See the <a href="/privacy">privacy notice</a>.</span></label>
+    <div class="hint" id="agreed_h"></div>
+    <button class="btn block" type="submit" id="go" style="margin-top:14px">List my shop</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </form>
+  <section class="card" aria-labelledby="howHead">
+    <p class="mono" id="howHead">How it works</p>
+    <ol class="how">
+      <li>A driver picks mods on a 3D version of their car, like a satin black wrap, rear tint and lowered springs.</li>
+      <li>They tap "Get this fitted near me" and give their postcode and contact details.</li>
+      <li>We send the build to up to 3 shops near them that fit those mods. You get the car, the mods, the area, when they want it done and how to reach them.</li>
+      <li>You contact the driver and quote them yourself. The job and the price are between you and them.</li>
+    </ol>
+    <p class="help">Free while we're starting out. If we ever ask shops to pay for leads, we'll agree it with you first, and you can stop leads at any time by replying to any lead email.</p>
+    <p class="help">We check every shop before switching it on, so leads start after we've been in touch.</p>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="in">
+    <p>ModDIY is an early demo. Fitting guides are guidance, not a substitute for the kit’s own instructions. AI images are concept images. Not affiliated with or endorsed by Volkswagen, BMW or any car maker.</p>
+    <nav aria-label="Legal and help"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a><a href="/fitters">For fitters</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a></nav>
+  </div>
+</footer>
+<script type="module">
+// Shop sign-up for "Get this fitted near me" leads (docs/FITTERS.md). Posts to /api/fitters; the owner switches shops on.
+const $ = (id) => document.getElementById(id);
+const FIELDS = ['business_name', 'contact_name', 'postcode', 'email', 'phone', 'link', 'trades', 'agreed'];
+const openedAt = Date.now();
+const ticked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
+function clear() { for (const f of FIELDS) { $(f)?.removeAttribute('aria-invalid'); $(f + '_h').textContent = ''; } $('status').textContent = ''; $('status').className = 'status'; }
+function flag(f, msg) { $(f)?.setAttribute('aria-invalid', 'true'); $(f + '_h').textContent = msg; }
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault(); clear();
+  const body = {
+    business_name: $('business_name').value, contact_name: $('contact_name').value, postcode: $('postcode').value,
+    email: $('email').value, phone: $('phone').value, link: $('link').value, notes: $('notes').value,
+    trades: ticked('trades'), areas: [...ticked('areas'), ...$('moreAreas').value.split(/[\s,;]+/)].filter(Boolean),
+    agreed: $('agreed').checked, website: $('website').value, source: new URLSearchParams(location.search).get('ref') || '', elapsed: Date.now() - openedAt,
+  };
+  const btn = $('go'); btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch('/api/fitters', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) if (FIELDS.includes(k)) flag(k, m); (document.querySelector('[aria-invalid=true]') || $('trades').querySelector('input'))?.focus(); return; }
+    if (!r.ok) throw new Error(j.error || 'Could not save. Try again in a minute.');
+    $('status').className = 'status ok';
+    $('status').textContent = 'Thanks. We have ' + body.business_name.trim() + ' on the list and will be in touch at ' + body.email.trim() + ' before we switch leads on.';
+    $('form').reset();
+  } catch (err) { $('status').className = 'status err'; $('status').textContent = err.message; }
+  finally { btn.disabled = false; btn.textContent = 'List my shop'; }
+});
+</script>
+</body>
+</html>

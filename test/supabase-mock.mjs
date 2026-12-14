@@ -6,7 +6,7 @@ import { once } from 'node:events';
 export const ANON = 'anon-key', SERVICE = 'service-key';
 
 export async function startSupabaseMock() {
-  const db = { letters_of_intent: [], car_requests: [], data_requests: [], quote_requests: [], scans: [], site_events: [], rate_limits: new Map() };
+  const db = { letters_of_intent: [], car_requests: [], data_requests: [], quote_requests: [], fitters: [], fitter_leads: [], scans: [], site_events: [], rate_limits: new Map() };
   const users = new Map(); // token -> user
   const deletedUsers = [];
   const log = [];
@@ -87,8 +87,10 @@ export async function startSupabaseMock() {
         }
       }
       const signedIn = users.get((req.headers.authorization || '').replace(/^Bearer /, ''));
-      db[table].push({ id: db[table].length + 1, created_at: new Date().toISOString(), day: new Date().toISOString().slice(0, 10), ...(signedIn && table === 'car_requests' ? { user_id: signedIn.id } : {}), ...body });
-      return send(201);
+      const added = { id: db[table].length + 1, created_at: new Date().toISOString(), day: new Date().toISOString().slice(0, 10), ...(signedIn && table === 'car_requests' ? { user_id: signedIn.id } : {}), ...body };
+      db[table].push(added);
+      // Prefer: return=representation answers with the saved rows, as PostgREST does
+      return /return=representation/.test(req.headers.prefer || '') ? send(201, [added]) : send(201);
     }
     if (req.method === 'GET') return send(200, filter(db[table], u.searchParams));
     if (req.method === 'PATCH') { for (const r of filter(db[table], u.searchParams)) Object.assign(r, body); return send(204); }

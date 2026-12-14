@@ -85,7 +85,7 @@
   .chip.off { min-width:100px; justify-content:center; }
   .law { color:var(--muted); font-size:12px; margin:8px 0 0; }
   .law .z { margin-right:6px; }
-  /* MOT and legal check, and fitting quotes (public/road-legal.js, docs/ROAD_LEGAL.md, docs/QUOTES.md) */
+  /* MOT and legal check, and "Get this fitted near me" (public/road-legal.js, docs/ROAD_LEGAL.md, docs/QUOTES.md) */
   .sheet li .lv { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:7px; vertical-align:1px; }
   .lv.ok { background:var(--go); } .lv.care { background:var(--warn); } .lv.law { background:var(--stop); }
   .sheet .legalsum { margin:10px 0 0; }
@@ -254,7 +254,7 @@
   <p class="fine legalsum" id="legalSum" hidden></p>
   <div class="row" id="extraRow" hidden>
     <button class="btn ghost" id="legalBtn" type="button">MOT check</button>
-    <button class="btn ghost" id="quoteBtn" type="button">Fitting quotes</button>
+    <button class="btn ghost" id="quoteBtn" type="button">Get this fitted near me</button>
   </div>
   <div class="row" id="shotRow" hidden>
     <button class="btn ghost" id="back">Back to 3D</button>
@@ -337,16 +337,16 @@
     <span class="mono">Guidance, not legal advice</span>
     <h3 id="lTitle">MOT and legal check</h3>
     <div id="lBody"></div>
-    <div class="row"><button class="btn" id="lQuote" type="button">Get fitting quotes</button><button class="btn ghost" id="lClose" type="button">Close</button></div>
+    <div class="row"><button class="btn" id="lQuote" type="button">Get this fitted near me</button><button class="btn ghost" id="lClose" type="button">Close</button></div>
   </div>
 </div>
 <div class="guide" id="quoteDlg" hidden role="dialog" aria-modal="true" aria-labelledby="qTitle">
   <div class="card">
     <span class="mono">Don't want to DIY?</span>
-    <h3 id="qTitle">Get fitting quotes</h3>
+    <h3 id="qTitle">Get this fitted near me</h3>
     <div id="qForm">
-      <p>Tell us where you are and we'll ask garages near you what they'd charge to fit this build, then email you what they say.</p>
-      <p class="soft">We're new and don't have partner garages yet, so a person at ModDIY does this by hand. It's free, and you don't have to book anything.</p>
+      <p>Tell us where you are and we'll pass your build to up to 3 specialist shops near you that fit these mods, such as wrap, tint, wheel and suspension shops. They get in touch with you directly.</p>
+      <p class="soft">It's free for you and you don't have to book anything. We're new and only have a few partner shops so far, in Greater Manchester. If none near you fits these mods, a person at ModDIY looks for one by hand.</p>
       <h4>Your build</h4><ul id="qMods" style="margin:0;padding-left:18px"></ul>
       <form id="quoteForm" novalidate>
         <label for="qCar">Your car</label><input id="qCar" name="car" maxlength="80" autocomplete="off" placeholder="e.g. Ford Fiesta 2017" required><p class="bad" data-for="car"></p>
@@ -361,7 +361,7 @@
         </div>
         <label for="qNotes">Anything else? (optional)</label><textarea id="qNotes" name="notes" maxlength="1000" placeholder="e.g. I already have the parts"></textarea>
         <div class="hp" aria-hidden="true"><label for="qWebsite">Leave this empty</label><input id="qWebsite" name="website" tabindex="-1" autocomplete="off"></div>
-        <label class="tick"><input type="checkbox" id="qOk" name="contact_ok"> <span>ModDIY can email me about this request, and share my car, mods and postcode (not my name or contact details) with local garages to get prices. See the <a href="/privacy" target="_blank">privacy notice</a>.</span></label><p class="bad" data-for="contact_ok"></p>
+        <label class="tick"><input type="checkbox" id="qOk" name="contact_ok"> <span>ModDIY can email me about this request and pass my name, email, phone, car, mods and postcode to up to 3 local fitters so they can contact me about it. See the <a href="/privacy" target="_blank">privacy notice</a>.</span></label><p class="bad" data-for="contact_ok"></p>
         <p class="err" id="qErr" role="alert"></p>
         <div class="row"><button class="btn" id="qSend" type="submit">Send request</button><button class="btn ghost" id="qClose" type="button">Close</button></div>
       </form>
@@ -787,7 +787,7 @@ $('lClose').onclick = () => closeDlg('legalDlg');
 $('lQuote').onclick = () => { closeDlg('legalDlg'); openQuote(); };
 $('legalDlg').onclick = e => { if (e.target === $('legalDlg')) closeDlg('legalDlg'); };
 
-// ---------- fitting quotes (docs/QUOTES.md): the build, the car and a postcode go to the owner, who rings round garages ----------
+// ---------- "Get this fitted near me" (docs/QUOTES.md, docs/FITTERS.md): the build goes to up to 3 local mod fitters ----------
 let quoteOpenedAt = 0;
 function openQuote() {
   if (!chosen().length) return;
@@ -808,13 +808,16 @@ $('quoteForm').addEventListener('submit', async e => {
   $('qErr').textContent = ''; $('qSend').disabled = true;
   try {
     const { authHeaders } = await import('/auth.js');
-    const body = { car: v('car'), postcode: v('postcode'), timing: v('timing'), name: v('name'), email: v('email'), phone: v('phone'), notes: v('notes'), website: v('website'), contact_ok: $('qOk').checked,
+    const body = { car: v('car'), postcode: v('postcode'), timing: v('timing'), name: v('name'), email: v('email'), phone: v('phone'), notes: v('notes'), website: v('website'), contact_ok: $('qOk').checked, share_ok: $('qOk').checked,
       mods: chosen().map(({ c, k, o }) => ({ key: k === 'custom' ? c.id + '_custom' : k, label: c.label + ': ' + o[1] })), source: params.get('ref') || '', elapsed: Date.now() - quoteOpenedAt };
     const r = await fetch('/api/quotes', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders().catch(() => ({}))) }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) { const p = f.querySelector(`.bad[data-for="${k}"]`); if (p) p.textContent = m; else $('qErr').textContent = m; } return; }
     if (!r.ok) throw new Error(j.error || 'Could not send. Try again.');
-    $('qDoneText').textContent = `Thanks, ${v('name').trim().split(' ')[0]}. We'll ask garages near ${v('postcode').toUpperCase().trim()} what they'd charge to fit your build and email ${v('email').trim()} with what they say. Nothing is booked until you choose.`;
+    const first = v('name').trim().split(' ')[0], pc = v('postcode').toUpperCase().trim();
+    $('qDoneText').textContent = j.matched
+      ? `Thanks, ${first}. We've passed your build to ${j.matched === 1 ? 'a specialist shop' : j.matched + ' specialist shops'} near ${pc}. Expect them to contact you at ${v('email').trim()}. Nothing is booked until you choose.`
+      : `Thanks, ${first}. We'll look for a specialist near ${pc} who fits these mods and email ${v('email').trim()} when we've found one. Nothing is booked until you choose.`;
     $('qForm').hidden = true; $('qDone').hidden = false; $('qDoneClose').focus();
   } catch (err) { $('qErr').textContent = err.message; }
   finally { $('qSend').disabled = false; }

@@ -45,9 +45,15 @@
   <div class="tiles" id="tiles"></div>
   <p class="help" id="evNote"></p>
   <div class="wide" style="margin-top:16px"><table><caption class="mono" style="text-align:left;padding:6px 0">Where visitors came from (<code>?ref=</code>, e.g. links shared with a TikTok video)</caption><thead><tr><th>Source</th><th class="n">Visits</th><th class="n">Builds started</th><th class="n">Shares</th></tr></thead><tbody id="byRef"></tbody></table></div>
-  <h2>Fitting quote requests <span id="qTotal" class="mono"></span></h2>
-  <p class="help" id="qNote">From "Get fitting quotes" in the studio. Ring local garages with the car, mods and postcode, then reply to the customer. Change the status as you go.</p>
-  <div class="wide"><table style="max-width:none"><thead><tr><th>When</th><th>Car and postcode</th><th>Mods</th><th>Customer</th><th>Status</th></tr></thead><tbody id="quotes"></tbody></table></div>
+  <h2>"Get this fitted" requests <span id="qTotal" class="mono"></span></h2>
+  <p class="help" id="qNote">From "Get this fitted near me" in the studio and garage price requests on /repairs. Studio requests go to up to 3 matching fitters below; anything with no fitter needs a shop found by hand. Change the status as you go.</p>
+  <div class="wide"><table style="max-width:none"><thead><tr><th>When</th><th>Car and postcode</th><th>Mods</th><th>Customer</th><th>Passed to</th><th>Status</th></tr></thead><tbody id="quotes"></tbody></table></div>
+  <h2>Mod fitters <span id="fTotal" class="mono"></span></h2>
+  <p class="help" id="fNote">Shops that signed up on <a href="/fitters">/fitters</a>. New shops are pending: check them, then set them to active so they get leads. Lead counts are for manual billing; nothing is charged by the site.</p>
+  <div class="wide"><table style="max-width:none"><thead><tr><th>Shop</th><th>Fits</th><th>Areas</th><th>Contact</th><th class="n">Leads (30 days / all / not billed)</th><th>Status</th></tr></thead><tbody id="fitters"></tbody></table></div>
+  <h2>Leads <span id="lTotal" class="mono"></span></h2>
+  <p class="help" id="lNote"></p>
+  <div class="wide"><table style="max-width:none"><thead><tr><th>When</th><th>Shop</th><th>Request</th><th>Sent</th><th>Billed</th></tr></thead><tbody id="leads"></tbody></table></div>
   <h2>Letters of intent <span id="loiTotal" class="mono"></span></h2>
   <div class="wide"><table><caption class="mono" style="text-align:left;padding:6px 0">By role</caption><thead><tr><th>Role</th><th class="n">Letters</th></tr></thead><tbody id="byRole"></tbody></table></div>
   <div class="wide" style="margin-top:16px"><table><caption class="mono" style="text-align:left;padding:6px 0">By source (<code>?ref=</code>)</caption><thead><tr><th>Source</th><th class="n">Letters</th></tr></thead><tbody id="bySource"></tbody></table></div>
@@ -95,7 +101,7 @@ async function load() {
     const refBody = $('byRef'); refBody.replaceChildren();
     for (const r of s.refs || []) { const tr = refBody.insertRow(); tr.insertCell().textContent = r.ref; for (const n of [r.visits, r.builds, r.shared]) { const td = tr.insertCell(); td.className = 'n'; td.textContent = n; } }
     if (!(s.refs || []).length) { const td = refBody.insertRow().insertCell(); td.colSpan = 4; td.textContent = 'None yet. Links shared with a TikTok video carry ?ref=tiktok.'; }
-    loadQuotes();
+    loadQuotes().then(loadFitters);
     $('loiTotal').textContent = '· ' + l.total + ' total';
     rows($('byRole'), l.byRole); rows($('bySource'), l.bySource);
     $('lede').textContent = 'Anonymous counts: no cookies, no IP addresses.';
@@ -104,19 +110,22 @@ async function load() {
 }
 // quote requests: newest first, with a status the owner moves along (new, contacted, quoted, booked, closed)
 const WHEN = { asap: 'ASAP', month: 'Within a month', later: 'Just prices' };
+let QUOTES = [];
 async function loadQuotes() {
   const body = $('quotes');
   try {
     const { quotes, statuses } = await api('/api/quotes');
+    QUOTES = quotes;
     $('qTotal').textContent = '· ' + quotes.length + ' total, ' + quotes.filter((q) => q.status === 'new').length + ' new';
     body.replaceChildren();
-    if (!quotes.length) { const td = body.insertRow().insertCell(); td.colSpan = 5; td.textContent = 'None yet'; return; }
+    if (!quotes.length) { const td = body.insertRow().insertCell(); td.colSpan = 6; td.textContent = 'None yet'; return; }
     for (const q of quotes) {
       const tr = body.insertRow();
       tr.insertCell().textContent = new Date(q.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + (WHEN[q.timing] || q.timing);
       tr.insertCell().textContent = q.car + ', ' + q.postcode;
       tr.insertCell().textContent = (q.mods || []).map((m) => m.label).join('; ') + (q.notes ? ' · Notes: ' + q.notes : '');
       const who = tr.insertCell(); const a = document.createElement('a'); a.href = 'mailto:' + q.email + '?subject=' + encodeURIComponent('Your ModDIY fitting quote: ' + q.car); a.textContent = q.name + ' <' + q.email + '>'; who.append(a, document.createTextNode(q.phone ? ' · ' + q.phone : ''));
+      const to = tr.insertCell(); to.dataset.quote = q.id; to.textContent = q.share_ok ? '…' : 'Not shared (find by hand)';
       const sel = document.createElement('select'); sel.style.width = 'auto'; sel.setAttribute('aria-label', 'Status for ' + q.name);
       for (const st of statuses) { const o = document.createElement('option'); o.value = st; o.textContent = st; o.selected = st === q.status; sel.append(o); }
       sel.onchange = async () => {
@@ -126,6 +135,70 @@ async function loadQuotes() {
       tr.insertCell().append(sel);
     }
   } catch (e) { body.replaceChildren(); $('qTotal').textContent = ''; $('qNote').textContent = e.message; }
+}
+// fitters and their leads (docs/FITTERS.md): switch shops on, forward leads by hand when shop emails are off, mark billed
+async function patch(path, body) {
+  const r = await fetch(path, { method: 'PATCH', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) });
+  if (r.ok) say('Saved.', 'ok'); else say((await r.json().catch(() => ({}))).error || 'Could not save.');
+  return r.ok;
+}
+function leadMail(f, q, l) {
+  const lines = ['Hi ' + f.contact_name.split(' ')[0] + ',', '', 'A driver near you designed this build on ModDIY and asked to get it fitted.', '',
+    'Car: ' + q.car, 'Area: ' + q.postcode, 'When: ' + (WHEN[q.timing] || q.timing), '', 'What they want fitted:', ...(q.mods || []).map((m) => '- ' + m.label),
+    ...(q.notes ? ['', 'Their note: ' + q.notes] : []), '', 'Name: ' + q.name, 'Email: ' + q.email, 'Phone: ' + (q.phone || '(not given)'), '', 'Please contact them directly.'];
+  return 'mailto:' + f.email + '?subject=' + encodeURIComponent('ModDIY lead: ' + q.car + ', ' + q.postcode.split(' ')[0]) + '&body=' + encodeURIComponent(lines.join('\n'));
+}
+async function loadFitters() {
+  const fb = $('fitters'), lb = $('leads');
+  try {
+    const { fitters, leads, statuses, trades, emailsOn } = await api('/api/fitters');
+    const byId = Object.fromEntries(fitters.map((f) => [f.id, f])), qById = Object.fromEntries(QUOTES.map((q) => [q.id, q]));
+    const monthAgo = Date.now() - 30 * 86400000;
+    $('fTotal').textContent = '· ' + fitters.length + ' total, ' + fitters.filter((f) => f.status === 'active').length + ' active, ' + fitters.filter((f) => f.status === 'pending').length + ' pending';
+    fb.replaceChildren();
+    if (!fitters.length) { const td = fb.insertRow().insertCell(); td.colSpan = 6; td.textContent = 'None yet'; }
+    for (const f of fitters) {
+      const mine = leads.filter((l) => l.fitter_id === f.id);
+      const tr = fb.insertRow();
+      const shop = tr.insertCell(); shop.textContent = f.business_name + ' · ' + f.postcode;
+      if (f.link) { const a = document.createElement('a'); a.href = /^https?:/.test(f.link) ? f.link : 'https://instagram.com/' + f.link.replace(/^@/, ''); a.target = '_blank'; a.rel = 'noopener'; a.textContent = f.link; shop.append(document.createElement('br'), a); }
+      if (f.notes) shop.append(document.createElement('br'), document.createTextNode('Notes: ' + f.notes));
+      tr.insertCell().textContent = (f.trades || []).map((t) => trades[t] || t).join('; ');
+      tr.insertCell().textContent = (f.areas || []).join(', ');
+      const c = tr.insertCell(); const a = document.createElement('a'); a.href = 'mailto:' + f.email; a.textContent = f.contact_name + ' <' + f.email + '>'; c.append(a, document.createTextNode(f.phone ? ' · ' + f.phone : ''));
+      const n = tr.insertCell(); n.className = 'n'; n.textContent = mine.filter((l) => new Date(l.created_at).getTime() >= monthAgo).length + ' / ' + mine.length + ' / ' + mine.filter((l) => !l.billed_at).length;
+      const sel = document.createElement('select'); sel.style.width = 'auto'; sel.setAttribute('aria-label', 'Status for ' + f.business_name);
+      for (const st of statuses) { const o = document.createElement('option'); o.value = st; o.textContent = st; o.selected = st === f.status; sel.append(o); }
+      sel.onchange = () => patch('/api/fitters/' + f.id, { status: sel.value });
+      tr.insertCell().append(sel);
+    }
+    for (const td of document.querySelectorAll('#quotes td[data-quote]')) {
+      const names = leads.filter((l) => l.quote_id === td.dataset.quote).map((l) => byId[l.fitter_id]?.business_name).filter(Boolean);
+      if (names.length) td.textContent = names.join(', '); else if (td.textContent === '…') td.textContent = 'No match (find by hand)';
+    }
+    $('lTotal').textContent = '· ' + leads.length + ' total, ' + leads.filter((l) => !l.sent_at).length + ' not sent yet';
+    $('lNote').textContent = emailsOn ? 'Shops are emailed each lead automatically. Tick "Billed" once a lead is on an invoice.'
+      : 'Shop emails are off (they need RESEND_API_KEY and NOTIFY_FROM on a verified domain), so forward each lead yourself: "Email shop" opens a ready email, then tick "Sent". Tick "Billed" once a lead is on an invoice.';
+    lb.replaceChildren();
+    if (!leads.length) { const td = lb.insertRow().insertCell(); td.colSpan = 5; td.textContent = 'None yet'; }
+    for (const l of leads) {
+      const f = byId[l.fitter_id], q = qById[l.quote_id];
+      const tr = lb.insertRow();
+      tr.insertCell().textContent = new Date(l.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
+      tr.insertCell().textContent = f ? f.business_name : '(removed shop)';
+      tr.insertCell().textContent = q ? q.car + ', ' + q.postcode + ' · ' + (l.trades || []).map((t) => trades[t] || t).join('; ') : '(removed request)';
+      const sentCell = tr.insertCell();
+      if (l.sent_via === 'email') sentCell.textContent = 'Emailed';
+      else {
+        if (f && q) { const a = document.createElement('a'); a.href = leadMail(f, q, l); a.textContent = 'Email shop'; sentCell.append(a, document.createTextNode(' ')); }
+        const lab = document.createElement('label'); lab.className = 'tick'; const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = Boolean(l.sent_at); cb.setAttribute('aria-label', 'Sent to ' + (f ? f.business_name : 'shop'));
+        cb.onchange = () => patch('/api/fitter-leads/' + l.id, { sent: cb.checked }); lab.append(cb, document.createTextNode(' Sent')); sentCell.append(lab);
+      }
+      const bc = document.createElement('input'); bc.type = 'checkbox'; bc.checked = Boolean(l.billed_at); bc.setAttribute('aria-label', 'Billed to ' + (f ? f.business_name : 'shop'));
+      bc.onchange = () => patch('/api/fitter-leads/' + l.id, { billed: bc.checked });
+      tr.insertCell().append(bc);
+    }
+  } catch (e) { fb.replaceChildren(); lb.replaceChildren(); $('fNote').textContent = e.message; }
 }
 $('days').onchange = load;
 $('csv').onclick = async () => {

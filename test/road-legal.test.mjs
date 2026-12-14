@@ -66,5 +66,8 @@ test('the studio uses the check for each mod and for the whole build', () => {
   assert.match(html, /modTrack\?\.\('quote_opened'\)/);
   assert.match(html, /id="legalDlg"/);
   assert.match(html, /id="quoteDlg"/);
-  assert.match(html, /don't have partner garages yet/, 'the quote form is honest that there are no partner garages');
+  // partner shops now exist (docs/FITTERS.md), but only a few: the form must say so, and what happens when none fits
+  assert.match(html, /only have a few partner shops so far/, 'the fitting form is honest that there are few partner shops');
+  assert.match(html, /looks for one by hand/, 'the fitting form says what happens when no shop fits');
+  assert.doesNotMatch(html, /fitting quotes|what they'd charge/i, 'the studio does not promise quotes or prices');
 });
