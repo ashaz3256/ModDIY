@@ -172,6 +172,19 @@ async function journey(size) {
     await page.waitForSelector('#opts .chip:nth-child(2)', { timeout: 45000 });
     // reduced motion (every e2e page asks for it): the car does not orbit on its own
     if ((await page.evaluate(() => window.__test.info())).orbit) throw new Error('the car still orbits with reduced motion on');
+    // phones: the build sheet and the credits link never sit on top of the mod category tabs
+    if (size === 'phone') {
+      const clash = await page.evaluate(() => {
+        const box = (el) => el && !el.hidden && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect() : null;
+        const hit = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const cats = box(document.querySelector('#cats'));
+        const at = (s) => { const r = box(document.querySelector(s)); return r ? s + ' ' + Math.round(r.top) + '-' + Math.round(r.bottom) : s + ' hidden'; };
+        return { clash: ['.sheet', '#mCredit', '#credit'].filter((s) => hit(box(document.querySelector(s)), cats)), where: ['#cats', '.sheet', '#mCredit'].map(at).join(', ') };
+      });
+      if (process.env.E2E_SHOTS) await page.screenshot({ path: process.env.E2E_SHOTS + '/studio-phone.png' });
+      if (clash.clash.length) throw new Error('on a phone these cover the mod tabs: ' + clash.clash.join(', ') + ' (' + clash.where + ')');
+      if (!(await page.$eval('#mCredit', (el) => !el.hidden && getComputedStyle(el).display !== 'none'))) throw new Error('no credits link on a phone');
+    }
     const namelessStudio = await unnamed(page);
     if (namelessStudio.length) throw new Error('unnamed controls on /studio: ' + namelessStudio.join(' | '));
     // the category tabs answer the arrow keys
