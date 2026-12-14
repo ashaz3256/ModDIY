@@ -84,6 +84,7 @@
   .chip[aria-pressed=true] { border-color:var(--accent); background:#1d1a0d; }
   .chip.off { min-width:100px; justify-content:center; }
   .law { color:var(--muted); font-size:12px; margin:8px 0 0; }
+  .mcredit { display:none; color:var(--muted); text-decoration:underline; }
   .law .z { margin-right:6px; }
   /* MOT and legal check, and "Get this fitted near me" (public/road-legal.js, docs/ROAD_LEGAL.md, docs/QUOTES.md) */
   .sheet li .lv { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:7px; vertical-align:1px; }
@@ -172,10 +173,13 @@
     /* while the render is showing, the mod bar and render button step aside so nothing covers the picture */
     body:has(#shot:not([hidden])) .bar, body:has(#shot:not([hidden])) #render { display:none; }
     body:has(#shot:not([hidden])) .sheet { bottom:12px; }
-    .sheet { top:auto; bottom:168px; right:12px; left:12px; width:auto; padding:12px; }
+    /* --bar-h is the mod bar's real height (set by a ResizeObserver below), so the sheet always sits just above it */
+    .sheet { top:auto; bottom:calc(var(--bar-h, 168px) + 8px); right:12px; left:12px; width:auto; padding:12px; }
+    .sheet .err:empty { display:none; }
     .sheet ul, .sheet .fine, .sheet h2 { display:none; }
-    .sheet #credit:not([hidden]) { display:block; font-size:11px; margin-top:6px; }
-    .sheet #credit .credit-full { display:none; }
+    /* credits on phones: a short link on the mod bar's MOT line, so the build sheet stays short and never covers the tabs */
+    .mcredit:not([hidden]) { display:block; position:absolute; right:12px; bottom:12px; margin:0; font-size:11px; }
+    .law { padding-right:96px; }
     .title { bottom:auto; top:64px; left:16px; }
     .title p { display:none; }
     .hint { display:none; }
@@ -379,8 +383,16 @@
   <div class="cats" role="tablist" id="cats"></div>
   <div class="opts" id="opts"></div>
   <p class="law" id="law"></p>
+  <a class="mcredit" id="mCredit" href="/credits" hidden>3D model credits</a>
 </section>
 
+<script>
+// phones: keep the floating build sheet clear of the mod bar, whose height changes with the tabs, options and MOT line
+(function () {
+  var bar = document.querySelector('.bar'); if (!bar || !window.ResizeObserver) return;
+  new ResizeObserver(function () { document.documentElement.style.setProperty('--bar-h', Math.ceil(bar.getBoundingClientRect().height) + 'px'); }).observe(bar);
+})();
+</script>
 <script type="module">
 // Signed-in users only (the ?showcase=1 demo reel stays open). Shows who is logged in, with a log-out button.
 import { requireUser, mountAccount } from '/auth.js';
@@ -549,7 +561,7 @@ function showStandIn(shape, given) {
   $('lead').textContent = (spec.known === false ? `We do not have a 3D model of this car yet, so this is ${aLabel} you can change below.` : `${aLabel[0].toUpperCase() + aLabel.slice(1)} the size of your car. We do not have its exact 3D model yet.`) + ' Try mods here, then see them on photos of your real car.';
   // the realistic view of a car we have no model of is the AI preview on its own photos: make that the main button
   $('toGarage').className = 'btn'; $('toGarage').textContent = 'See it on your real car (AI photo preview)';
-  $('credit').hidden = true;
+  $('credit').hidden = true; $('mCredit').hidden = true;
   const row = $('demoCars'); row.innerHTML = ''; row.hidden = false; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Body shape');
   SHAPES.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = SHAPE_LABELS[t]; b.setAttribute('aria-pressed', t === spec.type); b.onclick = () => { showStandIn(t); }; row.appendChild(b); });
   if (carName) { $('myCarName').value = carName; showName(); }
@@ -617,7 +629,7 @@ async function loadCar() {
       carName = String(prepared.name).slice(0,180); showName(); update();
       $('carMeta').textContent = 'Your photo build · Demo preview';
       $('lead').textContent = 'Prepared model · Your chosen colours. Pick a mod below to build your look.';
-      renderCredit($('credit'), template);
+      renderCredit($('credit'), template); $('mCredit').hidden = $('credit').hidden;
       photoReference();
     }
     else if (params.get('model')) { await useScan(params.get('model')); }
@@ -634,7 +646,7 @@ async function loadCar() {
         demoIndex = have.indexOf(c);
         carName = c.name; showName(); $('carMeta').textContent = c.label || 'Demo car';
         $('lead').textContent = 'This is a demo car. Pick mods below to see them on it.';
-        renderCredit($('credit'), c);
+        renderCredit($('credit'), c); $('mCredit').hidden = $('credit').hidden;
         [...$('demoCars').children].forEach(b => b.setAttribute('aria-current', b.textContent === c.name ? 'page' : 'false'));
       };
       $('demoCars').hidden = have.length < 2;
