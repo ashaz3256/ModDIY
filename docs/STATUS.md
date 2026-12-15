@@ -9,6 +9,15 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Phone UI pass (`feature/phone-ui-pass`, 2026-12-15)
+- Done: site pages fold the main menu behind a Menu button at 720px and below (public/site.js adds it; with no script the menu wraps as before).
+  Every tap target checked at 375px is 44px or more (header, footer, finder menu, scan, garage chips, login, ideas links, fitter tick boxes).
+  Smallest text raised (9-10.5px labels to 11.5px, 11px mono labels to 12px). Finder menu is one swipeable row.
+- Studio on phones (600px and below): camera and extra buttons fold behind "Views"; once a mod is picked the build sheet shows price and
+  "Find all parts" with the other six buttons behind "Share, render and more"; the empty "Pick a mod" box is hidden; header no longer wraps.
+- Checked: no sideways scrolling on 17 pages at 375px; axe-core WCAG A/AA clean except one studio chip (a label with aria-pressed, left as is).
+- Next: arij's own phone click-through.
+
 ## Wheel fitment check (`feature/part-fitment-check`, 2026-12-15)
 - Done: wheel offers in the parts finder now show a check against the car's sourced bolt pattern, centre bore and
   bolt thread (Wheel-Size.com figures from lib/ideas-car-notes.mjs): "matches", "needs spigot rings", "check yours",
