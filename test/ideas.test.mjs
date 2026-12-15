@@ -7,6 +7,7 @@ import { BUDGETS, CARS, MODS, SOURCES, planFor, pagePath, finderUrl } from '../l
 import { renderAll, renderPage, sitemapBlock, withSitemap } from '../lib/ideas-render.mjs';
 import { readModsCatalogue } from '../lib/mods.mjs';
 import { ruleFor } from '../public/road-legal.js';
+import { CAR_NOTES, CAR_SOURCES } from '../lib/ideas-car-notes.mjs';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
@@ -105,4 +106,29 @@ test('every page is in the sitemap, each has its own title and canonical, and th
     JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
   }
   assert.match(read('public/index.html'), /href="\/ideas"/);
+});
+
+test('every car has sourced wheel fitment and known-fault notes, with no £ figures', async () => {
+  const cat = await readModsCatalogue();
+  const used = new Set();
+  assert.deepEqual(Object.keys(CAR_NOTES).sort(), CARS.map((c) => c.slug).sort());
+  for (const car of CARS) {
+    const c = CAR_NOTES[car.slug];
+    assert.match(c.wheels.pcd, /^[45]x1\d\d$/, car.slug);
+    assert.match(c.wheels.bore, /^\d\d\.\d mm$/, car.slug);
+    assert.match(c.wheels.thread, /^M1[24] x 1\.(5|25) (bolts|nuts)$/, car.slug);
+    assert.ok(c.notes.length >= 1, car.slug + ' needs at least one known-fault note');
+    for (const n of [c.wheels, ...c.notes]) {
+      assert.ok(n.sources.length >= 1, car.slug + ' has a note with no source');
+      for (const k of n.sources) { assert.ok(CAR_SOURCES[k], car.slug + ' names unknown source ' + k); used.add(k); }
+      assert.ok(!/£/.test((n.text || '') + (n.extra || '') + (n.title || '')), car.slug + ' has a £ figure in a note');
+    }
+    const html = renderPage(car, BUDGETS[0], cat);
+    assert.ok(html.includes('Know your ' + car.short), car.slug + ' page has no car notes');
+    assert.ok(html.includes(c.wheels.pcd + ' · ' + c.wheels.bore), car.slug + ' page has no wheel fitment');
+  }
+  for (const [k, s] of Object.entries(CAR_SOURCES)) {
+    assert.ok(used.has(k), k + ' is unused');
+    assert.match(s.url, /^https:\/\//, k);
+  }
 });
