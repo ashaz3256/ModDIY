@@ -19,7 +19,12 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   search calls are made for 30 minutes (60 s after a 429).
 - Done: visitors never see the name of the search or AI service. `publicMessage()` / `SEARCH_MESSAGES` in lib/providers.mjs turn
   provider failures into plain words; the full message is still logged ("provider failure", "search provider paused").
-- Needs the owner: a paid Tavily plan (Project, $30/month, 4,000 credits) or pay-as-you-go ($0.008/credit after the free credits).
+- Done (arij asked to use their API credits): when Tavily is out of credits, missing or refused, searches go through
+  Claude's web search tool on ANTHROPIC_API_KEY (`claudeSearch` in lib/providers.mjs; basic `web_search_20250305`, one search
+  per call, shop domains kept, UK location). Cost: $10 per 1,000 searches plus the result tokens; one finder search makes up to
+  9 searches. Capped at SEARCH_FALLBACK_PER_DAY (default 200) per server instance; SEARCH_FALLBACK=off turns it off;
+  ANTHROPIC_SEARCH_MODEL picks the model (default ANTHROPIC_MODEL; claude-haiku-5-5 is far cheaper for this).
+- Optional for the owner: a paid Tavily plan (Project, $30/month, 4,000 credits) or pay-as-you-go ($0.008/credit after the free credits).
   The key stays the same. Nothing in the code needs changing.
 
 ## Phone UI pass (`feature/phone-ui-pass`, 2026-12-15)

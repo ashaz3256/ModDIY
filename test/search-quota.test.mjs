@@ -138,3 +138,64 @@ test('public messages never name the service behind them', () => {
   assert.equal(publicMessage(new WorkshopError(400, 'Enter your car.')), 'Enter your car.');
   assert.equal(publicMessage(new Error('secret stack'), 'Try again.'), 'Try again.');
 });
+
+test('Tavily out of credits: the backup Claude web search finds the links, limited to the shop and the UK', async () => {
+  const sent = [];
+  const providers = createProviders({
+    groqKey: '',
+    tavilyKey: 't',
+    anthropicKey: 'a',
+    searchModel: 'claude-haiku-5-5',
+    fetchImpl: async (url, init) => {
+      const u = String(url);
+      if (u.includes('tavily')) return new Response('{}', { status: 432 });
+      sent.push(JSON.parse(init.body));
+      return new Response(
+        JSON.stringify({
+          id: 'msg_1',
+          type: 'message',
+          role: 'assistant',
+          model: 'claude-haiku-5-5',
+          stop_reason: 'end_turn',
+          content: [
+            { type: 'server_tool_use', id: 'srv_1', name: 'web_search', input: { query: 'golf wiper blades' } },
+            {
+              type: 'web_search_tool_result',
+              tool_use_id: 'srv_1',
+              content: [
+                { type: 'web_search_result', url: 'https://www.ebay.co.uk/itm/1', title: 'Wiper blades Golf Mk6', encrypted_content: 'x', page_age: null },
+                { type: 'web_search_result', url: 'https://www.ebay.co.uk/itm/2', title: 'Bosch wipers', encrypted_content: 'y', page_age: null },
+              ],
+            },
+            { type: 'text', text: 'done' },
+          ],
+          usage: { input_tokens: 10, output_tokens: 2 },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    },
+  });
+  const hits = await providers.search('golf wiper blades', 1, { includeDomains: ['ebay.co.uk'] });
+  assert.deepEqual(hits, [{ url: 'https://www.ebay.co.uk/itm/1', title: 'Wiper blades Golf Mk6', content: '' }]);
+  assert.equal(sent[0].model, 'claude-haiku-5-5');
+  assert.deepEqual(sent[0].tools[0].allowed_domains, ['ebay.co.uk']);
+  assert.equal(sent[0].tools[0].max_uses, 1);
+  assert.equal(sent[0].tools[0].user_location.country, 'GB');
+  assert.equal(sent[0].messages[0].content, 'golf wiper blades');
+});
+
+test('the backup search stops at its daily cap and can be switched off', async () => {
+  let claudeCalls = 0;
+  const fetchImpl = async (url) => {
+    if (String(url).includes('tavily')) return new Response('{}', { status: 432 });
+    claudeCalls++;
+    return new Response(JSON.stringify({ id: 'm', type: 'message', role: 'assistant', model: 'x', stop_reason: 'end_turn', content: [], usage: { input_tokens: 1, output_tokens: 1 } }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const capped = createProviders({ groqKey: '', tavilyKey: 't', anthropicKey: 'a', searchFallbackPerDay: 1, fetchImpl });
+  assert.deepEqual(await capped.search('q'), []);
+  await assert.rejects(() => capped.search('q'), (e) => e.code === 'quota' && !/Tavily|Claude/.test(publicMessage(e)));
+  assert.equal(claudeCalls, 1);
+  const off = createProviders({ groqKey: '', tavilyKey: 't', anthropicKey: 'a', searchFallback: 'off', fetchImpl });
+  await assert.rejects(() => off.search('q'), (e) => e.code === 'quota');
+  assert.equal(claudeCalls, 1);
+});
