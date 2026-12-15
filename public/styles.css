@@ -104,6 +104,15 @@ input::placeholder,textarea::placeholder { color: #6b7079 }
 .fit-form { margin-top: 9px; display: flex; align-items: end; flex-wrap: wrap; gap: 7px }
 .fit-form .form-status { flex-basis: 100% }
 .check-note { font-size: 13px; color: var(--link) }
+.wheel-fit { margin: 14px 0 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid #3a3f49; background: #1b1e24; font-size: 14px; line-height: 1.45; color: #c7ccd5 }
+.wheel-fit-head { display: flex; align-items: flex-start; gap: 8px; color: #fff }
+.wheel-fit-head .ph { font-size: 20px; margin-top: 1px; color: #f0c573 }
+.wheel-fit ul { margin: 6px 0 0 28px; padding: 0; display: grid; gap: 3px }
+.wheel-fit-source { margin: 6px 0 0 28px; color: #8f96a3 }
+.wheel-match,.wheel-rings { border-color: #2f6b4a }
+.wheel-match .wheel-fit-head .ph,.wheel-rings .wheel-fit-head .ph { color: #5fd08f }
+.wheel-wont-fit { border-color: #8a3b3b }
+.wheel-wont-fit .wheel-fit-head .ph { color: #ff7b7b }
 .method { align-items: center; margin: 14px 0 0 }
 .method .ph { font-size: 17px; margin: 0 }
 .actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 9px; margin-top: 19px }

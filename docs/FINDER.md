@@ -56,6 +56,11 @@ After a search the browser works with one product at a time:
    structured step list with page and line ranges, and rebuilds each step from the original lines. Steps must be in
    order, readable and cited, or the whole guide is refused as "missing".
 
+### Wheel fitment check (`lib/wheel-fit.mjs`)
+
+For road-wheel searches, each accepted offer is compared with the car's sourced bolt pattern and centre bore before it
+is shown. A wrong bolt pattern is removed as "different fitment". See `docs/FITMENT_CHECK.md`.
+
 ## Where each stage can fail, and what the user sees
 
 | Failure | Where | Result today |
