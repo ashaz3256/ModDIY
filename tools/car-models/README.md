@@ -37,3 +37,20 @@ The thresholds were tuned on one model (the silver hatch). Expect to adjust them
 
 `public/models/hatch-a.glb` and `manifests/hatch-a.json` are the result. The car is not in `cars.json` yet (see
 `docs/status/car-models.md`); `hatch-a.listing.json` holds its `cars.json` entry and its build fixtures for that day.
+
+## Local PC (RTX 4070, 12 GB, Fedora): `install_t2_pc.py`, `run_t2_pc.py`, `gen_pc.sh`
+
+The same recipe without Colab: a micromamba env (Python 3.11, gcc 12, CUDA 12.6 toolkit) in `~/car-models/env`, no sudo.
+Build took 18 minutes. `run_t2_pc.py` differs from `run_t2.py` in four ways:
+- colours are read at the closest point of the generated surface (as TRELLIS.2's exporter does), not on the rebuilt
+  surface, which sat in empty voxels and gave black specks;
+- `T2_RES=1024` runs the `1024_cascade` pipeline;
+- meshes over 4M triangles are simplified before the rebuild, and `T2_REMESH_RES` sets a coarser rebuild grid
+  (640 for 1024 on 12 GB: the full 1024 grid rebuilds to 21M triangles and CuMesh runs out of memory);
+- the float16 attention cast is used only on pre-Ampere GPUs.
+
+Results in `out-pc/` (seed 1, `hatch-reference.jpg`, 600k target faces):
+- `hatch-512.glb`: 588k triangles, 11.8 MB, 1m47s, peak GPU 4.6 GB.
+- `hatch-1024.glb`: 575k triangles, 11.5 MB, 3m39s, peak GPU 9.6 GB. Sharper lights, wheels and panel lines; the
+  paint came out blue-grey rather than silver.
+`preview_glb.py in.glb out.png` renders four quick views for checking a result.
