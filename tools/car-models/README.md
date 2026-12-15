@@ -54,3 +54,17 @@ Results in `out-pc/` (seed 1, `hatch-reference.jpg`, 600k target faces):
 - `hatch-1024.glb`: 575k triangles, 11.5 MB, 3m39s, peak GPU 9.6 GB. Sharper lights, wheels and panel lines; the
   paint came out blue-grey rather than silver.
 `preview_glb.py in.glb out.png` renders four quick views for checking a result.
+
+## Body types and the scan prototype (local PC)
+
+- `make_refs.py` makes reference pictures with FLUX.1-schnell (Apache 2.0) in 4-bit on a 12 GB GPU: text encoders
+  first, then the transformer (cached quantised in `~/car-models/cache`), about 7 s a picture. FLUX draws maker-style
+  badges whatever the prompt says, so each chosen picture had its grille badge painted over by hand; `refs/` holds the
+  cleaned pictures only. Shapes that looked like a real model were not used.
+- `out-pc/{saloon,estate,suv-small,coupe}-1024.glb` (raw, seed 1) and `*-studio.glb` (split). The estate and saloon
+  split cleanly; the SUV's dark roof is partly labelled glass and the coupé's glass and arches are rough. The splitter's
+  thresholds are still the hatch's (silver paint, hatch heights).
+- `scan/scan_cut.py` cuts a car out of a phone photo with BiRefNet (ZhengPeng7/BiRefNet, MIT) and blanks plate-like
+  areas; `scan/scan_to_3d.sh photo name side` runs cut-out, TRELLIS.2 at 1024 and the splitter. Tested on two FLUX street
+  photos: cut-out 8 s, 3D about 3.5 min, shape and colour plausible from one photo, but reflections are baked into the
+  paint and the splitter only works on light paint, so a scan should be shown with its own colours for now.
