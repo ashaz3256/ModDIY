@@ -96,6 +96,9 @@
   .guide .rh b { font-size:15px; }
   .guide .rule p { font-size:14px; }
   .guide .rule .soft, .guide .disc { font-size:12.5px; }
+  .guide .ins-quotes ul { margin:4px 0 8px; padding-left:18px; }
+  .guide .ins-quotes li { font-size:14px; margin:3px 0; }
+  .guide .ins-quotes li .soft { font-size:12.5px; }
   .guide .tally { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 4px; }
   .guide form label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
   .guide form input, .guide form select, .guide form textarea { width:100%; box-sizing:border-box; background:#08090b; color:var(--ink); border:1px solid var(--line2); border-radius:3px; padding:9px 10px; font:500 14px Inter; }
@@ -434,6 +437,7 @@ import { readBuildCost, pounds } from '/build-cost.js';
 import { readShare, shareUrl, drawShareCard } from '/share.js';
 import { canMakeVideo, recordBuildVideo } from '/build-video.js';
 import { ruleFor, checkBuild, summaryLine, LEVELS, TRAPS, DISCLAIMER, SOURCES } from '/road-legal.js';
+import { showInsurance } from '/insurance-quotes.js';
 
 // This script is the page: buttons, text and the hand-off to the parts finder. Everything drawn in 3D is in /engine/.
 let cat = CATS[0].id;
@@ -790,7 +794,10 @@ function openLegal(picks) {
   $('lBody').innerHTML = (whole ? `<p>${esc(carName ? 'For your ' + carName + ', ' : '')}here is what the MOT, the law and insurers say about each mod in this build.</p><div class="tally">${tally}</div>` : '')
     + check.items.map(i => ruleHtml(whole ? i.label : 'What to know', i.rule)).join('')
     + (whole ? `<h4>Also catches people out</h4>${TRAPS.map(t => `<p><b>${esc(t.title)}.</b> ${esc(t.text)} <span class="soft">(${srcLinks(t.sources.map(id => SOURCES[id]))})</span></p>`).join('')}` : '')
+    + '<div id="lIns"></div>'
     + `<p class="soft disc">${esc(DISCLAIMER)}</p>`;
+  // insurer quote links (public/insurance-quotes.js): for the whole build, or a single mod insurers want to hear about
+  if (whole || check.items[0].rule.insurer === 'yes') showInsurance($('lIns'), { declare: whole ? n.declare : 0 });
   window.modTrack?.('legal_checked');
   openDlg('legalDlg', 'lClose');
 }

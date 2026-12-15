@@ -22,6 +22,7 @@ import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from
 import { createDiaryApi, diarySummary, memoryDiaryStore, publicDiary, supabaseDiaryStore } from './lib/diary.mjs';
 import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
 import { shareSummary } from './public/share.js';
+import { insuranceOptions } from './lib/insurance.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
 const types = {
@@ -260,6 +261,9 @@ export function createApp(catalogue, options = {}) {
       }
       if (req.method === 'GET') {
         if (path === '/api/config') return json(res, 200, supabaseConfig());
+        // Insurance quote links for the MOT and legal check (lib/insurance.mjs): plain links, or affiliate links once
+        // the owner's programme IDs are set.
+        if (path === '/api/insurance') return json(res, 200, { options: insuranceOptions() });
         if (path === '/api/example') {
           if (u.search && !matchBuild(catalogue, params))
             fail(404, 'This saved selection is unavailable. Search by car and modification.');
