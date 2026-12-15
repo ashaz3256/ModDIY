@@ -7,7 +7,7 @@ html, body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Int
 body { min-height:100dvh; display:flex; flex-direction:column; background:radial-gradient(900px 500px at 85% -10%, rgba(255,207,51,.10), transparent 60%), var(--bg); }
 body > main { flex:1; }
 a { color:inherit; }
-.mono { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.mono { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
 h1, h2, h3 { text-wrap:balance; }
 h1 { margin:6px 0 8px; font:800 clamp(38px, 7vw, 60px)/.95 "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; overflow-wrap:anywhere; }
 h1 span { color:var(--accent); }
@@ -23,12 +23,28 @@ main:focus { outline:none; }
 
 /* header and navigation (wraps on phones instead of hiding) */
 .site-header { display:flex; align-items:center; justify-content:space-between; gap:8px 16px; padding:12px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
-.brand { font:800 22px "Barlow Condensed", Inter, sans-serif; letter-spacing:.02em; text-decoration:none; text-transform:uppercase; }
+.brand { display:inline-flex; align-items:center; min-height:44px; font:800 22px "Barlow Condensed", Inter, sans-serif; letter-spacing:.02em; text-decoration:none; text-transform:uppercase; }
 .brand span { color:var(--accent); }
 .site-header nav { display:flex; gap:4px 6px; flex-wrap:wrap; justify-content:flex-end; }
 .site-header nav a { color:var(--muted); text-decoration:none; font:600 13px Inter, sans-serif; padding:10px 8px; border-radius:3px; }
 .site-header nav a:hover, .site-header nav a[aria-current=page] { color:var(--ink); }
 .site-header nav a[aria-current=page] { color:var(--accent); }
+
+/* phones: the main menu folds behind a Menu button (site.js adds the button and the .has-menu class, so with no
+   script the menu still wraps as before). Open, it is a full-width list with 48px rows. */
+.menu-btn { display:none; align-items:center; gap:8px; min-height:44px; padding:0 14px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:3px; font:600 14px Inter, sans-serif; cursor:pointer; }
+.menu-btn .bars { position:relative; width:16px; height:2px; background:currentColor; }
+.menu-btn .bars::before, .menu-btn .bars::after { content:""; position:absolute; left:0; width:16px; height:2px; background:currentColor; }
+.menu-btn .bars::before { top:-5px; } .menu-btn .bars::after { top:5px; }
+.menu-btn[aria-expanded=true] .bars { background:transparent; }
+.menu-btn[aria-expanded=true] .bars::before { top:0; transform:rotate(45deg); } .menu-btn[aria-expanded=true] .bars::after { top:0; transform:rotate(-45deg); }
+@media (max-width:720px) {
+  .site-header.has-menu .menu-btn { display:inline-flex; }
+  .site-header.has-menu nav { display:none; flex-basis:100%; flex-direction:column; gap:0; padding:4px 0 6px; }
+  .site-header.has-menu.open nav { display:flex; }
+  .site-header.has-menu nav a { display:flex; align-items:center; min-height:48px; padding:0 6px; font-size:16px; color:var(--ink); border-top:1px solid var(--line); border-radius:0; }
+  .site-header.has-menu nav a:first-child { border-top:0; }
+}
 
 main.page { max-width:1040px; width:100%; margin:0 auto; padding:30px 18px 60px; }
 main.narrow { max-width:760px; }
@@ -78,7 +94,7 @@ input::placeholder, textarea::placeholder { color:#757c88; }
 .site-footer { border-top:1px solid var(--line); padding:22px 18px calc(22px + env(safe-area-inset-bottom)); color:var(--muted); font-size:13px; }
 .site-footer .in { max-width:1040px; margin:0 auto; display:flex; gap:10px 22px; flex-wrap:wrap; justify-content:space-between; }
 .site-footer nav { display:flex; gap:2px 14px; flex-wrap:wrap; }
-.site-footer a { color:var(--muted); padding:8px 0; display:inline-block; }
+.site-footer a { color:var(--muted); padding:8px 0; display:inline-flex; align-items:center; min-height:44px; }
 .site-footer a:hover { color:var(--ink); }
 .site-footer p { margin:0; max-width:46em; }
 

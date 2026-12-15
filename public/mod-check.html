@@ -31,17 +31,17 @@
   .bar { position:sticky; bottom:0; z-index:5; display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:space-between; margin:18px 0 0; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); border-radius:4px 4px 0 0; background:rgba(8,9,11,.94); border-top:1px solid var(--line); }
   .bar .btn { font-size:15px; padding:8px 14px; min-height:40px; }
   .bar .row { flex-wrap:nowrap; margin:0 0 0 auto; }
-  @media (max-width:560px) { .bar { gap:6px; padding-top:8px; } .bar .z { font-size:9.5px; padding:2px 5px; } }
+  @media (max-width:560px) { .bar { gap:6px; padding-top:8px; } .bar .z { font-size:12px; padding:2px 5px; } }
   .tally { display:flex; gap:6px; flex-wrap:wrap; }
-  .z { font:500 10.5px "JetBrains Mono", monospace; letter-spacing:.08em; text-transform:uppercase; padding:3px 7px; border-radius:2px; white-space:nowrap; }
+  .z { font:500 11.5px "JetBrains Mono", monospace; letter-spacing:.08em; text-transform:uppercase; padding:3px 7px; border-radius:2px; white-space:nowrap; }
   .z-diy { color:var(--go); border:1px solid rgba(91,214,138,.45); } .z-amb { color:#f0a43a; border:1px solid rgba(240,164,58,.45); } .z-red { color:var(--stop); border:1px solid rgba(255,107,91,.45); }
   .results { display:grid; gap:14px; margin-top:20px; }
   .res { padding:18px; }
   .res h2 { margin:0 0 10px; font-size:26px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .ans { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-bottom:12px; }
-  @media (max-width:560px) { .ans { gap:6px; } .ans div { padding:6px 7px; } .ans b { font-size:15px; display:block; line-height:1.05; } .ans span { font-size:9px; letter-spacing:.08em; } }
+  @media (max-width:560px) { .ans { gap:6px; } .ans div { padding:6px 7px; } .ans b { font-size:15px; display:block; line-height:1.05; } .ans span { font-size:12px; letter-spacing:.08em; } }
   .ans div { border:1px solid var(--line2); border-radius:3px; padding:8px 10px; }
-  .ans span { display:block; font:500 10px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .ans span { display:block; font:500 11.5px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
   .ans b { font:800 19px "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; letter-spacing:.02em; }
   .ans .bad { border-color:rgba(255,107,91,.5); } .ans .bad b { color:var(--stop); }
   .ans .mid { border-color:rgba(240,164,58,.5); } .ans .mid b { color:#f0a43a; }

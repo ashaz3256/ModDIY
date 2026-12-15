@@ -34,7 +34,29 @@
   document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[data-retailer]'); if (a) window.modTrack('part_clicked'); }, true);
 
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
+  // phones: fold the main menu behind a Menu button (site.css shows it at 720px and below). Escape or a tap outside
+  // closes it; the button says whether it is open, for screen readers.
+  function addMenuButton() {
+    var header = document.querySelector('.site-header');
+    var nav = header && header.querySelector('nav[aria-label="Main"]');
+    if (!nav || header.querySelector('.menu-btn')) return;
+    if (!nav.id) nav.id = 'main-menu';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'menu-btn';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', nav.id);
+    btn.innerHTML = '<span class="bars" aria-hidden="true"></span>Menu';
+    header.insertBefore(btn, nav);
+    header.classList.add('has-menu');
+    function set(open) { header.classList.toggle('open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    btn.addEventListener('click', function () { set(!header.classList.contains('open')); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && header.classList.contains('open')) { set(false); btn.focus(); } });
+    document.addEventListener('click', function (e) { if (header.classList.contains('open') && !header.contains(e.target)) set(false); });
+  }
+
   ready(function () {
+    addMenuButton();
     if (!document.querySelector('footer.site-footer') && !document.querySelector('[data-no-footer]')) {
       var f = document.createElement('footer');
       f.className = 'site-footer';
