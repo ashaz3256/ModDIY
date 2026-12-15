@@ -168,6 +168,14 @@ export function gallery(p, index = 0) {
     <img src="${esc(selected.url)}" alt="${esc(selected.alt || p.name)}" ${index ? '' : 'fetchpriority="high"'}><span class="zoom-icon">${icon('arrows-out')}</span></button>
     ${p.photos.length > 1 ? `<div class="thumbnails">${p.photos.map((ph, i) => `<button type="button" class="thumb" data-action="gallery" data-index="${i}" aria-pressed="${i === index}" aria-label="${esc(ph.label)}"><img src="${esc(ph.url)}" alt=""></button>`).join('')}</div>` : ''}</div>`;
 }
+// Wheel check from lib/wheel-fit.mjs: bolt pattern and centre bore against the sourced figures for the car.
+const wheelIcons = { match: 'check-circle', rings: 'check-circle', check: 'info', 'unknown-car': 'info', 'wont-fit': 'warning-circle' };
+export function wheelFitView(w) {
+  if (!w) return '';
+  return `<div class="wheel-fit wheel-${esc(w.status)}" role="note"><p class="wheel-fit-head">${icon(wheelIcons[w.status] || 'info')}<strong>${esc(w.headline)}</strong></p><ul>${w.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>${
+    w.sources.length ? `<p class="small wheel-fit-source">Car figures from ${w.sources.map((s) => link(s.url, s.name.replace(/^Wheel-Size\.com: /, 'Wheel-Size.com, '))).join(' and ')}</p>` : ''
+  }</div>`;
+}
 function fitBlock(p) {
   const f = p.fit;
   return `<div class="fit-detail"><div class="car-line">${icon('car-profile')}<strong>${esc(p.car)}</strong></div><p>${esc(f.why)}</p>
@@ -204,8 +212,8 @@ export function productView(p, compact = false) {
     ${info.length ? `<p class="part-meta">${info.map(esc).join(' <b>·</b> ')}</p>` : ''}
     ${typeLabel === 'Spoiler type to confirm' ? '<p class="small">Confirm whether this replaces the original spoiler or fits over it.</p>' : ''}
     ${live ? `<div class="offer-cost"><span>${esc(p.pack || 'Pack contents to confirm')} · ${esc(postage)}</span><strong>${p.deliveredPence == null ? 'Delivered total unknown' : esc(money(p.deliveredPence)) + ' delivered'}</strong>${p.deliveryNote && p.deliveryPence == null ? `<small>Listing postage · ${esc(p.deliveryNote)}</small>` : ''}${p.deliveryTime ? `<small>${esc(p.deliveryTime)}</small>` : ''}</div>` : ''}
-    ${compact ? `<p class="fit-preview ${p.fit.status !== 'listed' ? 'needs-check' : ''}">${icon(p.fit.status === 'listed' ? 'check-circle' : 'info')} ${esc(p.fit.status === 'listed' ? 'Listed for your car · confirm variant' : p.fit.question || 'Fitment needs confirming')}</p><details class="offer-info"><summary>Fitment &amp; kit details ${icon('caret-down')}</summary>` : ''}
-    <div class="fit-slot">${fitBlock(p)}</div>
+    ${compact && p.wheelFit ? wheelFitView(p.wheelFit) : ''}${compact ? `<p class="fit-preview ${p.fit.status !== 'listed' ? 'needs-check' : ''}">${icon(p.fit.status === 'listed' ? 'check-circle' : 'info')} ${esc(p.fit.status === 'listed' ? 'Listed for your car · confirm variant' : p.fit.question || 'Fitment needs confirming')}</p><details class="offer-info"><summary>Fitment &amp; kit details ${icon('caret-down')}</summary>` : ''}
+    ${p.wheelFit && !compact ? wheelFitView(p.wheelFit) : ''}<div class="fit-slot">${fitBlock(p)}</div>
     ${p.method ? `<div class="method">${icon('wrench')}<span>${esc(p.methodSummary || p.method)}</span></div>` : ''}
     ${live ? `<dl class="offer-reasons"><div><dt>Why choose it</dt><dd>${esc(p.whyChoose || 'Check the exact product with the seller.')}</dd></div><div><dt>Trade-off</dt><dd>${esc(p.tradeOff || 'Delivery and kit details need confirming.')}</dd></div></dl>${p.sellerFeedback ? `<p class="seller-feedback">${esc(reputation)}</p>` : ''}<details class="seller-terms"><summary>Seller reputation &amp; terms ${icon('caret-down')}</summary>${p.sellerFeedback ? '' : `<p>${esc(reputation)}</p>`}<small>Seller feedback describes the seller’s service, not the quality of this product.</small><p>${esc(p.returns || 'Returns terms not stated.')}</p><p>${esc(p.warranty || 'Warranty not stated.')}</p></details>` : ''}
     ${compact ? '</details>' : ''}

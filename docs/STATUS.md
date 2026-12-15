@@ -9,6 +9,16 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Wheel fitment check (`feature/part-fitment-check`, 2026-12-15)
+- Done: wheel offers in the parts finder now show a check against the car's sourced bolt pattern, centre bore and
+  bolt thread (Wheel-Size.com figures from lib/ideas-car-notes.mjs): "matches", "needs spigot rings", "check yours",
+  or removed when it cannot bolt on. Wheels that only state a matching PCD are now shown (as "check", not "listed").
+  See docs/FITMENT_CHECK.md.
+- Decision made without the owner: width, offset (ET) and tyre size are never judged (no sourced data), so a wheel is
+  never "listed for your car" on bolt pattern alone. Only the 12 cars on the ideas pages are covered; others get
+  "Check yours".
+- Needs the owner: nothing (no SQL, no keys).
+
 ## Refer a friend (`feature/refer-a-friend`, 2026-12-15)
 - Done: personal invite link on the profile (copy/share, "N friends joined"), the same code added to studio
   "Share my build" links (TikTok video links keep ref=tiktok), credit after sign-up for accounts under 7 days old,
