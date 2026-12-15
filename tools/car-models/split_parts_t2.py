@@ -140,6 +140,9 @@ label[~in_wheel & lamp_band & (cen[:, 2] < -half_len * 0.8) & (dark | (colour[:,
 label[~in_wheel & dark & (cen[:, 1] > ground + 0.17) & (cen[:, 1] < ground + 0.25) & (cen[:, 2] > half_len * 0.76)
       & (np.abs(cen[:, 0]) > 0.08)] = HEAD
 
+import os
+if os.environ.get('SPLIT_DUMP'):
+    np.savez(os.environ['SPLIT_DUMP'], cen=cen, colour=colour, label=label, keep=keep, ground=ground, half_len=half_len)
 # tidy specks: a face none of whose neighbours shares its label takes theirs (wheels are left alone). Thin strips such
 # as the pillars between the windows are only two or three faces wide, so nothing stronger than this is safe.
 for _ in range(3):
@@ -317,13 +320,26 @@ if good_side in ('right', 'left'):
             V[centre, 0] = 0
     print(f'mirrored the {good_side} side: {n_half} triangles a side')
 
+# drop loose bits: pieces of the body not joined to anything bigger (stray antenna tips, flecks of floor or interior).
+# Wheels and the replacement panes are kept whatever their size.
+from scipy.sparse.csgraph import connected_components
+body_f = np.flatnonzero(keep & ~np.isin(label, (RIM, TYRE, GLASS_F, GLASS_R)))
+be = np.r_[F[body_f][:, [0, 1]], F[body_f][:, [1, 2]], F[body_f][:, [2, 0]]]
+G = sparse.coo_matrix((np.ones(len(be)), (be[:, 0], be[:, 1])), shape=(len(V), len(V)))
+_, comp = connected_components(G, directed=False)
+fc = comp[F[body_f][:, 0]]
+sizes = np.bincount(fc)
+loose = sizes[fc] < max(400, 0.002 * len(body_f))
+keep[body_f[loose]] = False
+print(f'dropped {int(loose.sum())} triangles in {int((sizes[np.unique(fc[loose])] > 0).sum())} loose pieces')
+
 # 4. write
 scale = length_m / (2 * half_len)
 V = V * scale
 V[:, 1] -= ground * scale
 MATERIALS = {
     'paint': ([180, 184, 189], 0.7, 0.3), 'glass_front': ([26, 34, 41], 0.3, 0.05), 'glass_rear': ([26, 34, 41], 0.3, 0.05),
-    'headlights': ([154, 160, 166], 0.8, 0.2), 'taillights': ([194, 22, 29], 0.7, 0.28), 'trim': ([16, 17, 20], 0.0, 0.7),
+    'headlights': ([70, 78, 86], 0.6, 0.08), 'taillights': ([194, 22, 29], 0.7, 0.28), 'trim': ([16, 17, 20], 0.0, 0.7),
     'rim': ([201, 204, 209], 0.9, 0.3), 'tyre': ([12, 12, 13], 0.0, 0.9),
 }
 
