@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>Mod fitter · ModDIY</title>
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/shops.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/shops">Fitters near me</a><a href="/fitters">For fitters</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<p class="mono"><a href="/shops">Mod fitters</a> / <span id="crumb"></span></p>
+<div class="shop-head">
+  <div>
+    <h1 id="name">Loading…</h1>
+    <div id="rating"></div>
+  </div>
+  <div class="contact" id="contact"></div>
+</div>
+<p class="lede" id="about" style="margin-top:14px; white-space:pre-line"></p>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div id="body" hidden>
+<div class="split2">
+  <section aria-labelledby="svcHead">
+    <h2 id="svcHead">What they fit</h2>
+    <table class="services"><tbody id="services"></tbody></table>
+    <p class="help">Guide prices set by the shop. Every car is different, so the shop quotes you itself. ModDIY doesn't set or promise prices.</p>
+  </section>
+  <aside class="card">
+    <p class="mono">Want this shop to fit your build?</p>
+    <p>Design it on your own car in the 3D studio, then tap <strong>Get this fitted near me</strong>. We send it to up to 3 local shops that fit those mods.</p>
+    <a class="btn block" href="/studio">Design my build</a>
+    <p class="help" id="areas"></p>
+  </aside>
+</div>
+<section aria-labelledby="buildHead" id="buildSec">
+  <h2 id="buildHead">Finished builds</h2>
+  <div class="builds" id="builds"></div>
+</section>
+<section aria-labelledby="revHead">
+  <h2 id="revHead">Reviews</h2>
+  <div id="reviews"></div>
+  <form class="card" id="form" novalidate style="margin-top:20px; max-width:640px">
+    <p class="mono" id="formHead">Had work done here? Review it</p>
+    <div id="signin" class="help" hidden></div>
+    <div id="fields">
+      <fieldset class="rate" id="rating_in" aria-describedby="rating_h"><legend class="mono" style="margin-bottom:6px">Your rating</legend></fieldset>
+      <div class="hint" id="rating_h"></div>
+      <div class="field"><label class="mono" for="body_in">What was done, and how did it go?</label><textarea id="body_in" maxlength="1000" aria-describedby="body_h" placeholder="e.g. Full satin black wrap on my Fiesta. Booked in within a week, clean edges, good price."></textarea><div class="hint" id="body_h"></div></div>
+      <div class="field"><label class="mono" for="car_in">Your car (optional)</label><input id="car_in" maxlength="60" placeholder="e.g. Ford Fiesta ST 2019" aria-describedby="car_h"><div class="hint" id="car_h"></div></div>
+      <div class="field"><label class="mono" for="name_in">Name to show (optional)</label><input id="name_in" maxlength="40" placeholder="e.g. Sam" autocomplete="given-name" aria-describedby="reviewer_name_h"><div class="hint" id="reviewer_name_h"></div></div>
+      <div class="trap" aria-hidden="true"><label>Website <input id="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="help">One review per person for each shop: writing again replaces your old one. No number plates, phone numbers or emails. Honest reviews only; we remove fake ones. See the <a href="/terms">terms</a>.</p>
+      <button class="btn" type="submit" id="go">Post review</button>
+    </div>
+    <div class="status" id="fstatus" role="status" aria-live="polite"></div>
+  </form>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="in">
+    <p>ModDIY is an early demo. Fitting guides are guidance, not a substitute for the kit’s own instructions. AI images are concept images. Not affiliated with or endorsed by Volkswagen, BMW or any car maker.</p>
+    <nav aria-label="Legal and help"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a><a href="/fitters">For fitters</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a></nav>
+  </div>
+</footer>
+<script type="module">
+// One shop's public page (docs/SHOP_PAGES.md): /api/shops/<slug> for the profile, builds and reviews; reviews are
+// posted by signed-in drivers and can be reported.
+import { isConfigured, getUser, authHeaders } from '/auth.js';
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const slug = location.pathname.split('/')[2] || '';
+const starText = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+const openedAt = Date.now();
+let rating = 0;
+for (let i = 1; i <= 5; i++) {
+  const lab = el('label', { title: i + (i === 1 ? ' star' : ' stars') }, el('input', { type: 'radio', name: 'rating', value: i }), el('span', { textContent: '★' }));
+  lab.querySelector('input').onchange = () => { rating = i; paint(); };
+  $('rating_in').append(lab);
+}
+const paint = () => [...$('rating_in').querySelectorAll('label')].forEach((l, i) => l.classList.toggle('on', i < rating));
+
+async function load() {
+  const r = await fetch('/api/shops/' + encodeURIComponent(slug));
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { $('name').textContent = 'Shop not found'; $('status').className = 'status err'; $('status').textContent = j.error || 'This shop page is not available.'; return; }
+  const { shop, reviews, builds } = j;
+  $('name').textContent = shop.name; $('crumb').textContent = shop.name;
+  $('rating').replaceChildren(el('span', { className: 'stars' }, shop.rating.count ? starText(Math.round(shop.rating.average)) : '', el('small', { textContent: shop.rating.count ? shop.rating.average.toFixed(1) + ' from ' + shop.rating.count + (shop.rating.count === 1 ? ' review' : ' reviews') : 'No reviews yet' })),
+    el('span', { className: 'mono', style: 'margin-left:12px', textContent: (shop.district ? shop.district + ' · ' : '') + 'on ModDIY since ' + new Date(shop.since + '-01').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) }));
+  $('about').textContent = shop.about || '';
+  const c = $('contact'); c.replaceChildren();
+  if (shop.link) c.append(el('a', { className: 'btn ghost', href: shop.link.url, rel: 'nofollow noopener', target: '_blank', textContent: shop.link.label }));
+  if (shop.phone) c.append(el('a', { className: 'btn ghost', href: 'tel:' + shop.phone.replace(/[^+\d]/g, ''), textContent: shop.phone }));
+  $('services').replaceChildren(...shop.trades.map((t) => el('tr', {}, el('td', {}, t.label, ...(t.note ? [el('div', { className: 'help', textContent: t.note })] : [])), el('td', { className: 'price', textContent: t.from ? 'from £' + t.from.toLocaleString('en-GB') : 'Ask' }))));
+  $('areas').textContent = 'Covers ' + shop.areas.join(', ') + ' postcodes.';
+  $('buildSec').hidden = !builds.length;
+  $('builds').replaceChildren(...builds.map((b) => el('figure', {}, el('img', { src: b.image, alt: b.title + (b.car ? ', ' + b.car : ''), loading: 'lazy', width: 400, height: 300 }), el('figcaption', {}, b.title, ...(b.car ? [el('small', { textContent: b.car })] : [])))));
+  const rv = $('reviews'); rv.replaceChildren();
+  if (!reviews.length) rv.append(el('p', { className: 'help', textContent: 'No reviews yet. Had work done here? Be the first.' }));
+  for (const x of reviews) {
+    const report = el('button', { type: 'button', className: 'linkish', textContent: 'Report' });
+    report.onclick = async () => { report.disabled = true; const ok = (await fetch('/api/shop-reviews/' + x.id + '/report', { method: 'POST' }).catch(() => ({}))).ok; report.textContent = ok ? 'Reported. Thanks, we will look at it.' : 'Could not report. Try later.'; };
+    rv.append(el('div', { className: 'review' },
+      el('div', { className: 'meta' }, el('span', { className: 'stars', textContent: starText(x.rating) }), el('strong', { textContent: x.name }), ...(x.car ? [el('span', { textContent: x.car })] : []), el('span', { textContent: new Date(x.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }), ...(x.verified ? [el('span', { className: 'badge', title: 'ModDIY passed this driver\'s request to this shop', textContent: 'Verified ModDIY job' })] : [])),
+      el('p', { textContent: x.body }),
+      ...(x.reply ? [el('div', { className: 'reply' }, el('strong', { textContent: 'Reply from ' + shop.name + ': ' }), x.reply)] : []),
+      report));
+  }
+  $('body').hidden = false;
+  document.title = document.title.includes(shop.name) ? document.title : shop.name + ' · ModDIY';
+}
+
+async function setupForm() {
+  const user = isConfigured() ? await getUser() : null;
+  if (user) return;
+  $('fields').hidden = true; $('signin').hidden = false;
+  $('signin').replaceChildren(isConfigured() ? el('span', {}, el('a', { href: '/login?next=' + encodeURIComponent(location.pathname), textContent: 'Log in or sign up' }), ' to write a review. We ask so each review comes from a real person.') : 'Reviews are not switched on yet.');
+}
+const FIELDS = ['rating', 'body', 'car', 'reviewer_name'];
+const IDS = { rating: 'rating_in', body: 'body_in', car: 'car_in', reviewer_name: 'name_in' };
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  for (const f of FIELDS) { $(IDS[f]).removeAttribute('aria-invalid'); $(f + '_h').textContent = ''; }
+  const st = $('fstatus'); st.className = 'status'; st.textContent = '';
+  const body = { rating, body: $('body_in').value, car: $('car_in').value, reviewer_name: $('name_in').value, website: $('website').value, elapsed: Date.now() - openedAt };
+  $('go').disabled = true;
+  try {
+    const r = await fetch('/api/shops/' + encodeURIComponent(slug) + '/reviews', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) if (FIELDS.includes(k)) { $(IDS[k]).setAttribute('aria-invalid', 'true'); $(k + '_h').textContent = m; } return; }
+    if (!r.ok) throw new Error(j.error || 'Could not post. Try again in a minute.');
+    st.className = 'status ok'; st.textContent = j.replaced ? 'Thanks. Your review is updated.' : 'Thanks. Your review is up.';
+    $('form').reset(); rating = 0; paint();
+    await load();
+  } catch (err) { st.className = 'status err'; st.textContent = err.message; }
+  finally { $('go').disabled = false; }
+});
+await Promise.all([load(), setupForm()]);
+</script>
+</body>
+</html>
