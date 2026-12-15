@@ -58,6 +58,35 @@ model_dir = ROOT / 'resolved-model'; model_dir.mkdir(exist_ok=True)
 (model_dir / 'pipeline.json').write_text(json.dumps(config, indent=2))
 
 say('loading models')
+# The free Colab VM has about 12 GB of system RAM, too little to hold every model at once. Each model is
+# read from disk only when the pipeline asks for it and dropped again when the pipeline parks it on the CPU.
+import trellis2.models as t2_models
+_real_from_pretrained = t2_models.from_pretrained
+class LazyModel:
+    __class__ = property(lambda self: torch.nn.Module)       # the pipeline checks isinstance(model, nn.Module)
+    def __init__(self, path):
+        if not (os.path.exists(path + '.json') and os.path.exists(path + '.safetensors')):
+            raise FileNotFoundError(path)
+        object.__setattr__(self, '_path', path); object.__setattr__(self, '_model', None)
+        object.__setattr__(self, '_pending', {})
+    def _load(self):
+        if self._model is None:
+            model = _real_from_pretrained(self._path).eval()
+            for k, v in self._pending.items(): setattr(model, k, v)
+            self._pending.clear(); object.__setattr__(self, '_model', model)
+        return self._model
+    def eval(self): return self
+    def to(self, device, *a, **k):
+        if str(device) == 'cpu': return self.cpu()
+        self._load().to(device, *a, **k); return self
+    def cpu(self):
+        object.__setattr__(self, '_model', None); gc.collect(); torch.cuda.empty_cache(); return self
+    def __getattr__(self, name): return getattr(self._load(), name)
+    def __setattr__(self, name, value):
+        if self._model is None: self._pending[name] = value
+        else: setattr(self._model, name, value)
+    def __call__(self, *a, **k): return self._load()(*a, **k)
+t2_models.from_pretrained = LazyModel
 pipeline = Trellis2ImageTo3DPipeline.from_pretrained(str(model_dir))
 pipeline.low_vram = True
 pipeline.cuda()
