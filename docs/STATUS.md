@@ -9,6 +9,14 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Refer a friend (`feature/refer-a-friend`, 2026-12-15)
+- Done: personal invite link on the profile (copy/share, "N friends joined"), the same code added to studio
+  "Share my build" links (TikTok video links keep ref=tiktok), credit after sign-up for accounts under 7 days old,
+  once per account, never your own code. /stats: "Friends joined" tile and a "friend invites" source row. See
+  docs/REFERRALS.md.
+- Needs the owner: run supabase/migrations/2026-12-15-referrals.sql (or all of schema.sql). Decide whether to offer a
+  reward; nothing is given automatically.
+
 ## Is my mod legal? (`feature/mod-legality-checker`, 2026-12-15)
 - New public page /mod-check (docs/MOD_CHECK.md): 38 mods, each with MOT, road-legal, insurer and DVLA answers
   linked to the DVSA MOT manual, GOV.UK, legislation.gov.uk and the Financial Ombudsman. Studio mods reuse

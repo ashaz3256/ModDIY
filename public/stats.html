@@ -94,7 +94,7 @@ async function load() {
       ['Visits', s.totals.visit], ['Builds started', s.totals.build_started], ['Builds saved', s.totals.build_saved],
       ['Parts searches from the studio', s.totals.parts_opened], ['Clicks to a retailer', s.totals.part_clicked], ['Builds priced', s.totals.build_priced], ['Builds shared', s.totals.build_shared], ['Shared builds opened', s.totals.share_opened], ['TikTok videos made', s.totals.video_made], ['TikTok videos shared', s.totals.video_shared], ['Number plate lookups', s.totals.reg_looked_up],
       ['Scans started', s.tables.scansStarted], ['Scans finished', s.tables.scansFinished],
-      ['Letters signed', s.tables.letters], ['Cars requested', s.tables.carRequests],
+      ['Friends joined from invite links', s.tables.friendsJoined ?? 0], ['Letters signed', s.tables.letters], ['Cars requested', s.tables.carRequests],
       ['MOT checks opened', s.totals.legal_checked], ['Repair jobs viewed', s.totals.repair_viewed], ['Repair part prices opened', s.totals.repair_parts_opened], ['Quote forms opened', s.totals.quote_opened], ['Quote requests', s.tables.quoteRequests ?? s.totals.quote_requested],
     ];
     for (const [label, n] of rowsOut) { const d = document.createElement('div'); d.className = 'tile'; const b = document.createElement('b'); b.textContent = n; const sp = document.createElement('span'); sp.textContent = label; d.append(b, sp); t.append(d); }

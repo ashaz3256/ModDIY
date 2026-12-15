@@ -15,6 +15,9 @@
     REF = (new URLSearchParams(location.search).get('ref') || '').replace(/[^a-z0-9_.-]/gi, '').slice(0, 40).toLowerCase();
     if (!REF) { var from = document.referrer || ''; REF = /tiktok\./i.test(from) ? 'tiktok' : /instagram\./i.test(from) ? 'insta' : ''; }
     if (REF) sessionStorage.setItem('moddiy:ref', REF); else REF = sessionStorage.getItem('moddiy:ref') || '';
+    // a friend's invite link (?ref=f-<code>, docs/REFERRALS.md): kept in this browser so it still counts when the
+    // account is made later, or in the tab the confirmation email opens. auth.js credits the friend after sign-in.
+    if (/^f-[a-z0-9]{8}$/.test(REF)) localStorage.setItem('moddiy:invite', REF);
   } catch (e) { /* storage blocked: count without it */ }
   window.modTrack = function (name) {
     if (optOut || EVENTS.indexOf(name) < 0) return;

@@ -59,7 +59,44 @@ export async function authHeaders() {
   return data.session ? { authorization: 'Bearer ' + data.session.access_token } : {};
 }
 
+// ---- refer a friend (lib/referrals.mjs, docs/REFERRALS.md) ----
+// Your own invite code, made on first use and kept in this browser: share links carry it as ?ref=f-<code>.
+const MY_CODE = 'moddiy:mycode', INVITE = 'moddiy:invite';
+export async function inviteCode() {
+  const user = await getUser();
+  if (!user) return null;
+  const kept = store(() => JSON.parse(localStorage.getItem(MY_CODE) || 'null'));
+  if (kept && kept.user === user.id && /^[a-z0-9]{8}$/.test(kept.code)) return kept.code;
+  try {
+    const r = await fetch('/api/invite', { headers: await authHeaders() });
+    const j = r.ok ? await r.json() : null;
+    if (!j?.code) return null;
+    store(() => localStorage.setItem(MY_CODE, JSON.stringify({ user: user.id, code: j.code })));
+    return j.code;
+  } catch { return null; }
+}
+// '&ref=f-<code>' for a share link, or '' when signed out or the invite tables are missing
+export async function inviteRef() { const c = await inviteCode(); return c ? 'f-' + c : ''; }
+
+// Someone who arrived on a friend's invite link (site.js keeps it) and is now signed in: credit the friend once.
+// The server only credits accounts made in the last week, never your own code, and never twice.
+async function claimInvite() {
+  const ref = store(() => localStorage.getItem(INVITE));
+  if (!ref || !client) return;
+  const user = await getUser();
+  if (!user) return;
+  try {
+    const r = await fetch('/api/invite/claim', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ ref }) });
+    if (r.ok || r.status === 400 || r.status === 404) store(() => localStorage.removeItem(INVITE));
+  } catch { /* try again on the next page */ }
+}
+if (client) {
+  claimInvite();
+  client.auth.onAuthStateChange((event) => { if (event === 'SIGNED_IN') claimInvite(); });
+}
+
 export async function signOut() {
+  store(() => localStorage.removeItem(MY_CODE));
   if (client) await client.auth.signOut();
   location.assign('/login');
 }
