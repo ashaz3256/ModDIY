@@ -18,6 +18,14 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Seen while testing, not changed: a stand-in with a hand-mixed wrap colour (`custom=wrap:...`) shows its own paint,
   not the wrap, on /b, with or without this change.
 
+## Is my mod legal? (`feature/mod-legality-checker`, 2026-12-15)
+- New public page /mod-check (docs/MOD_CHECK.md): 38 mods, each with MOT, road-legal, insurer and DVLA answers
+  linked to the DVSA MOT manual, GOV.UK, legislation.gov.uk and the Financial Ombudsman. Studio mods reuse
+  public/road-legal.js. Window tint calculator, share links (?m=), linked from the studio's MOT dialog, the home
+  page and the sitemap. Counted as `legal_checked`, so no database change.
+- "Mod check" is in the shared main menu (lib/site/nav.mjs, synced to every page).
+- Needs the owner: nothing.
+
 ## DIY install guides (`feature/install-guides`, 2026-12-15)
 - Done: `/guides` with 19 step-by-step guides for easy mods (docs/INSTALL_GUIDES.md). Parts open the live finder;
   MOT/legal lines come from road-legal.js; safety-critical jobs (spacers, springs, headlight units, calipers for
