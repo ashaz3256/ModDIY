@@ -10,7 +10,9 @@ VENV = ROOT / 'venv'; PY = str(VENV / 'bin/python')
 REPO = ROOT / 'TRELLIS.2'
 TRELLIS_REV = '75fbf0183001ed9876c8dbb35de6b68552ee08bd'   # microsoft/TRELLIS.2, MIT
 ENV = dict(os.environ, DEBIAN_FRONTEND='noninteractive', PIP_NO_INPUT='1', PIP_DISABLE_PIP_VERSION_CHECK='1',
-           GIT_TERMINAL_PROMPT='0', CC='/usr/bin/gcc-12', CXX='/usr/bin/g++-12')
+           GIT_TERMINAL_PROMPT='0', CC='/usr/bin/gcc-12', CXX='/usr/bin/g++-12',
+           # One compile job at a time: parallel CUDA compiles ran the free Colab VM out of memory.
+           MAX_JOBS='1', MAKEFLAGS='-j1', CMAKE_BUILD_PARALLEL_LEVEL='1')
 T0 = time.time()
 
 def step(title, args, cwd=None, done=None):
