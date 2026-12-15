@@ -1022,7 +1022,7 @@ if (SHARED) carReady.then(() => {
 });
 
 // ---------- share my build (public/share.js): a link that opens this build, and a picture for Instagram and TikTok ----------
-let shareFile = null, shareLink = '', shareOpener = null;
+let shareFile = null, shareLink = '', shareOpener = null, inviteLinkRef = '';
 function shareBuild() {
   const shape = standing?.type || null;
   return { car: carName, shape, demo: shape ? null : demoIndex, paint: shape ? (prepared?.paint || URL_PAINT) : null, picks: { ...pick }, custom: { ...custom }, costPence: costNow()?.pence ?? null };
@@ -1031,6 +1031,9 @@ $('shareBtn').onclick = async () => {
   shareOpener = document.activeElement;
   const b = shareBuild(), ch = chosen(), cost = costNow(ch);
   shareLink = shareUrl(location.origin, b);
+  // your invite code rides along, so a friend who joins from the link is credited to you (docs/REFERRALS.md)
+  inviteLinkRef = await import('/auth.js').then((m) => m.inviteRef()).catch(() => '');
+  if (inviteLinkRef) shareLink += '&ref=' + inviteLinkRef;
   $('sharePanel').hidden = false; $('shImg').hidden = true; $('shSave').hidden = true; $('shNative').hidden = true;
   resetVideo();
   $('shNote').textContent = 'Making your picture…'; $('shClose').focus();
@@ -1057,7 +1060,7 @@ $('shCopy').onclick = async () => {
 };
 // ---------- the TikTok video (public/build-video.js): stock to modded, turning, with the price, recorded in this browser ----------
 let videoFile = null, videoUrl = '', recording = false;
-const videoLink = () => shareLink + '&ref=tiktok';      // so visits from the video show up as TikTok on /stats
+const videoLink = () => shareLink.replace('&ref=' + inviteLinkRef, '') + '&ref=tiktok';      // so visits from the video show up as TikTok on /stats
 function resetVideo() {
   $('shVideoBox').hidden = SHOW || !canMakeVideo(window);
   if (recording) return;

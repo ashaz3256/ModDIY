@@ -593,6 +593,28 @@ create trigger diary_entries_totals after insert or update or delete on public.d
 revoke all on function public.diary_totals() from public, anon, authenticated;
 
 -- =====================================================================================================
+-- Refer a friend: invite links (also supabase/migrations/2026-12-15-referrals.sql). Adds no event names. Safe to run again.
+-- =====================================================================================================
+-- ---- Refer a friend (lib/referrals.mjs, docs/REFERRALS.md): one random invite code per driver, and which driver's link
+-- brought each new account in. Server only (service key), like the diaries. Deleting an account removes both. ----
+create table if not exists public.referral_codes (
+  user_id     uuid primary key references auth.users (id) on delete cascade,
+  code        text not null unique check (code ~ '^[a-z0-9]{8}$'),
+  created_at  timestamptz not null default now()
+);
+alter table public.referral_codes enable row level security;  -- no policies: server only
+
+create table if not exists public.referrals (
+  referred_id uuid primary key references auth.users (id) on delete cascade,   -- one credit per new account
+  referrer_id uuid not null references auth.users (id) on delete cascade,
+  code        text not null check (code ~ '^[a-z0-9]{8}$'),
+  created_at  timestamptz not null default now(),
+  check (referred_id <> referrer_id)
+);
+create index if not exists referrals_referrer_idx on public.referrals (referrer_id);
+alter table public.referrals enable row level security;  -- no policies: server only
+
+-- =====================================================================================================
 -- Rights for the server's service role key (supabase/migrations/2026-12-14-service-role-grants.sql). Keep this last.
 -- =====================================================================================================
 grant usage on schema public to service_role;

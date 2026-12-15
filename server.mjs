@@ -20,6 +20,7 @@ import { createSupabase } from './lib/site/supabase.mjs';
 import { shopMeta } from './lib/site/shops.mjs';
 import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from './lib/community.mjs';
 import { createDiaryApi, diarySummary, memoryDiaryStore, publicDiary, supabaseDiaryStore } from './lib/diary.mjs';
+import { createReferralApi, memoryReferralStore, supabaseReferralStore } from './lib/referrals.mjs';
 import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
 import { shareSummary } from './public/share.js';
 
@@ -209,6 +210,11 @@ export function createApp(catalogue, options = {}) {
   // Build diaries (lib/diary.mjs, docs/DIARY.md): the same store choice as the community feed.
   const diaryStore = options.diaryStore || (sb.hasService ? supabaseDiaryStore(sb) : memoryDiaryStore());
   const diary = createDiaryApi({ store: diaryStore, supabase: sb, catalogue: readModsCatalogue, limit: site.limit, record: site.record, communityStore });
+  // Refer a friend (lib/referrals.mjs, docs/REFERRALS.md): invite links and who brought each new account in
+  const invites = createReferralApi({
+    store: options.referralStore || (sb.hasService ? supabaseReferralStore(sb) : memoryReferralStore()),
+    supabase: sb, limit: site.limit, localUser: sb.configured ? null : { id: 'local', created_at: new Date().toISOString() },
+  });
   const priceWatch = createPriceWatchApi({
     store: options.watchStore || (sb.hasService ? supabaseWatchStore(sb) : memoryWatchStore()),
     supabase: sb, finder, mailer: options.mailer || createMailer({ env, fetchImpl: options.fetchImpl }), env, limit: site.limit, record: site.record,
@@ -232,6 +238,7 @@ export function createApp(catalogue, options = {}) {
       if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body, signedInCarRequest }))) return;
       if (path.startsWith('/api/') && (await community(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await diary(req, res, u, { json, readBody: body }))) return;
+      if (path.startsWith('/api/') && (await invites(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await priceWatch(req, res, u, { json, readBody: body }))) return;
       if (studioApi[path]) return await studio(req, res, u, site);
       // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.

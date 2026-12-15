@@ -9,6 +9,14 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Refer a friend (`feature/refer-a-friend`, 2026-12-15)
+- Done: personal invite link on the profile (copy/share, "N friends joined"), the same code added to studio
+  "Share my build" links (TikTok video links keep ref=tiktok), credit after sign-up for accounts under 7 days old,
+  once per account, never your own code. /stats: "Friends joined" tile and a "friend invites" source row. See
+  docs/REFERRALS.md.
+- Needs the owner: run supabase/migrations/2026-12-15-referrals.sql (or all of schema.sql). Decide whether to offer a
+  reward; nothing is given automatically.
+
 ## DIY install guides (`feature/install-guides`, 2026-12-15)
 - Done: `/guides` with 19 step-by-step guides for easy mods (docs/INSTALL_GUIDES.md). Parts open the live finder;
   MOT/legal lines come from road-legal.js; safety-critical jobs (spacers, springs, headlight units, calipers for
