@@ -9,6 +9,14 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Is my mod legal? (`feature/mod-legality-checker`, 2026-12-15)
+- New public page /mod-check (docs/MOD_CHECK.md): 38 mods, each with MOT, road-legal, insurer and DVLA answers
+  linked to the DVSA MOT manual, GOV.UK, legislation.gov.uk and the Financial Ombudsman. Studio mods reuse
+  public/road-legal.js. Window tint calculator, share links (?m=), linked from the studio's MOT dialog, the home
+  page and the sitemap. Counted as `legal_checked`, so no database change.
+- Needs the owner: nothing. Optional: add "Mod checker" to the header nav on the other pages once the parallel
+  page branches have merged (left out here to avoid clashes).
+
 ## TikTok before/after video (`feature/tiktok-video`, 2026-12-11)
 - Done: "Share my build" now offers "Make my TikTok video": an 11 s vertical 720x1280 clip recorded in the browser from
   the 3D view (public/build-video.js). Stock car turning, a flash, the mods go on ("MODDED"), the mods and the price

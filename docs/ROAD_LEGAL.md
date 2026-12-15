@@ -5,6 +5,9 @@ line sits under the options for the tab you are on ("MOT & law" opens the detail
 dot, and "MOT check" in the build sheet opens the whole build with a few common traps. It is guidance, not legal
 advice, and says so.
 
+The public page /mod-check (docs/MOD_CHECK.md) shows the same lines for anyone, plus mods the studio does not
+build, and reads them from this file.
+
 ## Where it lives
 - `public/road-legal.js`: the rules as data, plus `ruleFor(cat, key)`, `checkBuild(picks)` and `summaryLine()`. No
   DOM, so the studio imports it in the browser and `test/road-legal.test.mjs` imports it in Node.

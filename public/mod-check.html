@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>Is my car mod legal? MOT and insurance checker (UK) | ModDIY</title>
+<meta name="description" content="Free UK checker for car mods: does it fail the MOT, is it legal on the road, and do you have to tell your insurer? Tint, exhausts, decats, remaps, LED bulbs, spacers, plates and more, each linked to the DVSA MOT manual and GOV.UK.">
+<link rel="canonical" href="https://moddiy.vercel.app/mod-check">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Is my car mod legal? MOT and insurance checker">
+<meta property="og:description" content="Will it fail the MOT? Is it legal? Do you have to tell your insurer? Check your mods against the official UK rules.">
+<meta property="og:url" content="https://moddiy.vercel.app/mod-check">
+<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  .hero { padding:30px 0 6px; } .hero h1 { font-size:clamp(40px, 8vw, 72px); max-width:12em; }
+  .search { max-width:560px; }
+  .groups h3 { margin:16px 0 8px; font:600 12px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid var(--line2); background:#0f1115; color:var(--ink); border-radius:3px; padding:9px 12px; min-height:44px; font:600 14px Inter, sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:8px; text-align:left; }
+  .chip[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:rgba(255,207,51,.07); }
+  .dot { width:9px; height:9px; border-radius:50%; flex:none; }
+  .dot.no, .dot.law { background:var(--stop); } .dot.care { background:#f0a43a; } .dot.ok { background:var(--go); }
+  .empty { color:var(--muted); }
+  .bar { position:sticky; bottom:0; z-index:5; display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:space-between; margin:18px 0 0; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); border-radius:4px 4px 0 0; background:rgba(8,9,11,.94); border-top:1px solid var(--line); }
+  .bar .btn { font-size:15px; padding:8px 14px; min-height:40px; }
+  .bar .row { flex-wrap:nowrap; margin:0 0 0 auto; }
+  @media (max-width:560px) { .bar { gap:6px; padding-top:8px; } .bar .z { font-size:9.5px; padding:2px 5px; } }
+  .tally { display:flex; gap:6px; flex-wrap:wrap; }
+  .z { font:500 10.5px "JetBrains Mono", monospace; letter-spacing:.08em; text-transform:uppercase; padding:3px 7px; border-radius:2px; white-space:nowrap; }
+  .z-diy { color:var(--go); border:1px solid rgba(91,214,138,.45); } .z-amb { color:#f0a43a; border:1px solid rgba(240,164,58,.45); } .z-red { color:var(--stop); border:1px solid rgba(255,107,91,.45); }
+  .results { display:grid; gap:14px; margin-top:20px; }
+  .res { padding:18px; }
+  .res h2 { margin:0 0 10px; font-size:26px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .ans { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-bottom:12px; }
+  @media (max-width:560px) { .ans { gap:6px; } .ans div { padding:6px 7px; } .ans b { font-size:15px; display:block; line-height:1.05; } .ans span { font-size:9px; letter-spacing:.08em; } }
+  .ans div { border:1px solid var(--line2); border-radius:3px; padding:8px 10px; }
+  .ans span { display:block; font:500 10px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .ans b { font:800 19px "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; letter-spacing:.02em; }
+  .ans .bad { border-color:rgba(255,107,91,.5); } .ans .bad b { color:var(--stop); }
+  .ans .mid { border-color:rgba(240,164,58,.5); } .ans .mid b { color:#f0a43a; }
+  .ans .good { border-color:rgba(91,214,138,.5); } .ans .good b { color:var(--go); }
+  .res p { color:#d5d8dd; margin:6px 0; }
+  .res .src { color:var(--muted); font-size:12.5px; } .res .src a { color:var(--muted); }
+  .res .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .res .acts a, .res .acts button { font-size:13px; }
+  .linkbtn { background:none; border:1px solid var(--line2); color:var(--ink); border-radius:3px; padding:8px 12px; min-height:40px; font:600 13px Inter, sans-serif; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+  .tintcalc { margin-top:28px; }
+  .tintcalc .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:560px; } @media (max-width:560px) { .tintcalc .two { grid-template-columns:1fr; } }
+  .tintout { font:800 24px "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; margin:6px 0; }
+  .tintout.bad { color:var(--stop); } .tintout.good { color:var(--go); }
+  .faq h3 { margin:18px 0 4px; font-size:17px; } .faq p { color:#d5d8dd; margin:4px 0; max-width:46em; }
+  .faq a { color:var(--accent); }
+  .disc { color:var(--muted); font-size:12.5px; margin-top:18px; max-width:46em; }
+  .toast { color:var(--go); font-size:13px; min-height:1.2em; }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/mod-check" aria-current="page">Mod checker</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/scan">Scan my car</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<section class="hero">
+  <span class="mono">Free · UK rules · linked to the official sources</span>
+  <h1>Is my mod <span>legal?</span></h1>
+  <p class="lede">Pick your mods. For each one we tell you whether it can fail the MOT, whether it's legal on the road, and whether you need to tell your insurer, with a link to the DVSA MOT manual, GOV.UK or the law it comes from.</p>
+</section>
+
+<div class="field search">
+  <label class="mono" for="q">Search mods</label>
+  <input id="q" type="search" autocomplete="off" placeholder="e.g. limo tint, decat, 4D plates, coilovers">
+</div>
+<div class="groups" id="groups" aria-label="Mods"></div>
+<p class="empty" id="none" hidden>No mod matches that yet. Try a simpler word, or <a href="/request-car">tell us what to add</a>.</p>
+
+
+
+<section class="results" id="results" aria-live="polite"></section>
+
+<div class="bar" id="bar" hidden>
+  <div class="tally" id="tally" aria-live="polite"></div>
+  <div class="row" style="margin:0">
+    <button class="btn ghost" type="button" id="clear">Clear</button>
+    <button class="btn" type="button" id="share">Share</button>
+  </div>
+</div>
+<p class="toast" id="toast" role="status"></p>
+
+<section class="card tintcalc" id="tint" aria-labelledby="tintH">
+  <h2 id="tintH">Window tint: will it be legal?</h2>
+  <p>Film sits on glass that already blocks some light, so the two multiply. Front side windows need at least <b>70%</b> of light through, the windscreen <b>75%</b> (cars first used from 1 April 1985). Rear windows have no limit.</p>
+  <div class="two">
+    <div class="field"><label class="mono" for="glass">Your glass lets through (%)</label><input id="glass" type="number" inputmode="numeric" min="1" max="100" value="80"><p class="help">Example figure. Glass varies, so ask a tint shop to meter your window.</p></div>
+    <div class="field"><label class="mono" for="film">Film you want (%)</label><input id="film" type="number" inputmode="numeric" min="1" max="100" value="35"><p class="help">Film is sold by how much light it lets through: 5% is "limo".</p></div>
+  </div>
+  <p class="tintout" id="tintOut" aria-live="polite"></p>
+  <p class="help" id="tintWhy"></p>
+  <p class="src help">Source: <a href="https://www.gov.uk/government/publications/tinted-windows-information" target="_blank" rel="noopener">GOV.UK: Tinted vehicle windows, the law</a></p>
+</section>
+
+<section class="faq" aria-labelledby="faqH">
+  <h2 id="faqH">Good to know</h2>
+  <h3>Do I have to tell my insurer about every mod?</h3>
+  <p>Answer the insurer's questions honestly and carefully: the law puts that duty on you (<a href="https://www.legislation.gov.uk/ukpga/2012/6/section/2" target="_blank" rel="noopener">Consumer Insurance Act 2012, s.2</a>). The Financial Ombudsman has backed insurers who voided policies over undeclared remaps, and says tints and alloys catch people out (<a href="https://www.financial-ombudsman.org.uk/data-insight/insight/car-modifications-insurance" target="_blank" rel="noopener">Financial Ombudsman</a>). If in doubt, tell them, including mods that were on the car when you bought it.</p>
+  <h3>What does "fails the MOT" mean here?</h3>
+  <p>We quote the defect from the <a href="https://www.gov.uk/guidance/mot-inspection-manual-for-private-passenger-and-light-commercial-vehicles" target="_blank" rel="noopener">DVSA MOT inspection manual</a> with its section number. Major and dangerous defects fail; minor ones pass with an advisory.</p>
+  <h3>Do I need to tell DVLA?</h3>
+  <p>Yes for a new colour, engine, cylinder capacity or fuel type: they go on your V5C log book (<a href="https://www.gov.uk/change-vehicle-details-registration-certificate/changes-you-need-to-update" target="_blank" rel="noopener">GOV.UK</a>).</p>
+  <p class="row"><a class="btn" href="/studio">Try mods on a 3D car</a><a class="btn ghost" href="/fitters">Find a fitter</a></p>
+</section>
+
+<p class="disc" id="disc"></p>
+</main>
+
+<script type="module">
+import { MODS, GROUPS, LEVELS, DISCLAIMER, modRule, answers, searchMods, checkMods, parseShare, shareText, tintThrough, TINT_LIMITS } from '/mod-check.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const link = (u, t) => /^https:\/\//.test(u || '') ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+const params = new URLSearchParams(location.search);
+let picked = parseShare(params.get('m'));
+let tracked = false;
+
+$('disc').textContent = DISCLAIMER;
+
+function drawChips() {
+  const show = new Set(searchMods($('q').value));
+  $('groups').innerHTML = GROUPS.map((g) => {
+    const mods = MODS.filter((m) => m.group === g.id && show.has(m.id));
+    if (!mods.length) return '';
+    return `<h3>${esc(g.label)}</h3><div class="chips">${mods.map((m) => {
+      const r = modRule(m.id);
+      return `<button type="button" class="chip" data-id="${m.id}" aria-pressed="${picked.includes(m.id)}"><span class="dot ${r.level}" aria-hidden="true"></span>${esc(m.name)}</button>`;
+    }).join('')}</div>`;
+  }).join('');
+  $('none').hidden = show.size > 0;
+}
+
+// /mod-check?m=decat,front-tint with plain commas (ids are a-z, 0-9 and dashes), keeping any other parameters such as ref
+function shareUrl(search) {
+  const p = new URLSearchParams(search); p.delete('m');
+  const rest = p.toString();
+  const q = [picked.length ? 'm=' + picked.join(',') : '', rest].filter(Boolean).join('&');
+  return '/mod-check' + (q ? '?' + q : '');
+}
+
+const tone = { no: 'bad', law: 'bad', care: 'mid', ok: 'good' };
+function cardHtml(r) {
+  const a = answers(r);
+  const studio = r.studio ? `<a class="linkbtn" href="/studio">Try it in the 3D studio</a>` : '';
+  const dvla = r.dvla === 'colour' ? '<p><b>DVLA:</b> A new colour must be updated on your V5C log book.</p>'
+    : r.dvla === 'engine' ? '<p><b>DVLA:</b> Update the engine, cylinder capacity or fuel type on your V5C log book.</p>' : '';
+  return `<article class="card res" id="m-${r.id}">
+    <h2>${esc(r.name)} <span class="z ${LEVELS[r.level].css}">${esc(LEVELS[r.level].label)}</span></h2>
+    <div class="ans">
+      <div class="${r.insurer === 'yes' ? 'mid' : 'good'}"><span>Insurer</span><b>${esc(a.insurer)}</b></div>
+      <div class="${tone[r.level]}"><span>MOT</span><b>${esc(a.mot)}</b></div>
+      <div class="${tone[r.level]}"><span>On the road</span><b>${esc(a.road)}</b></div>
+    </div>
+    <p><b>MOT:</b> ${esc(r.mot)}</p>
+    <p><b>The law:</b> ${esc(r.law)}</p>
+    <p><b>Insurer:</b> ${esc(r.insurerNote)}</p>
+    ${dvla}
+    <p class="src">Sources: ${r.sources.map((s) => link(s.url, s.name)).join(' · ')}</p>
+    <div class="acts">${r.tint ? '<a class="linkbtn" href="#tint">Check a tint %</a>' : ''}${studio}<button type="button" class="linkbtn" data-remove="${r.id}">Remove</button></div>
+  </article>`;
+}
+
+function draw() {
+  drawChips();
+  const check = checkMods(picked);
+  $('results').innerHTML = check.items.map(cardHtml).join('');
+  $('bar').hidden = !check.items.length;
+  const n = check.counts;
+  $('tally').innerHTML = [
+    n.no && `<span class="z z-red">${n.no} not road legal</span>`,
+    n.law && `<span class="z z-red">${n.law} legal limit${n.law > 1 ? 's' : ''}</span>`,
+    n.declare && `<span class="z z-amb">${n.declare} to tell your insurer</span>`,
+    n.dvla && '<span class="z z-amb">Tell DVLA</span>',
+  ].filter(Boolean).join('') || '<span class="z z-diy">Nothing to worry about</span>';
+  history.replaceState(null, '', shareUrl(location.search) + location.hash);
+  if (check.items.length && !tracked) { tracked = true; window.modTrack?.('legal_checked'); }
+}
+
+$('groups').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  const id = b.dataset.id, was = picked.includes(id);
+  picked = was ? picked.filter((x) => x !== id) : [...picked, id].slice(-12);
+  draw();
+  if (!was) document.getElementById('m-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  document.querySelector(`[data-id="${id}"]`)?.focus({ preventScroll: true });
+});
+$('results').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-remove]'); if (!b) return;
+  picked = picked.filter((x) => x !== b.dataset.remove); draw();
+});
+$('q').addEventListener('input', drawChips);
+$('clear').onclick = () => { picked = []; draw(); $('q').focus(); };
+$('share').onclick = async () => {
+  const u = new URL(shareUrl(''), location.origin);
+  const text = 'Is my mod legal? ' + shareText(picked).replace(/\n/g, ' ');
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Is my mod legal?', text, url: u.href }); return; }
+    await navigator.clipboard.writeText(u.href);
+    $('toast').textContent = 'Link copied. Paste it anywhere.';
+  } catch (err) { if (err?.name !== 'AbortError') $('toast').textContent = 'Copy this link: ' + u.href; }
+};
+
+function drawTint() {
+  const v = tintThrough($('glass').value, $('film').value);
+  if (v == null) { $('tintOut').textContent = 'Enter two numbers from 1 to 100'; $('tintOut').className = 'tintout'; $('tintWhy').textContent = ''; return; }
+  const front = v >= TINT_LIMITS.front, screen = v >= TINT_LIMITS.windscreen;
+  $('tintOut').textContent = `About ${v}% gets through: ${front ? 'legal' : 'too dark'} on the front side windows`;
+  $('tintOut').className = 'tintout ' + (front ? 'good' : 'bad');
+  $('tintWhy').textContent = `${$('glass').value}% glass × ${$('film').value}% film ≈ ${v}%. Front side windows need ${TINT_LIMITS.front}%, the windscreen ${TINT_LIMITS.windscreen}% (${screen ? 'this passes' : 'this would fail'}). Any film is fine on the rear windows.`;
+}
+$('glass').addEventListener('input', drawTint); $('film').addEventListener('input', drawTint);
+drawTint();
+
+// a link with ?q= fills the search (TikTok captions can link straight to "tint")
+if (params.get('q')) $('q').value = params.get('q').slice(0, 40);
+draw();
+if (picked.length) $('results').scrollIntoView({ block: 'start' });
+</script>
+</body>
+</html>
