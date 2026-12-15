@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>DIY car mod install guides: tools, time and the law | ModDIY</title>
+<meta name="description" content="Step-by-step DIY guides for easy car mods: debadging, chrome delete, LED bulbs, front lips, spoilers, ambient lighting, dash cams and more. Tools, time, difficulty, MOT and insurance rules, and the parts you need.">
+<link rel="canonical" href="https://moddiy.vercel.app/guides">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DIY car mod install guides">
+<meta property="og:description" content="Easy mods you can fit yourself: tools, time, steps, the MOT rules and the parts. And which jobs to leave to a fitter.">
+<meta property="og:url" content="https://moddiy.vercel.app/guides">
+<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  .hero { padding:30px 0 6px; } .hero h1 { font-size:clamp(40px, 8vw, 72px); max-width:12em; }
+  .setup { display:grid; grid-template-columns:2fr 1fr; gap:12px; max-width:720px; }
+  @media (max-width:640px) { .setup { grid-template-columns:1fr; } }
+  .groups { margin:18px 0 8px; }
+  .groups h3 { margin:14px 0 8px; } .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1px solid var(--line2); background:#0f1115; color:var(--ink); border-radius:3px; padding:10px 12px; min-height:44px; font:600 14px Inter, sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+  .chip[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:rgba(255,207,51,.07); }
+  .chip .lv { font:500 10px "JetBrains Mono", monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .chip .lv.fitter { color:var(--stop); }
+  .guide { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:20px; margin-top:18px; }
+  @media (max-width:860px) { .guide { grid-template-columns:1fr; } }
+  .guide h2 { margin:0 0 6px; }
+  .facts { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
+  .pill { font:500 10.5px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; padding:3px 7px; border-radius:2px; border:1px solid var(--line2); color:var(--muted); white-space:nowrap; }
+  .pill.easy, .pill.ok { color:var(--go); border-color:var(--go); } .pill.medium, .pill.care { color:var(--accent); border-color:var(--accent); }
+  .pill.hard { color:#ff9d33; border-color:#ff9d33; } .pill.fitter, .pill.law { color:var(--stop); border-color:var(--stop); }
+  .guide h4 { margin:16px 0 4px; font:600 12px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .guide p, .guide li { color:#d5d8dd; margin:4px 0; } .guide ul, .guide ol { margin:4px 0; padding-left:1.2em; }
+  .guide ol li { margin:8px 0; }
+  .verdict { border-radius:4px; padding:12px 14px; margin:12px 0; border:1px solid var(--line2); }
+  .verdict strong { display:block; font:800 22px "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; letter-spacing:.03em; }
+  .verdict.diy { border-color:var(--go); background:rgba(91,214,138,.07); } .verdict.diy strong { color:var(--go); }
+  .verdict.maybe { border-color:var(--accent); background:rgba(255,207,51,.07); } .verdict.maybe strong { color:var(--accent); }
+  .verdict.fitter { border-color:var(--stop); background:rgba(255,107,91,.07); } .verdict.fitter strong { color:var(--stop); }
+  .parts { display:flex; flex-direction:column; gap:8px; margin:6px 0; }
+  .parts a { display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid var(--line2); border-radius:3px; padding:10px 12px; min-height:44px; color:var(--ink); text-decoration:none; font-weight:600; background:#0f1115; }
+  .parts a:hover, .parts a:focus-visible { border-color:var(--accent); }
+  .parts a span { font:500 11px "JetBrains Mono", monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); white-space:nowrap; }
+  .side .card { padding:16px; margin-bottom:12px; }
+  .law dt { font:600 11px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-top:10px; }
+  .law dd { margin:3px 0 0; color:#d5d8dd; font-size:14px; }
+  .law .src { font-size:12px; color:var(--muted); margin-top:10px; } .law .src a { color:var(--muted); }
+  .warn { border-left:3px solid var(--stop); background:rgba(255,107,91,.07); padding:10px 14px; margin:12px 0; color:#f1d6d2; font-size:13.5px; }
+  .tip { border-left:3px solid var(--accent); background:rgba(255,207,51,.06); padding:8px 12px; margin:10px 0; color:#e9e2c4; font-size:13.5px; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .quote { margin-top:16px; } .quote[hidden] { display:none; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; } @media (max-width:560px) { .two { grid-template-columns:1fr; } }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/guides" aria-current="page">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/mod-check">Mod check</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/diary">Build diary</a><a href="/shops">Fitters near me</a><a href="/scan">Scan my car</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<section class="hero">
+  <span class="mono">DIY install guides</span>
+  <h1>Fit it yourself. <span>Properly.</span></h1>
+  <p class="lede">Easy mods you can do on the drive, step by step: the tools, the time, what the MOT and your insurer care about, and the parts you need. The ones that can hurt someone if they go wrong are marked as fitter jobs, and we'll find you a shop.</p>
+</section>
+
+<div class="setup">
+  <div class="field"><label class="mono" for="car">Your car</label><input id="car" maxlength="80" autocomplete="off" placeholder="e.g. VW Golf Mk6 2011"></div>
+  <div class="field"><label class="mono" for="xp">Your experience</label><select id="xp"></select></div>
+</div>
+
+<div class="groups" id="groups" aria-label="Install guides"></div>
+
+<section class="guide" id="guide" hidden aria-live="polite">
+  <div>
+    <h2 id="gName"></h2>
+    <div class="facts" id="gFacts"></div>
+    <p id="gWhat"></p>
+    <div class="verdict" id="verdict"><strong id="vCall"></strong><span id="vWhy"></span></div>
+    <p class="warn" id="gWarn" hidden></p>
+    <div id="gStepsWrap"><h4>Step by step</h4><ol id="gSteps"></ol></div>
+    <div id="gTips"></div>
+    <h4>Tools</h4><ul id="gTools"></ul>
+  </div>
+  <div class="side">
+    <div class="card">
+      <span class="mono">Parts you need</span>
+      <div class="parts" id="gParts"></div>
+      <p class="help">Live prices from UK sellers through our parts finder. We may earn a small commission if you buy, at no cost to you.</p>
+    </div>
+    <div class="card law" id="gLaw"></div>
+    <div class="card">
+      <span class="mono" id="fitLabel">Rather not DIY?</span>
+      <p id="fitText">We'll pass the job to up to 3 specialist shops near you. Free for you, and nothing is booked.</p>
+      <div class="actions"><button class="btn" id="fitBtn" type="button">Get this fitted near me</button><a class="btn ghost" id="studioBtn" href="/studio" hidden>Try it in 3D first</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="card quote" id="quote" hidden aria-labelledby="qTitle">
+  <div id="qForm">
+    <h3 id="qTitle">Get this fitted near me</h3>
+    <p>Tell us where you are and we'll pass this job to up to 3 specialist shops near you that fit it. They get in touch with you directly.</p>
+    <p class="help">It's free for you and you don't have to book anything. We're new and only have a few partner shops so far, in Greater Manchester. If none near you fits this job, a person at ModDIY looks for one by hand.</p>
+    <form id="quoteForm" novalidate>
+      <div class="field"><label class="mono" for="qCar">Your car</label><input id="qCar" name="car" maxlength="80" autocomplete="off" placeholder="e.g. VW Golf Mk6 2011"><p class="hint" data-for="car"></p></div>
+      <div class="two">
+        <div class="field"><label class="mono" for="qPostcode">Postcode</label><input id="qPostcode" name="postcode" maxlength="10" autocomplete="postal-code" placeholder="M1 1AE"><p class="hint" data-for="postcode"></p></div>
+        <div class="field"><label class="mono" for="qTiming">When</label><select id="qTiming" name="timing"><option value="asap">As soon as possible</option><option value="month">Within a month</option><option value="later" selected>Just getting prices</option></select></div>
+      </div>
+      <div class="field"><label class="mono" for="qName">Your name</label><input id="qName" name="name" maxlength="120" autocomplete="name"><p class="hint" data-for="name"></p></div>
+      <div class="two">
+        <div class="field"><label class="mono" for="qEmail">Email</label><input id="qEmail" name="email" type="email" maxlength="200" autocomplete="email"><p class="hint" data-for="email"></p></div>
+        <div class="field"><label class="mono" for="qPhone">Phone (optional)</label><input id="qPhone" name="phone" type="tel" maxlength="30" autocomplete="tel"><p class="hint" data-for="phone"></p></div>
+      </div>
+      <div class="field"><label class="mono" for="qNotes">Anything else? (optional)</label><textarea id="qNotes" name="notes" maxlength="1000" placeholder="e.g. I already have the parts"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="qWebsite">Leave this empty</label><input id="qWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" id="qOk"> <span>ModDIY can email me about this request and pass my name, email, phone, car, the job and my postcode to up to 3 local fitters so they can contact me about it. See the <a href="/privacy" target="_blank">privacy notice</a>.</span></label><p class="hint" data-for="contact_ok"></p>
+      <p class="status err" id="qErr" role="alert"></p>
+      <div class="row"><button class="btn" id="qSend" type="submit">Send request</button><button class="btn ghost" id="qClose" type="button">Close</button></div>
+    </form>
+  </div>
+  <div id="qDone" hidden role="status"><p id="qDoneText"></p></div>
+</section>
+
+<p class="notice" style="margin-top:28px"><strong>Guidance, not a workshop manual.</strong> Cars differ. Follow the part maker's instructions for your exact car, never work under a car held up only by a jack, and use a specialist if you are unsure. MOT and legal lines are written from the UK rules linked under each guide; they are not legal advice. See the <a href="/terms">terms</a>.</p>
+</main>
+
+<script type="module">
+import { GUIDES, GROUPS, LEVELS, EXPERIENCE, LAW_CHECKED, guideByKey, legalFor, leadKey, advise } from '/install-guides.js';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const params = new URLSearchParams(location.search);
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LAW_LABEL = { ok: 'No MOT issue', care: 'MOT checks this', law: 'Legal limit' };
+const INSURER = { yes: 'Tell your insurer', ask: 'Check your policy' };
+
+for (const [k, label] of Object.entries(EXPERIENCE)) $('xp').add(new Option(label, k));
+$('car').value = (params.get('car') || localStorage.getItem('moddiy.repairs.car') || '').slice(0, 80);
+if (EXPERIENCE[params.get('xp')]) $('xp').value = params.get('xp');
+
+$('groups').innerHTML = GROUPS.map((g) => `<h3 class="mono">${esc(g)}</h3><div class="chips">${GUIDES.filter((x) => x.group === g).map((x) =>
+  `<button class="chip" type="button" data-guide="${x.key}" aria-pressed="false">${esc(x.name)} <span class="lv ${x.level}">${esc(LEVELS[x.level].label)}</span></button>`).join('')}</div>`).join('');
+
+let current = null;
+function render() {
+  const g = current; if (!g) return;
+  document.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.guide === g.key)));
+  $('guide').hidden = false;
+  const law = legalFor(g);
+  $('gName').textContent = g.name;
+  $('gFacts').innerHTML = `<span class="pill ${g.level}">${esc(LEVELS[g.level].label)}</span><span class="pill">${esc(g.time)}</span>${g.safety ? '<span class="pill fitter">Safety-critical</span>' : ''}<span class="pill ${law.level}">${esc(LAW_LABEL[law.level])}</span>`;
+  $('gWhat').textContent = g.what;
+  const v = advise(g, $('xp').value);
+  $('verdict').className = 'verdict ' + v.call;
+  $('vCall').textContent = { diy: 'Do it yourself', maybe: 'You could, with care', fitter: 'Use a fitter' }[v.call];
+  $('vWhy').textContent = v.why;
+  $('gWarn').hidden = !g.warn; $('gWarn').textContent = g.warn || '';
+  $('gStepsWrap').hidden = !g.steps.length;
+  $('gSteps').innerHTML = g.steps.map((t) => `<li>${esc(t)}</li>`).join('');
+  $('gTips').innerHTML = (g.tips || []).map((t) => `<p class="tip">${esc(t)}</p>`).join('');
+  $('gTools').innerHTML = g.tools.map((t) => `<li>${esc(t)}</li>`).join('');
+  const car = $('car').value.trim();
+  $('gParts').innerHTML = g.parts.map((p) => `<a href="/build?${esc(new URLSearchParams({ car, mod: p.finder }))}" data-parts>${esc(p.label)}<span>Live prices</span></a>`).join('');
+  $('gLaw').innerHTML = `<span class="mono">MOT, law and insurance</span><dl>
+    <dt>MOT</dt><dd>${esc(law.mot)}</dd><dt>On the road</dt><dd>${esc(law.law)}</dd>
+    <dt>${esc(INSURER[law.insurer] || INSURER.ask)}</dt><dd>${esc(law.insurerNote || '')}</dd>
+    ${law.dvla ? '<dt>DVLA</dt><dd>Update your V5C log book.</dd>' : ''}</dl>
+    <p class="src">Sources: ${law.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(' · ')}. Checked ${esc(LAW_CHECKED)}.</p>`;
+  const fitter = v.call === 'fitter';
+  $('fitLabel').textContent = fitter ? 'Our advice: use a fitter' : 'Rather not DIY?';
+  $('fitBtn').className = fitter ? 'btn' : 'btn ghost';
+  $('studioBtn').hidden = !g.see;
+  $('studioBtn').href = '/studio' + (car ? '?' + new URLSearchParams({ car }) : '');
+}
+
+function pick(key, push = true) {
+  const g = guideByKey(key); if (!g) return;
+  current = g; render();
+  document.title = g.name + ': DIY install guide | ModDIY';
+  if (push) { const p = new URLSearchParams(location.search); p.set('g', key); if ($('car').value.trim()) p.set('car', $('car').value.trim()); history.replaceState(null, '', '?' + p); }
+}
+$('groups').addEventListener('click', (e) => { const b = e.target.closest('[data-guide]'); if (b) { pick(b.dataset.guide); $('guide').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'start' }); } });
+$('xp').addEventListener('change', render);
+let typing = 0;
+$('car').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { localStorage.setItem('moddiy.repairs.car', $('car').value.trim()); render(); }, 400); });
+$('gParts').addEventListener('click', (e) => { if (e.target.closest('[data-parts]')) window.modTrack?.('parts_opened'); });
+if (guideByKey(params.get('g'))) pick(params.get('g'), false);
+
+// ---------- "Get this fitted near me": same /api/quotes route as the studio (docs/QUOTES.md, docs/FITTERS.md) ----------
+let openedAt = 0;
+$('fitBtn').addEventListener('click', () => {
+  if (!current) return;
+  openedAt = Date.now();
+  $('quote').hidden = false; $('qForm').hidden = false; $('qDone').hidden = true;
+  $('qTitle').textContent = 'Get this fitted near me: ' + current.name;
+  if (!$('qCar').value) $('qCar').value = $('car').value.trim();
+  window.modTrack?.('quote_opened');
+  $('quote').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'start' });
+  ($('qCar').value ? $('qPostcode') : $('qCar')).focus({ preventScroll: true });
+});
+$('qClose').addEventListener('click', () => { $('quote').hidden = true; $('fitBtn').focus(); });
+$('quoteForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = $('quoteForm'), v = (id) => $(id).value;
+  f.querySelectorAll('.hint').forEach((p) => { p.textContent = ''; });
+  $('qErr').textContent = ''; $('qSend').disabled = true;
+  try {
+    const { authHeaders } = await import('/auth.js');
+    const ok = $('qOk').checked;
+    const body = { car: v('qCar'), postcode: v('qPostcode'), timing: v('qTiming'), name: v('qName'), email: v('qEmail'), phone: v('qPhone'), notes: v('qNotes'), website: v('qWebsite'), contact_ok: ok, share_ok: ok,
+      mods: [{ key: leadKey(current), label: 'Fit: ' + current.name }], source: 'guides' + (params.get('ref') ? '.' + params.get('ref') : ''), elapsed: Date.now() - openedAt };
+    const r = await fetch('/api/quotes', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders().catch(() => ({}))) }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) { const p = f.querySelector(`.hint[data-for="${k}"]`); if (p) p.textContent = m; else $('qErr').textContent = m; } return; }
+    if (!r.ok) throw new Error(j.error || 'Could not send. Try again.');
+    $('qDoneText').textContent = j.matched
+      ? `Thanks, ${v('qName').trim().split(' ')[0]}. We've passed this to ${j.matched} ${j.matched === 1 ? 'shop' : 'shops'} near ${v('qPostcode').toUpperCase().trim()}. They'll get in touch with you directly. Nothing is booked until you choose.`
+      : `Thanks, ${v('qName').trim().split(' ')[0]}. We'll look for a shop near ${v('qPostcode').toUpperCase().trim()} that does this and email ${v('qEmail').trim()}. Nothing is booked until you choose.`;
+    $('qForm').hidden = true; $('qDone').hidden = false;
+  } catch (err) { $('qErr').textContent = err.message; }
+  finally { $('qSend').disabled = false; }
+});
+</script>
+</body>
+</html>

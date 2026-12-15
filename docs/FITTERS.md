@@ -36,6 +36,9 @@ consent tick. `POST /api/fitters`: honeypot, 3-second minimum, 5 an hour per con
 Owner API: `GET /api/fitters`, `PATCH /api/fitters/<id>` (status, owner_note), `PATCH /api/fitter-leads/<id>`
 (`sent`, `billed` booleans).
 
+## Shop pages
+Each active shop also gets a public page with prices, build photos and reviews: see docs/SHOP_PAGES.md.
+
 ## Data
 `public.fitters`, `public.fitter_leads` (cascade-deleted with the request or shop), `quote_requests.share_ok`. No
 policies: server only, service key. Account deletion also removes a shop signed up with the same email.

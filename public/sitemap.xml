@@ -3,15 +3,68 @@
   <url><loc>https://moddiy.vercel.app</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/mod-check</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://moddiy.vercel.app/repairs</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://moddiy.vercel.app/studio</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/demo</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/scan</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/garage</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/request-car</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/shops</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://moddiy.vercel.app/fitters</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://moddiy.vercel.app/loi</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/launch</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/privacy</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/terms</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/credits</loc><lastmod>2026-12-08</lastmod></url>
+  <!-- ideas pages: written by scripts/build-ideas.mjs -->
+  <url><loc>https://moddiy.vercel.app/ideas</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk6-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk6-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk6-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk6-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk7-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk7-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk7-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk7-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-polo-6r-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-polo-6r-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-polo-6r-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-polo-6r-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk7-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk7-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk7-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk7-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk8-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk8-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk8-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk8-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-focus-mk3-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-focus-mk3-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-focus-mk3-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-focus-mk3-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-d-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-d-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-d-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-d-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-e-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-e-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-e-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-e-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/seat-leon-mk3-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/seat-leon-mk3-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/seat-leon-mk3-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/seat-leon-mk3-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/bmw-1-series-f20-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/bmw-1-series-f20-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/bmw-1-series-f20-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/bmw-1-series-f20-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/audi-a3-8v-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/audi-a3-8v-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/audi-a3-8v-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/audi-a3-8v-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/mini-r56-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/mini-r56-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/mini-r56-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/mini-r56-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <!-- end ideas pages -->
 </urlset>

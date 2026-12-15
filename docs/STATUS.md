@@ -14,8 +14,22 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   linked to the DVSA MOT manual, GOV.UK, legislation.gov.uk and the Financial Ombudsman. Studio mods reuse
   public/road-legal.js. Window tint calculator, share links (?m=), linked from the studio's MOT dialog, the home
   page and the sitemap. Counted as `legal_checked`, so no database change.
-- Needs the owner: nothing. Optional: add "Mod checker" to the header nav on the other pages once the parallel
-  page branches have merged (left out here to avoid clashes).
+- "Mod check" is in the shared main menu (lib/site/nav.mjs, synced to every page).
+- Needs the owner: nothing.
+
+## DIY install guides (`feature/install-guides`, 2026-12-15)
+- Done: `/guides` with 19 step-by-step guides for easy mods (docs/INSTALL_GUIDES.md). Parts open the live finder;
+  MOT/legal lines come from road-legal.js; safety-critical jobs (spacers, springs, headlight units, calipers for
+  beginners) go to "Get this fitted near me" and are matched to fitters by trade. Linked from the home nav and sitemap.
+- Needs the owner: nothing. No new events or migrations.
+
+## Mod ideas by car and budget (`feature/mod-ideas-pages`, 2026-12-15)
+- Done: 48 static pages, "Best mods for a <car> under £<budget>", for 12 popular UK cars at £100, £300, £500 and
+  £1,000, plus the `/ideas` hub. All in the sitemap, linked from the home page nav. Every £ is sourced (docs/IDEAS.md).
+- Next: submit the sitemap in Google Search Console (owner, needs the domain verified); re-check prices every few
+  months; more cars from `/request-car` demand.
+- Needs the owner: Search Console. Affiliate IDs on Vercel (EBAY_CAMPAIGN_ID, AWIN_*) so finder clicks from these
+  pages earn.
 
 ## TikTok before/after video (`feature/tiktok-video`, 2026-12-11)
 - Done: "Share my build" now offers "Make my TikTok video": an 11 s vertical 720x1280 clip recorded in the browser from
@@ -30,6 +44,17 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   refused by the database and the source table stays empty; nothing else breaks).
 - Decision: the video button sits inside the share dialog rather than as a fourth studio button, to keep the phone
   build sheet uncluttered. Easy to move.
+
+## Shop pages for mod fitters (feature/fitter-profiles, 2026-12-15)
+Done: public page per active shop at /shops/<slug> (services, guide prices, build photos, reviews, shop replies), a
+"Fitters near me" list at /shops, the shop's own editor at /my-shop (log in with the sign-up email), review moderation on
+/stats. Reviews need a confirmed login, one per driver per shop, rate limited, no plates/contact details/links, three
+reports hide one until the owner looks. See docs/SHOP_PAGES.md. No new event names.
+Needs the owner: run `supabase/migrations/2026-12-15-shop-pages.sql` (after the mod-fitters one), or all of schema.sql.
+Decisions made without the owner: page address is the shop name plus 4 random characters (no clashes between shops
+with one name); photos stored in the database like community snapshots; only the postcode district is shown; the phone
+is hidden unless the shop ticks it; the "Fitters near me" nav link is only on the three new pages, to keep other
+pages' edits out of this branch.
 
 ## Mod fitter leads (feature/mod-fitter-leads, 2026-12-14)
 Done: "Get this fitted near me" in the studio passes a build to up to 3 active local specialist shops (docs/FITTERS.md);
@@ -193,3 +218,11 @@ Task list: `AUTOTASK.md`.
 - **No axe-core.** Adding packages is blocked in this session, so the accessibility pass used a hand-written check
   (names, target sizes, running animations, focus styles) and the e2e assertions above. An axe or screen-reader pass
   by a person is still worth doing.
+
+## One main menu on every page (integration, 2026-12-15)
+Done: `lib/site/nav.mjs` holds the menu (DIY guides, Mod ideas, Repairs, 3D Studio, Find parts, Community, Build diary,
+Fitters near me, Scan my car, Account). `node scripts/sync-nav.mjs` copies it into every page; the ideas generator uses
+it too; `test/nav.test.mjs` fails if any page differs.
+Decisions made without the owner: Request my car, Letter of intent and For fitters left the top menu (they are in the
+footer of the home page and most pages) to keep the menu to one or two rows on a phone. Add the legality checker
+(/mod-check) to MAIN_NAV when its PR is merged.
