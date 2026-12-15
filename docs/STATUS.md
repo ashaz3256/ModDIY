@@ -9,6 +9,12 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## DIY install guides (`feature/install-guides`, 2026-12-15)
+- Done: `/guides` with 19 step-by-step guides for easy mods (docs/INSTALL_GUIDES.md). Parts open the live finder;
+  MOT/legal lines come from road-legal.js; safety-critical jobs (spacers, springs, headlight units, calipers for
+  beginners) go to "Get this fitted near me" and are matched to fitters by trade. Linked from the home nav and sitemap.
+- Needs the owner: nothing. No new events or migrations.
+
 ## TikTok before/after video (`feature/tiktok-video`, 2026-12-11)
 - Done: "Share my build" now offers "Make my TikTok video": an 11 s vertical 720x1280 clip recorded in the browser from
   the 3D view (public/build-video.js). Stock car turning, a flash, the mods go on ("MODDED"), the mods and the price
