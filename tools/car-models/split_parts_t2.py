@@ -164,8 +164,10 @@ def smooth(codes, rounds):
     for _ in range(rounds):
         for step in (0.5, -0.53):                                # Taubin: smooths without shrinking
             V[inside] += step * ((A @ V) / deg - V)[inside]
-smooth((PAINT,), 60)
-smooth((GLASS_F, GLASS_R), 10)
+# a finer mesh has shorter edges, so the same reach takes more rounds
+DENSE = float(np.clip(len(F) / 200000, 1, 4))
+smooth((PAINT,), int(60 * DENSE))
+smooth((GLASS_F, GLASS_R), int(10 * DENSE))
 
 # the borders between parts follow the triangles, so they come out saw-toothed. Each border is a chain of vertices:
 # slide every vertex of the chain towards the middle of its two chain neighbours, which straightens the teeth.
@@ -180,7 +182,7 @@ border = ek[start[((count == 1) | (lo != hi)) & ~np.isin(lo, (RIM, TYRE)) & ~np.
 Bm = sparse.coo_matrix((np.ones(len(border)), (border[:, 0], border[:, 1])), shape=(len(V), len(V))).tocsr()
 Bm = ((Bm + Bm.T) > 0).astype(np.float64)
 chain = Bm.sum(1).A1 == 2                                        # ends and junctions of three parts stay where they are
-for _ in range(40):
+for _ in range(int(40 * DENSE)):
     for step in (0.5, -0.53):
         V[chain] += step * ((Bm @ V) / 2 - V)[chain]
 print(f'borders: {int(chain.sum())} vertices straightened')
@@ -191,7 +193,7 @@ from scipy import ndimage
 is_glass = keep & np.isin(label, (GLASS_F, GLASS_R))
 facing = np.where(np.abs(outward[:, 0]) > np.abs(outward[:, 2]), 0, 2)      # side windows face x, the screens face z
 basis = lambda q, u, v: np.c_[np.ones(len(q)), q[:, u], q[:, v], q[:, u] ** 2, q[:, u] * q[:, v], q[:, v] ** 2]
-CELL = 0.005
+CELL = 0.0025
 shell = np.flatnonzero(keep)
 shell_rays = RayMeshIntersector(trimesh.Trimesh(V, F[shell], process=False))
 new_V, new_F, new_label = [], [], []
@@ -215,10 +217,23 @@ for axis, side in ((0, 1), (0, -1), (2, 1), (2, -1)):
     in_sheet = np.zeros(len(F), bool); in_sheet[sheet] = True     # the window as seen from outside, facing this way
     grid = np.zeros(gi.size, bool); grid[ray] = in_sheet[shell[tri_hit]]
     grid = grid.reshape(shape)
-    grid = ndimage.binary_fill_holes(ndimage.binary_closing(grid, iterations=1))
-    grid = ndimage.binary_opening(grid, iterations=1)             # drops specks
+    grid = ndimage.binary_fill_holes(ndimage.binary_closing(grid, iterations=3))
+    grid = ndimage.binary_opening(grid, iterations=2)             # drops specks
+    parts, n_parts = ndimage.label(grid)                          # and stray dark patches away from the windows
+    if n_parts > 1:
+        size = ndimage.sum(grid, parts, np.arange(1, n_parts + 1))
+        grid = np.isin(parts, 1 + np.flatnonzero(size >= 0.05 * size.max()))
+    grid = ndimage.gaussian_filter(grid.astype(float), 2.0) > 0.5   # rounds the outline
+    # bright patches inside a window (a reflection the model painted on) would sit in front of the pane: they go too
+    core = ndimage.binary_erosion(grid, iterations=2)
+    mine = np.flatnonzero(keep & (facing == axis) & (np.sign(outward[:, axis]) == side) & (label == PAINT))
+    ci = ((cen[mine][:, u] - lo[0]) / CELL).astype(int); cj = ((cen[mine][:, v] - lo[1]) / CELL).astype(int)
+    ok = (ci >= 0) & (ci < shape[0]) & (cj >= 0) & (cj < shape[1])
+    inside_pane = np.zeros(len(mine), bool); inside_pane[ok] = core[ci[ok], cj[ok]]
+    near = np.abs(cen[mine][:, axis] - np.where(np.isnan(depth[ci.clip(0, shape[0]-1), cj.clip(0, shape[1]-1)]), 9, depth[ci.clip(0, shape[0]-1), cj.clip(0, shape[1]-1)])) < 0.02
+    is_glass[mine[inside_pane & near]] = True
     # the sheet: first through the painted frame round the window, then also through the glass that lies on it
-    frame = ndimage.binary_dilation(grid, iterations=3) & ~grid & (first == PAINT)
+    frame = ndimage.binary_dilation(grid, iterations=6) & ~grid & (first == PAINT)
     cells = np.c_[origin[:, u], origin[:, v]].reshape(shape + (2,))
     def fit(mask):
         q = np.zeros((mask.sum(), 3)); q[:, u], q[:, v] = cells[mask][:, 0], cells[mask][:, 1]
@@ -246,7 +261,7 @@ for axis, side in ((0, 1), (0, -1), (2, 1), (2, -1)):
         cols = np.flatnonzero(enough)
         for r in range(1, n_runs + 1):
             run = np.flatnonzero(runs == r)
-            if 3 <= len(run) <= 14 and run[0] > cols[0] + 5 and run[-1] < cols[-1] - 5:
+            if 6 <= len(run) <= 28 and run[0] > cols[0] + 10 and run[-1] < cols[-1] - 10:
                 pillar[:, run] = grid[:, run]
                 print(f'pillar on side {side:+d}: {len(run) * CELL * length_m / (2 * half_len) * 100:.0f} cm wide')
     def sheet_of(cells, forward, lab, backed):
@@ -311,7 +326,7 @@ if good_side in ('right', 'left'):
     dm = np.maximum(Am.sum(1).A1, 1)[:, None]
     free = np.zeros(len(V), bool); free[pf.ravel()] = True; free[F[label != PAINT].ravel()] = False
     centre = V[:, 0] == 0
-    for _ in range(25):
+    for _ in range(int(25 * DENSE)):
         for step in (0.5, -0.53):
             V[free] += step * ((Am @ V) / dm - V)[free]
             V[centre, 0] = 0
