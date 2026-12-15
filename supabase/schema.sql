@@ -639,6 +639,19 @@ alter table public.build_emails enable row level security;  -- no policies: serv
 grant select, insert, update, delete on public.build_emails to service_role;
 
 -- =====================================================================================================
+-- Finder cache (also supabase/finder-cache.sql): saved search results, product records and guides that must survive
+-- Vercel cold starts. Server only (service-role key); row-level security on with no policies.
+create table if not exists public.finder_cache (
+  kind        text        not null,
+  id          text        not null check (id ~ '^[a-f0-9]{32}$'),
+  value       jsonb       not null,
+  expires_at  timestamptz not null,
+  updated_at  timestamptz not null default now(),
+  primary key (kind, id)
+);
+alter table public.finder_cache enable row level security;
+create index if not exists finder_cache_expires_idx on public.finder_cache (expires_at);
+
 -- Rights for the server's service role key (supabase/migrations/2026-12-14-service-role-grants.sql). Keep this last.
 -- =====================================================================================================
 grant usage on schema public to service_role;
