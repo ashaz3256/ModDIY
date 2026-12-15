@@ -29,6 +29,15 @@ Goal: replace the four Sketchfab models with brandless ones we made ourselves, b
   convention (axle on x, outer face +x), so they can become wheel options with `file`. The ducktail and splitter
   are plain and generic: a real one is shaped to a car's boot lid or bumper.
 
+## Golf as the showpiece (2026-12-15, the owner said "lets start with the golf")
+- Done: the shared wheel designs are now modelled wheels from `public/models/parts` (plus a fifth, deep dish); the
+  Golf's own wheels are silver; the front and rear roundels are blank; a "Rear wing" spoiler option bolts the wing
+  on at the roof edge.
+- Not done: the exhaust tip is not fitted, because the Golf model already has its own twin tips. The camera distance
+  was left alone: the views are shared by every car and by the phone layout, so it needs its own careful pass.
+- Kept in mind for the owner's "explore your car" idea: parts are separate files with their own ids and mounting
+  points (`parts.json`), so labels and guides can hang off them later.
+
 ## In progress
 - Waiting for the free Colab GPU allowance to come back, then: build the notebook again without the NVIDIA
   libraries, export the hatch at 600,000 triangles (was 200,000), run `split_parts_t2.py` on it.

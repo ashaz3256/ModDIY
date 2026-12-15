@@ -26,3 +26,18 @@ test('the parts page loads the viewer and is kept out of search results', async 
   assert.match(html, /parts-view\.js/);
   assert.match(html, /noindex/);
 });
+
+test('a bolt-on option is only on the menu of a car whose manifest gives it a place', async () => {
+  const { boltless } = await import('../public/engine/mods.js');
+  const read = async id => JSON.parse(await readFile(new URL(`../public/models/manifests/${id}.json`, import.meta.url), 'utf8'));
+  const golf = await read('vw-golf-mk6'), m5 = await read('bmw-m5-f90');
+  assert.deepEqual(boltless(golf), []);
+  assert.deepEqual(boltless(m5), ['wing']);
+  const bolt = golf.attach.spoiler.bolts.wing;
+  assert.ok(list.some(p => 'parts/' + p.file === bolt.file), 'the wing file is one of the listed parts');
+});
+
+test('every catalogue wheel design with a model points at a listed part', async () => {
+  const { WHEEL_DESIGNS } = await import('../public/engine/wheel-designs.js');
+  for (const d of WHEEL_DESIGNS) if (d.model) assert.ok(list.some(p => 'parts/' + p.file === d.model), d.id);
+});

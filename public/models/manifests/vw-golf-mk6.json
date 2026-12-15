@@ -126,7 +126,7 @@
   "default": "golf-5-spoke"
  },
  "ride": {"standardMm": 0, "loweredMm": -20, "minMm": -20, "maxMm": 40, "fixed": [{"node": "^(WHEEL|DISC)_"}, {"material": "^Material_337$"}]},
- "attach": {"splitter": {"kind": "generated"}, "skirts": {"kind": "generated"}, "spoiler": {"kind": "own", "role": "spoiler"}, "diffuser": {"kind": "none"}},
+ "attach": {"splitter": {"kind": "generated"}, "skirts": {"kind": "generated"}, "spoiler": {"kind": "own", "role": "spoiler", "bolts": {"wing": {"file": "parts/wing-spoiler.glb", "at": [0, 1.345, -1.72], "scale": 0.82}}}, "diffuser": {"kind": "none"}},
  "variants": {"frontBumper": [{"id": "standard", "label": "Standard"}]},
  "lights": {
   "headlamps": {"x": 0.58, "y": 0.5, "z": 1.93},
