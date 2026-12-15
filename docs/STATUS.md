@@ -9,6 +9,15 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Before / after slider (`feature/before-after-slider`, 2026-12-15)
+- Done: public/before-after.js. Shared builds (/b) have a "Before / after" button; "Share your build" has
+  "Before / after slider". Stock and modded are taken from one camera (3D models: engine snapshot framed on one box
+  round both versions; stand-ins: the live view held still), then a handle is dragged across (mouse, finger, arrow
+  keys). It sweeps once when opened and again on Play, for screen recording. `&ba=1` on a /b link opens it straight away.
+- Needs the owner: nothing. No new events or migrations.
+- Seen while testing, not changed: a stand-in with a hand-mixed wrap colour (`custom=wrap:...`) shows its own paint,
+  not the wrap, on /b, with or without this change.
+
 ## DIY install guides (`feature/install-guides`, 2026-12-15)
 - Done: `/guides` with 19 step-by-step guides for easy mods (docs/INSTALL_GUIDES.md). Parts open the live finder;
   MOT/legal lines come from road-legal.js; safety-critical jobs (spacers, springs, headlight units, calipers for
