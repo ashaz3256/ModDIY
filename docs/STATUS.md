@@ -9,6 +9,12 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Email me this build (`feature/email-my-build`, 2026-12-15)
+- Done: "Email me this build" on the studio build sheet (docs/BUILD_EMAILS.md). Saves to `build_emails`, emails the
+  build, its /b link and /build parts link when sending is set up; owner list, CSV and "send waiting" on /stats.
+- Needs the owner: run `supabase/migrations/2026-12-15-build-emails.sql` (or schema.sql). For sending: Resend with a
+  verified domain, then RESEND_API_KEY + NOTIFY_FROM in Vercel. Until then emails are saved and sent later from /stats.
+
 ## DIY install guides (`feature/install-guides`, 2026-12-15)
 - Done: `/guides` with 19 step-by-step guides for easy mods (docs/INSTALL_GUIDES.md). Parts open the live finder;
   MOT/legal lines come from road-legal.js; safety-critical jobs (spacers, springs, headlight units, calipers for
