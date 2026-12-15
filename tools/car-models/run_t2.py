@@ -57,6 +57,19 @@ args['default_pipeline_type'] = '512'
 model_dir = ROOT / 'resolved-model'; model_dir.mkdir(exist_ok=True)
 (model_dir / 'pipeline.json').write_text(json.dumps(config, indent=2))
 
+# The T4 has no bfloat16 attention kernels in xformers, and these models run in bfloat16. Attention is done
+# in float16 instead, and repeated in float32 if that ever overflows.
+import xformers.ops as xops
+_real_attention = xops.memory_efficient_attention
+def _attention(q, k, v, *a, **kw):
+    if q.dtype != torch.bfloat16:
+        return _real_attention(q, k, v, *a, **kw)
+    o = _real_attention(q.half(), k.half(), v.half(), *a, **kw)
+    if not torch.isfinite(o).all():
+        o = _real_attention(q.float(), k.float(), v.float(), *a, **kw)
+    return o.to(torch.bfloat16)
+xops.memory_efficient_attention = _attention
+
 say('loading models')
 # The free Colab VM has about 12 GB of system RAM, too little to hold every model at once. Each model is
 # read from disk only when the pipeline asks for it and dropped again when the pipeline parks it on the CPU.
