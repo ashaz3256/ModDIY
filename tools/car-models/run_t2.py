@@ -1,0 +1,80 @@
+"""Runs inside the Python 3.11 environment: one picture in, one textured .glb out (TRELLIS.2, 512, low-VRAM)."""
+import gc, json, os, sys, time
+from pathlib import Path
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+src, out, seed, faces, tex = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
+ROOT = Path('/content/t2')
+t0 = time.time()
+def say(msg): print(f'[{time.time() - t0:5.0f}s] {msg}', flush=True)
+
+def cut_out_white_background(img, light=200, grey=14):
+    rgb = np.asarray(img.convert('RGB')).astype(np.int16)
+    lo, hi = rgb.min(axis=2), rgb.max(axis=2)
+    labels, _ = ndimage.label((lo >= light) & (hi - lo <= grey))
+    edge = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+    car = ~np.isin(labels, edge[edge > 0])
+    lab, n = ndimage.label(car)
+    if n > 1:
+        car = lab == (1 + int(np.argmax(ndimage.sum(car, lab, range(1, n + 1)))))
+    car = ndimage.binary_opening(ndimage.binary_fill_holes(car), iterations=2)
+    alpha = (ndimage.gaussian_filter(car.astype(np.float32), 1.0) * 255).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(np.dstack([rgb.astype(np.uint8), alpha]), 'RGBA')
+
+import torch
+from huggingface_hub import hf_hub_download, snapshot_download
+from trellis2.pipelines import Trellis2ImageTo3DPipeline, rembg
+import o_voxel
+
+say('fetching model files (first run downloads several GB)')
+repo = 'microsoft/TRELLIS.2-4B'
+config = json.loads(Path(hf_hub_download(repo, 'pipeline.json')).read_text())
+args = config['args']
+selected = {}
+for name, stem in args['models'].items():
+    if name.endswith('_1024'):
+        continue                       # 512 only: the 1024 models do not fit a free T4
+    if stem.startswith('ckpts/'):
+        source, relative = repo, stem
+    else:
+        owner, project, relative = stem.split('/', 2)
+        source = owner + '/' + project
+    j = hf_hub_download(source, relative + '.json'); hf_hub_download(source, relative + '.safetensors')
+    selected[name] = j[:-5]
+args['models'] = selected
+dino = args['image_cond_model']['args']['model_name']
+args['image_cond_model']['args']['model_name'] = snapshot_download(dino, allow_patterns=['*.json', '*.safetensors'])
+class NoBackgroundModel:               # we cut the background out ourselves, so the default remover is never loaded
+    def __init__(self): pass
+    def to(self, *a, **k): return self
+    def cpu(self): return self
+rembg.NoBackgroundModel = NoBackgroundModel
+args['rembg_model'] = {'name': 'NoBackgroundModel', 'args': {}}
+args['low_vram'] = True
+args['default_pipeline_type'] = '512'
+model_dir = ROOT / 'resolved-model'; model_dir.mkdir(exist_ok=True)
+(model_dir / 'pipeline.json').write_text(json.dumps(config, indent=2))
+
+say('loading models')
+pipeline = Trellis2ImageTo3DPipeline.from_pretrained(str(model_dir))
+pipeline.low_vram = True
+pipeline.cuda()
+
+img = Image.open(src)
+if not (img.mode == 'RGBA' and np.asarray(img)[..., 3].min() < 255):
+    img = cut_out_white_background(img)
+say('generating (512)')
+torch.cuda.reset_peak_memory_stats()
+with torch.inference_mode():
+    mesh = pipeline.run(img, seed=seed, num_samples=1, pipeline_type='512', preprocess_image=True)[0]
+    say(f'raw mesh: {mesh.vertices.shape[0]} vertices, {mesh.faces.shape[0]} triangles')
+    mesh.simplify(16777216)
+    say('baking textures and exporting')
+    glb = o_voxel.postprocess.to_glb(
+        vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs, coords=mesh.coords,
+        attr_layout=mesh.layout, voxel_size=mesh.voxel_size, aabb=[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]],
+        decimation_target=faces, texture_size=tex, remesh=True, remesh_band=1, remesh_project=0, verbose=True)
+    glb.export(out, extension_webp=False)
+say(f'done: {out}, {os.path.getsize(out) / 1e6:.1f} MB, peak GPU {torch.cuda.max_memory_allocated() / 2**30:.1f} GB')
