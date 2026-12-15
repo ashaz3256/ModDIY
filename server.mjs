@@ -18,6 +18,7 @@ import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 import { createSiteApi } from './lib/site/routes.mjs';
 import { createSupabase } from './lib/site/supabase.mjs';
 import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from './lib/community.mjs';
+import { createDiaryApi, diarySummary, memoryDiaryStore, publicDiary, supabaseDiaryStore } from './lib/diary.mjs';
 import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
 import { shareSummary } from './public/share.js';
 
@@ -41,7 +42,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/guides': '/guides.html' };
+const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/guides': '/guides.html' };
 // Mod ideas pages (lib/ideas.mjs): static files in public/ideas/, served without the .html ending like Vercel's cleanUrls.
 const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/ideas\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
 // '/' is the landing page; the product finder is /demo and /build.
@@ -126,6 +127,24 @@ export async function sharedStudio(html, searchParams) {
 <meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">`;
   return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, meta));
 }
+// A public diary's link preview. Anything wrong (unknown id, private diary, database down) leaves the page as it is.
+export async function sharedDiary(html, id, { store, host, record = () => {} }) {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(id || '')) return html;
+    const row = await store.get(id.toLowerCase());
+    if (!row || !row.is_public) return html;
+    const entries = await store.entries(row.id);
+    const d = publicDiary(row, entries);
+    const s = diarySummary(d);
+    const pic = [...d.entries].reverse().find((e) => e.photo)?.photo;
+    const image = pic && host ? 'https://' + host + pic : 'https://moddiy.vercel.app/assets/moddiy-launch.jpg';
+    await record();
+    const meta = `<title>${attr(s.title)}</title>
+<meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">
+<meta property="og:image" content="${attr(image)}"><meta name="twitter:card" content="summary_large_image">`;
+    return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, meta));
+  } catch { return html; }
+}
 function json(res, status, data) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -180,11 +199,15 @@ export function createApp(catalogue, options = {}) {
   // set up, otherwise memory (local work and tests). Sign-in is still checked with Supabase Auth whenever it is configured.
   const env = options.env || process.env;
   const sb = options.supabase || createSupabase(env, options.fetchImpl);
+  const communityStore = options.communityStore || (sb.hasService ? supabaseCommunityStore(sb) : memoryCommunityStore());
   const community = createCommunityApi({
-    store: options.communityStore || (sb.hasService ? supabaseCommunityStore(sb) : memoryCommunityStore()),
+    store: communityStore,
     supabase: sb, catalogue: readModsCatalogue, limit: site.limit, record: site.record,
     owners: () => (env.OWNER_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean),
   });
+  // Build diaries (lib/diary.mjs, docs/DIARY.md): the same store choice as the community feed.
+  const diaryStore = options.diaryStore || (sb.hasService ? supabaseDiaryStore(sb) : memoryDiaryStore());
+  const diary = createDiaryApi({ store: diaryStore, supabase: sb, catalogue: readModsCatalogue, limit: site.limit, record: site.record, communityStore });
   const priceWatch = createPriceWatchApi({
     store: options.watchStore || (sb.hasService ? supabaseWatchStore(sb) : memoryWatchStore()),
     supabase: sb, finder, mailer: options.mailer || createMailer({ env, fetchImpl: options.fetchImpl }), env, limit: site.limit, record: site.record,
@@ -207,6 +230,7 @@ export function createApp(catalogue, options = {}) {
       const signedInCarRequest = (data) => carRequestRoute({ method: 'POST', path: '/api/car-requests', body: data, auth: carRequestAuth(), memory: requestMemory });
       if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body, signedInCarRequest }))) return;
       if (path.startsWith('/api/') && (await community(req, res, u, { json, readBody: body }))) return;
+      if (path.startsWith('/api/') && (await diary(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await priceWatch(req, res, u, { json, readBody: body }))) return;
       if (studioApi[path]) return await studio(req, res, u, site);
       // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
@@ -380,7 +404,7 @@ export function createApp(catalogue, options = {}) {
       if (!['GET', 'HEAD'].includes(req.method)) fail(405, 'Method unavailable.');
       const file = resolve(
         publicRoot,
-        '.' + (finderPaths.includes(path) ? '/finder.html' : path === '/' ? '/index.html' : path === '/b' ? '/studio.html' : studioPages[path] || ideasPage(path) || decodeURIComponent(path)),
+        '.' + (finderPaths.includes(path) ? '/finder.html' : path === '/' ? '/index.html' : path === '/b' ? '/studio.html' : path === '/d' ? '/diary.html' : studioPages[path] || ideasPage(path) || decodeURIComponent(path)),
       );
       if (!file.startsWith(resolve(publicRoot) + sep) || !types[extname(file)])
         fail(404, 'File unavailable.');
@@ -388,6 +412,8 @@ export function createApp(catalogue, options = {}) {
       // /b is a shared build link (public/share.js): the studio, with its own title and preview text for WhatsApp,
       // iMessage and X. It has its own path because on Vercel /studio is a plain static file that never reaches this server.
       if (path === '/b') data = await sharedStudio(data, u.searchParams);
+      // /d?id=<diary> is a public build diary's share link: the diary page with the diary's own preview text and photo
+      if (path === '/d') data = await sharedDiary(data, u.searchParams.get('id'), { store: diaryStore, host: req.headers.host, record: () => site.record(req, 'share_opened', '/d') });
       res.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-cache' });
       res.end(req.method === 'HEAD' ? undefined : data);
     } catch (e) {
