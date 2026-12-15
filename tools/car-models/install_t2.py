@@ -65,13 +65,12 @@ def checkout(name, url, ref):
 checkout('TRELLIS.2', 'https://github.com/microsoft/TRELLIS.2.git', TRELLIS_REV)
 pip('utils3d', 'git+https://github.com/EasternJournalist/utils3d.git@9a4eb15e4021b67b12c460c7057d642626897ec8', done=marks / 'utils3d')
 for name, url, ref in [
-    ('nvdiffrast', 'https://github.com/NVlabs/nvdiffrast.git', 'v0.4.0'),
-    ('nvdiffrec', 'https://github.com/JeffreyXiang/nvdiffrec.git', 'b296927cc7fd01c2ac1087c8065c4d7248f72da4'),
+    # nvdiffrast and nvdiffrec are NOT installed: their licences allow research use only (see THIRD_PARTY.md)
     ('CuMesh', 'https://github.com/JeffreyXiang/CuMesh.git', '12289e1062f0603f2f0d0771b02e1395d247f26f'),
     ('FlexGEMM', 'https://github.com/JeffreyXiang/FlexGEMM.git', '6dd94a859c26ee8246888502eada3dd8ad85532e'),
 ]:
     pip(f'compile {name}', checkout(name, url, ref), '--no-build-isolation', done=marks / name)
 pip('compile o-voxel', REPO / 'o-voxel', '--no-build-isolation', '--no-deps', done=marks / 'ovoxel')
-check = "import torch, cumesh, flex_gemm, o_voxel, xformers.ops; import nvdiffrast.torch as dr; ctx = dr.RasterizeCudaContext(); q = torch.randn(1, 32, 4, 64, dtype=torch.float16, device='cuda'); assert torch.isfinite(xformers.ops.memory_efficient_attention(q, q, q)).all(); print('extensions OK')"
+check = "import torch, cumesh, flex_gemm, xformers.ops; q = torch.randn(1, 32, 4, 64, dtype=torch.float16, device='cuda'); assert torch.isfinite(xformers.ops.memory_efficient_attention(q, q, q)).all(); print('extensions OK')"
 step('check the compiled extensions on the GPU', [PY, '-c', check])
 print(f'[{time.time() - T0:5.0f}s] Install finished.')

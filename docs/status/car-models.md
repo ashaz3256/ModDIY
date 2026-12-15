@@ -10,8 +10,25 @@ Goal: replace the four Sketchfab models with brandless ones we made ourselves, b
   wraps, finishes, wheel colours, the four catalogue wheels, black roof, lights and lowering (to -40 mm) all work, and
   `scripts/prepare-model.mjs --check` passes. `scripts/measure-ride.mjs` gives -55 mm as the lowest clean ride height.
 
+## Round 2 (2026-12-15, after the owner said it is "nowhere near where it should be")
+- Licence problem found and fixed in the tools: TRELLIS.2's export used nvdiffrast, which is research-only. The
+  notebook no longer installs nvdiffrast or nvdiffrec; `run_t2.py` cleans the mesh with CuMesh (MIT) and writes one
+  colour per vertex. NOT yet run on Colab (the free GPU allowance was used up), so it is untested there.
+- `split_parts_t2.py`: reads vertex colours as well as textures; mirrors the side the picture showed onto the other
+  side; finds the pillar between the door windows from the ridge it makes and draws it as black trim; only removes
+  single-triangle specks (the old majority vote ate thin strips).
+- Tried and dropped: keeping the model's own texture (grey detail map on the paint, colour texture on lights, trim
+  and wheels, manifest `look: own`). The baked texture is too smeary; the car looked dirty.
+
 ## In progress
-- Nothing running. Waiting for the owner to judge the hatch in the studio.
+- Waiting for the free Colab GPU allowance to come back, then: build the notebook again without the NVIDIA
+  libraries, export the hatch at 600,000 triangles (was 200,000), run `split_parts_t2.py` on it.
+
+## Honest limit
+- TRELLIS.2 at its 512 setting on a free T4 gives a car that reads well from a few metres and poorly close up:
+  soft dents under gloss paint, lumpy spokes, no crisp panel gaps. Clean-up cannot add detail that is not there.
+  Routes to better: the 1024 setting (needs a 24 GB GPU, not free), Hi3DGen (MIT, sharper geometry, 12 to 16 GB,
+  not tried yet), or a hand-built model.
 
 ## Next
 1. List `hatch-a` in `cars.json` (entry and build fixtures are ready in `tools/car-models/hatch-a.listing.json`).
@@ -21,7 +38,7 @@ Goal: replace the four Sketchfab models with brandless ones we made ourselves, b
 ## Known flaws of hatch-a
 - No interior. The manifest offers cabin lights only so the seat cameras exist; sitting inside shows an empty shell.
 - Glass is opaque (nothing behind it to show), so there is no tint mod.
-- All side glass on one flank is one pane: the pillars between the doors were lost.
+- The pillar between the door windows is a flat black strip, not modelled.
 - Rear quarter panels still ripple under gloss paint. The arch gaps are see-through (no arch liner).
 - 14 pieces only. `test/engine-quality.test.mjs` wants at least 20 parts per car, and `test/engine-ride.test.mjs`
   wants more body pieces than wheel pieces. Splitting trim and glass into their separate islands would do it.
@@ -36,6 +53,8 @@ Goal: replace the four Sketchfab models with brandless ones we made ourselves, b
 - Ride: `minMm` -40 and `loweredMm` -30, inside the measured -55.
 
 ## Needs the owner
+- hatch-a.glb in this branch was exported with the research-only library. Do not put it live; it is replaced by the
+  next Colab run.
 - Say whether the hatch is good enough to go on with the other shapes.
 - Decide how a scan should treat our own models (offer "hatch-a" as the nearest shape, or never return it). That
   changes `docs/BUILD_SCHEMA.md`, so it is not done yet.

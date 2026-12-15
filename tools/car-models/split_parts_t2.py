@@ -1,6 +1,6 @@
-"""Turns a raw TRELLIS.2 car (one textured lump with an interior) into a studio-ready .glb.
+"""Turns a raw TRELLIS.2 car (one lump with an interior, coloured by vertex or by texture) into a studio-ready .glb.
 
-    python split_parts_t2.py raw.glb out.glb [length_m]
+    python split_parts_t2.py raw.glb out.glb [length_m] [right|left|none]
 
 What it does, in order:
   1. keeps only the triangles that can be seen from outside (the raw file is about 3/4 hidden interior);
@@ -20,12 +20,32 @@ from trimesh.ray.ray_pyembree import RayMeshIntersector
 
 src, out = sys.argv[1], sys.argv[2]
 length_m = float(sys.argv[3]) if len(sys.argv) > 3 else 4.05
+good_side = sys.argv[4] if len(sys.argv) > 4 else 'right'        # the side the picture showed: right, left, or none
 
 geom = list(trimesh.load(src).geometry.values())[0]
-tex = np.asarray(geom.visual.material.baseColorTexture.convert('RGB')).astype(np.float32)
-H, W = tex.shape[:2]
-uv = geom.visual.uv[geom.faces].mean(1)
-colour = tex[((1 - uv[:, 1]) * (H - 1)).round().astype(int).clip(0, H - 1), (uv[:, 0] * (W - 1)).round().astype(int).clip(0, W - 1)]
+if getattr(geom.visual, 'uv', None) is not None and geom.visual.material.baseColorTexture is not None:
+    # a textured file: the colour of a triangle is the average of the texels it owns. Every triangle is drawn into the
+    # texture's layout in a colour that is its number, which says who owns each texel.
+    from PIL import Image, ImageDraw
+    tex = np.asarray(geom.visual.material.baseColorTexture.convert('RGB')).astype(np.float32)
+    H, W = tex.shape[:2]
+    uvc = np.asarray(geom.visual.uv)[geom.faces]
+    ids = Image.new('RGB', (W, H))
+    draw = ImageDraw.Draw(ids)
+    px = np.c_[uvc[:, :, 0].ravel() * (W - 1), (1 - uvc[:, :, 1].ravel()) * (H - 1)].reshape(-1, 6)
+    for n, tri in enumerate(px.tolist(), 1):
+        draw.polygon(tri, fill=(n & 255, (n >> 8) & 255, n >> 16))
+    ids = np.asarray(ids).astype(np.int64)
+    owner = (ids[..., 0] | (ids[..., 1] << 8) | (ids[..., 2] << 16)) - 1
+    got = owner >= 0
+    texels = np.bincount(owner[got], minlength=len(uvc))
+    colour = np.stack([np.bincount(owner[got], tex[..., c][got], minlength=len(uvc)) for c in range(3)], 1) / np.maximum(texels, 1)[:, None]
+    uv = uvc.mean(1)                                            # too small to own a texel: the colour at its middle
+    at = tex[((1 - uv[:, 1]) * (H - 1)).round().astype(int).clip(0, H - 1), (uv[:, 0] * (W - 1)).round().astype(int).clip(0, W - 1)]
+    colour[texels == 0] = at[texels == 0]
+else:
+    # a file with one colour per vertex (what tools/car-models/run_t2.py writes)
+    colour = np.asarray(geom.visual.vertex_colors)[:, :3].astype(np.float32)[geom.faces].mean(1)
 
 mesh = trimesh.Trimesh(geom.vertices, geom.faces, process=False)
 mesh.merge_vertices(merge_tex=True, merge_norm=True)          # the raw file splits vertices along texture seams
@@ -120,14 +140,15 @@ label[~in_wheel & lamp_band & (cen[:, 2] < -half_len * 0.8) & (dark | (colour[:,
 label[~in_wheel & dark & (cen[:, 1] > ground + 0.17) & (cen[:, 1] < ground + 0.25) & (cen[:, 2] > half_len * 0.76)
       & (np.abs(cen[:, 0]) > 0.08)] = HEAD
 
-# tidy ragged borders: a face takes the label most of its neighbours have (wheels are left alone)
-for _ in range(4):
+# tidy specks: a face none of whose neighbours shares its label takes theirs (wheels are left alone). Thin strips such
+# as the pillars between the windows are only two or three faces wide, so nothing stronger than this is safe.
+for _ in range(3):
     votes = np.zeros((len(F), 8), int)
     np.add.at(votes, (adj[:, 0], label[adj[:, 1]]), 1)
     np.add.at(votes, (adj[:, 1], label[adj[:, 0]]), 1)
-    votes[np.arange(len(F)), label] += 1
+    alone = votes[np.arange(len(F)), label] == 0
     new = votes.argmax(1)
-    change = ~in_wheel & ~np.isin(new, (RIM, TYRE))
+    change = alone & ~in_wheel & ~np.isin(new, (RIM, TYRE)) & (votes.sum(1) > 0)
     label[change] = new[change]
 
 # smooth the ripples out of the panels and the glass. Only vertices wholly inside one part move, so parts stay joined.
@@ -211,24 +232,46 @@ for axis, side in ((0, 1), (0, -1), (2, 1), (2, -1)):
         coef = fit(on)
         gap = np.zeros(shape); gap[known] = depth[known] - sheet_at(known)
         on = known & (np.abs(gap - np.median(gap[on])) < 0.004)
-    ci, cj = np.nonzero(grid)
-    corner = np.full((grid.shape[0] + 1, grid.shape[1] + 1), -1)
-    base = len(V) + sum(len(x) for x in new_V)
-    quad = np.stack([np.c_[ci, cj], np.c_[ci + 1, cj], np.c_[ci + 1, cj + 1], np.c_[ci, cj + 1]], 1)
-    flat, inverse = np.unique(quad.reshape(-1, 2), axis=0, return_inverse=True)
-    pts = np.zeros((len(flat), 3))
-    pts[:, u], pts[:, v] = lo[0] + flat[:, 0] * CELL, lo[1] + flat[:, 1] * CELL
-    pts[:, axis] = basis(pts, u, v) @ coef - side * 0.0015          # a touch behind the bodywork
-    q = inverse.reshape(-1, 4) + base
-    tri = np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]
-    n = np.cross(pts[tri[:, 1] - base] - pts[tri[:, 0] - base], pts[tri[:, 2] - base] - pts[tri[:, 0] - base])[:, axis]
-    tri[n * side < 0] = tri[n * side < 0][:, ::-1]
-    mid = pts[tri - base].mean(1)
-    which = np.where((axis == 2 and side > 0) | ((axis == 0) & (mid[:, 2] >= -0.03)), GLASS_F, GLASS_R)
-    back = pts.copy(); back[:, axis] -= side * 0.006               # a second sheet behind, facing in: a pane with no
-    new_V += [pts, back]                                           # thickness shadows itself in speckles
-    new_F += [tri, tri[:, ::-1] + len(pts)]
-    new_label += [which, which]
+    # A pillar between two door windows is as black as the glass, so colour cannot find it, but it stands a centimetre
+    # proud of the glass. Columns of the window that sit out from the sheet become a strip of black trim.
+    pillar = np.zeros_like(grid)
+    if axis == 0:
+        q = np.zeros((gi.size, 3)); q[:, u], q[:, v] = origin[:, u], origin[:, v]
+        out_by = (depth - (basis(q, u, v) @ coef).reshape(shape)) * side
+        out_by[~grid | np.isnan(depth)] = np.nan
+        enough = (~np.isnan(out_by)).sum(0) >= 6
+        profile = np.full(shape[1], -1.0)
+        profile[enough] = np.nanmedian(out_by[:, enough], 0)
+        runs, n_runs = ndimage.label(profile > 0.0015)
+        cols = np.flatnonzero(enough)
+        for r in range(1, n_runs + 1):
+            run = np.flatnonzero(runs == r)
+            if 3 <= len(run) <= 14 and run[0] > cols[0] + 5 and run[-1] < cols[-1] - 5:
+                pillar[:, run] = grid[:, run]
+                print(f'pillar on side {side:+d}: {len(run) * CELL * length_m / (2 * half_len) * 100:.0f} cm wide')
+    def sheet_of(cells, forward, lab, backed):
+        ci, cj = np.nonzero(cells)
+        if not len(ci):
+            return
+        base = len(V) + sum(len(x) for x in new_V)
+        quad = np.stack([np.c_[ci, cj], np.c_[ci + 1, cj], np.c_[ci + 1, cj + 1], np.c_[ci, cj + 1]], 1)
+        flat, inverse = np.unique(quad.reshape(-1, 2), axis=0, return_inverse=True)
+        pts = np.zeros((len(flat), 3))
+        pts[:, u], pts[:, v] = lo[0] + flat[:, 0] * CELL, lo[1] + flat[:, 1] * CELL
+        pts[:, axis] = basis(pts, u, v) @ coef + side * forward
+        q4 = inverse.reshape(-1, 4) + base
+        tri = np.r_[q4[:, [0, 1, 2]], q4[:, [0, 2, 3]]]
+        n = np.cross(pts[tri[:, 1] - base] - pts[tri[:, 0] - base], pts[tri[:, 2] - base] - pts[tri[:, 0] - base])[:, axis]
+        tri[n * side < 0] = tri[n * side < 0][:, ::-1]
+        mid = pts[tri - base].mean(1)
+        which = lab if lab is not None else np.where((axis == 2 and side > 0) | ((axis == 0) & (mid[:, 2] >= -0.03)), GLASS_F, GLASS_R)
+        which = np.broadcast_to(which, (len(tri),)).copy()
+        new_V.append(pts); new_F.append(tri); new_label.append(which)
+        if backed:                                                 # a second sheet behind, facing in: a pane with no
+            back = pts.copy(); back[:, axis] -= side * 0.006          # thickness shadows itself in speckles
+            new_V.append(back); new_F.append(tri[:, ::-1] + len(pts)); new_label.append(which)
+    sheet_of(grid, -0.0015, None, True)                           # the glass, a touch behind the bodywork
+    sheet_of(pillar, 0.0012, TRIM, False)                         # the pillars, standing just proud of it
 if new_V:
     keep &= ~is_glass                                            # the raw glass goes, panes replace it
     extra = sum(len(x) for x in new_F)
@@ -236,6 +279,43 @@ if new_V:
     label, keep = np.r_[label, np.concatenate(new_label)], np.r_[keep, np.ones(extra, bool)]
     for w in wheels:
         w['faces'] = np.r_[w['faces'], np.zeros(extra, bool)]
+
+# A car is the same on both sides, but the model only saw one of them in the picture and guessed the other. Keep the
+# half it saw and mirror it, so both flanks are equally good and reflections run evenly across the bonnet and roof.
+if good_side in ('right', 'left'):
+    sgn = -1 if good_side == 'right' else 1                      # the car's left is +x
+    half = keep & ((V[F][:, :, 0] * sgn > 0).any(1))               # every triangle that reaches into the kept half
+    body = np.zeros(len(V), bool); body[F[half & ~np.isin(label, (RIM, TYRE))].ravel()] = True
+    V[body & (V[:, 0] * sgn < 0), 0] = 0                         # the cut edge lies exactly on the centre line
+    other = np.arange(len(V)) + len(V)
+    other[V[:, 0] == 0] = np.flatnonzero(V[:, 0] == 0)           # the two halves share the vertices on the centre line
+    n_half = int(half.sum())
+    F = np.r_[F[half], other[F[half]][:, ::-1]]
+    V = np.r_[V, V * [-1, 1, 1]]
+    label = np.r_[label[half], label[half]]
+    keep = np.ones(len(F), bool)
+    kept_letter, new_letter = ('R', 'L') if good_side == 'right' else ('L', 'R')
+    mirrored = []
+    for w in wheels:
+        if w['name'].endswith(kept_letter):
+            f = w['faces'][half]
+            mirrored.append(dict(w, faces=np.r_[f, np.zeros(n_half, bool)]))
+            mirrored.append(dict(w, name=w['name'][:-1] + new_letter, faces=np.r_[np.zeros(n_half, bool), f]))
+    wheels = sorted(mirrored, key=lambda w: w['name'])
+    # the two halves meet at an angle wherever the model was not quite square to the centre line: ease the paint
+    # across the join, holding the centre-line vertices on the centre line
+    pf = F[label == PAINT]
+    pe = np.r_[pf[:, [0, 1]], pf[:, [1, 2]], pf[:, [2, 0]]]
+    Am = sparse.coo_matrix((np.ones(len(pe)), (pe[:, 0], pe[:, 1])), shape=(len(V), len(V))).tocsr()
+    Am = ((Am + Am.T) > 0).astype(np.float64)
+    dm = np.maximum(Am.sum(1).A1, 1)[:, None]
+    free = np.zeros(len(V), bool); free[pf.ravel()] = True; free[F[label != PAINT].ravel()] = False
+    centre = V[:, 0] == 0
+    for _ in range(25):
+        for step in (0.5, -0.53):
+            V[free] += step * ((Am @ V) / dm - V)[free]
+            V[centre, 0] = 0
+    print(f'mirrored the {good_side} side: {n_half} triangles a side')
 
 # 4. write
 scale = length_m / (2 * half_len)

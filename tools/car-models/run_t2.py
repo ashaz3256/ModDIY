@@ -1,4 +1,4 @@
-"""Runs inside the Python 3.11 environment: one picture in, one textured .glb out (TRELLIS.2, 512, low-VRAM)."""
+"""Runs inside the Python 3.11 environment: one picture in, one vertex-coloured .glb out (TRELLIS.2, 512, low-VRAM)."""
 import gc, json, os, sys, time
 from pathlib import Path
 import numpy as np
@@ -25,8 +25,15 @@ def cut_out_white_background(img, light=200, grey=14):
 
 import torch
 from huggingface_hub import hf_hub_download, snapshot_download
+# TRELLIS.2's own exporter bakes the texture with nvdiffrast, whose licence allows research use only, so nvdiffrast is
+# not installed and that exporter is never called. o_voxel still imports it by name when it loads; this empty stand-in
+# answers that import. The export at the bottom of this file reads the colours straight from the voxels instead.
+import types
+sys.modules.setdefault('nvdiffrast', types.ModuleType('nvdiffrast'))
+sys.modules.setdefault('nvdiffrast.torch', types.ModuleType('nvdiffrast.torch'))
 from trellis2.pipelines import Trellis2ImageTo3DPipeline, rembg
-import o_voxel
+import cumesh
+from flex_gemm.ops.grid_sample import grid_sample_3d
 
 say('fetching model files (first run downloads several GB)')
 repo = 'microsoft/TRELLIS.2-4B'
@@ -113,10 +120,29 @@ with torch.inference_mode():
     mesh = pipeline.run(img, seed=seed, num_samples=1, pipeline_type='512', preprocess_image=True)[0]
     say(f'raw mesh: {mesh.vertices.shape[0]} vertices, {mesh.faces.shape[0]} triangles')
     mesh.simplify(16777216)
-    say('baking textures and exporting')
-    glb = o_voxel.postprocess.to_glb(
-        vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs, coords=mesh.coords,
-        attr_layout=mesh.layout, voxel_size=mesh.voxel_size, aabb=[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]],
-        decimation_target=faces, texture_size=tex, remesh=True, remesh_band=1, remesh_project=0, verbose=True)
-    glb.export(out, extension_webp=False)
+    say('cleaning the mesh and exporting')
+    # the same clean-up TRELLIS.2 does before it bakes (fill holes, rebuild the surface, simplify), then one colour
+    # per vertex read from the voxels. No texture and no renderer: tools/car-models/split_parts_t2.py only needs colours.
+    aabb = torch.tensor([[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]], dtype=torch.float32, device=mesh.coords.device)
+    voxel = torch.as_tensor(mesh.voxel_size, dtype=torch.float32, device=mesh.coords.device).expand(3)
+    grid = ((aabb[1] - aabb[0]) / voxel).round().int()
+    v, f = mesh.vertices.cuda(), mesh.faces.cuda()
+    cm = cumesh.CuMesh(); cm.init(v, f)
+    cm.fill_holes(max_hole_perimeter=3e-2)
+    v, f = cm.read()
+    cm.init(*cumesh.remeshing.remesh_narrow_band_dc(
+        v, f, center=aabb.mean(dim=0), scale=(grid.max().item() + 3) / grid.max().item() * (aabb[1] - aabb[0]).max().item(),
+        resolution=grid.max().item(), band=1, project_back=0, verbose=True, bvh=cumesh.cuBVH(v, f)))
+    say(f'rebuilt surface: {cm.num_vertices} vertices, {cm.num_faces} triangles')
+    cm.simplify(faces, verbose=True)
+    v, f = cm.read()
+    attrs = grid_sample_3d(mesh.attrs, torch.cat([torch.zeros_like(mesh.coords[:, :1]), mesh.coords], dim=-1),
+                           shape=torch.Size([1, mesh.attrs.shape[1], *grid.tolist()]),
+                           grid=((v - aabb[0]) / voxel).reshape(1, -1, 3), mode='trilinear')
+    attrs = attrs.reshape(-1, mesh.attrs.shape[1]) if attrs.shape[-1] == mesh.attrs.shape[1] else attrs.reshape(mesh.attrs.shape[1], -1).T
+    rgb = (attrs[:, mesh.layout['base_color']].float().clamp(0, 1) * 255).round().byte().cpu().numpy()
+    v, f = v.float().cpu().numpy(), f.cpu().numpy()
+    v[:, 1], v[:, 2] = v[:, 2].copy(), -v[:, 1].copy()                   # z-up to the y-up a .glb uses
+    import trimesh
+    trimesh.Trimesh(v, f, vertex_colors=np.c_[rgb, np.full(len(rgb), 255, np.uint8)], process=False).export(out)
 say(f'done: {out}, {os.path.getsize(out) / 1e6:.1f} MB, peak GPU {torch.cuda.max_memory_allocated() / 2**30:.1f} GB')
