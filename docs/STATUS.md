@@ -210,3 +210,11 @@ Task list: `AUTOTASK.md`.
 - **No axe-core.** Adding packages is blocked in this session, so the accessibility pass used a hand-written check
   (names, target sizes, running animations, focus styles) and the e2e assertions above. An axe or screen-reader pass
   by a person is still worth doing.
+
+## One main menu on every page (integration, 2026-12-15)
+Done: `lib/site/nav.mjs` holds the menu (DIY guides, Mod ideas, Repairs, 3D Studio, Find parts, Community, Build diary,
+Fitters near me, Scan my car, Account). `node scripts/sync-nav.mjs` copies it into every page; the ideas generator uses
+it too; `test/nav.test.mjs` fails if any page differs.
+Decisions made without the owner: Request my car, Letter of intent and For fitters left the top menu (they are in the
+footer of the home page and most pages) to keep the menu to one or two rows on a phone. Add the legality checker
+(/mod-check) to MAIN_NAV when its PR is merged.
