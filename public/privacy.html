@@ -47,6 +47,7 @@
   <li><strong>Letters of intent.</strong> Name, role, company or club, email, optional phone, what you intend and what you would pay, your notes, a typed signature, and the <code>ref</code> tag of the link you came from. Reason: to show that people want ModDIY. With your tick, your name, role and organisation may be shown to the A:ME judges and in pitch material. Your email and phone are only used to contact you about it.</li>
   <li><strong>Car requests.</strong> Make, model, year and email. The public “most requested cars” list shows only the car and a count, never emails.</li>
   <li><strong>"Get this fitted near me" and garage price requests.</strong> Your name, email, optional phone, postcode, car, the mods in your build, when you want them fitted and any note. Reason: you asked us to find someone to fit them. From the studio, with your tick, we pass all of this to up to 3 local fitting shops that fit those mods so they can contact you; from the repairs page we share only your car, the job and your postcode with garages we ask. We email requests through our email provider (Resend).</li>
+  <li><strong>"Email me this build".</strong> Your email, the car name you typed, the mods in your build, the links to open it and find its parts, the price total if one was shown, and whether you ticked "updates". Reason: to send you the build you asked for. We only send other emails (price drops, new mods for your car) if you ticked that box, and every one has a one-click unsubscribe link. Deleting your account deletes these too.</li>
   <li><strong>Fitting shops that sign up.</strong> Shop name, contact name, email, optional phone, website or Instagram, postcode, areas covered, what you fit and any note. Reason: to check your shop and send you drivers' requests. We keep a record of which requests went to which shop.</li>
   <li><strong>Shop pages.</strong> An active shop's name, postcode district (not the full postcode), areas, what it fits, its own description, guide prices, website or Instagram, and its phone only if it chooses, are shown publicly on /shops. Photos of finished builds the shop uploads are shown there too. The contact name and email are never shown.</li>
   <li><strong>Shop reviews.</strong> Your account id (to allow one review per shop and to stop abuse), your star rating, review, optional car and the name you choose to show. Only the rating, review, car and that name are public. Deleting your account deletes your reviews. Reports of a review are counted per connection using a one-way code, not your IP address.</li>
@@ -61,7 +62,7 @@
 <h2>Who else handles your data</h2>
 <ul>
   <li><strong>Supabase</strong>: our database and login provider.</li>
-  <li><strong>Resend</strong>: sends us an email when you ask for fitting quotes.</li>
+  <li><strong>Resend</strong>: sends us an email when you ask for fitting quotes, and sends you your build when you ask for it by email.</li>
   <li><strong>Local fitting shops and garages</strong>: if you ask to get your build fitted, up to 3 matching shops see your name, contact details, car, mods, postcode and note. For repair price requests, the garages we contact see only your car, the job and your postcode.</li>
   <li><strong>Vercel</strong>: hosts the site and sees ordinary server logs (IP address, page requested).</li>
   <li><strong>AI and search services</strong> used for features above (for example Anthropic, Groq, Tavily, fal.ai and image models through Google or the Vercel AI Gateway), only for the feature you used.</li>
@@ -74,6 +75,7 @@
 <ul>
   <li>Account, scan records and build diaries: until you delete your account.</li>
   <li>Fitting quote requests: up to one year after the request, unless you ask us to delete them sooner. <em>(Owner to confirm.)</em></li>
+  <li>Build emails: until you unsubscribe or ask us to delete them. <em>(Owner to confirm.)</em></li>
   <li>Letters of intent and car requests: until you ask us to delete them, or two years after the project’s demo period, whichever is first. <em>(Owner to confirm.)</em></li>
   <li>Visit counts: kept as totals; spam-protection codes: two days.</li>
 </ul>

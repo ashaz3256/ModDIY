@@ -258,6 +258,7 @@
   <div class="duo"><button class="btn ghost" id="shareBtn" type="button" hidden>Share my build</button>
   <button class="btn ghost" id="render" disabled>Pick a mod</button></div>
   <button class="btn ghost" id="share" type="button" style="margin-top:8px" hidden>Share to community</button>
+  <button class="btn ghost" id="emailBtn" type="button" style="margin-top:8px" hidden>Email me this build</button>
   <p class="fine legalsum" id="legalSum" hidden></p>
   <div class="row" id="extraRow" hidden>
     <button class="btn ghost" id="legalBtn" type="button">MOT check</button>
@@ -436,7 +437,8 @@ import { run } from './engine/anim.js';
 import { standIn, SHAPES, SHAPE_LABELS } from '/car-shapes.js';
 import { loadResale, resaleNote, resaleHtml } from '/resale.js';
 import { readBuildCost, pounds } from '/build-cost.js';
-import { readShare, shareUrl, drawShareCard } from '/share.js';
+import { readShare, shareUrl, shareParams, drawShareCard } from '/share.js';
+import { mountEmailBuild } from '/email-build.js';
 import { canMakeVideo, recordBuildVideo } from '/build-video.js';
 import { openBeforeAfter, shotSize } from '/before-after.js';
 import { ruleFor, checkBuild, summaryLine, LEVELS, TRAPS, DISCLAIMER, SOURCES } from '/road-legal.js';
@@ -904,6 +906,7 @@ function update() {
   $('cta').href = buildUrl(carName || '', ch.map(({ c, o }) => modSelection(c, o)));
   drawCost(ch);
   $('shareBtn').hidden = SHOW || !ch.length || !car;
+  $('emailBtn').hidden = SHOW || !ch.length;
 }
 // ---------- resale notes (public/resale.json) ----------
 let RESALE = null;
@@ -1062,6 +1065,12 @@ $('shareBtn').onclick = async () => {
   } catch { $('shNote').textContent = 'Could not make the picture on this device. You can still copy the link.'; }
 };
 const shared = () => window.modTrack?.('build_shared');
+// ---------- "Email me this build" (public/email-build.js, docs/BUILD_EMAILS.md): the build and its parts list by email ----------
+mountEmailBuild($('emailBtn'), () => {
+  const ch = chosen();
+  return { car: carName || '', mods: ch.map(({ c, o }) => c.label + ': ' + o[1].replace(/^Your colour #\w+$/, 'own colour')),
+    share: shareParams(shareBuild()).toString(), parts: buildUrl(carName || '', ch.map(({ c, o }) => modSelection(c, o))), costPence: costNow(ch)?.pence ?? null };
+}, { source: () => params.get('ref') || '' });
 $('shNative').onclick = async () => {
   try { await navigator.share({ files: [shareFile], title: 'My ' + (carName || 'car') + ' build', text: 'My build on ModDIY: ' + shareLink }); shared(); }
   catch (e) { if (e.name !== 'AbortError') $('shNote').textContent = 'Sharing did not work here. Save the picture instead.'; }

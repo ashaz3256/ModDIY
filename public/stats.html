@@ -57,6 +57,9 @@
   <h2>Shop reviews <span id="rTotal" class="mono"></span></h2>
   <p class="help" id="rNote">Reviews on the shops' public pages (/shops). Three reports hide a review until you look at it. Showing it again stops new reports hiding it.</p>
   <div class="wide"><table style="max-width:none"><thead><tr><th>When</th><th>Shop</th><th>Review</th><th class="n">Reports</th><th>Shown</th></tr></thead><tbody id="reviews"></tbody></table></div>
+  <h2>Build emails <span id="beTotal" class="mono"></span></h2>
+  <p class="help" id="beNote">Visitors who asked for their build by email ("Email me this build" in the studio). Only those who ticked "updates" may get other emails.</p>
+  <div class="row" style="margin-top:0"><button class="btn ghost" id="beCsv" type="button">Download build emails (CSV)</button><button class="btn ghost" id="beSend" type="button" hidden>Send waiting build emails</button></div>
   <h2>Letters of intent <span id="loiTotal" class="mono"></span></h2>
   <div class="wide"><table><caption class="mono" style="text-align:left;padding:6px 0">By role</caption><thead><tr><th>Role</th><th class="n">Letters</th></tr></thead><tbody id="byRole"></tbody></table></div>
   <div class="wide" style="margin-top:16px"><table><caption class="mono" style="text-align:left;padding:6px 0">By source (<code>?ref=</code>)</caption><thead><tr><th>Source</th><th class="n">Letters</th></tr></thead><tbody id="bySource"></tbody></table></div>
@@ -235,6 +238,40 @@ $('csv').onclick = async () => {
 if (!isConfigured()) { $('lede').textContent = 'Accounts are not switched on, so there is nothing to show.'; }
 else if (!(await getUser())) { $('lede').innerHTML = 'Please <a href="/login?next=%2Fstats">log in</a> as the site owner.'; }
 else await load();
+</script>
+<script type="module">
+// "Email me this build" (docs/BUILD_EMAILS.md): counts, CSV export, and sending the ones saved before email was set up
+import { isConfigured, getUser, authHeaders } from '/auth.js';
+const $ = (id) => document.getElementById(id);
+async function loadBuildEmails() {
+  try {
+    const r = await fetch('/api/build-emails', { headers: await authHeaders() });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Could not read the build emails.');
+    $('beTotal').textContent = j.total + ' saved · ' + j.updatesOk + ' want updates';
+    $('beSend').hidden = !(j.sendingOn && j.waiting);
+    $('beSend').textContent = 'Send ' + j.waiting + ' waiting build email' + (j.waiting === 1 ? '' : 's');
+    if (!j.sendingOn) $('beNote').textContent += ' Sending is off: ' + j.waiting + ' waiting. Set RESEND_API_KEY and NOTIFY_FROM (a verified domain) in Vercel, then send them from here.';
+  } catch (e) { $('beNote').textContent = e.message; }
+}
+$('beCsv').onclick = async () => {
+  try {
+    const r = await fetch('/api/build-emails/export.csv', { headers: await authHeaders() });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Could not export.');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'moddiy-build-emails.csv'; a.click(); URL.revokeObjectURL(a.href);
+  } catch (e) { $('beNote').textContent = e.message; }
+};
+$('beSend').onclick = async () => {
+  $('beSend').disabled = true;
+  try {
+    const r = await fetch('/api/build-emails/send-waiting', { method: 'POST', headers: await authHeaders() });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Could not send.');
+    $('beNote').textContent = 'Sent ' + j.sent + ' of ' + j.of + '.';
+    await loadBuildEmails();
+  } catch (e) { $('beNote').textContent = e.message; } finally { $('beSend').disabled = false; }
+};
+if (isConfigured() && (await getUser())) await loadBuildEmails();
 </script>
 </body>
 </html>

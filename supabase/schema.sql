@@ -594,6 +594,7 @@ revoke all on function public.diary_totals() from public, anon, authenticated;
 
 -- =====================================================================================================
 -- Refer a friend: invite links (also supabase/migrations/2026-12-15-referrals.sql). Adds no event names. Safe to run again.
+-- ==============================================================================================
 -- =====================================================================================================
 -- ---- Refer a friend (lib/referrals.mjs, docs/REFERRALS.md): one random invite code per driver, and which driver's link
 -- brought each new account in. Server only (service key), like the diaries. Deleting an account removes both. ----
@@ -613,6 +614,29 @@ create table if not exists public.referrals (
 );
 create index if not exists referrals_referrer_idx on public.referrals (referrer_id);
 alter table public.referrals enable row level security;  -- no policies: server only
+
+-- =====================================================================================================
+-- Email me this build (supabase/migrations/2026-12-15-build-emails.sql)
+-- =====================================================================================================
+create table if not exists public.build_emails (
+  id              uuid primary key default gen_random_uuid(),
+  created_at      timestamptz not null default now(),
+  email           text not null check (length(email) between 5 and 200),
+  car             text check (length(car) <= 80),
+  mods            jsonb not null default '[]'::jsonb,
+  share_query     text check (length(share_query) <= 1500),
+  parts_query     text check (length(parts_query) <= 1500),
+  cost_pence      integer check (cost_pence between 0 and 10000000),
+  marketing_ok    boolean not null default false,
+  source          text check (length(source) <= 60),
+  token           uuid not null unique default gen_random_uuid(),
+  emailed_at      timestamptz,
+  unsubscribed_at timestamptz
+);
+create index if not exists build_emails_created_idx on public.build_emails (created_at desc);
+create index if not exists build_emails_email_idx on public.build_emails (lower(email));
+alter table public.build_emails enable row level security;  -- no policies: server only (service role)
+grant select, insert, update, delete on public.build_emails to service_role;
 
 -- =====================================================================================================
 -- Rights for the server's service role key (supabase/migrations/2026-12-14-service-role-grants.sql). Keep this last.

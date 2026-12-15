@@ -35,6 +35,12 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Seen while testing, not changed: a stand-in with a hand-mixed wrap colour (`custom=wrap:...`) shows its own paint,
   not the wrap, on /b, with or without this change.
 
+## Email me this build (`feature/email-my-build`, 2026-12-15)
+- Done: "Email me this build" on the studio build sheet (docs/BUILD_EMAILS.md). Saves to `build_emails`, emails the
+  build, its /b link and /build parts link when sending is set up; owner list, CSV and "send waiting" on /stats.
+- Needs the owner: run `supabase/migrations/2026-12-15-build-emails.sql` (or schema.sql). For sending: Resend with a
+  verified domain, then RESEND_API_KEY + NOTIFY_FROM in Vercel. Until then emails are saved and sent later from /stats.
+
 ## Is my mod legal? (`feature/mod-legality-checker`, 2026-12-15)
 - New public page /mod-check (docs/MOD_CHECK.md): 38 mods, each with MOT, road-legal, insurer and DVLA answers
   linked to the DVSA MOT manual, GOV.UK, legislation.gov.uk and the Financial Ombudsman. Studio mods reuse
