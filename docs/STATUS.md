@@ -9,6 +9,15 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+
+## Insurance quote links (`feature/insurance-quotes`, 2026-12-15)
+- Done: "Insurance that covers your mods" box under the studio MOT and legal check and on /mod-check: GoCompare,
+  MoneySuperMarket, Adrian Flux, Keith Michaels, Greenlight. Plain links until IDs are set; Awin tagging for the two
+  comparison sites, `INSURANCE_LINKS` for direct broker deals. New event `insurance_clicked`. See docs/INSURANCE.md.
+- Needs the owner: run supabase/migrations/2026-12-15-insurance-events.sql (or all of schema.sql) so clicks are counted.
+  Join GoCompare and MoneySuperMarket on Awin, then add them to AWIN_PROGRAMMES on Vercel. Optional: ask Adrian Flux
+  for a partner link.
+
 ## Is my mod legal? (`feature/mod-legality-checker`, 2026-12-15)
 - New public page /mod-check (docs/MOD_CHECK.md): 38 mods, each with MOT, road-legal, insurer and DVLA answers
   linked to the DVSA MOT manual, GOV.UK, legislation.gov.uk and the Financial Ombudsman. Studio mods reuse

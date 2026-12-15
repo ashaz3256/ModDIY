@@ -17,8 +17,8 @@ export function loadInsurance(fetchImpl = globalThis.fetch) {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const safeUrl = (u) => (/^https:\/\//i.test(String(u || '')) ? u : null);
 
-// declare: how many mods in this build insurers want to hear about (0 when unknown).
-export function insuranceHtml(options, { declare = 0 } = {}) {
+// declare: how many mods insurers want to hear about (0 when unknown); where: how the page names them.
+export function insuranceHtml(options, { declare = 0, where = 'in this build' } = {}) {
   const list = (options || []).filter((o) => o && safeUrl(o.url) && o.name);
   if (!list.length) return '';
   const link = (o) =>
@@ -26,7 +26,7 @@ export function insuranceHtml(options, { declare = 0 } = {}) {
   const compare = list.filter((o) => o.kind === 'compare'),
     specialist = list.filter((o) => o.kind !== 'compare');
   const lead = declare
-    ? `${declare} mod${declare > 1 ? 's' : ''} in this build ${declare > 1 ? 'are' : 'is'} worth telling your insurer about. An insurer who knows can cover ${declare > 1 ? 'them' : 'it'}; one who doesn't can refuse a claim.`
+    ? `${declare} mod${declare > 1 ? 's' : ''} ${where} ${declare > 1 ? 'are' : 'is'} worth telling your insurer about. An insurer who knows can cover ${declare > 1 ? 'them' : 'it'}; one who doesn't can refuse a claim.`
     : 'Undeclared mods are a common reason for refused claims. Get a quote that lists every mod.';
   return `<div class="ins-quotes" data-insurance>
     <h4>Insurance that covers your mods</h4>

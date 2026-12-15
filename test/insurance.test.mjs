@@ -58,6 +58,7 @@ test('the box escapes text, marks sponsored links, says when a link may pay a co
   assert.match(html, /may pay ModDIY a commission/);
   assert.doesNotMatch(insuranceHtml(insuranceOptions({})), /commission/, 'no commission line when nothing is tagged');
   assert.match(insuranceHtml(insuranceOptions({}), { declare: 1 }), /1 mod in this build is worth/);
+  assert.match(insuranceHtml(insuranceOptions({}), { declare: 2, where: 'you picked' }), /2 mods you picked are worth/);
   const evil = insuranceHtml([{ id: 'x', name: '<img src=x onerror=1>', kind: 'compare', note: '"', url: 'https://a.example.com/' }, { id: 'y', name: 'Y', url: 'javascript:alert(1)' }]);
   assert.doesNotMatch(evil, /<img/);
   assert.doesNotMatch(evil, /javascript:/);
@@ -80,9 +81,12 @@ test('insurance_clicked is counted everywhere the event names live', () => {
   assert.match(read('public/stats.html'), /insurance_clicked: 'Clicks to an insurer'/);
 });
 
-test('the studio legal check shows the insurer links and the server serves them', () => {
+test('the studio legal check and /mod-check show the insurer links, and the server serves them', () => {
   const studio = read('public/studio.html');
   assert.match(studio, /import \{ showInsurance \} from '\/insurance-quotes\.js'/);
   assert.match(studio, /showInsurance\(\$\('lIns'\)/);
+  const check = read('public/mod-check.html');
+  assert.match(check, /import \{ showInsurance \} from '\/insurance-quotes\.js'/);
+  assert.match(check, /id="ins"/);
   assert.match(read('server.mjs'), /path === '\/api\/insurance'\) return json\(res, 200, \{ options: insuranceOptions\(\) \}\)/);
 });
