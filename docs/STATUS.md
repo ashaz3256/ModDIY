@@ -9,6 +9,19 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Parts finder when live search runs out (integration, 2026-12-15)
+- Cause: on 2026-12-15 the parts finder on production said the search service had "reached its rate or usage limit" for every shop.
+  Tavily's free plan gives 1,000 credits a month. One finder search makes up to 3 advanced searches (2 credits each) for each of
+  3 shops, plus page reads: about 15-20 credits. That is roughly 50-60 searches a month, and a whole build runs one search per mod.
+- Done: finder results with listings are saved in the shared cache (`search-v1` in finder_cache, 7 days). The server reuses them
+  for 6 hours (`savedFreshMs`), so repeat searches on other server instances cost nothing. When live search fails for every shop,
+  the last saved listings (up to 7 days old) are shown with "listings we found on <date>". After a 432/433 (out of credits) no more
+  search calls are made for 30 minutes (60 s after a 429).
+- Done: visitors never see the name of the search or AI service. `publicMessage()` / `SEARCH_MESSAGES` in lib/providers.mjs turn
+  provider failures into plain words; the full message is still logged ("provider failure", "search provider paused").
+- Needs the owner: a paid Tavily plan (Project, $30/month, 4,000 credits) or pay-as-you-go ($0.008/credit after the free credits).
+  The key stays the same. Nothing in the code needs changing.
+
 ## Phone UI pass (`feature/phone-ui-pass`, 2026-12-15)
 - Done: site pages fold the main menu behind a Menu button at 720px and below (public/site.js adds it; with no script the menu wraps as before).
   Every tap target checked at 375px is 44px or more (header, footer, finder menu, scan, garage chips, login, ideas links, fitter tick boxes).
