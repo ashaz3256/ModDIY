@@ -291,7 +291,8 @@ async function journey(size) {
     const nameless = await unnamed(page, '#sharePanel');
     if (nameless.length) throw new Error('unnamed controls in the share panel: ' + nameless.join(' | '));
     const link = await page.evaluate(() => window.__test.shareLink());
-    if (!/\/b\?shared=1&car=2012\+Volkswagen\+Polo&generic=hatchback&paint=b4b8bd&mods=wheels_bronze%2Clowered&cost=64000$/.test(link)) throw new Error('share link is ' + link);
+    // signed in, the link also carries the driver's invite code (&ref=f-<code>, docs/REFERRALS.md)
+    if (!/\/b\?shared=1&car=2012\+Volkswagen\+Polo&generic=hatchback&paint=b4b8bd&mods=wheels_bronze%2Clowered&cost=64000(&ref=f-[a-z0-9]{8})?$/.test(link)) throw new Error('share link is ' + link);
     await page.keyboard.press('Escape');
     if (!await page.isHidden('#sharePanel')) throw new Error('Escape did not close the share panel');
     // a friend opens the link: no account, the same mods, the owner's total

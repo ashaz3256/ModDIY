@@ -24,8 +24,8 @@
   fieldset { border:1px solid var(--line); border-radius:4px; padding:10px 12px 12px; margin:0 0 14px; }
   legend { padding:0 6px; }
   .ticks { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:6px 14px; }
-  .ticks label, label.tick { display:flex; gap:8px; align-items:flex-start; font-size:14px; text-transform:none; letter-spacing:0; margin:0; }
-  .ticks input, label.tick input { width:auto; margin-top:3px; flex:none; }
+  .ticks label, label.tick { display:flex; gap:8px; align-items:flex-start; min-height:44px; padding:10px 0; cursor:pointer; font-size:14px; text-transform:none; letter-spacing:0; margin:0; }
+  .ticks input, label.tick input { width:20px; height:20px; min-height:0; margin-top:1px; flex:none; accent-color:var(--accent); }
   ol.how { margin:0; padding-left:20px; } ol.how li { margin:0 0 10px; }
   @media (max-width:860px) { .split { grid-template-columns:1fr; } }
   @media (max-width:520px) { .two { grid-template-columns:1fr; } }
@@ -36,7 +36,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/fitters" aria-current="page">For fitters</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/mod-check">Mod check</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/diary">Build diary</a><a href="/shops">Fitters near me</a><a href="/scan">Scan my car</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
 <p class="mono">For wrap, tint, wheel, suspension and tuning shops</p>
@@ -96,6 +96,8 @@
     </ol>
     <p class="help">Free while we're starting out. If we ever ask shops to pay for leads, we'll agree it with you first, and you can stop leads at any time by replying to any lead email.</p>
     <p class="help">We check every shop before switching it on, so leads start after we've been in touch.</p>
+    <p class="mono" style="margin-top:18px">Your free shop page</p>
+    <p class="help">Once you're switched on you get a public page on <a href="/shops">ModDIY's fitter list</a> with what you fit, the guide prices you choose to show, photos of your finished builds and reviews from drivers. Edit it at <a href="/my-shop">/my-shop</a> by logging in with the email you sign up with.</p>
   </section>
 </div>
 </main>

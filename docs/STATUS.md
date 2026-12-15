@@ -9,6 +9,82 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Phone UI pass (`feature/phone-ui-pass`, 2026-12-15)
+- Done: site pages fold the main menu behind a Menu button at 720px and below (public/site.js adds it; with no script the menu wraps as before).
+  Every tap target checked at 375px is 44px or more (header, footer, finder menu, scan, garage chips, login, ideas links, fitter tick boxes).
+  Smallest text raised (9-10.5px labels to 11.5px, 11px mono labels to 12px). Finder menu is one swipeable row.
+- Studio on phones (600px and below): camera and extra buttons fold behind "Views"; once a mod is picked the build sheet shows price and
+  "Find all parts" with the other six buttons behind "Share, render and more"; the empty "Pick a mod" box is hidden; header no longer wraps.
+- Checked: no sideways scrolling on 17 pages at 375px; axe-core WCAG A/AA clean except one studio chip (a label with aria-pressed, left as is).
+- Next: arij's own phone click-through.
+
+## Wheel fitment check (`feature/part-fitment-check`, 2026-12-15)
+- Done: wheel offers in the parts finder now show a check against the car's sourced bolt pattern, centre bore and
+  bolt thread (Wheel-Size.com figures from lib/ideas-car-notes.mjs): "matches", "needs spigot rings", "check yours",
+  or removed when it cannot bolt on. Wheels that only state a matching PCD are now shown (as "check", not "listed").
+  See docs/FITMENT_CHECK.md.
+- Decision made without the owner: width, offset (ET) and tyre size are never judged (no sourced data), so a wheel is
+  never "listed for your car" on bolt pattern alone. Only the 12 cars on the ideas pages are covered; others get
+  "Check yours".
+- Needs the owner: nothing (no SQL, no keys).
+
+## Refer a friend (`feature/refer-a-friend`, 2026-12-15)
+- Done: personal invite link on the profile (copy/share, "N friends joined"), the same code added to studio
+  "Share my build" links (TikTok video links keep ref=tiktok), credit after sign-up for accounts under 7 days old,
+  once per account, never your own code. /stats: "Friends joined" tile and a "friend invites" source row. See
+  docs/REFERRALS.md.
+- Needs the owner: run supabase/migrations/2026-12-15-referrals.sql (or all of schema.sql). Decide whether to offer a
+  reward; nothing is given automatically.
+
+
+## Insurance quote links (`feature/insurance-quotes`, 2026-12-15)
+- Done: "Insurance that covers your mods" box under the studio MOT and legal check and on /mod-check: GoCompare,
+  MoneySuperMarket, Adrian Flux, Keith Michaels, Greenlight. Plain links until IDs are set; Awin tagging for the two
+  comparison sites, `INSURANCE_LINKS` for direct broker deals. New event `insurance_clicked`. See docs/INSURANCE.md.
+- Needs the owner: run supabase/migrations/2026-12-15-insurance-events.sql (or all of schema.sql) so clicks are counted.
+  Join GoCompare and MoneySuperMarket on Awin, then add them to AWIN_PROGRAMMES on Vercel. Optional: ask Adrian Flux
+  for a partner link.
+
+## Before / after slider (`feature/before-after-slider`, 2026-12-15)
+- Done: public/before-after.js. Shared builds (/b) have a "Before / after" button; "Share your build" has
+  "Before / after slider". Stock and modded are taken from one camera (3D models: engine snapshot framed on one box
+  round both versions; stand-ins: the live view held still), then a handle is dragged across (mouse, finger, arrow
+  keys). It sweeps once when opened and again on Play, for screen recording. `&ba=1` on a /b link opens it straight away.
+- Needs the owner: nothing. No new events or migrations.
+- Seen while testing, not changed: a stand-in with a hand-mixed wrap colour (`custom=wrap:...`) shows its own paint,
+  not the wrap, on /b, with or without this change.
+
+## Email me this build (`feature/email-my-build`, 2026-12-15)
+- Done: "Email me this build" on the studio build sheet (docs/BUILD_EMAILS.md). Saves to `build_emails`, emails the
+  build, its /b link and /build parts link when sending is set up; owner list, CSV and "send waiting" on /stats.
+- Needs the owner: run `supabase/migrations/2026-12-15-build-emails.sql` (or schema.sql). For sending: Resend with a
+  verified domain, then RESEND_API_KEY + NOTIFY_FROM in Vercel. Until then emails are saved and sent later from /stats.
+
+## Is my mod legal? (`feature/mod-legality-checker`, 2026-12-15)
+- New public page /mod-check (docs/MOD_CHECK.md): 38 mods, each with MOT, road-legal, insurer and DVLA answers
+  linked to the DVSA MOT manual, GOV.UK, legislation.gov.uk and the Financial Ombudsman. Studio mods reuse
+  public/road-legal.js. Window tint calculator, share links (?m=), linked from the studio's MOT dialog, the home
+  page and the sitemap. Counted as `legal_checked`, so no database change.
+- "Mod check" is in the shared main menu (lib/site/nav.mjs, synced to every page).
+- Needs the owner: nothing.
+
+## DIY install guides (`feature/install-guides`, 2026-12-15)
+- Done: `/guides` with 19 step-by-step guides for easy mods (docs/INSTALL_GUIDES.md). Parts open the live finder;
+  MOT/legal lines come from road-legal.js; safety-critical jobs (spacers, springs, headlight units, calipers for
+  beginners) go to "Get this fitted near me" and are matched to fitters by trade. Linked from the home nav and sitemap.
+- Needs the owner: nothing. No new events or migrations.
+- Round 2 (`feature/guides-polish`): 26 guides, each on its own page (/guides/<slug>), sourced steps, 9 diagrams,
+  tick-off steps, car notes for 12 cars, difficulty filter, 9 vetted YouTube videos (tap to load), and an
+  "Ask about this step" AI helper (/api/guide-help, 20 an hour per IP, falls back to the guide text). No new events.
+
+## Mod ideas by car and budget (`feature/mod-ideas-pages`, 2026-12-15)
+- Done: 48 static pages, "Best mods for a <car> under £<budget>", for 12 popular UK cars at £100, £300, £500 and
+  £1,000, plus the `/ideas` hub. All in the sitemap, linked from the home page nav. Every £ is sourced (docs/IDEAS.md).
+- Next: submit the sitemap in Google Search Console (owner, needs the domain verified); re-check prices every few
+  months; more cars from `/request-car` demand.
+- Needs the owner: Search Console. Affiliate IDs on Vercel (EBAY_CAMPAIGN_ID, AWIN_*) so finder clicks from these
+  pages earn.
+
 ## TikTok before/after video (`feature/tiktok-video`, 2026-12-11)
 - Done: "Share my build" now offers "Make my TikTok video": an 11 s vertical 720x1280 clip recorded in the browser from
   the 3D view (public/build-video.js). Stock car turning, a flash, the mods go on ("MODDED"), the mods and the price
@@ -22,6 +98,17 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   refused by the database and the source table stays empty; nothing else breaks).
 - Decision: the video button sits inside the share dialog rather than as a fourth studio button, to keep the phone
   build sheet uncluttered. Easy to move.
+
+## Shop pages for mod fitters (feature/fitter-profiles, 2026-12-15)
+Done: public page per active shop at /shops/<slug> (services, guide prices, build photos, reviews, shop replies), a
+"Fitters near me" list at /shops, the shop's own editor at /my-shop (log in with the sign-up email), review moderation on
+/stats. Reviews need a confirmed login, one per driver per shop, rate limited, no plates/contact details/links, three
+reports hide one until the owner looks. See docs/SHOP_PAGES.md. No new event names.
+Needs the owner: run `supabase/migrations/2026-12-15-shop-pages.sql` (after the mod-fitters one), or all of schema.sql.
+Decisions made without the owner: page address is the shop name plus 4 random characters (no clashes between shops
+with one name); photos stored in the database like community snapshots; only the postcode district is shown; the phone
+is hidden unless the shop ticks it; the "Fitters near me" nav link is only on the three new pages, to keep other
+pages' edits out of this branch.
 
 ## Mod fitter leads (feature/mod-fitter-leads, 2026-12-14)
 Done: "Get this fitted near me" in the studio passes a build to up to 3 active local specialist shops (docs/FITTERS.md);
@@ -185,3 +272,11 @@ Task list: `AUTOTASK.md`.
 - **No axe-core.** Adding packages is blocked in this session, so the accessibility pass used a hand-written check
   (names, target sizes, running animations, focus styles) and the e2e assertions above. An axe or screen-reader pass
   by a person is still worth doing.
+
+## One main menu on every page (integration, 2026-12-15)
+Done: `lib/site/nav.mjs` holds the menu (DIY guides, Mod ideas, Repairs, 3D Studio, Find parts, Community, Build diary,
+Fitters near me, Scan my car, Account). `node scripts/sync-nav.mjs` copies it into every page; the ideas generator uses
+it too; `test/nav.test.mjs` fails if any page differs.
+Decisions made without the owner: Request my car, Letter of intent and For fitters left the top menu (they are in the
+footer of the home page and most pages) to keep the menu to one or two rows on a phone. Add the legality checker
+(/mod-check) to MAIN_NAV when its PR is merged.
