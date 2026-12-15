@@ -260,7 +260,8 @@ test('unavailable providers give actionable errors and saved steps and contextua
   assert.equal(denied.status, 200);
   const unavailable = await denied.json();
   assert.ok(unavailable.sources.every((s) => s.status === 'unavailable'));
-  assert.match(unavailable.notice, /Tavily/);
+  assert.match(unavailable.notice, /not set up/);
+  assert.doesNotMatch(JSON.stringify(unavailable), /Tavily|Groq|Claude/);
   assert.equal(unavailable.sources.filter((s) => s.searchUrl).length, 2);
   const p = await api.json('example'),
     g = await api.json('guide', { productId: p.id });
@@ -272,13 +273,16 @@ test('unavailable providers give actionable errors and saved steps and contextua
     photo: png,
   });
   assert.equal(r.mode, 'source');
-  assert.match(r.notice, /Groq/);
+  assert.match(r.notice, /not set up/);
+  assert.doesNotMatch(r.notice, /Tavily|Groq|Claude/);
   assert.match(r.answer, /extra connector/);
   assert.match(r.answer, /photo could not be analysed/i);
   const bad = await serve(t);
   const quota = await bad.post('search', { car, mod: 'quota' });
   assert.equal(quota.status, 200);
-  assert.match((await quota.json()).notice, /rate or usage limit/);
+  const quotaBody = await quota.json();
+  assert.match(quotaBody.notice, /busy right now/);
+  assert.doesNotMatch(JSON.stringify(quotaBody), /Tavily|Groq|Claude/);
 });
 
 test('retailer parsing keeps the tax-inclusive price, ignores tracking and uses full page extraction only', () => {

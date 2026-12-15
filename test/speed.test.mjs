@@ -135,7 +135,8 @@ test('a quota error stops new calls and parallel calls already in flight still c
   const r = await make({ extractionConcurrency: 3 }).search(car, mod);
   assert.ok(calls.chat < 16, 'not every listing was attempted, got ' + calls.chat);
   assert.ok(r.products.length >= 2, 'listings read before the limit are kept');
-  assert.match(r.notice, /rate or usage limit/);
+  assert.match(r.notice, /busy right now/);
+  assert.doesNotMatch(r.notice, /Tavily|Groq/);
   const lane = r.sources.find((s) => s.id === 'retailers');
   assert.equal(lane.usable + lane.exclusions['extraction unavailable'], 16, 'every listing is accounted for');
 });

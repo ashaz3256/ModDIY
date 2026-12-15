@@ -5,7 +5,7 @@ import { readModsCatalogue } from './lib/mods.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSheet, guideInfo, matchBuild, readCatalogue } from './lib/builds.mjs';
 import { answerInstall, validPhoto } from './lib/fit-help.mjs';
-import { createProviders, remoteFile, WorkshopError } from './lib/providers.mjs';
+import { createProviders, publicMessage, SEARCH_MESSAGES, remoteFile, WorkshopError } from './lib/providers.mjs';
 import { createGuideHelpApi } from './lib/guide-help.mjs';
 import { createFinder, costSheet } from './lib/finder.mjs';
 import { createGuides, publicGuide } from './lib/guides.mjs';
@@ -192,7 +192,8 @@ function booklet(data) {
 export function createApp(catalogue, options = {}) {
   const providers = options.providers || createProviders(options);
   const store = options.store || createConfiguredStore(options.cacheDir);
-  const finder = createFinder(catalogue, providers, store, options);
+  // Saved results are reused for 6 hours: each live search spends paid search credits.
+  const finder = createFinder(catalogue, providers, store, { savedFreshMs: 6 * 60 * 60 * 1000, ...options });
   const guides = createGuides(providers, store, options);
   const images = new Map();
   const buildStore = options.buildStore || createBuildStore({ ...supabaseConfig(), fetchImpl: options.fetchImpl });
@@ -377,7 +378,7 @@ export function createApp(catalogue, options = {}) {
             }
           } catch (error) {
             if (!res.headersSent) throw error;
-            if (!res.destroyed) res.end(JSON.stringify({ error: error instanceof WorkshopError ? error.message : 'Search could not finish. Please retry.', code: error.code, provider: error.provider }));
+            if (!res.destroyed) res.end(JSON.stringify({ error: publicMessage(error, 'Search could not finish. Please retry.', SEARCH_MESSAGES), code: error.code }));
           } finally { stop(); res.off('close', stop); }
           return;
         }
@@ -444,7 +445,10 @@ export function createApp(catalogue, options = {}) {
       const status = e instanceof WorkshopError ? e.status : e.code === 'ENOENT' || e.code === 'EISDIR' ? 404 : e instanceof URIError ? 400 : 500;
       if (await errorPage(req, res, status)) return;
       if (e instanceof WorkshopError)
-        return json(res, e.status, { error: e.message, code: e.code, provider: e.provider });
+        {
+          if (e.provider) console.error('provider failure', e.provider, e.code, e.status, e.message);
+          return json(res, e.status, { error: publicMessage(e), code: e.code });
+        }
       if (e.code === 'ENOENT' || e.code === 'EISDIR')
         return json(res, 404, { error: 'File unavailable.' });
       if (e instanceof URIError) return json(res, 400, { error: 'Invalid URL.' });
