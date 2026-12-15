@@ -50,7 +50,7 @@ else:
 mesh = trimesh.Trimesh(geom.vertices, geom.faces, process=False)
 mesh.merge_vertices(merge_tex=True, merge_norm=True)          # the raw file splits vertices along texture seams
 V, F = mesh.vertices, mesh.faces
-cen = mesh.triangles_center
+cen = mesh.triangles_center.copy()                         # writable: it is flipped below when the nose points the other way
 
 # 1. seen from outside: a ray from the triangle escapes in at least one of 64 directions
 rays = RayMeshIntersector(mesh)
