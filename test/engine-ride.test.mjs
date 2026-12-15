@@ -71,7 +71,7 @@ for (const entry of cars) {
   test(entry.id + ': no tyre cuts into an arch at any allowed height, with any wheel design, and the body clears the ground', async () => {
     const { car, root, manifest, pick } = await openCar(entry.id), { minMm, maxMm } = manifest.ride;
     for (const id of ['splitter', 'skirts', 'spoiler', 'rear']) if (manifest.mods.outside.includes(id)) pick[id] = CATS.find(c => c.id === id).opts.map(o => o[0]).find(k => !(manifest.mods.hide || []).includes(k));
-    assert.equal(car.wheels.length, 5, 'the fitted wheel and four designs');
+    assert.equal(car.wheels.length, 6, 'the fitted wheel and five designs');
     for (const wheel of car.wheels) {
       for (const ride of [0, Math.round(minMm / 2), minMm, maxMm]) {
         car.base({ rideMm: ride, wheelStyle: wheel.id }); car.apply();

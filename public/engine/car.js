@@ -24,7 +24,8 @@ const AXES = {
   '-x': { toCar: (v, K) => [v.z * K, v.y * K, -v.x * K], forward: [-1, 0, 0], left: [0, 0, 1], turn: -Math.PI / 2 },
 };
 
-export function createCar(root, M) {
+// loadPart: gives the scene of a model file under /models/ (a promise). Without it, wheels stay as drawn by code
+export function createCar(root, M, loadPart = null) {
   const T = tuningFor(M), K = (M.frame && M.frame.scale) || 1, axes = AXES[(M.frame && M.frame.forward) || '+z'];
   const forward = new THREE.Vector3(...axes.forward), left = new THREE.Vector3(...axes.left), v = new THREE.Vector3();
   const warn = text => console.warn('[' + M.id + '] ' + text);
@@ -166,10 +167,34 @@ export function createCar(root, M) {
         if (R.rims) R.rims.drawn = drawnRim;
       }
       drawn.set(design.id, sites.map(s => { const g = makeWheel(design, s.radius, s.width, drawnRim, drawnTyre); g.matrixAutoUpdate = false; g.matrix.copy(s.local); s.parent.add(g); return g; }));
+      if (design.model && loadPart) loadPart(design.model).then(scene => finer(design, scene)).catch(() => {});
     }
     sites.forEach(s => s.own.forEach(({ o, shown }) => { o.visible = shown && !design; }));
     drawn.forEach((four, key) => four.forEach(g => { g.visible = !!design && key === design.id; }));
     return wheelNow;
+  }
+
+  // the modelled version of a drawn design has arrived: put it where the drawn wheels are, in the same two materials
+  // so wheel colours and finishes still reach it, and scaled to the wheel the car came with
+  function finer(design, scene) {
+    const four = drawn.get(design.id); if (!four) return;
+    scene.updateMatrixWorld(true);
+    const size = new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3()); if (!(size.y > 0)) return;
+    const extra = new Map();
+    scene.traverse(o => {
+      if (!o.isMesh) return;
+      const name = o.material.name;
+      if (name === 'rim') o.material = drawnRim; else if (name === 'tyre') o.material = drawnTyre;
+      else { if (!extra.has(name)) extra.set(name, o.material); o.material = extra.get(name); }
+      o.castShadow = true; o.receiveShadow = true;
+    });
+    sites.forEach((s, k) => {
+      const old = four[k], g = new THREE.Group(), w = scene.clone(true), f = s.radius * 2 / size.y;
+      g.name = old.name; w.scale.multiplyScalar(f); g.add(w);
+      g.matrixAutoUpdate = false; g.matrix.copy(old.matrix); g.visible = old.visible;
+      old.parent.add(g); old.parent.remove(old); four[k] = g;
+    });
+    if (me.onShape) me.onShape();
   }
 
   // ---------- 5. ride height: everything except the wheels moves down, so the wheels stay on the ground ----------

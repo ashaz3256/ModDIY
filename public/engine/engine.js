@@ -106,7 +106,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     const { root, manifest, built } = await loadModel(entry.manifest, tell);
     beforeSwap();
     shown = root; turns = entry.turn || 0;
-    car = createCar(root, manifest); car.onShape = reshaped;
+    car = createCar(root, manifest, file => loader.loadAsync('/models/' + file).then(g => g.scene)); car.onShape = reshaped;
     // colours the customer gave on /scan become this car's standard paint and wheels
     if (session.prepared) car.base({ paint: { hex: session.prepared.paint }, wheels: { hex: session.prepared.wheels } });
     place(shown); built();

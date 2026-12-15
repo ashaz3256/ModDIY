@@ -73,7 +73,7 @@ test('saved builds only accept this car\'s wheel ids; changing the car drops a f
 
 test('shared wheel designs (engine backlog 10): named for aftermarket wheels, valid on any car, kept when the car changes', () => {
   const golf = cars.find((c) => c.id === 'vw-golf-mk6');
-  assert.deepEqual(analysisSchema(['vw-golf-mk6']).properties.wheels.properties.design.enum, ['five-spoke', 'twin-spoke', 'multi-spoke', 'mesh', 'none']);
+  assert.deepEqual(analysisSchema(['vw-golf-mk6']).properties.wheels.properties.design.enum, ['five-spoke', 'twin-spoke', 'multi-spoke', 'mesh', 'deep-dish', 'none']);
   assert.equal(matchWheel({ style: 'aftermarket', design: 'mesh' }, golf), 'mesh');
   assert.equal(matchWheel({ style: 'aftermarket', design: 'none' }, golf), 'aftermarket');
   assert.equal(matchWheel({ style: 'aftermarket', design: 'made-up' }, golf), 'aftermarket');
