@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSheet, guideInfo, matchBuild, readCatalogue } from './lib/builds.mjs';
 import { answerInstall, validPhoto } from './lib/fit-help.mjs';
 import { createProviders, remoteFile, WorkshopError } from './lib/providers.mjs';
+import { createGuideHelpApi } from './lib/guide-help.mjs';
 import { createFinder, costSheet } from './lib/finder.mjs';
 import { createGuides, publicGuide } from './lib/guides.mjs';
 import { createConfiguredStore } from './lib/store-supabase.mjs';
@@ -47,7 +48,7 @@ const types = {
 // 3D Build Studio pages, served without the .html ending.
 const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html' };
 // Mod ideas pages (lib/ideas.mjs): static files in public/ideas/, served without the .html ending like Vercel's cleanUrls.
-const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/ideas\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
+const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/(?:ideas|guides)\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
 // '/' is the landing page; the product finder is /demo and /build.
 const finderPaths = ['/demo', '/build'];
 // The studio's AI render and photo-scan endpoints are web-standard handlers (Request in, Response out).
@@ -220,6 +221,8 @@ export function createApp(catalogue, options = {}) {
     store: options.watchStore || (sb.hasService ? supabaseWatchStore(sb) : memoryWatchStore()),
     supabase: sb, finder, mailer: options.mailer || createMailer({ env, fetchImpl: options.fetchImpl }), env, limit: site.limit, record: site.record,
   });
+  // "Ask about this step" on the DIY guides (lib/guide-help.mjs, docs/INSTALL_GUIDES.md)
+  const guideHelp = createGuideHelpApi({ providers, limit: site.limit });
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -241,6 +244,7 @@ export function createApp(catalogue, options = {}) {
       if (path.startsWith('/api/') && (await diary(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await invites(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await priceWatch(req, res, u, { json, readBody: body }))) return;
+      if (path.startsWith('/api/') && (await guideHelp(req, res, u, { json, readBody: body }))) return;
       if (studioApi[path]) return await studio(req, res, u, site);
       // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
       if (path === '/api/builds' || path.startsWith('/api/builds/')) {

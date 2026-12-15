@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>Interior trim wrap: step-by-step DIY guide (UK) | ModDIY</title>
+<meta name="description" content="Wrap the dash and door trim strips in carbon-look, gloss black or brushed vinyl. Step by step, with the tools, time and difficulty, the MOT and insurance rules, and the parts you need. UK guide.">
+<link rel="canonical" href="https://moddiy.vercel.app/guides/trim-wrap">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Interior trim wrap: step-by-step DIY guide (UK)">
+<meta property="og:description" content="Wrap the dash and door trim strips in carbon-look, gloss black or brushed vinyl. Step by step, with the tools, time and difficulty, the MOT and insurance rules, and the parts you need. UK guide.">
+<meta property="og:url" content="https://moddiy.vercel.app/guides/trim-wrap">
+<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  .crumbs { font-size:13px; color:var(--muted); margin:0 0 10px; } .crumbs a { color:var(--muted); }
+  .hero { padding:26px 0 4px; } .hero h1 { font-size:clamp(34px, 7vw, 64px); max-width:14em; }
+  .facts { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
+  .pill { font:500 11.5px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; padding:3px 7px; border-radius:2px; border:1px solid var(--line2); color:var(--muted); white-space:nowrap; }
+  .pill.easy, .pill.ok { color:var(--go); border-color:var(--go); } .pill.medium, .pill.care { color:var(--accent); border-color:var(--accent); }
+  .pill.hard { color:#ff9d33; border-color:#ff9d33; } .pill.fitter, .pill.law { color:var(--stop); border-color:var(--stop); }
+  .setup { display:grid; grid-template-columns:2fr 1fr; gap:12px; max-width:720px; margin-top:8px; }
+  @media (max-width:640px) { .setup { grid-template-columns:1fr; } }
+  .layout { display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); gap:22px; margin-top:8px; }
+  @media (max-width:860px) { .layout { grid-template-columns:1fr; } }
+  .layout h2 { margin:22px 0 8px; font-size:22px; }
+  .layout p, .layout li { color:#d5d8dd; }
+  .verdict { border-radius:4px; padding:12px 14px; margin:12px 0; border:1px solid var(--line2); }
+  .verdict strong { display:block; font:800 22px "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; letter-spacing:.03em; }
+  .verdict.diy { border-color:var(--go); background:rgba(91,214,138,.07); } .verdict.diy strong { color:var(--go); }
+  .verdict.maybe { border-color:var(--accent); background:rgba(255,207,51,.07); } .verdict.maybe strong { color:var(--accent); }
+  .verdict.fitter { border-color:var(--stop); background:rgba(255,107,91,.07); } .verdict.fitter strong { color:var(--stop); }
+  .warn { border-left:3px solid var(--stop); background:rgba(255,107,91,.07); padding:10px 14px; margin:12px 0; color:#f1d6d2; font-size:14px; }
+  .tip { border-left:3px solid var(--accent); background:rgba(255,207,51,.06); padding:8px 12px; margin:10px 0; color:#e9e2c4; font-size:14px; }
+  .progress { display:flex; align-items:center; gap:10px; font:500 12px "JetBrains Mono", monospace; color:var(--muted); margin:4px 0 8px; }
+  .progress .bar { flex:1; height:6px; background:var(--line); border-radius:3px; overflow:hidden; } .progress .bar i { display:block; height:100%; width:0; background:var(--go); transition:width .2s; }
+  .progress button { background:none; border:0; color:var(--muted); text-decoration:underline; cursor:pointer; font:inherit; min-height:32px; }
+  ol.steps { list-style:none; padding:0; margin:0; counter-reset:s; }
+  ol.steps > li { counter-increment:s; border:1px solid var(--line); border-radius:4px; padding:12px 12px 12px 14px; margin:0 0 10px; background:#0d0f13; }
+  ol.steps > li.done { border-color:rgba(91,214,138,.5); } ol.steps > li.done .st { color:var(--muted); text-decoration:line-through; text-decoration-color:rgba(154,160,171,.5); }
+  .tick { display:flex; gap:12px; align-items:flex-start; cursor:pointer; }
+  .tick input { width:24px; height:24px; min-height:0; flex:none; margin:1px 0 0; accent-color:var(--go); }
+  .tick .n::before { content:counter(s); display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--line2); color:var(--ink); font:700 12px Inter, sans-serif; margin-right:2px; }
+  .st { font-size:15.5px; line-height:1.55; color:#e3e5e8; }
+  .stepx { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0 36px; }
+  .stepx a, .stepx button { border:1px solid var(--line2); border-radius:3px; padding:8px 10px; min-height:40px; background:#0f1115; color:var(--ink); font:600 13px Inter, sans-serif; text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; }
+  .stepx a { border-color:var(--accent); color:var(--accent); }
+  .fig { margin:10px 0 0 36px; } .fig svg { width:100%; max-width:420px; height:auto; display:block; background:#0b0c0f; border:1px solid var(--line); border-radius:4px; }
+  .fig figcaption { font-size:12.5px; color:var(--muted); margin-top:6px; max-width:420px; }
+  @media (max-width:560px) { .fig, .stepx { margin-left:0; } }
+  .side .card { padding:16px; margin-bottom:12px; }
+  .parts { display:flex; flex-direction:column; gap:8px; margin:8px 0; }
+  .parts a { display:flex; justify-content:space-between; align-items:center; gap:10px; border:1px solid var(--line2); border-radius:3px; padding:10px 12px; min-height:44px; color:var(--ink); text-decoration:none; font-weight:600; background:#0f1115; }
+  .parts a:hover, .parts a:focus-visible { border-color:var(--accent); }
+  .parts a span { font:500 12px "JetBrains Mono", monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); white-space:nowrap; }
+  .law dt { font:600 12px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-top:10px; }
+  .law dd { margin:3px 0 0; color:#d5d8dd; font-size:14px; }
+  .src { font-size:12.5px; color:var(--muted); } .src a { color:var(--muted); }
+  .carbox[hidden] { display:none; } .carbox .spec { font:600 15px "JetBrains Mono", monospace; color:var(--ink); }
+  .carbox ul { padding-left:1.1em; margin:6px 0; } .carbox li { margin:6px 0; font-size:14px; }
+  .carbox details summary { cursor:pointer; color:var(--muted); font-size:13.5px; min-height:32px; }
+  .ask textarea { min-height:80px; } .ask .answer { white-space:pre-wrap; border-left:3px solid var(--accent); padding:10px 12px; background:rgba(255,207,51,.05); color:#ece6cf; font-size:14.5px; }
+  .ask .answer[hidden] { display:none; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+  .quote[hidden] { display:none; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; } @media (max-width:560px) { .two { grid-template-columns:1fr; } }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:10px; list-style:none; padding:0; margin:8px 0 22px; }
+  .cards a { display:flex; flex-direction:column; gap:6px; height:100%; border:1px solid var(--line2); border-radius:4px; padding:14px; color:var(--ink); text-decoration:none; background:#0d0f13; }
+  .cards a:hover, .cards a:focus-visible { border-color:var(--accent); }
+  .cards strong { font-size:16px; } .cards span.w { color:var(--muted); font-size:13.5px; }
+  .cards .facts { margin:0; }
+  .others { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 20px; }
+  .others a { border:1px solid var(--line2); border-radius:3px; padding:10px 12px; min-height:44px; color:var(--ink); text-decoration:none; font:600 14px Inter, sans-serif; display:inline-flex; align-items:center; }
+  .filter { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0 4px; }
+  .filter .mono { margin-right:4px; }
+  .fchip { border:1px solid var(--line2); background:#0f1115; color:var(--ink); border-radius:999px; padding:8px 14px; min-height:40px; font:600 14px Inter, sans-serif; cursor:pointer; }
+  .fchip[aria-pressed=true] { border-color:var(--accent); color:var(--accent); background:rgba(255,207,51,.07); }
+  .fchip .c { font:500 12px "JetBrains Mono", monospace; color:var(--muted); margin-left:4px; }
+  .cards li[hidden], .grp[hidden] { display:none; }
+  .video { margin:10px 0 4px; } .video .frame { position:relative; aspect-ratio:16/9; background:#0b0c0f; border:1px solid var(--line); border-radius:4px; overflow:hidden; }
+  .video .frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .video .play { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:radial-gradient(400px 200px at 50% 40%, rgba(255,255,255,.06), transparent 70%); color:var(--ink); border:0; cursor:pointer; font:600 15px Inter, sans-serif; padding:14px; text-align:center; width:100%; }
+  .video .play::before { content:""; width:0; height:0; border-left:26px solid var(--accent); border-top:16px solid transparent; border-bottom:16px solid transparent; }
+  .video p { font-size:12.5px; color:var(--muted); margin:6px 0 0; } .video p a { color:var(--muted); }
+  .jump { display:flex; gap:8px; overflow-x:auto; margin:4px 0 6px; padding-bottom:4px; }
+  .jump a { flex:none; border:1px solid var(--line2); border-radius:999px; padding:7px 12px; color:var(--ink); text-decoration:none; font:600 13px Inter, sans-serif; }
+</style>
+<script src="/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Interior trim wrap","description":"Wrap the dash and door trim strips in carbon-look, gloss black or brushed vinyl.","tool":[{"@type":"HowToTool","name":"Plastic trim tools"},{"@type":"HowToTool","name":"Wrap vinyl (carbon, gloss or brushed)"},{"@type":"HowToTool","name":"Heat gun, felt squeegee, sharp knife"},{"@type":"HowToTool","name":"IPA, microfibre cloths"}],"step":[{"@type":"HowToStep","position":1,"text":"Unclip the trim strips with plastic tools and take them indoors. Most come out by pulling firmly at the edge; some have a screw behind. Look up your model before you lever."},{"@type":"HowToStep","position":2,"text":"Clean each piece with IPA and let it dry."},{"@type":"HowToStep","position":3,"text":"Lay vinyl over the piece with a few centimetres spare all round and squeegee from the middle out."},{"@type":"HowToStep","position":4,"text":"Warm the film to wrap it round the edges and onto the back of the piece. Trim the spare on the back, where nobody sees the cut."},{"@type":"HowToStep","position":5,"text":"Post-heat the edges so they stay down, then clip the pieces back in."}]}</script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/guides" aria-current="page">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/mod-check">Mod check</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/diary">Build diary</a><a href="/shops">Fitters near me</a><a href="/scan">Scan my car</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<p class="crumbs"><a href="/guides">DIY guides</a> › Badges, wraps and trim</p>
+<section class="hero">
+  <h1>Interior trim wrap</h1>
+  <div class="facts"><span class="pill medium">Medium</span><span class="pill">2 to 3 hours</span><span class="pill ok">No MOT issue</span></div>
+  <p class="lede">Wrap the dash and door trim strips in carbon-look, gloss black or brushed vinyl.</p>
+</section>
+<div class="setup">
+  <div class="field"><label class="mono" for="car">Your car</label><input id="car" maxlength="80" autocomplete="off" list="carList" placeholder="e.g. VW Golf Mk6 2011"><datalist id="carList"><option value="Volkswagen Golf Mk6"><option value="Volkswagen Golf Mk7"><option value="Volkswagen Polo 6R"><option value="Ford Fiesta Mk7"><option value="Ford Fiesta Mk8"><option value="Ford Focus Mk3"><option value="Vauxhall Corsa D"><option value="Vauxhall Corsa E"><option value="SEAT Leon Mk3"><option value="BMW 1 Series F20"><option value="Audi A3 8V"><option value="MINI Hatch R56"></datalist></div>
+  <div class="field"><label class="mono" for="xp">Your experience</label><select id="xp"><option value="none">Never done any car work</option><option value="some">Done a few small jobs</option><option value="lots">Confident with tools</option></select></div>
+</div>
+<nav class="jump" aria-label="On this page"><a href="#steps">Steps</a><a href="#parts">Parts</a><a href="#rules">MOT and insurance</a><a href="#ask">Ask a question</a><a href="#fitCard">Get it fitted</a></nav>
+<div class="layout">
+  <div>
+    <div class="verdict maybe" id="verdict"><strong id="vCall">You could, with care</strong><span id="vWhy">Fine as a first proper job if you take your time and dry-fit everything before you commit.</span></div>
+    
+    <div class="card carbox" id="carBox" hidden style="padding:14px"></div>
+    
+    <h2 id="steps">Step by step</h2>
+    <div class="progress" aria-live="polite"><span id="pText">0 of 5 done</span><span class="bar"><i id="pBar"></i></span><button type="button" id="pReset">Reset</button></div>
+    <ol class="steps">
+<li data-step="0">
+  <label class="tick"><input type="checkbox" data-tick="0" aria-label="Step 1 done"><span class="n" aria-hidden="true"></span><span class="st">Unclip the trim strips with plastic tools and take them indoors. Most come out by pulling firmly at the edge; some have a screw behind. Look up your model before you lever.</span></label>
+  
+  <div class="stepx"><a href="/build?car=&amp;mod=plastic+trim+removal+tool+set&amp;ref=guides" data-part="1" data-parts>You need: Plastic trim tools</a><button type="button" data-ask="0">Ask about this step</button></div>
+</li>
+<li data-step="1">
+  <label class="tick"><input type="checkbox" data-tick="1" aria-label="Step 2 done"><span class="n" aria-hidden="true"></span><span class="st">Clean each piece with IPA and let it dry.</span></label>
+  
+  <div class="stepx"><button type="button" data-ask="1">Ask about this step</button></div>
+</li>
+<li data-step="2">
+  <label class="tick"><input type="checkbox" data-tick="2" aria-label="Step 3 done"><span class="n" aria-hidden="true"></span><span class="st">Lay vinyl over the piece with a few centimetres spare all round and squeegee from the middle out.</span></label>
+  <figure class="fig"><svg viewBox="0 0 320 180" role="img" aria-label="Squeegee from the middle outwards" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="sa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffcf33"/></marker></defs>
+      <rect x="40" y="30" width="240" height="120" rx="6" fill="#1a1d23" stroke="#9aa0ab"/>
+      <circle cx="160" cy="90" r="5" fill="#ffcf33"/>
+      <line x1="160" y1="90" x2="65" y2="90" stroke="#ffcf33" stroke-width="2" marker-end="url(#sa)"/><line x1="160" y1="90" x2="255" y2="90" stroke="#ffcf33" stroke-width="2" marker-end="url(#sa)"/><line x1="160" y1="90" x2="160" y2="42" stroke="#ffcf33" stroke-width="2" marker-end="url(#sa)"/><line x1="160" y1="90" x2="160" y2="138" stroke="#ffcf33" stroke-width="2" marker-end="url(#sa)"/><line x1="160" y1="90" x2="80" y2="48" stroke="#ffcf33" stroke-width="2" marker-end="url(#sa)"/><line x1="160" y1="90" x2="240" y2="48" stroke="#ffcf33" stroke-width="2" marker-end="url(#sa)"/><line x1="160" y1="90" x2="80" y2="132" stroke="#ffcf33" stroke-width="2" marker-end="url(#sa)"/><line x1="160" y1="90" x2="240" y2="132" stroke="#ffcf33" stroke-width="2" marker-end="url(#sa)"/>
+      <text x="160" y="22" fill="#f2f3f5" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="middle">Start in the middle</text>
+      <text x="160" y="168" fill="#9aa0ab" font-family="Inter, sans-serif" font-size="11" font-weight="500" text-anchor="middle">work out to every edge</text></svg><figcaption>Overlapping strokes from the centre push the air and water out to the edges.</figcaption></figure>
+  <div class="stepx"><a href="/build?car=&amp;mod=carbon+fibre+wrap+vinyl&amp;ref=guides" data-part="0" data-parts>You need: Carbon look wrap vinyl</a><button type="button" data-ask="2">Ask about this step</button></div>
+</li>
+<li data-step="3">
+  <label class="tick"><input type="checkbox" data-tick="3" aria-label="Step 4 done"><span class="n" aria-hidden="true"></span><span class="st">Warm the film to wrap it round the edges and onto the back of the piece. Trim the spare on the back, where nobody sees the cut.</span></label>
+  
+  <div class="stepx"><button type="button" data-ask="3">Ask about this step</button></div>
+</li>
+<li data-step="4">
+  <label class="tick"><input type="checkbox" data-tick="4" aria-label="Step 5 done"><span class="n" aria-hidden="true"></span><span class="st">Post-heat the edges so they stay down, then clip the pieces back in.</span></label>
+  
+  <div class="stepx"><button type="button" data-ask="4">Ask about this step</button></div>
+</li>
+    </ol>
+    
+    <p class="tip">Never wrap over an airbag panel or its seam. Matt finishes stop reflections in the windscreen.</p>
+    <h2 id="tools">Tools</h2>
+    <ul><li>Plastic trim tools</li><li>Wrap vinyl (carbon, gloss or brushed)</li><li>Heat gun, felt squeegee, sharp knife</li><li>IPA, microfibre cloths</li></ul>
+    <h2 id="ask">Ask about this guide</h2>
+    <form class="card ask" id="askForm" style="padding:14px">
+      <div class="field"><label class="mono" for="askStep">About</label><select id="askStep"><option value="">The whole job</option><option value="0">Step 1</option><option value="1">Step 2</option><option value="2">Step 3</option><option value="3">Step 4</option><option value="4">Step 5</option></select></div>
+      <div class="field"><label class="mono" for="askQ">Your question</label><textarea id="askQ" maxlength="600" placeholder="e.g. My badge has pins through the boot lid. What now?"></textarea></div>
+      <div class="row"><button class="btn" id="askBtn" type="submit">Ask</button></div>
+      <p class="answer" id="askA" hidden aria-live="polite"></p>
+      <p class="help">Answers come from this guide and the notes we hold for your car, written by AI. They can be wrong: follow your part's instructions, and ask a fitter if anything looks different.</p>
+    </form>
+  </div>
+  <div class="side">
+    <div class="card" id="parts">
+      <span class="mono">Parts you need</span>
+      <div class="parts" id="gParts"><a href="/build?car=&amp;mod=carbon+fibre+wrap+vinyl&amp;ref=guides" data-part="0" data-parts>Carbon look wrap vinyl<span>Live prices</span></a><a href="/build?car=&amp;mod=plastic+trim+removal+tool+set&amp;ref=guides" data-part="1" data-parts>Plastic trim tools<span>Live prices</span></a></div>
+      <p class="src">Live prices from UK sellers through our parts finder. We may earn a small commission if you buy, at no cost to you.</p>
+    </div>
+    <div class="card law" id="rules">
+      <span class="mono">MOT, law and insurance</span>
+      <dl><dt>MOT</dt><dd>Not tested.</dd><dt>On the road</dt><dd>Do not wrap over the passenger airbag panel or its seam (7.1.5), and avoid glossy finishes that reflect in the windscreen.</dd>
+      <dt>Check your policy</dt><dd>Minor. Check your policy wording.</dd>
+      </dl>
+      <p class="src">Sources: <a href="https://www.gov.uk/guidance/mot-inspection-manual-for-private-passenger-and-light-commercial-vehicles/7-other-equipment" target="_blank" rel="noopener">MOT inspection manual, 7. Other equipment (seat belts, airbags)</a>. Checked 9 December 2026.</p>
+    </div>
+    <div class="card" id="fitCard">
+      <span class="mono">Rather not DIY?</span>
+      <p>We'll pass the job to up to 3 specialist shops near you. Free for you, and nothing is booked.</p>
+      <div class="actions"><button class="btn ghost" id="fitBtn" type="button">Get this fitted near me</button><a class="btn ghost" id="studioBtn" href="/studio">Try it in 3D first</a></div>
+    </div>
+    <div class="card">
+      <span class="mono">Based on</span>
+      <p class="src" style="margin-top:6px"><a href="https://multimedia.3m.com/mws/media/2419562O/application-vehicle-color-change-ra-pdf.pdf" target="_blank" rel="noopener">3M: vehicle colour change wrap application guide</a>. Read December 2026, rewritten in our words, plus general safety advice. Diagrams are our own drawings.</p>
+    </div>
+  </div>
+</div>
+<section class="card quote" id="quote" hidden aria-labelledby="qTitle" style="padding:16px;margin-top:14px">
+  <div id="qForm">
+    <h3 id="qTitle">Get this fitted near me</h3>
+    <p>Tell us where you are and we'll pass this job to up to 3 specialist shops near you that fit it. They get in touch with you directly.</p>
+    <p class="help">It's free for you and you don't have to book anything. We're new and only have a few partner shops so far, in Greater Manchester. If none near you fits this job, a person at ModDIY looks for one by hand.</p>
+    <form id="quoteForm" novalidate>
+      <div class="field"><label class="mono" for="qCar">Your car</label><input id="qCar" name="car" maxlength="80" autocomplete="off" placeholder="e.g. VW Golf Mk6 2011"><p class="hint" data-for="car"></p></div>
+      <div class="two">
+        <div class="field"><label class="mono" for="qPostcode">Postcode</label><input id="qPostcode" name="postcode" maxlength="10" autocomplete="postal-code" placeholder="M1 1AE"><p class="hint" data-for="postcode"></p></div>
+        <div class="field"><label class="mono" for="qTiming">When</label><select id="qTiming" name="timing"><option value="asap">As soon as possible</option><option value="month">Within a month</option><option value="later" selected>Just getting prices</option></select></div>
+      </div>
+      <div class="field"><label class="mono" for="qName">Your name</label><input id="qName" name="name" maxlength="120" autocomplete="name"><p class="hint" data-for="name"></p></div>
+      <div class="two">
+        <div class="field"><label class="mono" for="qEmail">Email</label><input id="qEmail" name="email" type="email" maxlength="200" autocomplete="email"><p class="hint" data-for="email"></p></div>
+        <div class="field"><label class="mono" for="qPhone">Phone (optional)</label><input id="qPhone" name="phone" type="tel" maxlength="30" autocomplete="tel"><p class="hint" data-for="phone"></p></div>
+      </div>
+      <div class="field"><label class="mono" for="qNotes">Anything else? (optional)</label><textarea id="qNotes" name="notes" maxlength="1000" placeholder="e.g. I already have the parts"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="qWebsite">Leave this empty</label><input id="qWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" id="qOk"> <span>ModDIY can email me about this request and pass my name, email, phone, car, the job and my postcode to up to 3 local fitters so they can contact me about it. See the <a href="/privacy" target="_blank">privacy notice</a>.</span></label><p class="hint" data-for="contact_ok"></p>
+      <p class="status err" id="qErr" role="alert"></p>
+      <div class="row"><button class="btn" id="qSend" type="submit">Send request</button><button class="btn ghost" id="qClose" type="button">Close</button></div>
+    </form>
+  </div>
+  <div id="qDone" hidden role="status"><p id="qDoneText"></p></div>
+</section>
+<h2>More badges, wraps and trim guides</h2>
+<div class="others"><a href="/guides/debadge">Remove badges (debadge)</a><a href="/guides/chrome-delete">Chrome delete with vinyl</a><a href="/guides/roof-wrap">Gloss black roof wrap</a><a href="/guides/number-plates">Legal number plates</a><a href="/guides">All guides</a></div>
+<script type="application/json" id="gdata">{"key":"trim_wrap","name":"Interior trim wrap","level":"medium","safety":false,"lead":"wrap_custom","steps":5,"parts":[{"label":"Carbon look wrap vinyl","finder":"carbon fibre wrap vinyl"},{"label":"Plastic trim tools","finder":"plastic trim removal tool set"}],"cars":[{"name":"Volkswagen Golf Mk6","short":"Golf Mk6","finder":"Volkswagen Golf Mk6","years":"2008 to 2012","body":null,"wheels":null,"notes":[{"title":"Sort the gearbox and timing chain first","text":"What Car? says DSG automatic gearboxes on this Golf do not have the best reputation for reliability, dual-mass flywheels can give trouble, and a low oil level can stretch the timing chain on petrol models. Keep the oil topped up and get any of these checked before spending on looks.","hit":false,"src":[{"name":"What Car?: used Volkswagen Golf 2009 to 2013 reliability","url":"https://whatcar.com/volkswagen/golf/hatchback/used-review/n17399/advice"}]},{"title":"Doors can hold water","text":"What Car? notes the doors are known to collect water. If the door cards come off for speakers or ambient lighting, check the seals and drain holes while you are in there.","hit":false,"src":[{"name":"What Car?: used Volkswagen Golf 2009 to 2013 reliability","url":"https://whatcar.com/volkswagen/golf/hatchback/used-review/n17399/advice"}]}]},{"name":"Volkswagen Golf Mk7","short":"Golf Mk7","finder":"Volkswagen Golf Mk7","years":"2012 to 2019","body":null,"wheels":null,"notes":[{"title":"Upgrading door speakers? Check the bracket","text":"Haynes says water in the passenger footwell on the Mk7 is caused by a cracked door speaker mounting bracket. If you are fitting new speakers, it is the moment to check or replace it.","hit":false,"src":[{"name":"Haynes: Volkswagen Golf Mk7 common problems","url":"https://haynes.com/en-gb/tips-tutorials/volkswagen-golf-mk7-common-problems"}]},{"title":"Rule out the turbo actuator before a remap","text":"Haynes names a faulty turbo actuator valve as the likely cause of rough running, sluggishness and an engine warning light. Get that fixed before any performance mod.","hit":false,"src":[{"name":"Haynes: Volkswagen Golf Mk7 common problems","url":"https://haynes.com/en-gb/tips-tutorials/volkswagen-golf-mk7-common-problems"}]},{"title":"Squeaky front end after lowering?","text":"Haynes traces a front suspension squeak to poorly lubricated bushes in the front control arms, so it may not be your new springs.","hit":false,"src":[{"name":"Haynes: Volkswagen Golf Mk7 common problems","url":"https://haynes.com/en-gb/tips-tutorials/volkswagen-golf-mk7-common-problems"}]}]},{"name":"Volkswagen Polo 6R","short":"Polo 6R","finder":"Volkswagen Polo 6R","years":"2009 to 2017 (6C facelift from 2014)","body":null,"wheels":null,"notes":[{"title":"Check recall work on the 1.2","text":"Haynes lists a recall on the 1.2-litre engine for a loose camshaft adjuster bolt. Check yours had the work done with the free GOV.UK recall check.","hit":false,"src":[{"name":"Haynes: VW Polo Mk5 common problems (2009 to 2017)","url":"https://haynes.com/en-gb/tips-tutorials/vw-polo-mk5-common-problems-2009-2017"},{"name":"GOV.UK: Check if a vehicle, part or accessory has been recalled","url":"https://www.gov.uk/check-vehicle-recall"}]},{"title":"Taking the rear bumper off?","text":"Haynes says failed parking sensors on the Polo are most often a poor electrical connection at the back of the sensor. Unplug and refit them with care when you wrap, paint or fit a diffuser.","hit":false,"src":[{"name":"Haynes: VW Polo Mk5 common problems (2009 to 2017)","url":"https://haynes.com/en-gb/tips-tutorials/vw-polo-mk5-common-problems-2009-2017"}]}]},{"name":"Ford Fiesta Mk7","short":"Fiesta Mk7","finder":"Ford Fiesta Mk7","years":"2008 to 2017","body":null,"wheels":null,"notes":[{"title":"1.0 EcoBoost: ask about the wet belt","text":"Parkers lists the Fiesta's 1.0 EcoBoost among Ford engines with an oil-bathed \"wet\" timing belt that can break down and clog the engine. Ford recommends a VIN check at a Ford dealer, and rubber bits in the oil filter at a service are a clear warning sign.","hit":false,"src":[{"name":"Parkers: everything you need to know about the Ford wet belt (updated September 2026)","url":"https://www.parkers.co.uk/car-news/ford-wet-belt-issues/"}]},{"title":"Known faults to check","text":"Haynes reports coolant pump leaks on some 1.0 EcoBoost cars, a recall for coolant pump leaks on four-cylinder petrols, and jerky engagement on the Powershift automatic.","hit":false,"src":[{"name":"Haynes: Ford Fiesta Mk7 common problems (2008 to 2017)","url":"https://haynes.com/en-gb/tips-tutorials/ford-fiesta-mk7-2008-2017-problems"}]}]},{"name":"Ford Fiesta Mk8","short":"Fiesta Mk8","finder":"Ford Fiesta Mk8","years":"2017 to 2023","body":null,"wheels":null,"notes":[{"title":"1.0 EcoBoost: belt or chain?","text":"Parkers says later Fiestas should have a timing chain, but the earliest examples of the 1.0 EcoBoost may still have the oil-bathed \"wet\" belt. A VIN check at a Ford dealer tells you which yours has.","hit":false,"src":[{"name":"Parkers: everything you need to know about the Ford wet belt (updated September 2026)","url":"https://www.parkers.co.uk/car-news/ford-wet-belt-issues/"}]},{"title":"Gearbox and wheel bearing noises","text":"Haynes says some cars with the 5MX65 five-speed manual will not select first or reverse, and a cracking noise from the front when pulling away comes from too little sealant on the driveshaft splines. So a crack after fitting new wheels is not always the wheels.","hit":false,"src":[{"name":"Haynes: Ford Fiesta 2017 to 2023 common problems","url":"https://haynes.com/en-gb/tips-tutorials/ford-fiesta-2017-2023-common-problems"}]}]},{"name":"Ford Focus Mk3","short":"Focus Mk3","finder":"Ford Focus Mk3","years":"2011 to 2018","body":null,"wheels":null,"notes":[{"title":"EcoBoost: belt or chain?","text":"Parkers lists the Focus 1.0 EcoBoost (2011 to 2018) with an oil-bathed \"wet\" timing belt, and says the 1.5 and 1.6 EcoBoost used both belts and chains, so a VIN search shows which yours has.","hit":false,"src":[{"name":"Parkers: everything you need to know about the Ford wet belt (updated September 2026)","url":"https://www.parkers.co.uk/car-news/ford-wet-belt-issues/"}]},{"title":"Wind noise after tint or a chrome delete?","text":"Haynes says loose sealing strips around the door frames cause a high-pitched squeal at speed on 2011 to 2014 cars. It also reports coolant pump leaks on the 1.6 EcoBoost.","hit":false,"src":[{"name":"Haynes: Ford Focus Mk3 2011 to 2014 problems","url":"https://haynes.com/en-gb/tips-tutorials/ford-focus-mk3-2011-2014-problems"}]}]},{"name":"Vauxhall Corsa D","short":"Corsa D","finder":"Vauxhall Corsa D","years":"2006 to 2014","body":null,"wheels":null,"notes":[{"title":"Check suspension recalls before lowering","text":"Haynes lists recalls for front suspension control arms that could break near the bushes, the steering rack and the steering column shaft. Check the work was done with the free GOV.UK recall check before you change the suspension.","hit":false,"src":[{"name":"Haynes: Vauxhall Corsa D common problems (2006 to 2014)","url":"https://haynes.com/en-gb/tips-tutorials/vauxhall-corsa-common-problems-2006-2014"},{"name":"GOV.UK: Check if a vehicle, part or accessory has been recalled","url":"https://www.gov.uk/check-vehicle-recall"}]},{"title":"Fitting brighter bulbs?","text":"Haynes says dipped-beam headlights on the Corsa D can fail for a number of reasons, and names faulty wiring as one. Check the wiring before blaming a new bulb.","hit":false,"src":[{"name":"Haynes: Vauxhall Corsa D common problems (2006 to 2014)","url":"https://haynes.com/en-gb/tips-tutorials/vauxhall-corsa-common-problems-2006-2014"}]}]},{"name":"Vauxhall Corsa E","short":"Corsa E","finder":"Vauxhall Corsa E","years":"2014 to 2019","body":null,"wheels":null,"notes":[{"title":"Steering recalls on 2014 and 2015 cars","text":"Carwow lists recalls for steering racks on cars built between October 2014 and January 2015 and in June and July 2015, and for the steering knuckle and lower arm on some cars built from June 2014 to September 2015. Check the work was done before you lower it or fit bigger wheels.","hit":false,"src":[{"name":"Carwow: used Vauxhall Corsa (2014 to 2019) buying guide","url":"https://www.carwow.co.uk/used-cars/guides/used-vauxhall-corsa-2014-2019-buying-guide"},{"name":"GOV.UK: Check if a vehicle, part or accessory has been recalled","url":"https://www.gov.uk/check-vehicle-recall"}]},{"title":"Protect the screen trim","text":"Carwow says the piano black trim around the IntelliLink screen scratches easily and shows fingerprints. A clear protection film or a satin wrap on that trim is a cheap interior fix.","hit":false,"src":[{"name":"Carwow: used Vauxhall Corsa (2014 to 2019) buying guide","url":"https://www.carwow.co.uk/used-cars/guides/used-vauxhall-corsa-2014-2019-buying-guide"}]}]},{"name":"SEAT Leon Mk3","short":"Leon Mk3","finder":"SEAT Leon Mk3","years":"2012 to 2020","body":null,"wheels":null,"notes":[{"title":"What owners report","text":"What Car? has a few reports of water leaks and minor electrical gremlins. In its owner survey, air-con and infotainment faults were each reported by 4.2% of owners.","hit":false,"src":[{"name":"What Car?: used SEAT Leon 2013 to 2020 reliability","url":"https://www.whatcar.com/seat/leon/hatchback/used-review/n805/reliability"}]},{"title":"Child lock recall","text":"Cars built between 25 November 2015 and 14 April 2016 were recalled because the rear child locks might disengage. Check yours with the free GOV.UK recall check.","hit":false,"src":[{"name":"What Car?: used SEAT Leon 2013 to 2020 reliability","url":"https://www.whatcar.com/seat/leon/hatchback/used-review/n805/reliability"},{"name":"GOV.UK: Check if a vehicle, part or accessory has been recalled","url":"https://www.gov.uk/check-vehicle-recall"}]}]},{"name":"BMW 1 Series F20","short":"1 Series F20","finder":"BMW 1 Series F20","years":"2011 to 2019","body":null,"wheels":null,"notes":[{"title":"Timing chain on early engines","text":"What Car? says the biggest concern is the timing chain on early N47 diesel and N13 petrol engines. It also mentions failing ignition coils and knocking from the suspension or steering rack, and owners advise making sure all EGR recalls are done.","hit":false,"src":[{"name":"What Car?: used BMW 1 Series 2011 to 2019 reliability","url":"https://www.whatcar.com/bmw/1-series/hatchback/used-review/n798/reliability"}]}]},{"name":"Audi A3 8V","short":"A3 8V","finder":"Audi A3 8V","years":"2012 to 2020","body":null,"wheels":null,"notes":[{"title":"Recalls to check","text":"What Car? lists a rear hub carrier recall on some cars built in August 2017 and a passenger airbag module recall for cars built between 30 June and 15 November 2014. The free GOV.UK recall check shows whether yours is affected.","hit":false,"src":[{"name":"What Car?: used Audi A3 hatchback 2013 to 2020 reliability","url":"https://www.whatcar.com/audi/a3/hatchback/used-review/n17405/advice"},{"name":"GOV.UK: Check if a vehicle, part or accessory has been recalled","url":"https://www.gov.uk/check-vehicle-recall"}]},{"title":"Infotainment is the weak spot","text":"What Car? calls the sat-nav and infotainment the main trouble spot, with a 15.8% fault rate. Worth knowing before you spend on a screen upgrade.","hit":false,"src":[{"name":"What Car?: used Audi A3 hatchback 2013 to 2020 reliability","url":"https://www.whatcar.com/audi/a3/hatchback/used-review/n17405/advice"}]}]},{"name":"MINI Hatch R56","short":"MINI R56","finder":"MINI Cooper R56","years":"2006 to 2013","body":null,"wheels":null,"notes":[{"title":"Cooper S: tensioner before tuning","text":"Haynes says the 1.6 turbo (N14) in the Cooper S can suffer timing chain tensioner failure. It also lists failing turbo wastegate vacuum valves and high-pressure fuel pumps. Get those healthy before any performance mod.","hit":false,"src":[{"name":"Haynes: MINI Mk2 (R56) common problems (2006 to 2013)","url":"https://haynes.com/en-gb/tips-tutorials/mini-mk2-r56-common-problems-2006-2013"}]},{"title":"Headlights moving on their own?","text":"Haynes lists a known fault where the headlights raise and lower themselves. Rule that out before fitting new headlight units.","hit":false,"src":[{"name":"Haynes: MINI Mk2 (R56) common problems (2006 to 2013)","url":"https://haynes.com/en-gb/tips-tutorials/mini-mk2-r56-common-problems-2006-2013"}]}]}]}</script>
+
+<p class="notice" style="margin-top:28px"><strong>Guidance, not a workshop manual.</strong> Cars differ. Follow the instructions that come with your part and your car's handbook, never work under a car held up only by a jack, and use a specialist if you are unsure. MOT and legal lines are written from the UK rules linked on each guide; they are not legal advice. ModDIY is not affiliated with any car maker. See the <a href="/terms">terms</a>.</p>
+</main>
+<script type="module" src="/guides-page.js"></script>
+</body>
+</html>
