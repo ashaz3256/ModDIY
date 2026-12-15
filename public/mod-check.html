@@ -59,6 +59,10 @@
   .faq a { color:var(--accent); }
   .disc { color:var(--muted); font-size:12.5px; margin-top:18px; max-width:46em; }
   .toast { color:var(--go); font-size:13px; min-height:1.2em; }
+  .insq { padding:18px; margin-top:14px; }
+  .insq h4 { margin:0 0 8px; font:600 12px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .insq ul { margin:4px 0 10px; padding-left:18px; } .insq li { margin:4px 0; }
+  .insq .soft { color:var(--muted); font-size:13px; } .insq .disc { margin-top:8px; }
 </style>
 <script src="/site.js" defer></script>
 </head>
@@ -85,6 +89,7 @@
 
 
 <section class="results" id="results" aria-live="polite"></section>
+<section class="card insq" id="ins" hidden aria-label="Insurance that covers your mods"></section>
 
 <div class="bar" id="bar" hidden>
   <div class="tally" id="tally" aria-live="polite"></div>
@@ -123,6 +128,7 @@
 
 <script type="module">
 import { MODS, GROUPS, LEVELS, DISCLAIMER, modRule, answers, searchMods, checkMods, parseShare, shareText, tintThrough, TINT_LIMITS } from '/mod-check.js';
+import { showInsurance } from '/insurance-quotes.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -190,6 +196,9 @@ function draw() {
   ].filter(Boolean).join('') || '<span class="z z-diy">Nothing to worry about</span>';
   history.replaceState(null, '', shareUrl(location.search) + location.hash);
   if (check.items.length && !tracked) { tracked = true; window.modTrack?.('legal_checked'); }
+  // insurer quote links (public/insurance-quotes.js) once a picked mod is one insurers want to hear about
+  $('ins').hidden = !n.declare;
+  if (n.declare && $('ins').dataset.declare !== String(n.declare)) { $('ins').dataset.declare = n.declare; showInsurance($('ins'), { declare: n.declare, where: 'you picked' }); }
 }
 
 $('groups').addEventListener('click', (e) => {
