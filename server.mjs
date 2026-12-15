@@ -17,6 +17,7 @@ import { createRegLookup } from './lib/scan/reg.mjs';
 import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 import { createSiteApi } from './lib/site/routes.mjs';
 import { createSupabase } from './lib/site/supabase.mjs';
+import { shopMeta } from './lib/site/shops.mjs';
 import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from './lib/community.mjs';
 import { createDiaryApi, diarySummary, memoryDiaryStore, publicDiary, supabaseDiaryStore } from './lib/diary.mjs';
 import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
@@ -42,7 +43,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/guides': '/guides.html' };
+const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html' };
 // Mod ideas pages (lib/ideas.mjs): static files in public/ideas/, served without the .html ending like Vercel's cleanUrls.
 const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/ideas\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
 // '/' is the landing page; the product finder is /demo and /build.
@@ -402,9 +403,11 @@ export function createApp(catalogue, options = {}) {
       }
       if (path.startsWith('/api/')) fail(404, 'Unknown API request.');
       if (!['GET', 'HEAD'].includes(req.method)) fail(405, 'Method unavailable.');
+      // /shops/<slug> is a fitter's public page (docs/SHOP_PAGES.md): public/shop.html with the shop's name in its title
+      const shopPage = /^\/shops\/[a-z0-9-]{1,60}$/.test(path) ? path.slice(7) : '';
       const file = resolve(
         publicRoot,
-        '.' + (finderPaths.includes(path) ? '/finder.html' : path === '/' ? '/index.html' : path === '/b' ? '/studio.html' : path === '/d' ? '/diary.html' : studioPages[path] || ideasPage(path) || decodeURIComponent(path)),
+        '.' + (finderPaths.includes(path) ? '/finder.html' : path === '/' ? '/index.html' : path === '/b' ? '/studio.html' : path === '/d' ? '/diary.html' : shopPage ? '/shop.html' : studioPages[path] || ideasPage(path) || decodeURIComponent(path)),
       );
       if (!file.startsWith(resolve(publicRoot) + sep) || !types[extname(file)])
         fail(404, 'File unavailable.');
@@ -414,6 +417,11 @@ export function createApp(catalogue, options = {}) {
       if (path === '/b') data = await sharedStudio(data, u.searchParams);
       // /d?id=<diary> is a public build diary's share link: the diary page with the diary's own preview text and photo
       if (path === '/d') data = await sharedDiary(data, u.searchParams.get('id'), { store: diaryStore, host: req.headers.host, record: () => site.record(req, 'share_opened', '/d') });
+      if (shopPage) {
+        const shop = site.shops ? await site.shops.find(shopPage) : null;
+        if (!shop) fail(404, 'No such shop.');
+        data = shopMeta(data, shop);
+      }
       res.writeHead(200, { 'Content-Type': types[extname(file)], 'Cache-Control': 'no-cache' });
       res.end(req.method === 'HEAD' ? undefined : data);
     } catch (e) {

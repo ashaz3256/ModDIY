@@ -37,6 +37,17 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Decision: the video button sits inside the share dialog rather than as a fourth studio button, to keep the phone
   build sheet uncluttered. Easy to move.
 
+## Shop pages for mod fitters (feature/fitter-profiles, 2026-12-15)
+Done: public page per active shop at /shops/<slug> (services, guide prices, build photos, reviews, shop replies), a
+"Fitters near me" list at /shops, the shop's own editor at /my-shop (log in with the sign-up email), review moderation on
+/stats. Reviews need a confirmed login, one per driver per shop, rate limited, no plates/contact details/links, three
+reports hide one until the owner looks. See docs/SHOP_PAGES.md. No new event names.
+Needs the owner: run `supabase/migrations/2026-12-15-shop-pages.sql` (after the mod-fitters one), or all of schema.sql.
+Decisions made without the owner: page address is the shop name plus 4 random characters (no clashes between shops
+with one name); photos stored in the database like community snapshots; only the postcode district is shown; the phone
+is hidden unless the shop ticks it; the "Fitters near me" nav link is only on the three new pages, to keep other
+pages' edits out of this branch.
+
 ## Mod fitter leads (feature/mod-fitter-leads, 2026-12-14)
 Done: "Get this fitted near me" in the studio passes a build to up to 3 active local specialist shops (docs/FITTERS.md);
 `/fitters` shop sign-up (pending until the owner switches it on); leads per shop with Sent and Billed ticks on /stats.

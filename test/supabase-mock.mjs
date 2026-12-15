@@ -6,7 +6,7 @@ import { once } from 'node:events';
 export const ANON = 'anon-key', SERVICE = 'service-key';
 
 export async function startSupabaseMock() {
-  const db = { letters_of_intent: [], car_requests: [], data_requests: [], quote_requests: [], fitters: [], fitter_leads: [], scans: [], site_events: [], rate_limits: new Map() };
+  const db = { letters_of_intent: [], car_requests: [], data_requests: [], quote_requests: [], fitters: [], fitter_leads: [], fitter_builds: [], fitter_reviews: [], scans: [], site_events: [], rate_limits: new Map() };
   const users = new Map(); // token -> user
   const deletedUsers = [];
   const log = [];

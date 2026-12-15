@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>Mod fitters near you: wraps, tint, wheels, tuning · ModDIY</title>
+<meta name="description" content="Find wrap, tint, wheel, suspension and tuning shops in Greater Manchester. See their finished builds, guide prices and reviews from drivers.">
+<link rel="canonical" href="https://moddiy.vercel.app/shops">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mod fitters near you: wraps, tint, wheels, tuning · ModDIY">
+<meta property="og:description" content="Find wrap, tint, wheel, suspension and tuning shops in Greater Manchester. See their finished builds, guide prices and reviews from drivers.">
+<meta property="og:url" content="https://moddiy.vercel.app/shops">
+<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/shops.css">
+<script src="/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/shops" aria-current="page">Fitters near me</a><a href="/fitters">For fitters</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<p class="mono">Greater Manchester</p>
+<h1>Mod fitters <span>near you</span></h1>
+<p class="lede">Shops that fit wraps, tint, wheels, suspension, body kits and more. See their finished builds, the prices they choose to show, and what drivers say about them.</p>
+<form class="filters" id="filters">
+  <div><label class="mono" for="trade">What do you need fitted?</label><select id="trade"><option value="">Anything</option></select></div>
+  <div><label class="mono" for="near">Your postcode or area</label><input id="near" maxlength="8" placeholder="e.g. M14 or SK4 2AB" autocomplete="postal-code"></div>
+  <button class="btn" type="submit">Search</button>
+</form>
+<p class="help" id="count" role="status" aria-live="polite"></p>
+<div class="shop-grid" id="list"></div>
+<div class="notice" style="margin-top:22px">Prices are the shops' own guide prices. Every car is different, so the shop quotes you itself. Designed your build already? Tap <strong>Get this fitted near me</strong> in the <a href="/studio">3D studio</a> and we'll send it to up to 3 matching shops.</div>
+<p class="help" style="margin-top:14px">Run a shop? <a href="/fitters">List it here</a>, or <a href="/my-shop">edit your shop page</a>.</p>
+</main>
+<footer class="site-footer">
+  <div class="in">
+    <p>ModDIY is an early demo. Fitting guides are guidance, not a substitute for the kit’s own instructions. AI images are concept images. Not affiliated with or endorsed by Volkswagen, BMW or any car maker.</p>
+    <nav aria-label="Legal and help"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a><a href="/fitters">For fitters</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a></nav>
+  </div>
+</footer>
+<script type="module">
+// The fitter directory (docs/SHOP_PAGES.md): active shops from /api/shops, filtered by trade and postcode area.
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const stars = (r) => { const s = el('span', { className: 'stars' }); if (!r.count) { s.append(el('small', { textContent: 'No reviews yet', style: 'margin-left:0' })); return s; } s.append('★'.repeat(Math.round(r.average)) + '☆'.repeat(5 - Math.round(r.average)), el('small', { textContent: r.average.toFixed(1) + ' · ' + r.count + (r.count === 1 ? ' review' : ' reviews') })); return s; };
+const q = new URLSearchParams(location.search);
+$('near').value = q.get('near') || '';
+async function load() {
+  const p = new URLSearchParams(); if ($('trade').value) p.set('trade', $('trade').value); if ($('near').value.trim()) p.set('near', $('near').value.trim());
+  history.replaceState(null, '', p.toString() ? '?' + p : location.pathname);
+  $('count').textContent = 'Loading…';
+  try {
+    const r = await fetch('/api/shops?' + p); const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Could not load shops.');
+    if ($('trade').options.length === 1) for (const [k, v] of Object.entries(j.trades)) $('trade').append(el('option', { value: k, textContent: v, selected: k === q.get('trade') }));
+    const list = $('list'); list.replaceChildren();
+    for (const s of j.shops) {
+      const from = s.trades.filter((t) => t.from).map((t) => t.from);
+      list.append(el('a', { className: 'card shop-card', href: '/shops/' + s.slug },
+        el('h3', { textContent: s.name }),
+        el('span', { className: 'mono', textContent: (s.district ? s.district + ' · ' : '') + 'covers ' + s.areas.join(', ') }),
+        stars(s.rating),
+        el('ul', { className: 'chips' }, ...s.trades.map((t) => el('li', { textContent: t.label }))),
+        ...(s.about ? [el('span', { className: 'help', textContent: s.about + (s.about.length >= 160 ? '…' : '') })] : []),
+        ...(from.length ? [el('span', { textContent: 'Guide prices from £' + Math.min(...from).toLocaleString('en-GB') })] : []),
+      ));
+    }
+    $('count').textContent = j.shops.length ? j.shops.length + (j.shops.length === 1 ? ' shop' : ' shops') : 'No shops match yet. We are adding shops across Greater Manchester. Try a wider area, or use the studio and we will look for one for you.';
+  } catch (e) { $('count').textContent = e.message; }
+}
+$('filters').addEventListener('submit', (e) => { e.preventDefault(); load(); });
+$('trade').addEventListener('change', load);
+load();
+</script>
+</body>
+</html>

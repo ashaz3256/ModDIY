@@ -54,6 +54,9 @@
   <h2>Leads <span id="lTotal" class="mono"></span></h2>
   <p class="help" id="lNote"></p>
   <div class="wide"><table style="max-width:none"><thead><tr><th>When</th><th>Shop</th><th>Request</th><th>Sent</th><th>Billed</th></tr></thead><tbody id="leads"></tbody></table></div>
+  <h2>Shop reviews <span id="rTotal" class="mono"></span></h2>
+  <p class="help" id="rNote">Reviews on the shops' public pages (/shops). Three reports hide a review until you look at it. Showing it again stops new reports hiding it.</p>
+  <div class="wide"><table style="max-width:none"><thead><tr><th>When</th><th>Shop</th><th>Review</th><th class="n">Reports</th><th>Shown</th></tr></thead><tbody id="reviews"></tbody></table></div>
   <h2>Letters of intent <span id="loiTotal" class="mono"></span></h2>
   <div class="wide"><table><caption class="mono" style="text-align:left;padding:6px 0">By role</caption><thead><tr><th>Role</th><th class="n">Letters</th></tr></thead><tbody id="byRole"></tbody></table></div>
   <div class="wide" style="margin-top:16px"><table><caption class="mono" style="text-align:left;padding:6px 0">By source (<code>?ref=</code>)</caption><thead><tr><th>Source</th><th class="n">Letters</th></tr></thead><tbody id="bySource"></tbody></table></div>
@@ -101,7 +104,7 @@ async function load() {
     const refBody = $('byRef'); refBody.replaceChildren();
     for (const r of s.refs || []) { const tr = refBody.insertRow(); tr.insertCell().textContent = r.ref; for (const n of [r.visits, r.builds, r.shared]) { const td = tr.insertCell(); td.className = 'n'; td.textContent = n; } }
     if (!(s.refs || []).length) { const td = refBody.insertRow().insertCell(); td.colSpan = 4; td.textContent = 'None yet. Links shared with a TikTok video carry ?ref=tiktok.'; }
-    loadQuotes().then(loadFitters);
+    loadQuotes().then(loadFitters); loadReviews();
     $('loiTotal').textContent = '· ' + l.total + ' total';
     rows($('byRole'), l.byRole); rows($('bySource'), l.bySource);
     $('lede').textContent = 'Anonymous counts: no cookies, no IP addresses.';
@@ -162,6 +165,7 @@ async function loadFitters() {
       const tr = fb.insertRow();
       const shop = tr.insertCell(); shop.textContent = f.business_name + ' · ' + f.postcode;
       if (f.link) { const a = document.createElement('a'); a.href = /^https?:/.test(f.link) ? f.link : 'https://instagram.com/' + f.link.replace(/^@/, ''); a.target = '_blank'; a.rel = 'noopener'; a.textContent = f.link; shop.append(document.createElement('br'), a); }
+      if (f.slug) { const a = document.createElement('a'); a.href = '/shops/' + f.slug; a.textContent = f.status === 'active' && f.listed !== false ? 'Public page' : 'Public page (not live)'; shop.append(document.createElement('br'), a); }
       if (f.notes) shop.append(document.createElement('br'), document.createTextNode('Notes: ' + f.notes));
       tr.insertCell().textContent = (f.trades || []).map((t) => trades[t] || t).join('; ');
       tr.insertCell().textContent = (f.areas || []).join(', ');
@@ -199,6 +203,26 @@ async function loadFitters() {
       tr.insertCell().append(bc);
     }
   } catch (e) { fb.replaceChildren(); lb.replaceChildren(); $('fNote').textContent = e.message; }
+}
+// reviews on shop pages (docs/SHOP_PAGES.md): reported ones first; untick to hide, tick to show again
+async function loadReviews() {
+  const body = $('reviews');
+  try {
+    const { reviews } = await api('/api/shop-reviews');
+    $('rTotal').textContent = '· ' + reviews.length + ' total, ' + reviews.filter((r) => r.hidden_by === 'reports').length + ' hidden by reports';
+    body.replaceChildren();
+    if (!reviews.length) { const td = body.insertRow().insertCell(); td.colSpan = 5; td.textContent = 'None yet'; return; }
+    for (const r of reviews) {
+      const tr = body.insertRow();
+      tr.insertCell().textContent = r.date;
+      const shop = tr.insertCell(); if (r.slug) { const a = document.createElement('a'); a.href = '/shops/' + r.slug; a.textContent = r.shop; shop.append(a); } else shop.textContent = r.shop;
+      tr.insertCell().textContent = '★'.repeat(r.rating) + ' ' + r.name + (r.verified ? ' (verified job)' : '') + ': ' + r.body + (r.reply ? ' · Shop reply: ' + r.reply : '');
+      const n = tr.insertCell(); n.className = 'n'; n.textContent = r.reports + (r.hidden_by === 'reports' ? ' (hidden)' : '');
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !r.hidden; cb.setAttribute('aria-label', 'Show review by ' + r.name + ' of ' + r.shop);
+      cb.onchange = () => patch('/api/shop-reviews/' + r.id, { hidden: !cb.checked });
+      tr.insertCell().append(cb);
+    }
+  } catch (e) { body.replaceChildren(); $('rNote').textContent = e.message; }
 }
 $('days').onchange = load;
 $('csv').onclick = async () => {
