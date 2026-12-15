@@ -64,6 +64,9 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   MOT/legal lines come from road-legal.js; safety-critical jobs (spacers, springs, headlight units, calipers for
   beginners) go to "Get this fitted near me" and are matched to fitters by trade. Linked from the home nav and sitemap.
 - Needs the owner: nothing. No new events or migrations.
+- Round 2 (`feature/guides-polish`): 26 guides, each on its own page (/guides/<slug>), sourced steps, 9 diagrams,
+  tick-off steps, car notes for 12 cars, difficulty filter, 9 vetted YouTube videos (tap to load), and an
+  "Ask about this step" AI helper (/api/guide-help, 20 an hour per IP, falls back to the guide text). No new events.
 
 ## Mod ideas by car and budget (`feature/mod-ideas-pages`, 2026-12-15)
 - Done: 48 static pages, "Best mods for a <car> under £<budget>", for 12 popular UK cars at £100, £300, £500 and
