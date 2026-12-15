@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>Parts in 3D · ModDIY</title>
+<meta name="description" content="Turn wheels, spoilers, splitters and other car parts round in 3D before you buy.">
+<link rel="canonical" href="https://moddiy.vercel.app/parts">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  .parts-stage { position: relative; aspect-ratio: 16 / 10; max-height: 62vh; width: 100%; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #1b1e24, #08090b 75%); border: 1px solid #22252b; }
+  .parts-stage canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .parts-stage .caption { position: absolute; left: 16px; bottom: 14px; right: 16px; pointer-events: none; }
+  .parts-stage .caption h2 { margin: 0; font: 800 italic 1.7rem 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  .parts-stage .caption p { margin: 2px 0 0; color: #a9aeb8; font-size: .9rem; }
+  .parts-stage .hint { position: absolute; right: 14px; top: 12px; color: #7d828c; font-size: .78rem; pointer-events: none; }
+  .parts-finish { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
+  .parts-finish button, .parts-grid button { font: inherit; color: inherit; cursor: pointer; }
+  .parts-finish button { border: 1px solid #2a2e36; background: #111317; border-radius: 999px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; }
+  .parts-finish button[aria-pressed="true"] { border-color: #f2c200; }
+  .parts-finish i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 1px solid #0006; }
+  .parts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; padding: 0; list-style: none; }
+  .parts-grid button { width: 100%; text-align: left; border: 1px solid #22252b; background: #0e1014; border-radius: 12px; padding: 0; overflow: hidden; }
+  .parts-grid button[aria-pressed="true"] { border-color: #f2c200; }
+  .parts-grid img { width: 100%; aspect-ratio: 4 / 3; display: block; background: #0b0c0f; }
+  .parts-grid span { display: block; padding: 8px 10px 10px; font-weight: 600; font-size: .9rem; }
+  .parts-grid small { display: block; color: #8b909a; font-weight: 400; text-transform: capitalize; }
+</style>
+<script src="/site.js" defer></script>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
+<script type="module" src="/parts-view.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+  <h1>Parts in 3D</h1>
+  <p class="lede">Pick a part and turn it round. These are our own drawings of each style, not any one maker's product.</p>
+  <div class="parts-stage" id="stage"><canvas id="view" aria-label="3D view of the chosen part. Drag to turn it."></canvas>
+    <span class="hint">Drag to turn · pinch or scroll to zoom</span>
+    <div class="caption"><h2 id="part-name">Loading…</h2><p id="part-about" role="status"></p></div>
+  </div>
+  <div class="parts-finish" id="finish" role="group" aria-label="Finish" hidden></div>
+  <ul class="parts-grid" id="grid"></ul>
+  <noscript>Turn on JavaScript to see the parts in 3D.</noscript>
+</main>
+</body>
+</html>

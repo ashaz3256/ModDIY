@@ -43,6 +43,7 @@ Credits are shown in the 3D studio and on `/credits`. Demo only: the README says
 | --- | --- | --- | --- |
 | three.js contact shadow example | `examples/webgl_shadow_contact.html` in three.js | MIT | The idea only: look at the object from below, draw height as darkness, blur, lay it on the floor. The shaders in `public/engine/stage.js` (`contactShadow`) are our own. |
 | three.js car materials example | `examples/webgl_materials_car.html` in three.js | MIT | How parts are found by name and share a few materials. See `docs/ENGINE_MANIFEST.md`. |
+| Blender, as its Python module `bpy` 5.0 | https://www.blender.org , https://pypi.org/project/bpy/ | GPL | A tool only: `tools/parts/make_parts.py` runs it to make the part files in `public/models/parts/`. No Blender code or assets are in the repo or the site. The shapes are our own, drawn by that script, so the files it writes are ours. |
 
 ## Looked at and not used
 

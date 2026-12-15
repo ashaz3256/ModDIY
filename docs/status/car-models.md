@@ -20,6 +20,15 @@ Goal: replace the four Sketchfab models with brandless ones we made ourselves, b
 - Tried and dropped: keeping the model's own texture (grey detail map on the paint, colour texture on lights, trim
   and wheels, manifest `look: own`). The baked texture is too smeary; the car looked dirty.
 
+## Parts in 3D (2026-12-15, the owner said "try it")
+- `tools/parts/make_parts.py` draws ten parts with Blender run by script: five wheel designs, a wing, a ducktail, a
+  front splitter, an exhaust tip and a roof box. Files and the list are in `public/models/parts/` (`parts.json`).
+- `/parts` (`public/parts.html`, `public/parts-view.js`) shows them: pick a part, turn it, change a wheel's finish,
+  link straight to one with `/parts?part=<id>`. The page is `noindex` and nothing links to it yet.
+- Not done: the parts finder and the studio do not use these files yet. The wheels follow the studio's wheel
+  convention (axle on x, outer face +x), so they can become wheel options with `file`. The ducktail and splitter
+  are plain and generic: a real one is shaped to a car's boot lid or bumper.
+
 ## In progress
 - Waiting for the free Colab GPU allowance to come back, then: build the notebook again without the NVIDIA
   libraries, export the hatch at 600,000 triangles (was 200,000), run `split_parts_t2.py` on it.
