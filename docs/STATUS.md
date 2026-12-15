@@ -15,6 +15,14 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   beginners) go to "Get this fitted near me" and are matched to fitters by trade. Linked from the home nav and sitemap.
 - Needs the owner: nothing. No new events or migrations.
 
+## Mod ideas by car and budget (`feature/mod-ideas-pages`, 2026-12-15)
+- Done: 48 static pages, "Best mods for a <car> under £<budget>", for 12 popular UK cars at £100, £300, £500 and
+  £1,000, plus the `/ideas` hub. All in the sitemap, linked from the home page nav. Every £ is sourced (docs/IDEAS.md).
+- Next: submit the sitemap in Google Search Console (owner, needs the domain verified); re-check prices every few
+  months; more cars from `/request-car` demand.
+- Needs the owner: Search Console. Affiliate IDs on Vercel (EBAY_CAMPAIGN_ID, AWIN_*) so finder clicks from these
+  pages earn.
+
 ## TikTok before/after video (`feature/tiktok-video`, 2026-12-11)
 - Done: "Share my build" now offers "Make my TikTok video": an 11 s vertical 720x1280 clip recorded in the browser from
   the 3D view (public/build-video.js). Stock car turning, a flash, the mods go on ("MODDED"), the mods and the price
