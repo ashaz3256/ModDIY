@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build diary · ModDIY</title>
+<meta name="description" content="Log every mod you do to your car, with photos, dates and what it cost. Keep it private or share the whole build with one link.">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<meta property="og:title" content="Build diary · ModDIY"><meta property="og:description" content="Every mod on one car, with photos and costs."><meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+  .page { max-width:860px; }
+  .diaries { list-style:none; padding:0; margin:0 0 24px; display:grid; gap:10px; }
+  .diaries a { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:16px 18px; background:var(--panel); border:1px solid var(--line); border-radius:4px; text-decoration:none; }
+  .diaries a:hover { border-color:var(--line2); }
+  .diaries b { font:800 22px/1.1 "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; }
+  .diaries small { color:var(--muted); display:block; margin-top:2px; }
+  .tag { font:500 11px "JetBrains Mono", monospace; letter-spacing:.1em; text-transform:uppercase; border:1px solid var(--line2); border-radius:2px; padding:3px 7px; color:#c9ccd2; white-space:nowrap; }
+  .tag.on { border-color:var(--go); color:var(--go); }
+  .stats { display:flex; gap:22px; flex-wrap:wrap; margin:4px 0 18px; }
+  .stats div { min-width:90px; }
+  .stats b { display:block; font:800 34px/1 "Barlow Condensed", Inter, sans-serif; color:var(--accent); }
+  .stats span { color:var(--muted); font-size:12.5px; }
+  .links { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 22px; }
+  .links .btn { padding:10px 16px; font-size:16px; }
+  details.card { margin:0 0 22px; padding:0; }
+  details.card > summary { cursor:pointer; padding:16px 20px; list-style:none; font:800 20px "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; }
+  details.card > summary::after { content:'+'; float:right; color:var(--muted); }
+  details.card[open] > summary::after { content:'–'; }
+  details.card > div { padding:0 20px 20px; }
+  .share-box { display:flex; gap:8px; flex-wrap:wrap; }
+  .share-box input { flex:1 1 240px; font:500 14px "JetBrains Mono", monospace; }
+  .share-box .btn { padding:10px 16px; font-size:16px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+  @media (max-width:560px) { .grid2 { grid-template-columns:1fr; } }
+  .timeline { list-style:none; padding:0; margin:0 0 26px; border-left:2px solid var(--line2); }
+  .entry { position:relative; padding:0 0 26px 22px; }
+  .entry::before { content:''; position:absolute; left:-7px; top:6px; width:12px; height:12px; border-radius:50%; background:var(--accent); }
+  .entry .when { margin:0; }
+  .entry h3 { margin:4px 0 6px; font:800 24px/1.05 "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; }
+  .entry .meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 8px; }
+  .entry .cost { font:800 20px "Barlow Condensed", Inter, sans-serif; color:var(--accent); }
+  .entry p.note { margin:0 0 10px; color:#c9ccd2; white-space:pre-line; max-width:40em; }
+  .entry img { display:block; max-width:100%; max-height:520px; border-radius:4px; border:1px solid var(--line); background:#111; }
+  .entry .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .entry .acts a, .entry .acts button { font:600 13px Inter, sans-serif; padding:8px 12px; min-height:40px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:3px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+  .empty { color:var(--muted); }
+  #editor { margin-top:6px; }
+  #editor canvas { display:block; max-width:100%; height:auto; border-radius:4px; border:1px solid var(--line2); touch-action:none; cursor:crosshair; }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 6px; }
+  .tools button { font:600 13px Inter, sans-serif; padding:8px 12px; min-height:40px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:3px; cursor:pointer; }
+  .covered { color:var(--go); font-size:13.5px; margin:6px 0 10px; }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/diary" aria-current="page">Build diary</a><a href="/scan">Scan my car</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+  <p class="status" id="status" role="status" aria-live="polite">Loading…</p>
+
+  <!-- the signed-in user's diaries -->
+  <section id="listView" hidden>
+    <p class="mono">Your cars, mod by mod</p>
+    <h1>Build <span>diary</span></h1>
+    <p class="lede">Log each mod as you do it: what you fitted, when, what it cost and a photo. Keep it to yourself, or make it public and share the whole build with one link.</p>
+    <ul class="diaries" id="diaries"></ul>
+    <form class="card" id="startForm" novalidate>
+      <p class="mono">Start a diary</p>
+      <div class="grid2">
+        <div class="field"><label class="mono" for="newCar">Car (make and model)</label><input id="newCar" maxlength="60" required placeholder="e.g. VW Golf Mk6 GTI" autocomplete="off"></div>
+        <div class="field"><label class="mono" for="newTitle">Name for the build (optional)</label><input id="newTitle" maxlength="60" placeholder="e.g. Daily to show car"></div>
+      </div>
+      <p class="help">No number plates or personal details: you can make the diary public later.</p>
+      <button class="btn" type="submit" id="startGo">Start diary</button>
+      <p class="status" id="startStatus" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- one diary -->
+  <section id="diaryView" hidden>
+    <p class="mono" id="dCar"></p>
+    <h1 id="dTitle"></h1>
+    <div class="stats" id="dStats"></div>
+    <div class="links" id="dLinks"></div>
+
+    <details class="card" id="ownerPanel" hidden>
+      <summary>Share and settings</summary>
+      <div>
+        <label class="check"><input type="checkbox" id="pub"> <span><b>Public diary.</b> Anyone with the link can see the entries and photos. Your name and email are never shown.</span></label>
+        <div id="shareWrap" hidden>
+          <p class="mono">Share link</p>
+          <div class="share-box"><input id="shareUrl" readonly aria-label="Share link"><button class="btn" type="button" id="shareGo">Share</button><button class="btn ghost" type="button" id="copyGo">Copy</button></div>
+        </div>
+        <form id="settings" novalidate>
+          <div class="grid2" style="margin-top:16px">
+            <div class="field"><label class="mono" for="sCar">Car</label><input id="sCar" maxlength="60"></div>
+            <div class="field"><label class="mono" for="sTitle">Build name</label><input id="sTitle" maxlength="60"></div>
+          </div>
+          <div class="field"><label class="mono" for="sPlan">Planned build (the link from "Share my build" in the 3D studio)</label><input id="sPlan" maxlength="1600" placeholder="https://moddiy.vercel.app/b?shared=1&…"><p class="help">Shows "See the finished look in 3D" on your diary. <a href="/studio">Open the studio</a> to make one.</p></div>
+          <div class="field"><label class="mono" for="sCommunity">Your community post for this car</label><select id="sCommunity"><option value="">None</option></select><p class="help">A public diary shows a link on that post in the <a href="/community">community feed</a>, and the other way round.</p></div>
+          <div class="row" style="margin-top:4px"><button class="btn" type="submit" id="sGo">Save settings</button><button class="btn ghost" type="button" id="delDiary">Delete diary</button></div>
+          <p class="status" id="sStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </details>
+
+    <h2>The build so far</h2>
+    <ol class="timeline" id="entries"></ol>
+    <p class="empty" id="noEntries" hidden></p>
+
+    <form class="card" id="entryForm" hidden novalidate>
+      <p class="mono" id="entryHead">Log a mod</p>
+      <div class="field"><label class="mono" for="eTitle">What did you do?</label><input id="eTitle" maxlength="80" required placeholder="e.g. Fitted 18in bronze wheels"></div>
+      <div class="grid2">
+        <div class="field"><label class="mono" for="eCat">Type of mod (optional)</label><select id="eCat"><option value="">Other</option></select></div>
+        <div class="field"><label class="mono" for="eDate">Date done</label><input id="eDate" type="date" required></div>
+        <div class="field"><label class="mono" for="eCost">What it cost, £ (optional)</label><input id="eCost" inputmode="decimal" placeholder="e.g. 420" maxlength="10"></div>
+      </div>
+      <div class="field"><label class="mono" for="eNote">Notes (optional)</label><textarea id="eNote" maxlength="1000" placeholder="Where you got it, how fitting went, what you would do differently"></textarea></div>
+      <div class="field">
+        <label class="mono" for="ePhoto">Photo (optional)</label>
+        <input id="ePhoto" type="file" accept="image/*">
+        <p class="help" id="keepPhoto" hidden><label class="check" style="margin:6px 0 0"><input type="checkbox" id="dropPhoto"> <span>Remove the current photo</span></label></p>
+        <div id="editor" hidden>
+          <p class="check-note"><b>Cover your number plate.</b> Drag a box over each plate in the photo (front and back). It is filled in on your phone before anything is uploaded. People are blurred for you, and the photo's location data is removed.</p>
+          <canvas id="pic" aria-label="Your photo. Drag over a number plate to cover it."></canvas>
+          <div class="tools"><button type="button" id="undoBox">Undo last box</button><button type="button" id="resetBox">Start again</button></div>
+          <p class="covered" id="coveredNote" hidden></p>
+          <p class="help" id="peopleNote"></p>
+          <label class="check"><input type="checkbox" id="noPlate"> <span>There is no readable number plate in this photo.</span></label>
+        </div>
+      </div>
+      <div class="row" style="margin-top:4px"><button class="btn" type="submit" id="eGo">Add to diary</button><button class="btn ghost" type="button" id="eCancel" hidden>Cancel</button></div>
+      <p class="status" id="eStatus" role="status" aria-live="polite"></p>
+    </form>
+    <p class="help" id="publicHelp">Costs are what the owner says they paid. Photos are the owner's own; plates are covered before upload. See something that should not be here? Use the request form on the <a href="/privacy">privacy page</a>.</p>
+  </section>
+</main>
+<script type="module">
+import { coverPlate, dragBox, loadPhoto, blurPeople, toJpeg } from '/diary-photo.js';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const day = (d) => new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const money = (p) => '£' + (p % 100 ? (p / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : (p / 100).toLocaleString('en-GB'));
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const say = (el, text, cls = '') => { el.className = 'status' + (cls ? ' ' + cls : ''); el.textContent = text; };
+const params = new URLSearchParams(location.search);
+const diaryId = params.get('id');
+let authMod = null, diary = null, editing = null, categories = [];
+
+const auth = async () => (authMod ||= await import('/auth.js').catch(() => null));
+const headers = async () => { const a = await auth(); return a ? a.authHeaders() : {}; };
+async function call(url, opts = {}) {
+  const r = await fetch(url, { ...opts, headers: { ...(opts.body ? { 'content-type': 'application/json' } : {}), ...(await headers()) } });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search)); throw new Error('Log in first.'); }
+  if (!r.ok) throw new Error(j.error || 'That did not work. Try again.');
+  return j;
+}
+const shareLink = (d) => location.origin + '/d?id=' + d.id;
+// a studio link for "find the parts": the finder searches by car and mod
+const partsLink = (e) => '/demo?car=' + encodeURIComponent(diary.car) + '&mod=' + encodeURIComponent(e.categoryLabel || e.title);
+
+// ---------- the list of your diaries ----------
+async function showList() {
+  const a = await auth();
+  if (a?.isConfigured()) await a.requireUser();
+  $('listView').hidden = false; document.title = 'Your build diaries · ModDIY';
+  try {
+    const { diaries } = await call('/api/diary/mine');
+    $('diaries').innerHTML = diaries.map((d) => `<li><a href="/diary?id=${esc(d.id)}"><span><b>${esc(d.title || d.car)}</b><small>${esc(d.car)} · ${d.entryCount} ${d.entryCount === 1 ? 'mod' : 'mods'}${d.totalPence ? ' · ' + money(d.totalPence) : ''}</small></span><span class="tag ${d.public ? 'on' : ''}">${d.public ? 'Public' : 'Private'}</span></a></li>`).join('');
+    say($('status'), diaries.length ? '' : 'No diaries yet. Start one for your car below.');
+  } catch (e) { say($('status'), e.message, 'err'); }
+  $('newCar').value ||= params.get('car') || '';
+  $('startForm').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const s = $('startStatus');
+    if ($('newCar').value.trim().length < 2) { say(s, 'Name the car (make and model).', 'err'); return $('newCar').focus(); }
+    $('startGo').disabled = true; say(s, 'Starting…');
+    try {
+      const { diary: d } = await call('/api/diary', { method: 'POST', body: JSON.stringify({ car: $('newCar').value, title: $('newTitle').value }) });
+      location.assign('/diary?id=' + d.id);
+    } catch (e) { say(s, e.message, 'err'); $('startGo').disabled = false; }
+  };
+}
+
+// ---------- one diary ----------
+async function photoSrc(url) {
+  if (!diary.mine || diary.public) return url;   // private photos need the owner's login, so fetch them with it
+  const r = await fetch(url, { headers: await headers() });
+  return r.ok ? URL.createObjectURL(await r.blob()) : '';
+}
+async function render() {
+  const d = diary;
+  document.title = (d.title || d.car) + ' · build diary · ModDIY';
+  $('dCar').textContent = d.car + ' · build diary';
+  $('dTitle').innerHTML = esc(d.title || d.car);
+  const first = d.entries[0]?.doneOn;
+  $('dStats').innerHTML = `<div><b>${d.entryCount}</b><span>${d.entryCount === 1 ? 'mod done' : 'mods done'}</span></div>` +
+    (d.totalPence ? `<div><b>${esc(money(d.totalPence))}</b><span>spent so far</span></div>` : '') +
+    (first ? `<div><b>${esc(new Date(first + 'T12:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }))}</b><span>first mod</span></div>` : '');
+  $('dLinks').innerHTML = (d.plan ? `<a class="btn" href="${esc(d.plan)}">See the finished look in 3D</a>` : '') +
+    (d.community ? `<a class="btn ghost" href="${esc(d.community)}">On the community feed</a>` : '') +
+    (!d.mine ? `<a class="btn ghost" href="/diary">Start your own diary</a>` : '');
+  const list = $('entries'); list.innerHTML = '';
+  for (const e of [...d.entries].reverse()) {
+    const li = document.createElement('li'); li.className = 'entry'; li.id = 'e-' + e.id;
+    li.innerHTML = `<p class="mono when">${esc(day(e.doneOn))}</p><h3>${esc(e.title)}</h3>
+      <div class="meta">${e.categoryLabel ? `<span class="tag">${esc(e.categoryLabel)}</span>` : ''}${e.costPence != null ? `<span class="cost">${esc(money(e.costPence))}</span>` : ''}</div>
+      ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
+      ${e.photo ? `<img alt="Photo of this mod on the ${esc(d.car)}" loading="lazy">` : ''}
+      <div class="acts"><a href="${esc(partsLink(e))}">Find parts like this</a>${d.mine ? `<button type="button" data-edit="${e.id}">Edit</button><button type="button" data-del="${e.id}">Delete</button>` : ''}</div>`;
+    list.append(li);
+    if (e.photo) photoSrc(e.photo).then((src) => { if (src) li.querySelector('img').src = src; });
+  }
+  $('noEntries').hidden = d.entries.length > 0;
+  $('noEntries').textContent = d.mine ? 'Nothing logged yet. Add the first mod you did below, even if it was a while ago.' : 'Nothing logged yet.';
+  $('ownerPanel').hidden = !d.mine; $('entryForm').hidden = !d.mine;
+  if (d.mine) {
+    $('pub').checked = d.public; $('shareWrap').hidden = !d.public; $('shareUrl').value = shareLink(d);
+    $('sCar').value = d.car; $('sTitle').value = d.title || ''; $('sPlan').value = d.plan ? location.origin + d.plan : '';
+    $('sCommunity').value = d.communityId || '';
+  }
+}
+async function showDiary() {
+  $('diaryView').hidden = false;
+  try {
+    const [{ diary: d }, cat] = await Promise.all([call('/api/diary/' + encodeURIComponent(diaryId)), fetch('/api/mods-catalogue').then((r) => r.json()).catch(() => ({ categories: [] }))]);
+    diary = d; categories = cat.categories || [];
+    $('eCat').innerHTML = '<option value="">Other</option>' + categories.map((c) => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('');
+    say($('status'), '');
+    await render();
+    if (d.mine) ownerSetup(); else $('publicHelp').hidden = false;
+  } catch (e) { $('diaryView').hidden = true; say($('status'), e.message, 'err'); }
+}
+
+function ownerSetup() {
+  $('eDate').max = today(); $('eDate').value = today();
+  call('/api/community/mine').then(({ posts }) => {
+    $('sCommunity').innerHTML = '<option value="">None</option>' + posts.filter((p) => !p.hidden).map((p) => `<option value="${esc(p.id)}">${esc((p.title || p.car) + ' · ' + new Date(p.createdAt).toLocaleDateString('en-GB'))}</option>`).join('');
+    $('sCommunity').value = diary.communityId || '';
+  }).catch(() => {});
+  const patch = async (body, s = $('sStatus')) => {
+    const { diary: d } = await call('/api/diary/' + diary.id, { method: 'PATCH', body: JSON.stringify(body) });
+    diary = d; await render(); return d;
+  };
+  $('pub').onchange = async () => {
+    const s = $('sStatus'); say(s, 'Saving…');
+    try { await patch({ public: $('pub').checked }); say(s, diary.public ? 'Your diary is public. Share the link below.' : 'Your diary is private again. The old link no longer works.', 'ok'); }
+    catch (e) { $('pub').checked = !$('pub').checked; say(s, e.message, 'err'); }
+  };
+  $('copyGo').onclick = async () => { try { await navigator.clipboard.writeText($('shareUrl').value); say($('sStatus'), 'Link copied.', 'ok'); window.modTrack?.('build_shared'); } catch { $('shareUrl').select(); } };
+  $('shareGo').onclick = async () => {
+    const url = $('shareUrl').value;
+    if (navigator.share) { try { await navigator.share({ title: (diary.title || diary.car) + ' · build diary', url }); window.modTrack?.('build_shared'); } catch { /* closed */ } }
+    else $('copyGo').click();
+  };
+  $('settings').onsubmit = async (ev) => {
+    ev.preventDefault(); const s = $('sStatus'); $('sGo').disabled = true; say(s, 'Saving…');
+    try { await patch({ car: $('sCar').value, title: $('sTitle').value, plan: $('sPlan').value.trim() || null, community: $('sCommunity').value || null }); say(s, 'Saved.', 'ok'); }
+    catch (e) { say(s, e.message, 'err'); }
+    $('sGo').disabled = false;
+  };
+  $('delDiary').onclick = async () => {
+    if ($('delDiary').dataset.sure !== '1') { $('delDiary').dataset.sure = '1'; $('delDiary').textContent = 'Press again to delete it all'; return; }
+    try { await call('/api/diary/' + diary.id, { method: 'DELETE' }); location.assign('/diary'); } catch (e) { say($('sStatus'), e.message, 'err'); }
+  };
+  $('entries').addEventListener('click', async (ev) => {
+    const del = ev.target.closest('[data-del]'), ed = ev.target.closest('[data-edit]');
+    if (del) {
+      if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Press again to delete'; return; }
+      try { await call('/api/diary/' + diary.id + '/entries/' + del.dataset.del, { method: 'DELETE' }); diary = (await call('/api/diary/' + diary.id)).diary; await render(); }
+      catch (e) { say($('eStatus'), e.message, 'err'); }
+    }
+    if (ed) startEdit(diary.entries.find((x) => x.id === ed.dataset.edit));
+  });
+  photoEditor();
+  $('eCancel').onclick = () => resetForm();
+  $('entryForm').onsubmit = saveEntry;
+}
+
+// ---------- the entry form and its photo ----------
+const photo = { canvas: null, history: [], boxes: 0 };
+function resetForm() {
+  editing = null; $('entryForm').reset(); $('eDate').value = today();
+  $('entryHead').textContent = 'Log a mod'; $('eGo').textContent = 'Add to diary'; $('eCancel').hidden = true; $('keepPhoto').hidden = true;
+  clearPhoto(); say($('eStatus'), '');
+}
+function startEdit(e) {
+  if (!e) return;
+  resetForm(); editing = e;
+  $('eTitle').value = e.title; $('eCat').value = e.category || ''; $('eDate').value = e.doneOn;
+  $('eCost').value = e.costPence != null ? (e.costPence / 100).toString() : ''; $('eNote').value = e.note || '';
+  $('keepPhoto').hidden = !e.photo;
+  $('entryHead').textContent = 'Edit: ' + e.title; $('eGo').textContent = 'Save changes'; $('eCancel').hidden = false;
+  $('entryForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function clearPhoto() { photo.canvas = null; photo.history = []; photo.boxes = 0; $('editor').hidden = true; $('ePhoto').value = ''; }
+function paintBoxes() {
+  $('coveredNote').hidden = !photo.boxes;
+  $('coveredNote').textContent = photo.boxes + (photo.boxes === 1 ? ' plate covered.' : ' plates covered.') + ' Check nothing is still readable.';
+}
+function photoEditor() {
+  const view = $('pic'), g = view.getContext('2d');
+  $('ePhoto').onchange = async () => {
+    const f = $('ePhoto').files[0]; if (!f) return clearPhoto();
+    say($('eStatus'), 'Preparing the photo on your phone…');
+    try {
+      photo.canvas = await loadPhoto(f); photo.history = []; photo.boxes = 0;
+      view.width = photo.canvas.width; view.height = photo.canvas.height; g.drawImage(photo.canvas, 0, 0);
+      $('editor').hidden = false; $('noPlate').checked = false; paintBoxes();
+      $('peopleNote').textContent = 'Looking for people to blur…';
+      const n = await blurPeople(photo.canvas);
+      g.drawImage(photo.canvas, 0, 0);
+      $('peopleNote').textContent = n === null ? 'People could not be checked automatically. Cover any faces the same way as a plate.' : n ? n + (n === 1 ? ' person' : ' people') + ' blurred.' : '';
+      say($('eStatus'), '');
+    } catch (e) { clearPhoto(); say($('eStatus'), e.message, 'err'); }
+  };
+  let start = null;
+  const at = (ev) => { const r = view.getBoundingClientRect(); return { x: (ev.clientX - r.left) * (view.width / r.width), y: (ev.clientY - r.top) * (view.height / r.height) }; };
+  view.onpointerdown = (ev) => { if (!photo.canvas) return; start = at(ev); view.setPointerCapture(ev.pointerId); };
+  view.onpointermove = (ev) => {
+    if (!start) return;
+    const p = at(ev); g.drawImage(photo.canvas, 0, 0);
+    g.strokeStyle = '#ffcf33'; g.lineWidth = Math.max(2, view.width / 300); g.strokeRect(start.x, start.y, p.x - start.x, p.y - start.y);
+  };
+  view.onpointerup = (ev) => {
+    if (!start) return;
+    const box = dragBox(start, at(ev), view.width, view.height); start = null;
+    if (box) {
+      const pg = photo.canvas.getContext('2d'), im = pg.getImageData(0, 0, photo.canvas.width, photo.canvas.height);
+      photo.history.push(pg.getImageData(0, 0, photo.canvas.width, photo.canvas.height));
+      coverPlate(im, box); pg.putImageData(im, 0, 0); photo.boxes++; paintBoxes();
+    }
+    g.drawImage(photo.canvas, 0, 0);
+  };
+  view.onpointercancel = () => { start = null; g.drawImage(photo.canvas, 0, 0); };
+  $('undoBox').onclick = () => { const last = photo.history.pop(); if (!last) return; photo.canvas.getContext('2d').putImageData(last, 0, 0); photo.boxes--; paintBoxes(); g.drawImage(photo.canvas, 0, 0); };
+  $('resetBox').onclick = () => { const first = photo.history[0]; if (!first) return; photo.canvas.getContext('2d').putImageData(first, 0, 0); photo.history = []; photo.boxes = 0; paintBoxes(); g.drawImage(photo.canvas, 0, 0); };
+}
+function costPence() {
+  const v = $('eCost').value.replace(/[£,\s]/g, '');
+  if (!v) return null;
+  if (!/^\d+(\.\d{1,2})?$/.test(v)) throw new Error('Type the cost in pounds, e.g. 420 or 89.99.');
+  return Math.round(Number(v) * 100);
+}
+async function saveEntry(ev) {
+  ev.preventDefault();
+  const s = $('eStatus');
+  try {
+    if ($('eTitle').value.trim().length < 2) { $('eTitle').focus(); throw new Error('Say what you did, e.g. "Fitted 18in bronze wheels".'); }
+    const body = { title: $('eTitle').value, category: $('eCat').value || null, doneOn: $('eDate').value || today(), costPence: costPence(), note: $('eNote').value };
+    if (photo.canvas) {
+      if (!photo.boxes && !$('noPlate').checked) throw new Error('Cover the number plate (drag a box over it), or tick that there is no readable plate in the photo.');
+      body.photo = toJpeg(photo.canvas); body.photoChecked = true;
+    } else if (editing && $('dropPhoto').checked) body.photo = null;
+    $('eGo').disabled = true; say(s, 'Saving…');
+    const url = '/api/diary/' + diary.id + '/entries' + (editing ? '/' + editing.id : '');
+    await call(url, { method: editing ? 'PATCH' : 'POST', body: JSON.stringify(body) });
+    diary = (await call('/api/diary/' + diary.id)).diary;
+    await render(); resetForm(); say(s, 'Saved to your diary.', 'ok');
+  } catch (e) { say(s, e.message, 'err'); }
+  $('eGo').disabled = false;
+}
+
+if (diaryId) showDiary(); else showList();
+</script>
+</body>
+</html>
