@@ -26,6 +26,15 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   Join GoCompare and MoneySuperMarket on Awin, then add them to AWIN_PROGRAMMES on Vercel. Optional: ask Adrian Flux
   for a partner link.
 
+## Before / after slider (`feature/before-after-slider`, 2026-12-15)
+- Done: public/before-after.js. Shared builds (/b) have a "Before / after" button; "Share your build" has
+  "Before / after slider". Stock and modded are taken from one camera (3D models: engine snapshot framed on one box
+  round both versions; stand-ins: the live view held still), then a handle is dragged across (mouse, finger, arrow
+  keys). It sweeps once when opened and again on Play, for screen recording. `&ba=1` on a /b link opens it straight away.
+- Needs the owner: nothing. No new events or migrations.
+- Seen while testing, not changed: a stand-in with a hand-mixed wrap colour (`custom=wrap:...`) shows its own paint,
+  not the wrap, on /b, with or without this change.
+
 ## Is my mod legal? (`feature/mod-legality-checker`, 2026-12-15)
 - New public page /mod-check (docs/MOD_CHECK.md): 38 mods, each with MOT, road-legal, insurer and DVLA answers
   linked to the DVSA MOT manual, GOV.UK, legislation.gov.uk and the Financial Ombudsman. Studio mods reuse

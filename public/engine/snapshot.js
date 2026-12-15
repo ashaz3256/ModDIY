@@ -33,7 +33,8 @@ export function fitDistance(box, dir, fov, aspect, margin = 1) {
 }
 
 // stage: the room. group: what holds the car on the pad. car: from createCar. Returns a PNG data URL
-export function snap({ renderer, scene }, group, car, { view = 'front34', width = 1024, height = 640 } = {}) {
+// box: optional THREE.Box3 to frame (see fixed below)
+export function snap({ renderer, scene }, group, car, { view = 'front34', width = 1024, height = 640, box: fixed = null } = {}) {
   const V = VIEWS[view];
   if (!V) throw new Error('snapshot: view must be one of ' + Object.keys(VIEWS).join(', '));
   width = Math.round(Math.max(64, Math.min(2048, +width || 1024))); height = Math.round(Math.max(64, Math.min(2048, +height || 640)));
@@ -41,7 +42,8 @@ export function snap({ renderer, scene }, group, car, { view = 'front34', width 
   const up = new THREE.Vector3(0, 1, 0), nose = car.nose(), left = new THREE.Vector3().crossVectors(up, nose).normalize();
   const a = THREE.MathUtils.degToRad(V.turn), e = THREE.MathUtils.degToRad(V.up);
   const dir = nose.clone().multiplyScalar(Math.cos(a)).addScaledVector(left, Math.sin(a)).multiplyScalar(Math.cos(e)).addScaledVector(up, Math.sin(e)).normalize();
-  const box = V.wheel ? car.wheelBox() : shownBox(group), target = box.getCenter(new THREE.Vector3());
+  // fixed: a box to frame instead of what is on show now, so two pictures (stock and modded) line up exactly
+  const box = fixed ? fixed.clone() : V.wheel ? car.wheelBox() : shownBox(group), target = box.getCenter(new THREE.Vector3());
   const cam = new THREE.PerspectiveCamera(32, width / height, 0.05, 100);
   cam.position.copy(target).addScaledVector(dir, fitDistance(box, dir, cam.fov, cam.aspect, V.margin)); cam.lookAt(target);
 

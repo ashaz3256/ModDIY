@@ -333,6 +333,7 @@
       <button class="btn" id="shNative" type="button" hidden>Share</button>
       <a class="btn ghost" id="shSave" download="my-moddiy-build.png" hidden>Save picture</a>
       <button class="btn ghost" id="shCopy" type="button">Copy link</button>
+      <button class="btn ghost" id="shBA" type="button">Before / after slider</button>
     </div>
     <p class="soft" style="margin-top:10px;font-size:13px">For Instagram or TikTok: save the video or picture, post it, and put the link in your bio or story (videos come with a link already marked as from TikTok). The link opens your build in 3D; no account needed to look. Your number plate is never in it.</p>
     <div class="row"><button class="btn ghost" id="shClose" type="button">Close</button></div>
@@ -437,6 +438,7 @@ import { loadResale, resaleNote, resaleHtml } from '/resale.js';
 import { readBuildCost, pounds } from '/build-cost.js';
 import { readShare, shareUrl, drawShareCard } from '/share.js';
 import { canMakeVideo, recordBuildVideo } from '/build-video.js';
+import { openBeforeAfter, shotSize } from '/before-after.js';
 import { ruleFor, checkBuild, summaryLine, LEVELS, TRAPS, DISCLAIMER, SOURCES } from '/road-legal.js';
 import { showInsurance } from '/insurance-quotes.js';
 
@@ -1024,9 +1026,13 @@ if (SHARED) carReady.then(() => {
   const n = Object.keys(SHARED.picks).length, card = $('sharedCard');
   card.innerHTML = `<p style="margin:0"><b>A shared build</b> · ${n} ${n === 1 ? 'mod' : 'mods'}${SHARED.costPence ? ' · ' + pounds(SHARED.costPence) + ' in parts' : ''}</p>
     <p class="soft" style="margin:4px 0 0">Spin it, change anything, then find the parts at the cheapest UK prices.</p>
-    <div class="row"><a class="tab" href="/studio">Build my own car</a><a class="tab" href="/scan">Use my photos</a></div>`;
+    <div class="row"><button class="tab" type="button" id="baShared">Before / after</button><a class="tab" href="/studio">Build my own car</a><a class="tab" href="/scan">Use my photos</a></div>`;
   card.hidden = false;
+  $('baShared').onclick = () => openBA($('baShared'));
+  $('baShared').hidden = !n;
   window.modTrack?.('share_opened');
+  // ?ba=1: the link opens straight on the before / after slider
+  if (n && params.get('ba') === '1') openBA($('baShared'));
 });
 
 // ---------- share my build (public/share.js): a link that opens this build, and a picture for Instagram and TikTok ----------
@@ -1118,6 +1124,49 @@ $('shVidShare').onclick = async () => {
 };
 $('shVidSave').addEventListener('click', videoShared);
 
+// ---------- before / after (public/before-after.js): stock and modded from one camera, a handle to drag between them ----------
+let baOpen = false;
+const settle = () => new Promise(r => setTimeout(r, 700));   // the ride height eases over 600 ms (engine/car.js)
+async function beforeAfterShots(view) {
+  const saved = { ...pick }, wheelWas = engine.car.wheel, { width, height } = shotSize(innerWidth, innerHeight);
+  const stock = () => { for (const id in pick) pick[id] = null; if (engine.car.setWheel) engine.car.setWheel(null); engine.apply(); };
+  const modded = () => { Object.assign(pick, saved); if (engine.car.setWheel && wheelWas) engine.car.setWheel(wheelWas); engine.apply(); };
+  // the hand-built stand-ins have no nose for the snapshot camera: take both from the live view instead, camera held still
+  if (!engine.car.nose) {
+    const { controls } = engine.stage, was = { enabled: controls.enabled, spin: controls.autoRotate };
+    controls.autoRotate = false;
+    try {
+      if (engine.view(view)) await new Promise(r => setTimeout(r, CALM ? 100 : 1400));
+      controls.enabled = false;
+      stock(); await settle();
+      const before = capture().sharp;
+      modded(); await settle();
+      return { stock: before, modded: capture().sharp };
+    } finally { controls.enabled = was.enabled; controls.autoRotate = was.spin && !CALM; modded(); update(); }
+  }
+  try {
+    // one frame round both versions (lowered, spoiler, arches), so the two pictures line up exactly
+    const box = engine.shownBox();
+    stock(); await settle();
+    const stockBox = engine.shownBox(); if (box && stockBox) box.union(stockBox);
+    const before = await engine.snapshot({ view, width, height, box });
+    modded(); await settle();
+    const after = await engine.snapshot({ view, width, height, box });
+    return { stock: before, modded: after };
+  } finally { modded(); update(); }
+}
+function openBA(opener) {
+  if (baOpen || recording || !engine.car) return;
+  const ch = chosen(), cost = costNow(ch);
+  baOpen = true;
+  openBeforeAfter({
+    shots: beforeAfterShots, calm: CALM,
+    title: carName || 'My build',
+    caption: [ch.length + (ch.length === 1 ? ' mod' : ' mods'), cost ? pounds(cost.pence) + ' to get this look' : '', location.host].filter(Boolean).join(' · '),
+    onClose: () => { baOpen = false; opener?.focus?.(); },
+  });
+}
+$('shBA').onclick = () => { if (recording) return; if (!chosen().length) { $('shNote').textContent = 'Pick at least one mod first, then the slider shows stock against modded.'; return; } $('sharePanel').hidden = true; openBA($('shareBtn')); };
 const closeShare = () => { if ($('sharePanel').hidden || recording) return; $('sharePanel').hidden = true; $('shVid').pause(); shareOpener?.focus?.(); };
 $('shClose').onclick = closeShare;
 $('sharePanel').onclick = e => { if (e.target === $('sharePanel')) closeShare(); };
