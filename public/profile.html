@@ -17,7 +17,7 @@
   ul.scans { list-style:none; margin:0 0 16px; padding:0; }
   ul.scans li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
   li b { font-weight:600; overflow-wrap:anywhere; } li small { display:block; color:var(--muted); font-size:12.5px; }
-  .tag { flex:none; font:500 10.5px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; padding:3px 7px; border:1px solid var(--line2); border-radius:2px; color:var(--muted); }
+  .tag { flex:none; font:500 11.5px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; padding:3px 7px; border:1px solid var(--line2); border-radius:2px; color:var(--muted); }
   .tag.ready { color:var(--go); border-color:var(--go); } .tag.failed { color:var(--stop); border-color:var(--stop); }
   .empty { color:var(--muted); margin:0 0 16px; }
   .danger { margin-top:20px; border-color:#5a2a26; }
@@ -33,7 +33,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile" aria-current="page">Account</a></nav>
+  <nav aria-label="Main"><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/mod-check">Mod check</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/diary">Build diary</a><a href="/shops">Fitters near me</a><a href="/scan">Scan my car</a><a href="/profile" aria-current="page">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
   <p class="mono">Your account</p>
@@ -56,6 +56,13 @@
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </form>
     </section>
+    <section class="card" aria-labelledby="inviteHead">
+      <p class="mono" id="inviteHead">Invite friends</p>
+      <p class="empty">Send your link to mates who are into their cars. Anyone who makes an account from it within a week counts as yours. Your build share links carry it too.</p>
+      <div class="field"><label class="mono" for="inviteLink">Your invite link</label><input id="inviteLink" readonly value="Loading…"></div>
+      <div class="row"><button class="btn" id="inviteShare" type="button" disabled>Share my link</button><button class="btn ghost" id="inviteCopy" type="button" disabled>Copy</button></div>
+      <p class="status" id="inviteStatus" role="status" aria-live="polite"></p>
+    </section>
     <section class="card" aria-labelledby="carsHead">
       <p class="mono" id="carsHead">Your cars</p>
       <p class="empty" id="scanNote">Loading your scans…</p>
@@ -67,6 +74,11 @@
       <p class="empty" id="watchNote">Loading your saved parts…</p>
       <ul id="watches" class="scans"></ul>
       <div class="row"><a class="btn ghost" href="/demo">Find parts to watch</a></div>
+    </section>
+    <section class="card" aria-labelledby="diaryHead">
+      <p class="mono" id="diaryHead">Build diaries</p>
+      <p class="empty">Log each mod you do to your car with photos, dates and costs. Keep it private or share it with one link.</p>
+      <div class="row"><a class="btn ghost" href="/diary">Open my build diaries</a></div>
     </section>
     <section class="card" aria-labelledby="postsHead">
       <p class="mono" id="postsHead">Your shared builds</p>
@@ -136,6 +148,22 @@ if (!isConfigured()) {
     try { await deleteAccount(fetch, await authHeaders()); await supabase.auth.signOut().catch(() => {}); location.assign('/?deleted=1'); }
     catch (err) { d.className = 'status err'; d.textContent = err.message; $('delGo').disabled = false; }
   };
+
+  // Refer a friend (lib/referrals.mjs): your link and how many friends joined through it
+  (async () => {
+    const st = $('inviteStatus');
+    try {
+      const r = await fetch('/api/invite', { headers: await authHeaders() });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.code) throw new Error(j.error || 'Your invite link is not available yet.');
+      const link = location.origin + '/?ref=f-' + j.code;
+      $('inviteLink').value = link; $('inviteCopy').disabled = false; $('inviteShare').disabled = !navigator.share;
+      $('inviteShare').hidden = !navigator.share;
+      st.textContent = j.joined ? j.joined + (j.joined === 1 ? ' friend has' : ' friends have') + ' joined through your link.' : 'No friends have joined through your link yet.';
+      $('inviteCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); st.className = 'status ok'; st.textContent = 'Link copied.'; } catch { $('inviteLink').select(); } };
+      $('inviteShare').onclick = async () => { try { await navigator.share({ title: 'ModDIY', text: 'Plan your car mods in 3D and find the parts cheapest on ModDIY:', url: link }); } catch { /* closed */ } };
+    } catch (err) { $('inviteLink').value = ''; st.className = 'status err'; st.textContent = err.message; }
+  })();
 
   // Price alerts (lib/price-watch.mjs) and shared builds (lib/community.mjs), through the server
   const money = (p) => '£' + (p / 100).toFixed(2);

@@ -14,7 +14,7 @@ import { explainLoad, canRetry } from './loading.js';
 import { createCar } from './car.js';
 import { capture, viewOf } from './capture.js';
 import { planBuild } from './build.js';
-import { snap } from './snapshot.js';
+import { snap, shownBox } from './snapshot.js';
 import { placeOnPad } from './pad.js';
 
 // view: the element the canvas goes in. calm: reduced motion. show: the showcase reel. prepared: colours from a /scan photo session.
@@ -255,6 +255,8 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     quality: () => ({ tier: quality.name, pixelRatio: renderer.getPixelRatio() }),
     showScan, showModel, showFallback, turn, fit,
     loadCar, applyBuild, snapshot,
+    // the box round the car as it is on show now: give two of these, joined, to snapshot({ box }) to frame stock and modded alike
+    shownBox: () => (car ? shownBox(carGroup) : null),
     // put another wheel design on the car: an id from car.wheels
     // Move the camera to a named view: front34, side, rear34, wheel (the snapshot angles) or interior (the driver's seat).
     // Returns false when the car on show does not have that view. views() lists the ones it has

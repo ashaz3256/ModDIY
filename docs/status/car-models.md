@@ -38,6 +38,12 @@ Goal: replace the four Sketchfab models with brandless ones we made ourselves, b
 - Kept in mind for the owner's "explore your car" idea: parts are separate files with their own ids and mounting
   points (`parts.json`), so labels and guides can hang off them later.
 
+## Going live (2026-12-16, the owner said "put it live")
+- Taken out of the branch before the merge: `public/models/hatch-a.glb` and its manifest (the file came from the
+  research-only export, so it must not be served), and `tools/car-models/out-pc/` (93 MB of trial cars the owner
+  judged not good enough). The trial cars are still on the branches `rc/hatch-t2-pc` and `rc/cars-batch1`.
+  `tools/car-models/hatch-a.listing.json` and the scripts stay, so a hatch can be made again with the clean export.
+
 ## In progress
 - Waiting for the free Colab GPU allowance to come back, then: build the notebook again without the NVIDIA
   libraries, export the hatch at 600,000 triangles (was 200,000), run `split_parts_t2.py` on it.

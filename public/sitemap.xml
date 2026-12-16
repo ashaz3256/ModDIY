@@ -1,16 +1,98 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://moddiy.vercel.app</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/mod-check</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://moddiy.vercel.app/repairs</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://moddiy.vercel.app/studio</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/demo</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/scan</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/garage</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/request-car</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/shops</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://moddiy.vercel.app/fitters</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://moddiy.vercel.app/loi</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/launch</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/privacy</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/terms</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://moddiy.vercel.app/credits</loc><lastmod>2026-12-08</lastmod></url>
+  <!-- ideas pages: written by scripts/build-ideas.mjs -->
+  <url><loc>https://moddiy.vercel.app/ideas</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk6-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk6-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk6-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk6-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk7-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk7-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk7-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-golf-mk7-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-polo-6r-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-polo-6r-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-polo-6r-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vw-polo-6r-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk7-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk7-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk7-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk7-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk8-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk8-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk8-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-fiesta-mk8-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-focus-mk3-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-focus-mk3-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-focus-mk3-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/ford-focus-mk3-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-d-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-d-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-d-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-d-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-e-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-e-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-e-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/vauxhall-corsa-e-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/seat-leon-mk3-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/seat-leon-mk3-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/seat-leon-mk3-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/seat-leon-mk3-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/bmw-1-series-f20-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/bmw-1-series-f20-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/bmw-1-series-f20-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/bmw-1-series-f20-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/audi-a3-8v-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/audi-a3-8v-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/audi-a3-8v-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/audi-a3-8v-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/mini-r56-under-100</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/mini-r56-under-300</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/mini-r56-under-500</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/ideas/mini-r56-under-1000</loc><lastmod>2026-12-15</lastmod></url>
+  <!-- end ideas pages -->
+  <!-- guide pages: written by scripts/build-guides.mjs -->
+  <url><loc>https://moddiy.vercel.app/guides</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/debadge</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/chrome-delete</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/roof-wrap</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/trim-wrap</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/number-plates</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/interior-leds</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/headlight-bulbs</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/led-headlight-units</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/front-lip</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/side-blades</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/boot-spoiler</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/diffuser</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/mirror-caps</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/grille</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/wind-deflectors</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/mud-flaps</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/ambient-lighting</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/gear-knob</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/seat-covers</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/dash-cam</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/rear-tint</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/caliper-paint</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/panel-filter</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/wheel-spacers</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/lowering-springs</loc><lastmod>2026-12-15</lastmod></url>
+  <url><loc>https://moddiy.vercel.app/guides/short-shifter</loc><lastmod>2026-12-15</lastmod></url>
+  <!-- end guide pages -->
 </urlset>

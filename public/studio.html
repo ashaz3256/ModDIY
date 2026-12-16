@@ -17,7 +17,7 @@
   #view::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%); }
   #view canvas { display:block; width:100%; height:100%; cursor:grab; }
   #view canvas:active { cursor:grabbing; }
-  .mono { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .mono { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
   .disp { font-family:"Barlow Condensed", Inter, sans-serif; text-transform:uppercase; letter-spacing:.01em; }
 
   /* top bar */
@@ -42,6 +42,7 @@
   .scanrow { display:flex; gap:8px; margin-top:12px; pointer-events:auto; }
   .scanrow .tab { cursor:pointer; font:600 13px Inter; }
   .scanrow input { display:none; }
+  #toolsBtn, #sheetMore { display:none; }
   #myCar input { display:block; flex:1; min-width:0; max-width:240px; font:500 13px Inter; }
   #myCar input::placeholder { color:#8a909c; }
 
@@ -54,7 +55,7 @@
   .sheet li .find { margin-left:6px; color:var(--accent); font-size:12px; white-space:nowrap; }
 
   .sheet .none { color:var(--muted); font-size:13.5px; padding:6px 0 12px; }
-  .z { font-family:"JetBrains Mono"; font-size:10px; letter-spacing:.08em; text-transform:uppercase; padding:2px 6px; border-radius:2px; white-space:nowrap; align-self:center; }
+  .z { font-family:"JetBrains Mono"; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; padding:2px 6px; border-radius:2px; white-space:nowrap; align-self:center; }
   .z-diy { color:var(--go); border:1px solid rgba(60,207,122,.4); }
   .z-amb { color:var(--warn); border:1px solid rgba(240,164,58,.4); }
   .z-red { color:var(--stop); border:1px solid rgba(255,107,91,.4); }
@@ -75,7 +76,7 @@
   .cats { display:flex; gap:2px; overflow-x:auto; border-bottom:1px solid var(--line); scrollbar-width:none; }
   .cat { background:none; border:0; color:var(--muted); font:700 17px "Barlow Condensed",sans-serif; letter-spacing:.06em; text-transform:uppercase; padding:8px 14px 10px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
   .cat[aria-selected=true] { color:var(--ink); border-bottom-color:var(--accent); }
-  .cat sup { color:var(--accent); font-size:11px; margin-left:3px; }
+  .cat sup { color:var(--accent); font-size:12px; margin-left:3px; }
   .opts { display:flex; gap:8px; overflow-x:auto; padding:14px 0 2px; align-items:stretch; scrollbar-width:thin; }
   .designs { display:flex; gap:8px; flex:0 0 auto; padding-left:12px; margin-left:4px; border-left:1px solid var(--line2); }
   .chip { flex:0 0 auto; min-width:150px; text-align:left; background:rgba(20,22,27,.9); border:1px solid var(--line2); border-radius:3px; color:var(--ink); padding:10px 12px; cursor:pointer; font:600 14px Inter; display:flex; flex-direction:column; gap:6px; }
@@ -84,6 +85,7 @@
   .chip[aria-pressed=true] { border-color:var(--accent); background:#1d1a0d; }
   .chip.off { min-width:100px; justify-content:center; }
   .law { color:var(--muted); font-size:12px; margin:8px 0 0; }
+  .mcredit { display:none; color:var(--muted); text-decoration:underline; }
   .law .z { margin-right:6px; }
   /* MOT and legal check, and "Get this fitted near me" (public/road-legal.js, docs/ROAD_LEGAL.md, docs/QUOTES.md) */
   .sheet li .lv { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:7px; vertical-align:1px; }
@@ -95,6 +97,9 @@
   .guide .rh b { font-size:15px; }
   .guide .rule p { font-size:14px; }
   .guide .rule .soft, .guide .disc { font-size:12.5px; }
+  .guide .ins-quotes ul { margin:4px 0 8px; padding-left:18px; }
+  .guide .ins-quotes li { font-size:14px; margin:3px 0; }
+  .guide .ins-quotes li .soft { font-size:12.5px; }
   .guide .tally { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 4px; }
   .guide form label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
   .guide form input, .guide form select, .guide form textarea { width:100%; box-sizing:border-box; background:#08090b; color:var(--ink); border:1px solid var(--line2); border-radius:3px; padding:9px 10px; font:500 14px Inter; }
@@ -123,9 +128,9 @@
   .frame.peek .after { opacity:0; }
   .thumb { position:absolute; left:10px; bottom:10px; width:23%; aspect-ratio:16/10; padding:0; border:1px solid var(--line2); background:#000; cursor:pointer; overflow:hidden; }
   .thumb img { position:static; width:100%; height:100%; object-fit:cover; display:block; }
-  .thumb span { position:absolute; left:0; bottom:0; font-family:"JetBrains Mono"; font-size:9px; letter-spacing:.12em; background:rgba(0,0,0,.7); padding:2px 5px; }
+  .thumb span { position:absolute; left:0; bottom:0; font-family:"JetBrains Mono"; font-size:12px; letter-spacing:.12em; background:rgba(0,0,0,.7); padding:2px 5px; }
   .frame.peek .thumb { border-color:var(--accent); }
-  .lab { position:absolute; top:10px; font-family:"JetBrains Mono"; font-size:11px; letter-spacing:.14em; background:rgba(0,0,0,.6); padding:4px 8px; }
+  .lab { position:absolute; top:10px; font-family:"JetBrains Mono"; font-size:12px; letter-spacing:.14em; background:rgba(0,0,0,.6); padding:4px 8px; }
   .lab.l { left:10px; } .lab.r { right:10px; color:var(--accent); }
   .cap { position:absolute; right:10px; bottom:10px; white-space:nowrap; color:#d5d8dd; font-size:12px; background:rgba(0,0,0,.6); padding:4px 10px; pointer-events:none; }
   .busy { position:fixed; inset:0; z-index:6; display:grid; place-items:center; background:rgba(8,9,11,.6); backdrop-filter:blur(3px); }
@@ -133,7 +138,7 @@
   .guide[hidden] { display:none; }
   .guide .card { width:min(520px,100%); max-height:86vh; overflow:auto; background:#0f1115; border:1px solid var(--line2); border-radius:4px; padding:20px; }
   .guide h3 { font:800 28px "Barlow Condensed",sans-serif; letter-spacing:.02em; text-transform:uppercase; margin:6px 0 4px; }
-  .guide h4 { font:500 11px "JetBrains Mono"; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:18px 0 6px; }
+  .guide h4 { font:500 12px "JetBrains Mono"; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:18px 0 6px; }
   .guide p, .guide li { font-size:14.5px; line-height:1.5; color:var(--ink); margin:0 0 6px; }
   .guide ol { margin:0; padding-left:20px; }
   .guide .soft { color:var(--muted); }
@@ -172,10 +177,13 @@
     /* while the render is showing, the mod bar and render button step aside so nothing covers the picture */
     body:has(#shot:not([hidden])) .bar, body:has(#shot:not([hidden])) #render { display:none; }
     body:has(#shot:not([hidden])) .sheet { bottom:12px; }
-    .sheet { top:auto; bottom:168px; right:12px; left:12px; width:auto; padding:12px; }
+    /* --bar-h is the mod bar's real height (set by a ResizeObserver below), so the sheet always sits just above it */
+    .sheet { top:auto; bottom:calc(var(--bar-h, 168px) + 8px); right:12px; left:12px; width:auto; padding:12px; }
+    .sheet .err:empty { display:none; }
     .sheet ul, .sheet .fine, .sheet h2 { display:none; }
-    .sheet #credit:not([hidden]) { display:block; font-size:11px; margin-top:6px; }
-    .sheet #credit .credit-full { display:none; }
+    /* credits on phones: a short link on the mod bar's MOT line, so the build sheet stays short and never covers the tabs */
+    .mcredit:not([hidden]) { display:block; position:absolute; right:12px; bottom:12px; margin:0; font-size:12px; }
+    .law { padding-right:96px; }
     .title { bottom:auto; top:64px; left:16px; }
     .title p { display:none; }
     .hint { display:none; }
@@ -188,6 +196,39 @@
     .law .lawtext { display:none; }
     .sheet #extraRow .btn { padding:8px; font-size:14px; }
   }
+  /* phones: big enough to tap, one line each, and the camera buttons fold behind "Views" so the car is not hidden
+     under three rows of buttons. Header links scroll sideways rather than wrapping to two lines. */
+  @media (max-width: 600px) {
+    .top { gap:8px; }
+    .top nav { flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; justify-content:flex-start; }
+    .top nav::-webkit-scrollbar { display:none; }
+    .top nav a[href="/garage"] { display:none; } /* "Try these mods on your own photos" sits just below */
+    .top .tab, .scanrow .tab, .acct .tab { display:inline-flex; align-items:center; min-height:44px; white-space:nowrap; flex:none; }
+    .brand { min-height:44px; flex:none; }
+    .scanrow { flex-wrap:wrap; }
+    #myCar { flex-wrap:nowrap; }
+    #myCar input { font-size:16px; } /* 16px stops iPhone zooming the page when the box is tapped */
+    #toolsBtn { display:inline-flex; }
+    #toolsBtn::after { content:""; width:7px; height:7px; margin-left:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
+    #toolsBtn[aria-expanded=true] { border-color:var(--accent); color:var(--accent); }
+    #toolsBtn[aria-expanded=true]::after { transform:translateY(2px) rotate(-135deg); }
+    .title:not(.tools-open) #views, .title:not(.tools-open) #extraTools { display:none !important; }
+    #toGarage { white-space:normal; flex:1 1 0; min-width:0; }
+    .cat { min-height:44px; }
+    .how { padding:12px 4px; margin:-12px 0 -12px 4px; }
+    .mcredit:not([hidden]) { padding:12px 0 12px 12px; bottom:0; }
+    .top nav .loi-tab { display:none; }
+    /* the build sheet: once a mod is picked it shows the price and "Find all parts", and folds the other six
+       buttons behind one, so the car stays in view. Tapping it opens them all. */
+    .sheet:has(#cta:not([hidden])) #sheetMore { display:flex; margin-top:8px; padding:11px; font-size:15px; }
+    #sheetMore::after { content:""; width:7px; height:7px; margin-left:4px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
+    #sheetMore[aria-expanded=true]::after { transform:translateY(2px) rotate(-135deg); }
+    .sheet:has(#cta:not([hidden])):not(.more-open) :is(.duo, #share, #emailBtn, #extraRow, #legalSum) { display:none !important; }
+    .sheet #cta { padding:12px; }
+    /* before any mod is picked the sheet only held a greyed-out "Pick a mod" button over the car: hide it */
+    .sheet:has(#render:disabled):has(#cta[hidden]):has(#err:empty):not(:has(#shotRow:not([hidden]))) { display:none; }
+    .title.tools-open { z-index:6; }
+  }
 .duo > .btn { margin-top:8px; }
 .sheet .cost { margin:0 0 10px; font-size:13px; color:var(--muted); }
 .sheet .cost b { display:block; font:800 26px "Barlow Condensed",sans-serif; letter-spacing:.02em; color:var(--accent); }
@@ -198,14 +239,14 @@
 .sharedcard b { color:var(--accent); }
 .sharedcard .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
 @media (max-width: 860px) { .duo { display:flex; gap:8px; } .duo > .btn { flex:1; font-size:15px; padding:11px 8px; } .sheet .cost .why { display:none; } .sheet .cost { margin:0 0 6px; } .sheet .cost b { display:inline; font-size:20px; margin-right:6px; } .title .regrow p, .title .sharedcard p { display:block; } .sharedcard { max-width:none; margin-right:16px; } }
-.photo-reference { display:flex; align-items:center; gap:10px; margin:12px 0; color:#aab0bc; font:11px Inter; text-decoration:none; } .photo-reference img { width:64px; height:44px; object-fit:cover; border-radius:6px; border:1px solid #333; }
+.photo-reference { display:flex; align-items:center; gap:10px; margin:12px 0; color:#aab0bc; font:12px Inter; text-decoration:none; } .photo-reference img { width:64px; height:44px; object-fit:cover; border-radius:6px; border:1px solid #333; }
 </style>
 <!-- the mod menu's data: asked for at once, so it is in by the time the 3D engine (which waits for it) starts -->
 <link rel="preload" href="/api/mods-catalogue" as="fetch" crossorigin="anonymous">
 </head>
 <body data-no-footer>
 <script src="/site.js" defer></script>
-<div id="view" aria-label="3D view of the car. Drag to rotate, scroll or pinch to zoom."></div>
+<div id="view" role="region" aria-label="3D view of the car. Drag to rotate, scroll or pinch to zoom."></div>
 
 <header class="top">
   <a class="brand" href="/"><b>Mod<span>DIY</span></b><i></i><span class="mono">Build Studio</span></a>
@@ -230,11 +271,11 @@
   <form class="scanrow" id="myCar" aria-label="Show my car"><input class="tab" id="myCarName" type="text" maxlength="60" placeholder="Your car, e.g. Ford Fiesta" aria-label="Your car (make and model)" autocomplete="off"><button class="tab" type="submit">Show my car</button></form>
   <div class="scanrow regrow" id="regRow" hidden></div>
   <div class="sharedcard" id="sharedCard" hidden></div>
-  <div class="scanrow"><a class="tab" id="toGarage" href="/garage" hidden>Try these mods on your own photos</a></div>
+  <div class="scanrow"><a class="tab" id="toGarage" href="/garage" hidden>Try these mods on your own photos</a><button class="tab" id="toolsBtn" type="button" aria-expanded="false" aria-controls="views extraTools">Views</button></div>
   <div class="scanrow" id="views" role="group" aria-label="Camera view" hidden>
     <button class="tab" type="button" data-view="front34">Front</button><button class="tab" type="button" data-view="side">Side</button><button class="tab" type="button" data-view="rear34">Rear</button><button class="tab" type="button" data-view="wheel">Wheel</button>
   </div>
-  <div class="scanrow">
+  <div class="scanrow" id="extraTools">
     <label class="tab" for="scanFile">Use my scan</label><button class="tab" id="inside" type="button" aria-pressed="false" hidden>Sit inside</button>
     <button class="tab" id="seatPos" type="button" hidden>Back seat</button>
     <button class="tab" id="lamps" type="button" aria-pressed="false" hidden>Lights on</button>
@@ -248,9 +289,11 @@
   <ul id="list"></ul>
   <p class="cost" id="cost" hidden aria-live="polite"></p>
   <a class="btn" id="cta" href="/demo" hidden>Find all parts</a>
+  <button class="btn ghost" id="sheetMore" type="button" aria-expanded="false">Share, render and more</button>
   <div class="duo"><button class="btn ghost" id="shareBtn" type="button" hidden>Share my build</button>
   <button class="btn ghost" id="render" disabled>Pick a mod</button></div>
   <button class="btn ghost" id="share" type="button" style="margin-top:8px" hidden>Share to community</button>
+  <button class="btn ghost" id="emailBtn" type="button" style="margin-top:8px" hidden>Email me this build</button>
   <p class="fine legalsum" id="legalSum" hidden></p>
   <div class="row" id="extraRow" hidden>
     <button class="btn ghost" id="legalBtn" type="button">MOT check</button>
@@ -326,6 +369,7 @@
       <button class="btn" id="shNative" type="button" hidden>Share</button>
       <a class="btn ghost" id="shSave" download="my-moddiy-build.png" hidden>Save picture</a>
       <button class="btn ghost" id="shCopy" type="button">Copy link</button>
+      <button class="btn ghost" id="shBA" type="button">Before / after slider</button>
     </div>
     <p class="soft" style="margin-top:10px;font-size:13px">For Instagram or TikTok: save the video or picture, post it, and put the link in your bio or story (videos come with a link already marked as from TikTok). The link opens your build in 3D; no account needed to look. Your number plate is never in it.</p>
     <div class="row"><button class="btn ghost" id="shClose" type="button">Close</button></div>
@@ -337,6 +381,7 @@
     <span class="mono">Guidance, not legal advice</span>
     <h3 id="lTitle">MOT and legal check</h3>
     <div id="lBody"></div>
+    <p class="soft">Thinking about an exhaust, remap, front tint or plates? <a href="/mod-check" target="_blank" rel="noopener">Check any mod</a>.</p>
     <div class="row"><button class="btn" id="lQuote" type="button">Get this fitted near me</button><button class="btn ghost" id="lClose" type="button">Close</button></div>
   </div>
 </div>
@@ -379,8 +424,16 @@
   <div class="cats" role="tablist" id="cats"></div>
   <div class="opts" id="opts"></div>
   <p class="law" id="law"></p>
+  <a class="mcredit" id="mCredit" href="/credits" hidden>3D model credits</a>
 </section>
 
+<script>
+// phones: keep the floating build sheet clear of the mod bar, whose height changes with the tabs, options and MOT line
+(function () {
+  var bar = document.querySelector('.bar'); if (!bar || !window.ResizeObserver) return;
+  new ResizeObserver(function () { document.documentElement.style.setProperty('--bar-h', Math.ceil(bar.getBoundingClientRect().height) + 'px'); }).observe(bar);
+})();
+</script>
 <script type="module">
 // Signed-in users only (the ?showcase=1 demo reel stays open). Shows who is logged in, with a log-out button.
 import { requireUser, mountAccount } from '/auth.js';
@@ -419,9 +472,12 @@ import { run } from './engine/anim.js';
 import { standIn, SHAPES, SHAPE_LABELS } from '/car-shapes.js';
 import { loadResale, resaleNote, resaleHtml } from '/resale.js';
 import { readBuildCost, pounds } from '/build-cost.js';
-import { readShare, shareUrl, drawShareCard } from '/share.js';
+import { readShare, shareUrl, shareParams, drawShareCard } from '/share.js';
+import { mountEmailBuild } from '/email-build.js';
 import { canMakeVideo, recordBuildVideo } from '/build-video.js';
+import { openBeforeAfter, shotSize } from '/before-after.js';
 import { ruleFor, checkBuild, summaryLine, LEVELS, TRAPS, DISCLAIMER, SOURCES } from '/road-legal.js';
+import { showInsurance } from '/insurance-quotes.js';
 
 // This script is the page: buttons, text and the hand-off to the parts finder. Everything drawn in 3D is in /engine/.
 let cat = CATS[0].id;
@@ -549,7 +605,7 @@ function showStandIn(shape, given) {
   $('lead').textContent = (spec.known === false ? `We do not have a 3D model of this car yet, so this is ${aLabel} you can change below.` : `${aLabel[0].toUpperCase() + aLabel.slice(1)} the size of your car. We do not have its exact 3D model yet.`) + ' Try mods here, then see them on photos of your real car.';
   // the realistic view of a car we have no model of is the AI preview on its own photos: make that the main button
   $('toGarage').className = 'btn'; $('toGarage').textContent = 'See it on your real car (AI photo preview)';
-  $('credit').hidden = true;
+  $('credit').hidden = true; $('mCredit').hidden = true;
   const row = $('demoCars'); row.innerHTML = ''; row.hidden = false; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Body shape');
   SHAPES.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = SHAPE_LABELS[t]; b.setAttribute('aria-pressed', t === spec.type); b.onclick = () => { showStandIn(t); }; row.appendChild(b); });
   if (carName) { $('myCarName').value = carName; showName(); }
@@ -595,6 +651,10 @@ if (!SHOW) import('/reg-box.js').then(async ({ regLookupAvailable, mountRegBox }
 }).catch(() => {});
 // the AI preview on the customer's own photos: the garage picks up this build (and /scan's photos, if any)
 $('toGarage').hidden = false;
+// phones: the build sheet's extra buttons fold behind "Share, render and more"
+$('sheetMore').onclick = () => { const open = document.querySelector('.sheet').classList.toggle('more-open'); $('sheetMore').setAttribute('aria-expanded', open ? 'true' : 'false'); };
+// phones: "Views" shows or hides the camera and extra buttons (folded by default so the car can be seen)
+$('toolsBtn').onclick = () => { const open = $('title').classList.toggle('tools-open'); $('toolsBtn').setAttribute('aria-expanded', open ? 'true' : 'false'); };
 $('toGarage').onclick = () => {
   try { sessionStorage.setItem('moddiy:garage', JSON.stringify({ car: carName, picks: { ...pick } })); } catch {}
 };
@@ -617,7 +677,7 @@ async function loadCar() {
       carName = String(prepared.name).slice(0,180); showName(); update();
       $('carMeta').textContent = 'Your photo build · Demo preview';
       $('lead').textContent = 'Prepared model · Your chosen colours. Pick a mod below to build your look.';
-      renderCredit($('credit'), template);
+      renderCredit($('credit'), template); $('mCredit').hidden = $('credit').hidden;
       photoReference();
     }
     else if (params.get('model')) { await useScan(params.get('model')); }
@@ -634,7 +694,7 @@ async function loadCar() {
         demoIndex = have.indexOf(c);
         carName = c.name; showName(); $('carMeta').textContent = c.label || 'Demo car';
         $('lead').textContent = 'This is a demo car. Pick mods below to see them on it.';
-        renderCredit($('credit'), c);
+        renderCredit($('credit'), c); $('mCredit').hidden = $('credit').hidden;
         [...$('demoCars').children].forEach(b => b.setAttribute('aria-current', b.textContent === c.name ? 'page' : 'false'));
       };
       $('demoCars').hidden = have.length < 2;
@@ -778,7 +838,10 @@ function openLegal(picks) {
   $('lBody').innerHTML = (whole ? `<p>${esc(carName ? 'For your ' + carName + ', ' : '')}here is what the MOT, the law and insurers say about each mod in this build.</p><div class="tally">${tally}</div>` : '')
     + check.items.map(i => ruleHtml(whole ? i.label : 'What to know', i.rule)).join('')
     + (whole ? `<h4>Also catches people out</h4>${TRAPS.map(t => `<p><b>${esc(t.title)}.</b> ${esc(t.text)} <span class="soft">(${srcLinks(t.sources.map(id => SOURCES[id]))})</span></p>`).join('')}` : '')
+    + '<div id="lIns"></div>'
     + `<p class="soft disc">${esc(DISCLAIMER)}</p>`;
+  // insurer quote links (public/insurance-quotes.js): for the whole build, or a single mod insurers want to hear about
+  if (whole || check.items[0].rule.insurer === 'yes') showInsurance($('lIns'), { declare: whole ? n.declare : 0 });
   window.modTrack?.('legal_checked');
   openDlg('legalDlg', 'lClose');
 }
@@ -882,6 +945,7 @@ function update() {
   $('cta').href = buildUrl(carName || '', ch.map(({ c, o }) => modSelection(c, o)));
   drawCost(ch);
   $('shareBtn').hidden = SHOW || !ch.length || !car;
+  $('emailBtn').hidden = SHOW || !ch.length;
 }
 // ---------- resale notes (public/resale.json) ----------
 let RESALE = null;
@@ -1004,13 +1068,17 @@ if (SHARED) carReady.then(() => {
   const n = Object.keys(SHARED.picks).length, card = $('sharedCard');
   card.innerHTML = `<p style="margin:0"><b>A shared build</b> · ${n} ${n === 1 ? 'mod' : 'mods'}${SHARED.costPence ? ' · ' + pounds(SHARED.costPence) + ' in parts' : ''}</p>
     <p class="soft" style="margin:4px 0 0">Spin it, change anything, then find the parts at the cheapest UK prices.</p>
-    <div class="row"><a class="tab" href="/studio">Build my own car</a><a class="tab" href="/scan">Use my photos</a></div>`;
+    <div class="row"><button class="tab" type="button" id="baShared">Before / after</button><a class="tab" href="/studio">Build my own car</a><a class="tab" href="/scan">Use my photos</a></div>`;
   card.hidden = false;
+  $('baShared').onclick = () => openBA($('baShared'));
+  $('baShared').hidden = !n;
   window.modTrack?.('share_opened');
+  // ?ba=1: the link opens straight on the before / after slider
+  if (n && params.get('ba') === '1') openBA($('baShared'));
 });
 
 // ---------- share my build (public/share.js): a link that opens this build, and a picture for Instagram and TikTok ----------
-let shareFile = null, shareLink = '', shareOpener = null;
+let shareFile = null, shareLink = '', shareOpener = null, inviteLinkRef = '';
 function shareBuild() {
   const shape = standing?.type || null;
   return { car: carName, shape, demo: shape ? null : demoIndex, paint: shape ? (prepared?.paint || URL_PAINT) : null, picks: { ...pick }, custom: { ...custom }, costPence: costNow()?.pence ?? null };
@@ -1019,6 +1087,9 @@ $('shareBtn').onclick = async () => {
   shareOpener = document.activeElement;
   const b = shareBuild(), ch = chosen(), cost = costNow(ch);
   shareLink = shareUrl(location.origin, b);
+  // your invite code rides along, so a friend who joins from the link is credited to you (docs/REFERRALS.md)
+  inviteLinkRef = await import('/auth.js').then((m) => m.inviteRef()).catch(() => '');
+  if (inviteLinkRef) shareLink += '&ref=' + inviteLinkRef;
   $('sharePanel').hidden = false; $('shImg').hidden = true; $('shSave').hidden = true; $('shNative').hidden = true;
   resetVideo();
   $('shNote').textContent = 'Making your picture…'; $('shClose').focus();
@@ -1033,6 +1104,12 @@ $('shareBtn').onclick = async () => {
   } catch { $('shNote').textContent = 'Could not make the picture on this device. You can still copy the link.'; }
 };
 const shared = () => window.modTrack?.('build_shared');
+// ---------- "Email me this build" (public/email-build.js, docs/BUILD_EMAILS.md): the build and its parts list by email ----------
+mountEmailBuild($('emailBtn'), () => {
+  const ch = chosen();
+  return { car: carName || '', mods: ch.map(({ c, o }) => c.label + ': ' + o[1].replace(/^Your colour #\w+$/, 'own colour')),
+    share: shareParams(shareBuild()).toString(), parts: buildUrl(carName || '', ch.map(({ c, o }) => modSelection(c, o))), costPence: costNow(ch)?.pence ?? null };
+}, { source: () => params.get('ref') || '' });
 $('shNative').onclick = async () => {
   try { await navigator.share({ files: [shareFile], title: 'My ' + (carName || 'car') + ' build', text: 'My build on ModDIY: ' + shareLink }); shared(); }
   catch (e) { if (e.name !== 'AbortError') $('shNote').textContent = 'Sharing did not work here. Save the picture instead.'; }
@@ -1045,7 +1122,7 @@ $('shCopy').onclick = async () => {
 };
 // ---------- the TikTok video (public/build-video.js): stock to modded, turning, with the price, recorded in this browser ----------
 let videoFile = null, videoUrl = '', recording = false;
-const videoLink = () => shareLink + '&ref=tiktok';      // so visits from the video show up as TikTok on /stats
+const videoLink = () => shareLink.replace('&ref=' + inviteLinkRef, '') + '&ref=tiktok';      // so visits from the video show up as TikTok on /stats
 function resetVideo() {
   $('shVideoBox').hidden = SHOW || !canMakeVideo(window);
   if (recording) return;
@@ -1095,6 +1172,49 @@ $('shVidShare').onclick = async () => {
 };
 $('shVidSave').addEventListener('click', videoShared);
 
+// ---------- before / after (public/before-after.js): stock and modded from one camera, a handle to drag between them ----------
+let baOpen = false;
+const settle = () => new Promise(r => setTimeout(r, 700));   // the ride height eases over 600 ms (engine/car.js)
+async function beforeAfterShots(view) {
+  const saved = { ...pick }, wheelWas = engine.car.wheel, { width, height } = shotSize(innerWidth, innerHeight);
+  const stock = () => { for (const id in pick) pick[id] = null; if (engine.car.setWheel) engine.car.setWheel(null); engine.apply(); };
+  const modded = () => { Object.assign(pick, saved); if (engine.car.setWheel && wheelWas) engine.car.setWheel(wheelWas); engine.apply(); };
+  // the hand-built stand-ins have no nose for the snapshot camera: take both from the live view instead, camera held still
+  if (!engine.car.nose) {
+    const { controls } = engine.stage, was = { enabled: controls.enabled, spin: controls.autoRotate };
+    controls.autoRotate = false;
+    try {
+      if (engine.view(view)) await new Promise(r => setTimeout(r, CALM ? 100 : 1400));
+      controls.enabled = false;
+      stock(); await settle();
+      const before = capture().sharp;
+      modded(); await settle();
+      return { stock: before, modded: capture().sharp };
+    } finally { controls.enabled = was.enabled; controls.autoRotate = was.spin && !CALM; modded(); update(); }
+  }
+  try {
+    // one frame round both versions (lowered, spoiler, arches), so the two pictures line up exactly
+    const box = engine.shownBox();
+    stock(); await settle();
+    const stockBox = engine.shownBox(); if (box && stockBox) box.union(stockBox);
+    const before = await engine.snapshot({ view, width, height, box });
+    modded(); await settle();
+    const after = await engine.snapshot({ view, width, height, box });
+    return { stock: before, modded: after };
+  } finally { modded(); update(); }
+}
+function openBA(opener) {
+  if (baOpen || recording || !engine.car) return;
+  const ch = chosen(), cost = costNow(ch);
+  baOpen = true;
+  openBeforeAfter({
+    shots: beforeAfterShots, calm: CALM,
+    title: carName || 'My build',
+    caption: [ch.length + (ch.length === 1 ? ' mod' : ' mods'), cost ? pounds(cost.pence) + ' to get this look' : '', location.host].filter(Boolean).join(' · '),
+    onClose: () => { baOpen = false; opener?.focus?.(); },
+  });
+}
+$('shBA').onclick = () => { if (recording) return; if (!chosen().length) { $('shNote').textContent = 'Pick at least one mod first, then the slider shows stock against modded.'; return; } $('sharePanel').hidden = true; openBA($('shareBtn')); };
 const closeShare = () => { if ($('sharePanel').hidden || recording) return; $('sharePanel').hidden = true; $('shVid').pause(); shareOpener?.focus?.(); };
 $('shClose').onclick = closeShare;
 $('sharePanel').onclick = e => { if (e.target === $('sharePanel')) closeShare(); };

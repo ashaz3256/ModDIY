@@ -172,6 +172,19 @@ async function journey(size) {
     await page.waitForSelector('#opts .chip:nth-child(2)', { timeout: 45000 });
     // reduced motion (every e2e page asks for it): the car does not orbit on its own
     if ((await page.evaluate(() => window.__test.info())).orbit) throw new Error('the car still orbits with reduced motion on');
+    // phones: the build sheet and the credits link never sit on top of the mod category tabs
+    if (size === 'phone') {
+      const clash = await page.evaluate(() => {
+        const box = (el) => el && !el.hidden && getComputedStyle(el).display !== 'none' ? el.getBoundingClientRect() : null;
+        const hit = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const cats = box(document.querySelector('#cats'));
+        const at = (s) => { const r = box(document.querySelector(s)); return r ? s + ' ' + Math.round(r.top) + '-' + Math.round(r.bottom) : s + ' hidden'; };
+        return { clash: ['.sheet', '#mCredit', '#credit'].filter((s) => hit(box(document.querySelector(s)), cats)), where: ['#cats', '.sheet', '#mCredit'].map(at).join(', ') };
+      });
+      if (process.env.E2E_SHOTS) await page.screenshot({ path: process.env.E2E_SHOTS + '/studio-phone.png' });
+      if (clash.clash.length) throw new Error('on a phone these cover the mod tabs: ' + clash.clash.join(', ') + ' (' + clash.where + ')');
+      if (!(await page.$eval('#mCredit', (el) => !el.hidden && getComputedStyle(el).display !== 'none'))) throw new Error('no credits link on a phone');
+    }
     const namelessStudio = await unnamed(page);
     if (namelessStudio.length) throw new Error('unnamed controls on /studio: ' + namelessStudio.join(' | '));
     // the category tabs answer the arrow keys
@@ -278,7 +291,8 @@ async function journey(size) {
     const nameless = await unnamed(page, '#sharePanel');
     if (nameless.length) throw new Error('unnamed controls in the share panel: ' + nameless.join(' | '));
     const link = await page.evaluate(() => window.__test.shareLink());
-    if (!/\/b\?shared=1&car=2012\+Volkswagen\+Polo&generic=hatchback&paint=b4b8bd&mods=wheels_bronze%2Clowered&cost=64000$/.test(link)) throw new Error('share link is ' + link);
+    // signed in, the link also carries the driver's invite code (&ref=f-<code>, docs/REFERRALS.md)
+    if (!/\/b\?shared=1&car=2012\+Volkswagen\+Polo&generic=hatchback&paint=b4b8bd&mods=wheels_bronze%2Clowered&cost=64000(&ref=f-[a-z0-9]{8})?$/.test(link)) throw new Error('share link is ' + link);
     await page.keyboard.press('Escape');
     if (!await page.isHidden('#sharePanel')) throw new Error('Escape did not close the share panel');
     // a friend opens the link: no account, the same mods, the owner's total

@@ -70,9 +70,9 @@ test('every search provider down: no products, every lane says why, nothing thro
   ).search(car, mod);
   assert.deepEqual(r.products, []);
   assert.equal(r.sources.length, 3);
-  assert.ok(r.sources.every((s) => s.status === 'unavailable' && /rate or usage limit/.test(s.message)));
-  assert.match(r.notice, /eBay UK/);
-  assert.match(r.notice, /UK specialists/);
+  assert.ok(r.sources.every((s) => s.status === 'unavailable' && /busy right now/.test(s.message) && !/Tavily|Groq/.test(s.message)));
+  // Same reason everywhere: said once, not once per shop.
+  assert.equal(r.notice.match(/busy right now/g).length, 1);
   assert.ok(r.sources.filter((s) => s.searchUrl).length === 2, 'direct marketplace links remain');
 });
 
@@ -147,7 +147,8 @@ test('extraction quota exhaustion stops spending calls and reports it', async ()
   ).search(car, mod);
   assert.ok(calls <= 3, 'at most the calls already in flight were spent, got ' + calls);
   assert.deepEqual(r.products, []);
-  assert.match(r.notice, /rate or usage limit/);
+  assert.match(r.notice, /busy right now/);
+  assert.doesNotMatch(r.notice, /Tavily|Groq/);
   assert.ok(r.sources.some((s) => s.exclusions['extraction unavailable'] >= 1));
 });
 
@@ -253,7 +254,8 @@ test('HTTP: a provider outage during a search is a 200 with an explanatory notic
   assert.equal(r.status, 200);
   const body = await r.json();
   assert.deepEqual(body.products, []);
-  assert.match(body.notice, /rate or usage limit/);
+  assert.match(body.notice, /busy right now/);
+  assert.doesNotMatch(JSON.stringify(body), /Tavily|Groq/);
 });
 
 test('HTTP: an unexpected crash is a JSON 500 with a safe message', async (t) => {

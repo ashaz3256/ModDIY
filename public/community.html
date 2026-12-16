@@ -37,7 +37,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community" aria-current="page">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/mod-check">Mod check</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community" aria-current="page">Community</a><a href="/diary">Build diary</a><a href="/shops">Fitters near me</a><a href="/scan">Scan my car</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
   <p class="mono">Built in the 3D studio</p>
@@ -74,6 +74,16 @@ async function card(p) {
     <div class="acts"><button class="btn ghost like" type="button" aria-pressed="${p.liked}" data-like="${p.id}">♥ <span>${p.likes}</span><span class="trap"> likes</span></button><a class="btn" href="${esc(studioLink(p))}">Try it on my car</a></div></div>`;
   return li;
 }
+// posts whose owner keeps a public build diary for that car get a link to it (lib/diary.mjs)
+function diaryLinks(ids) {
+  if (!ids.length) return;
+  fetch('/api/diary/for-community?ids=' + ids.join(',')).then((r) => (r.ok ? r.json() : { links: {} })).then(({ links }) => {
+    for (const [id, href] of Object.entries(links || {})) {
+      const acts = document.getElementById(id)?.querySelector('.acts');
+      if (acts && !acts.querySelector('.diary')) acts.insertAdjacentHTML('beforeend', `<a class="btn ghost diary" href="${esc(href)}">Build diary</a>`);
+    }
+  }).catch(() => {});
+}
 async function load(more = false) {
   const s = $('status'); if (!more) { $('feed').innerHTML = ''; next = null; }
   s.className = 'status'; s.textContent = 'Loading builds…';
@@ -83,6 +93,7 @@ async function load(more = false) {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Builds could not be loaded.');
     for (const p of j.posts) $('feed').append(await card(p));
+    diaryLinks(j.posts.map((p) => p.id));
     next = j.next; $('more').hidden = !next;
     s.textContent = $('feed').children.length ? '' : car ? 'No shared builds for ' + car + ' yet. Be the first: build it in the studio and share it.' : 'No shared builds yet. Be the first: build one in the studio and share it.';
     if (location.hash && !more) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' });

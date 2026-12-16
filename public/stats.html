@@ -22,7 +22,7 @@
   .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin:12px 0 4px; }
   .tile { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:14px; }
   .tile b { display:block; font:800 34px/1 "Barlow Condensed", sans-serif; color:var(--accent); } .tile span { color:var(--muted); font-size:12.5px; }
-  table { border-collapse:collapse; width:100%; max-width:520px; } th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:14px; } th { color:var(--muted); font:500 11px "JetBrains Mono", monospace; text-transform:uppercase; letter-spacing:.1em; }
+  table { border-collapse:collapse; width:100%; max-width:520px; } th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:14px; } th { color:var(--muted); font:500 12px "JetBrains Mono", monospace; text-transform:uppercase; letter-spacing:.1em; }
   td.n { text-align:right; font-variant-numeric:tabular-nums; } .wide { overflow-x:auto; }
   </style>
 <script src="/site.js" defer></script>
@@ -31,7 +31,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/scan">Scan my car</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/mod-check">Mod check</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/diary">Build diary</a><a href="/shops">Fitters near me</a><a href="/scan">Scan my car</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
 <p class="mono">Owner only</p>
@@ -54,6 +54,12 @@
   <h2>Leads <span id="lTotal" class="mono"></span></h2>
   <p class="help" id="lNote"></p>
   <div class="wide"><table style="max-width:none"><thead><tr><th>When</th><th>Shop</th><th>Request</th><th>Sent</th><th>Billed</th></tr></thead><tbody id="leads"></tbody></table></div>
+  <h2>Shop reviews <span id="rTotal" class="mono"></span></h2>
+  <p class="help" id="rNote">Reviews on the shops' public pages (/shops). Three reports hide a review until you look at it. Showing it again stops new reports hiding it.</p>
+  <div class="wide"><table style="max-width:none"><thead><tr><th>When</th><th>Shop</th><th>Review</th><th class="n">Reports</th><th>Shown</th></tr></thead><tbody id="reviews"></tbody></table></div>
+  <h2>Build emails <span id="beTotal" class="mono"></span></h2>
+  <p class="help" id="beNote">Visitors who asked for their build by email ("Email me this build" in the studio). Only those who ticked "updates" may get other emails.</p>
+  <div class="row" style="margin-top:0"><button class="btn ghost" id="beCsv" type="button">Download build emails (CSV)</button><button class="btn ghost" id="beSend" type="button" hidden>Send waiting build emails</button></div>
   <h2>Letters of intent <span id="loiTotal" class="mono"></span></h2>
   <div class="wide"><table><caption class="mono" style="text-align:left;padding:6px 0">By role</caption><thead><tr><th>Role</th><th class="n">Letters</th></tr></thead><tbody id="byRole"></tbody></table></div>
   <div class="wide" style="margin-top:16px"><table><caption class="mono" style="text-align:left;padding:6px 0">By source (<code>?ref=</code>)</caption><thead><tr><th>Source</th><th class="n">Letters</th></tr></thead><tbody id="bySource"></tbody></table></div>
@@ -70,7 +76,7 @@
 import { isConfigured, getUser, authHeaders } from '/auth.js';
 const $ = (id) => document.getElementById(id);
 const say = (m, k = 'err') => { $('status').textContent = m; $('status').className = 'status ' + k; };
-const LABELS = { visit: 'Visits', build_started: 'Builds started', build_saved: 'Builds saved', scan_started: 'Scans started', scan_finished: 'Scans finished', letter_signed: 'Letters signed', car_requested: 'Cars requested', parts_opened: 'Parts searches from the studio', part_clicked: 'Clicks to a retailer', reg_looked_up: 'Number plate lookups', build_priced: 'Builds priced', build_shared: 'Builds shared', share_opened: 'Shared builds opened', video_made: 'TikTok videos made', video_shared: 'TikTok videos shared' };
+const LABELS = { visit: 'Visits', build_started: 'Builds started', build_saved: 'Builds saved', scan_started: 'Scans started', scan_finished: 'Scans finished', letter_signed: 'Letters signed', car_requested: 'Cars requested', parts_opened: 'Parts searches from the studio', part_clicked: 'Clicks to a retailer', reg_looked_up: 'Number plate lookups', build_priced: 'Builds priced', build_shared: 'Builds shared', share_opened: 'Shared builds opened', video_made: 'TikTok videos made', video_shared: 'TikTok videos shared', insurance_clicked: 'Clicks to an insurer' };
 async function api(path) {
   const r = await fetch(path, { headers: await authHeaders() });
   const j = await r.json().catch(() => ({}));
@@ -89,9 +95,9 @@ async function load() {
     const t = $('tiles'); t.replaceChildren();
     const rowsOut = [
       ['Visits', s.totals.visit], ['Builds started', s.totals.build_started], ['Builds saved', s.totals.build_saved],
-      ['Parts searches from the studio', s.totals.parts_opened], ['Clicks to a retailer', s.totals.part_clicked], ['Builds priced', s.totals.build_priced], ['Builds shared', s.totals.build_shared], ['Shared builds opened', s.totals.share_opened], ['TikTok videos made', s.totals.video_made], ['TikTok videos shared', s.totals.video_shared], ['Number plate lookups', s.totals.reg_looked_up],
+      ['Parts searches from the studio', s.totals.parts_opened], ['Clicks to a retailer', s.totals.part_clicked], ['Builds priced', s.totals.build_priced], ['Builds shared', s.totals.build_shared], ['Shared builds opened', s.totals.share_opened], ['TikTok videos made', s.totals.video_made], ['TikTok videos shared', s.totals.video_shared], ['Clicks to an insurer', s.totals.insurance_clicked], ['Number plate lookups', s.totals.reg_looked_up],
       ['Scans started', s.tables.scansStarted], ['Scans finished', s.tables.scansFinished],
-      ['Letters signed', s.tables.letters], ['Cars requested', s.tables.carRequests],
+      ['Friends joined from invite links', s.tables.friendsJoined ?? 0], ['Letters signed', s.tables.letters], ['Cars requested', s.tables.carRequests],
       ['MOT checks opened', s.totals.legal_checked], ['Repair jobs viewed', s.totals.repair_viewed], ['Repair part prices opened', s.totals.repair_parts_opened], ['Quote forms opened', s.totals.quote_opened], ['Quote requests', s.tables.quoteRequests ?? s.totals.quote_requested],
     ];
     for (const [label, n] of rowsOut) { const d = document.createElement('div'); d.className = 'tile'; const b = document.createElement('b'); b.textContent = n; const sp = document.createElement('span'); sp.textContent = label; d.append(b, sp); t.append(d); }
@@ -101,7 +107,7 @@ async function load() {
     const refBody = $('byRef'); refBody.replaceChildren();
     for (const r of s.refs || []) { const tr = refBody.insertRow(); tr.insertCell().textContent = r.ref; for (const n of [r.visits, r.builds, r.shared]) { const td = tr.insertCell(); td.className = 'n'; td.textContent = n; } }
     if (!(s.refs || []).length) { const td = refBody.insertRow().insertCell(); td.colSpan = 4; td.textContent = 'None yet. Links shared with a TikTok video carry ?ref=tiktok.'; }
-    loadQuotes().then(loadFitters);
+    loadQuotes().then(loadFitters); loadReviews();
     $('loiTotal').textContent = '· ' + l.total + ' total';
     rows($('byRole'), l.byRole); rows($('bySource'), l.bySource);
     $('lede').textContent = 'Anonymous counts: no cookies, no IP addresses.';
@@ -162,6 +168,7 @@ async function loadFitters() {
       const tr = fb.insertRow();
       const shop = tr.insertCell(); shop.textContent = f.business_name + ' · ' + f.postcode;
       if (f.link) { const a = document.createElement('a'); a.href = /^https?:/.test(f.link) ? f.link : 'https://instagram.com/' + f.link.replace(/^@/, ''); a.target = '_blank'; a.rel = 'noopener'; a.textContent = f.link; shop.append(document.createElement('br'), a); }
+      if (f.slug) { const a = document.createElement('a'); a.href = '/shops/' + f.slug; a.textContent = f.status === 'active' && f.listed !== false ? 'Public page' : 'Public page (not live)'; shop.append(document.createElement('br'), a); }
       if (f.notes) shop.append(document.createElement('br'), document.createTextNode('Notes: ' + f.notes));
       tr.insertCell().textContent = (f.trades || []).map((t) => trades[t] || t).join('; ');
       tr.insertCell().textContent = (f.areas || []).join(', ');
@@ -200,6 +207,26 @@ async function loadFitters() {
     }
   } catch (e) { fb.replaceChildren(); lb.replaceChildren(); $('fNote').textContent = e.message; }
 }
+// reviews on shop pages (docs/SHOP_PAGES.md): reported ones first; untick to hide, tick to show again
+async function loadReviews() {
+  const body = $('reviews');
+  try {
+    const { reviews } = await api('/api/shop-reviews');
+    $('rTotal').textContent = '· ' + reviews.length + ' total, ' + reviews.filter((r) => r.hidden_by === 'reports').length + ' hidden by reports';
+    body.replaceChildren();
+    if (!reviews.length) { const td = body.insertRow().insertCell(); td.colSpan = 5; td.textContent = 'None yet'; return; }
+    for (const r of reviews) {
+      const tr = body.insertRow();
+      tr.insertCell().textContent = r.date;
+      const shop = tr.insertCell(); if (r.slug) { const a = document.createElement('a'); a.href = '/shops/' + r.slug; a.textContent = r.shop; shop.append(a); } else shop.textContent = r.shop;
+      tr.insertCell().textContent = '★'.repeat(r.rating) + ' ' + r.name + (r.verified ? ' (verified job)' : '') + ': ' + r.body + (r.reply ? ' · Shop reply: ' + r.reply : '');
+      const n = tr.insertCell(); n.className = 'n'; n.textContent = r.reports + (r.hidden_by === 'reports' ? ' (hidden)' : '');
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !r.hidden; cb.setAttribute('aria-label', 'Show review by ' + r.name + ' of ' + r.shop);
+      cb.onchange = () => patch('/api/shop-reviews/' + r.id, { hidden: !cb.checked });
+      tr.insertCell().append(cb);
+    }
+  } catch (e) { body.replaceChildren(); $('rNote').textContent = e.message; }
+}
 $('days').onchange = load;
 $('csv').onclick = async () => {
   try {
@@ -211,6 +238,40 @@ $('csv').onclick = async () => {
 if (!isConfigured()) { $('lede').textContent = 'Accounts are not switched on, so there is nothing to show.'; }
 else if (!(await getUser())) { $('lede').innerHTML = 'Please <a href="/login?next=%2Fstats">log in</a> as the site owner.'; }
 else await load();
+</script>
+<script type="module">
+// "Email me this build" (docs/BUILD_EMAILS.md): counts, CSV export, and sending the ones saved before email was set up
+import { isConfigured, getUser, authHeaders } from '/auth.js';
+const $ = (id) => document.getElementById(id);
+async function loadBuildEmails() {
+  try {
+    const r = await fetch('/api/build-emails', { headers: await authHeaders() });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Could not read the build emails.');
+    $('beTotal').textContent = j.total + ' saved · ' + j.updatesOk + ' want updates';
+    $('beSend').hidden = !(j.sendingOn && j.waiting);
+    $('beSend').textContent = 'Send ' + j.waiting + ' waiting build email' + (j.waiting === 1 ? '' : 's');
+    if (!j.sendingOn) $('beNote').textContent += ' Sending is off: ' + j.waiting + ' waiting. Set RESEND_API_KEY and NOTIFY_FROM (a verified domain) in Vercel, then send them from here.';
+  } catch (e) { $('beNote').textContent = e.message; }
+}
+$('beCsv').onclick = async () => {
+  try {
+    const r = await fetch('/api/build-emails/export.csv', { headers: await authHeaders() });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Could not export.');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'moddiy-build-emails.csv'; a.click(); URL.revokeObjectURL(a.href);
+  } catch (e) { $('beNote').textContent = e.message; }
+};
+$('beSend').onclick = async () => {
+  $('beSend').disabled = true;
+  try {
+    const r = await fetch('/api/build-emails/send-waiting', { method: 'POST', headers: await authHeaders() });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Could not send.');
+    $('beNote').textContent = 'Sent ' + j.sent + ' of ' + j.of + '.';
+    await loadBuildEmails();
+  } catch (e) { $('beNote').textContent = e.message; } finally { $('beSend').disabled = false; }
+};
+if (isConfigured() && (await getUser())) await loadBuildEmails();
 </script>
 </body>
 </html>
