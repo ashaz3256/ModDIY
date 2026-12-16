@@ -51,6 +51,12 @@ Goal: replace the four Sketchfab models with brandless ones we made ourselves, b
 - Room light: exposure 0.75 to 0.86, back light 0.7 to 1.5, cool rim 28 to 44, sky light 0.3 to 0.5, so dark and satin
   cars stand out from the dark room. Checked on silver, red, satin black and white.
 
+## "See it in 3D" in the parts finder (2026-12-16)
+- A build's parts list shows "See this kind of part in 3D" next to a mod we have a 3D part for (wheels, wing,
+  splitter or front lip, ducktail, exhaust, roof box). It opens `/parts?part=<id>` in a new tab.
+  `public/parts-match.js` does the matching; a roof spoiler, wrap or tint gets no link.
+- The 3D part is our own generic design, not the product on sale, which is why the link says "this kind of part".
+
 ## In progress
 - Waiting for the free Colab GPU allowance to come back, then: build the notebook again without the NVIDIA
   libraries, export the hatch at 600,000 triangles (was 200,000), run `split_parts_t2.py` on it.

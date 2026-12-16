@@ -41,3 +41,21 @@ test('every catalogue wheel design with a model points at a listed part', async 
   const { WHEEL_DESIGNS } = await import('../public/engine/wheel-designs.js');
   for (const d of WHEEL_DESIGNS) if (d.model) assert.ok(list.some(p => 'parts/' + p.file === d.model), d.id);
 });
+
+test('a mod someone is shopping for is matched to our 3D part of the same kind, or to nothing', async () => {
+  const { partFor, partLink } = await import('../public/parts-match.js');
+  const ids = new Set(list.map(p => p.id));
+  const cases = { 'gloss black front lip': 'front-splitter', 'front splitter with end plates': 'front-splitter', 'carbon rear wing spoiler': 'wing-spoiler', 'gloss black alloy wheels': 'wheel-five-spoke',
+    '18 inch mesh alloy wheels': 'wheel-mesh', 'stainless exhaust tip': 'exhaust-tip', 'roof box 400 litre': 'roof-box', 'ducktail spoiler': 'ducktail-spoiler',
+    'steering wheel cover': null, 'wheel spacers 15mm': null, 'locking wheel nuts': null, 'wing mirror caps': null, 'roof spoiler': null, 'red vinyl wrap': null, 'window tint film': null, '': null };
+  for (const [text, want] of Object.entries(cases)) { assert.equal(partFor(text), want, text); if (want) assert.ok(ids.has(want), want + ' is a listed part'); }
+  assert.equal(partLink('bronze alloy wheels'), '/parts?part=wheel-five-spoke');
+  assert.equal(partLink('seat covers'), '');
+});
+
+test('the build results show the 3D link only on a mod we have a part for', async () => {
+  const { buildResultsView } = await import('../public/views.js');
+  const html = buildResultsView([{ mod: 'gloss black front lip', status: 'queued', products: [] }, { mod: 'red vinyl wrap', status: 'queued', products: [] }], []);
+  assert.equal(html.split('class="see-3d"').length - 1, 1);
+  assert.match(html, /href="\/parts\?part=front-splitter"/);
+});
