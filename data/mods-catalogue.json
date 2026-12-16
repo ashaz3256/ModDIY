@@ -270,6 +270,17 @@
             "side": "ext",
             "text": "Fit a larger roof spoiler extension at the top of the tailgate, painted in exactly the same colour as the body paint (not black)."
           }
+        },
+        {
+          "key": "wing",
+          "label": "Rear wing",
+          "note": "Carbon, on uprights",
+          "swatch": "#111",
+          "finderPhrase": "carbon rear wing spoiler",
+          "preview": {
+            "side": "ext",
+            "text": "Fit a raised carbon-fibre rear wing on two uprights with small end plates at the top of the tailgate. Keep the rest of the car as it is."
+          }
         }
       ]
     },

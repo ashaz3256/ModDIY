@@ -304,3 +304,14 @@ glass colour. `{ "replace": true }` drops the defaults for one finish so a recol
 - 2026-12-08 (ride height): `ride.minMm` and `ride.maxMm` are now enforced by the engine, for a build's offset and for
   "Lowered", and `minMm` must be the measured arch limit. Before, they were written down but never read, and every
   car went to -80. `loweredMm` may not be below `minMm`. The Golf's calipers were added to `ride.fixed`.
+
+## Bolt-on parts and modelled wheels (2026-12-15)
+
+- `attach.spoiler.bolts`: spoilers that are their own model file. `{"wing": {"file": "parts/wing-spoiler.glb", "at":
+  [x, y, z], "scale": 0.82, "turn": 0}}`. The key is the `bolt` flag of a catalogue option (`ENGINE.flags` in
+  `public/engine/mods.js`, today only `wing`). `at` is in car space: metres, nose towards +z, the car's left towards
+  +x, the ground at 0. The part's own origin is where it bolts on and it faces +z. It rides with the body. An option
+  with a `bolt` flag is left off the menu of any car whose manifest has no place for it.
+- Wheel designs in `public/engine/wheel-designs.js` may have `model`, a file under `/models/`. The code-drawn wheel
+  goes on first and the model replaces it when loaded, scaled to the car's own wheel. In the file, materials named
+  `rim` and `tyre` take the car's wheel colour and tyre; any others keep their own look.

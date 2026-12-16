@@ -53,7 +53,7 @@ test('the AI render reads its prompts from the catalogue and holds none of its o
     assert.ok(['ext', 'int'].includes(p.side) && p.text.length >= 20, key);
   }
   // the keys the endpoint could render before the move: saved links and the scan rely on every one of them
-  assert.deepEqual(Object.keys(prompts).sort(), ['ambient_blue', 'ambient_purple', 'ambient_white', 'bumper_gti_style', 'bumper_r_style', 'calipers_blue', 'calipers_red', 'calipers_yellow', 'carplay_screen', 'chrome_delete', 'diffuser', 'front_lip', 'front_splitter', 'led_headlights', 'lowered', 'roof_black', 'side_blades', 'spoiler', 'tint_rear', 'wheels_bronze', 'wheels_gloss_black', 'wheels_silver', 'wrap_british_green', 'wrap_deep_blue', 'wrap_nardo_grey', 'wrap_red', 'wrap_satin_black', 'wrap_white']);
+  assert.deepEqual(Object.keys(prompts).sort(), ['ambient_blue', 'ambient_purple', 'ambient_white', 'bumper_gti_style', 'bumper_r_style', 'calipers_blue', 'calipers_red', 'calipers_yellow', 'carplay_screen', 'chrome_delete', 'diffuser', 'front_lip', 'front_splitter', 'led_headlights', 'lowered', 'roof_black', 'side_blades', 'spoiler', 'tint_rear', 'wheels_bronze', 'wheels_gloss_black', 'wheels_silver', 'wing', 'wrap_british_green', 'wrap_deep_blue', 'wrap_nardo_grey', 'wrap_red', 'wrap_satin_black', 'wrap_white']);
   assert.equal(prompts.carplay_screen.side, 'int'); assert.equal(prompts.wrap_red.side, 'ext');
   assert.match(prompts.tint_rear.text, /^Add dark tint to the rear side windows and rear windscreen only\./);
 });
@@ -169,7 +169,7 @@ test('the engine map only adds engine fields, and names nothing the catalogue la
   assert.deepEqual(Object.keys(ENGINE.needs).sort(), [...ids].sort(), 'one "needs" per studio category, and no others');
   for (const [id, needs] of Object.entries(ENGINE.needs)) { const kinds = Object.keys(needs); assert.equal(kinds.length, 1, id); assert.ok(['role', 'attach', 'ride', 'lights'].includes(kinds[0]), id + ': ' + kinds[0]); }
   for (const id of ENGINE.finish) assert.ok(ids.includes(id), 'finish: ' + id);
-  for (const [key, flag] of Object.entries(ENGINE.flags)) { assert.ok(keys.has(key), 'flags: ' + key + ' is an option in the catalogue'); assert.ok(Object.keys(flag).every((f) => ['satin', 'blade', 'finish'].includes(f)), key); }
+  for (const [key, flag] of Object.entries(ENGINE.flags)) { assert.ok(keys.has(key), 'flags: ' + key + ' is an option in the catalogue'); assert.ok(Object.keys(flag).every((f) => ['satin', 'blade', 'finish', 'bolt'].includes(f)), key); }
   // categories kept out of the studio stay out, whatever the engine map says
   assert.ok(data.categories.some((c) => c.studio === false), 'the catalogue has at least one category for the finder or render only');
   for (const c of data.categories.filter((c) => c.studio === false)) assert.equal(ENGINE_CATS.find((x) => x.id === c.id), undefined, c.id);

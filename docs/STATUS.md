@@ -6,6 +6,7 @@ Each session kept its own status file. They are in `docs/status/`:
 - [scan](status/scan.md)
 - [finder](status/finder.md)
 - [site](status/site.md)
+- [car models](status/car-models.md) (`feature/own-car-models`)
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 

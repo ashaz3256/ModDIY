@@ -1,6 +1,6 @@
 // Reading a build record (docs/BUILD_SCHEMA.md) for one car: what to show, and what this car cannot show.
 // No three.js in here, so it can be unit tested in Node.
-import { CATS, FINISHES as PAINT_FINISHES } from './mods.js';
+import { CATS, FINISHES as PAINT_FINISHES, boltless } from './mods.js';
 import { WHEEL_DESIGNS } from './wheel-designs.js';
 
 export const FINISHES = PAINT_FINISHES.map(f => f[0]);
@@ -23,7 +23,7 @@ export function planBuild(build, m) {
   if (build.schema !== 1) throw new Error('applyBuild: build.schema must be 1');
   if (build.car !== m.id) throw new Error('applyBuild: this build is for "' + build.car + '" but the car loaded is "' + m.id + '"');
   const skipped = [], skip = (field, why) => { skipped.push({ field, why }); };
-  const roles = m.roles || {}, mods = m.mods || {}, offered = [...(mods.outside || []), ...(mods.inside || [])], hide = mods.hide || [];
+  const roles = m.roles || {}, mods = m.mods || {}, offered = [...(mods.outside || []), ...(mods.inside || [])], hide = [...(mods.hide || []), ...boltless(m)];
   const base = { paint: null, wheels: null, wheelStyle: null, rideMm: 0, tint: false }, pick = {};
 
   const paint = build.paint || {}, mine = {};
