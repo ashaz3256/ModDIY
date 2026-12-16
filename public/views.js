@@ -1,4 +1,5 @@
 import { compareGroups, sourceNames } from './comparison.js';
+import { partLink } from './parts-match.js';
 export const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,
@@ -156,7 +157,7 @@ export function buildResultsView(groups, views, total = null) {
             idPrefix: 'mod-' + i + '-',
             compact: true,
           });
-        return `<section class="build-mod" id="build-mod-${i}" data-mod-index="${i}" aria-labelledby="build-mod-title-${i}"><header class="build-mod-heading"><span class="mod-number">${i + 1}</span><h2 id="build-mod-title-${i}">${esc(g.mod)}</h2><span class="mod-status">${g.status === 'ready' ? g.products.length + ' offers' : g.status === 'error' ? 'Retry available' : g.status === 'loading' ? 'Searching' : 'Queued'}</span></header>${body}</section>`;
+        return `<section class="build-mod" id="build-mod-${i}" data-mod-index="${i}" aria-labelledby="build-mod-title-${i}"><header class="build-mod-heading"><span class="mod-number">${i + 1}</span><h2 id="build-mod-title-${i}">${esc(g.mod)}</h2><span class="mod-status">${g.status === 'ready' ? g.products.length + ' offers' : g.status === 'error' ? 'Retry available' : g.status === 'loading' ? 'Searching' : 'Queued'}</span>${partLink(g.mod) ? `<a class="see-3d" href="${partLink(g.mod)}" target="_blank" rel="noopener" >${icon('arrows-out')}See this kind of part in 3D</a>` : ''}</header>${body}</section>`;
       })
       .join('')
   );

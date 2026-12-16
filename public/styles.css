@@ -464,3 +464,7 @@ dialog::backdrop { background: #000000b0 }
 .build-total-lines { list-style:none; margin:10px 0 0; padding:0; }
 .build-total-lines li { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-top:1px solid var(--line, #24272e); font-size:14px; }
 .build-total-lines li span:last-child { text-align:right; color:var(--muted, #8b919c); }
+/* parts finder: a link from a mod's heading to our 3D model of that kind of part (/parts) */
+.see-3d { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:20px; font-size:13px; font-weight:600; color:inherit; text-decoration:none; }
+.see-3d:hover, .see-3d:focus-visible { border-color:currentColor; }
+@media(max-width:500px) { .see-3d { margin-left:46px; } }
