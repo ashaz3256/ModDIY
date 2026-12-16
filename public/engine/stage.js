@@ -18,7 +18,7 @@ export function createStage(view, tier = TIERS.full) {
   renderer.setSize(innerWidth, innerHeight);
   // Colours come out as they were asked for: the "neutral" curve only rolls off highlights, where the filmic one this
   // replaced also shifted and washed out strong colours (a customer's red paint came out orange)
-  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.75;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 0.86;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   view.appendChild(renderer.domElement);
 
@@ -61,7 +61,9 @@ export function createStage(view, tier = TIERS.full) {
   let settle; const envReady = new Promise(done => { settle = done; });
 
   const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 100);
-  camera.position.set(7.4, 2.3, 7.6);
+  // where the camera rests once the opening move is over: near enough that the car fills most of the space between the
+  // panels on a desktop, and most of the width of a phone (it was a fifth further away, and the car looked small)
+  camera.position.set(5.92, 1.95, 6.08);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(0, 0.55, 0); controls.enableDamping = true; controls.dampingFactor = 0.06;
   controls.minDistance = 5; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.49; controls.minPolarAngle = Math.PI * 0.18;
@@ -97,7 +99,8 @@ export function createStage(view, tier = TIERS.full) {
   // overhead soft box and strips (visible in the floor reflection and when you look up)
   const lightMat = new THREE.MeshBasicMaterial({ color:new THREE.Color(2.4, 2.35, 2.2) });
   const box = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.04, 0.9), lightMat); box.position.set(0, 5.4, 0); scene.add(box);
-  for (const z of [-2.4, 2.4]) { const st = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.04, 0.16), lightMat); st.position.set(0, 5.4, z); scene.add(st); }
+  const ceiling = [box];                       // put away on tall phone screens, whose wide lens would show them across the top (engine.js)
+  for (const z of [-2.4, 2.4]) { const st = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.04, 0.16), lightMat); st.position.set(0, 5.4, z); scene.add(st); ceiling.push(st); }
 
   // back wall: dark panels, vertical light slats, and a warm wash along the base
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(44, 10), new THREE.MeshStandardMaterial({ color:0x0b0c0f, roughness:0.85 }));
@@ -116,12 +119,12 @@ export function createStage(view, tier = TIERS.full) {
   key.shadow.mapSize.set(tier.shadowMap, tier.shadowMap); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
   Object.assign(key.shadow.camera, { left:-4, right:4, top:4, bottom:-4, near:1, far:20 }); scene.add(key);
   const fill = new THREE.DirectionalLight(0xcfdcff, 0.9); fill.position.set(5, 2.5, 7); scene.add(fill);
-  const back = new THREE.DirectionalLight(0xdfe6ff, 0.7); back.position.set(-7, 3, 3); scene.add(back);
+  const back = new THREE.DirectionalLight(0xdfe6ff, 1.5); back.position.set(-7, 3, 3); scene.add(back);
   const rim = new THREE.SpotLight(0xffd9a0, 24, 24, Math.PI / 6, 0.8); rim.position.set(-5, 5, -6); rim.target.position.set(0, 0.6, 0); scene.add(rim, rim.target);
-  const rim2 = new THREE.SpotLight(0xdfe8ff, 28, 24, Math.PI / 5, 0.7); rim2.position.set(6, 3.5, -5); rim2.target.position.set(0, 0.6, 0); scene.add(rim2, rim2.target);
-  const hemi = new THREE.HemisphereLight(0x8fa0b8, 0x08090b, 0.3); scene.add(hemi);
+  const rim2 = new THREE.SpotLight(0xdfe8ff, 44, 24, Math.PI / 5, 0.7); rim2.position.set(6, 3.5, -5); rim2.target.position.set(0, 0.6, 0); scene.add(rim2, rim2.target);
+  const hemi = new THREE.HemisphereLight(0x8fa0b8, 0x0c0d10, 0.5); scene.add(hemi);
   return {
-    renderer, scene, camera, controls, contact, shadow, envReady, room: [key, fill, back, rim, rim2, hemi], tier, trim,
+    renderer, scene, camera, controls, contact, shadow, envReady, ceiling, room: [key, fill, back, rim, rim2, hemi], tier, trim,
     // fetch the photographed studio and light the room with it. Safe to call more than once
     lightUp() { lightUp().then(settle); return envReady; },
     // what the measuring script reports

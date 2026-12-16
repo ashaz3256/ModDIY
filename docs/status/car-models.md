@@ -44,6 +44,13 @@ Goal: replace the four Sketchfab models with brandless ones we made ourselves, b
   judged not good enough). The trial cars are still on the branches `rc/hatch-t2-pc` and `rc/cars-batch1`.
   `tools/car-models/hatch-a.listing.json` and the scripts stay, so a hatch can be made again with the clean export.
 
+## Lighting and camera pass (2026-12-16)
+- The camera now rests 8.6 m from the car instead of 10.75 m, so the car fills more of the screen on desktop and phone.
+  The category views (`VIEWS`, `CLOSE` in camera.js) are unchanged.
+- On tall phone screens the overhead light boxes are put away: the wide lens showed them as a white bar across the title.
+- Room light: exposure 0.75 to 0.86, back light 0.7 to 1.5, cool rim 28 to 44, sky light 0.3 to 0.5, so dark and satin
+  cars stand out from the dark room. Checked on silver, red, satin black and white.
+
 ## In progress
 - Waiting for the free Colab GPU allowance to come back, then: build the notebook again without the NVIDIA
   libraries, export the hatch at 600,000 triangles (was 200,000), run `split_parts_t2.py` on it.
