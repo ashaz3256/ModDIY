@@ -36,6 +36,7 @@ export function checkManifest(m) {
     if (!['splitter', 'skirts', 'spoiler', 'diffuser'].includes(part)) bad('attach: unknown part "' + part + '"');
     if (!['generated', 'own', 'none'].includes(a.kind)) bad('attach.' + part + '.kind must be generated, own or none');
     if (a.kind === 'own') { if (!a.role) bad('attach.' + part + ' needs "role"'); role(a.role, 'attach.' + part); }
+    for (const [k, b] of Object.entries(a.bolts || {})) if (typeof b.file !== 'string' || !Array.isArray(b.at) || b.at.length !== 3 || !b.at.every(Number.isFinite)) bad('attach.' + part + '.bolts.' + k + ' needs "file" and "at": [x, y, z] in metres');
     if (a.kind === 'generated' && !['splitter', 'skirts'].includes(part)) bad('attach.' + part + ': only the splitter and skirts can be generated');
   }
   if (m.attach && Object.values(m.attach).some(a => a.kind === 'generated') && !m.tuning?.blades?.from) bad('generated parts need tuning.blades.from (the pieces whose outline they follow)');

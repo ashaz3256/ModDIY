@@ -1,0 +1,105 @@
+{
+  "note": "Drawn by ModDIY with tools/parts/make_parts.py. Our own designs, not copies of any maker's part.",
+  "parts": [
+    {
+      "id": "wheel-five-spoke",
+      "name": "Five spoke",
+      "kind": "wheel",
+      "file": "wheel-five-spoke.glb",
+      "mounts": "hub",
+      "about": "Five broad spokes. The classic hot hatch wheel.",
+      "triangles": 13908,
+      "bytes": 325276
+    },
+    {
+      "id": "wheel-split-five",
+      "name": "Split five spoke",
+      "kind": "wheel",
+      "file": "wheel-split-five.glb",
+      "mounts": "hub",
+      "about": "Five pairs of thin blades that part towards the rim.",
+      "triangles": 17588,
+      "bytes": 391756
+    },
+    {
+      "id": "wheel-mesh",
+      "name": "Mesh",
+      "kind": "wheel",
+      "file": "wheel-mesh.glb",
+      "mounts": "hub",
+      "about": "Cross-laced mesh, the motorsport look.",
+      "triangles": 22068,
+      "bytes": 472876
+    },
+    {
+      "id": "wheel-multi-spoke",
+      "name": "Multi spoke",
+      "kind": "wheel",
+      "file": "wheel-multi-spoke.glb",
+      "mounts": "hub",
+      "about": "Fifteen thin spokes for a lighter, busier face.",
+      "triangles": 20248,
+      "bytes": 439876
+    },
+    {
+      "id": "wheel-deep-dish",
+      "name": "Deep dish six spoke",
+      "kind": "wheel",
+      "file": "wheel-deep-dish.glb",
+      "mounts": "hub",
+      "about": "Six spokes set deep behind a wide polished lip.",
+      "triangles": 14788,
+      "bytes": 341752
+    },
+    {
+      "id": "wing-spoiler",
+      "name": "Wing spoiler",
+      "kind": "spoiler",
+      "file": "wing-spoiler.glb",
+      "mounts": "boot lid",
+      "about": "Carbon blade on two swan-neck uprights with end plates.",
+      "triangles": 1948,
+      "bytes": 39324
+    },
+    {
+      "id": "ducktail-spoiler",
+      "name": "Ducktail spoiler",
+      "kind": "spoiler",
+      "file": "ducktail-spoiler.glb",
+      "mounts": "boot lid",
+      "about": "A low lip that sweeps up from the boot edge.",
+      "triangles": 1082,
+      "bytes": 21920
+    },
+    {
+      "id": "front-splitter",
+      "name": "Front splitter",
+      "kind": "splitter",
+      "file": "front-splitter.glb",
+      "mounts": "front bumper",
+      "about": "Flat carbon blade with a rounded nose and end fences.",
+      "triangles": 1712,
+      "bytes": 32260
+    },
+    {
+      "id": "exhaust-tip",
+      "name": "Exhaust tip",
+      "kind": "exhaust",
+      "file": "exhaust-tip.glb",
+      "mounts": "tailpipe",
+      "about": "Polished double-walled tip with a rolled edge, 100 mm across.",
+      "triangles": 2352,
+      "bytes": 60528
+    },
+    {
+      "id": "roof-box",
+      "name": "Roof box",
+      "kind": "roof",
+      "file": "roof-box.glb",
+      "mounts": "roof bars",
+      "about": "A 1.9 m roof box on a pair of bars.",
+      "triangles": 12792,
+      "bytes": 232536
+    }
+  ]
+}

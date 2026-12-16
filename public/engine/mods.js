@@ -26,6 +26,7 @@ export const ENGINE = {
   finish: ['wheels', 'wrap'],
   flags: {
     wrap_satin_black: { satin: true }, wrap_nardo_grey: { satin: true },
+    wing: { bolt: 'wing' },
     front_lip: { blade: 'lip' }, front_splitter: { blade: 'splitter' }, side_blades: { blade: 'skirts' },
     dash_silver: { finish: 'silver' }, dash_red: { finish: 'other' },
   },
@@ -71,3 +72,5 @@ export const FINDER_PHRASES = finderPhrases(catalogue);
 export function flags(id, pick) { const o = CATS.find(c => c.id === id).opts.find(o => o[0] === pick[id]); return (o && o[4]) || {}; }
 // the swatch colour of what is picked in a category: the option's own, or the customer's colour. Undefined when nothing is picked
 export function swatch(id, pick, custom) { if (pick[id] === 'custom') return custom[id]; const o = CATS.find(c => c.id === id).opts.find(o => o[0] === pick[id]); return o && o[3]; }
+// the options that are a bolt-on model (mods.js: flag `bolt`) which this car's manifest gives no place for: left off its menu
+export const boltless = M => CATS.flatMap(c => c.opts.filter(o => o[4] && o[4].bolt && !(M.attach && M.attach[c.id] && M.attach[c.id].bolts && M.attach[c.id].bolts[o[4].bolt])).map(o => o[0]));

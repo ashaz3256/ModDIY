@@ -62,7 +62,7 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
   the offset or the car's lowered height; they do not add up. The record itself is not changed: it keeps the
   measured value.
 - `wheels.style`: `"unknown"` and the car's fitted design are shown as they are. A design from the shared catalogue
-  (`five-spoke`, `twin-spoke`, `multi-spoke`, `mesh`; the list is `WHEEL_DESIGNS` in
+  (`five-spoke`, `twin-spoke`, `multi-spoke`, `mesh`, `deep-dish`; the list is `WHEEL_DESIGNS` in
   `public/engine/wheel-designs.js`) is drawn on any car. `"aftermarket"` and anything else is listed as skipped and
   the fitted wheels are shown. `wheels.hex` colours whichever wheels are on.
 - `variants.frontBumper`: only `"standard"` can be shown today. No model has `gti` or `r` bumper parts, so those are
@@ -81,3 +81,7 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
   -80, and at the old "lowered" height of -40 to -45, the tyres cut through the arches of all three models. The
   record and the three calls are unchanged; only how far the engine will show an offset changed, and a clamped
   offset is still reported in the skipped list. The scan may keep sending what it measures.
+- 2026-12-15 (3D parts): the shared wheel catalogue gained `deep-dish`, and each catalogue design may now have a
+  modelled version (`model` in `WHEEL_DESIGNS`) that replaces the code-drawn wheel once its file has loaded. Reason:
+  the owner asked for higher quality parts on the Golf. Nothing in the record changed: `wheels.style` already takes
+  any id from that list, and a scan that never returns `deep-dish` is still correct.

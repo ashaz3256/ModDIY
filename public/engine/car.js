@@ -1,7 +1,7 @@
 // One car, built from its model file and its manifest (docs/ENGINE_MANIFEST.md). Nothing in here knows a particular car:
 // the manifest names the parts, and every mod works on those parts by role.
 import * as THREE from 'three';
-import { swatch, flags, CATS } from './mods.js';
+import { swatch, flags, CATS, boltless } from './mods.js';
 import { pick, custom, finish } from './state.js';
 import { run } from './anim.js';
 import { wipeKit, cutBlades, lampKit } from './parts.js';
@@ -24,7 +24,8 @@ const AXES = {
   '-x': { toCar: (v, K) => [v.z * K, v.y * K, -v.x * K], forward: [-1, 0, 0], left: [0, 0, 1], turn: -Math.PI / 2 },
 };
 
-export function createCar(root, M) {
+// loadPart: gives the scene of a model file under /models/ (a promise). Without it, wheels stay as drawn by code
+export function createCar(root, M, loadPart = null) {
   const T = tuningFor(M), K = (M.frame && M.frame.scale) || 1, axes = AXES[(M.frame && M.frame.forward) || '+z'];
   const forward = new THREE.Vector3(...axes.forward), left = new THREE.Vector3(...axes.left), v = new THREE.Vector3();
   const warn = text => console.warn('[' + M.id + '] ' + text);
@@ -166,10 +167,34 @@ export function createCar(root, M) {
         if (R.rims) R.rims.drawn = drawnRim;
       }
       drawn.set(design.id, sites.map(s => { const g = makeWheel(design, s.radius, s.width, drawnRim, drawnTyre); g.matrixAutoUpdate = false; g.matrix.copy(s.local); s.parent.add(g); return g; }));
+      if (design.model && loadPart) loadPart(design.model).then(scene => finer(design, scene)).catch(() => {});
     }
     sites.forEach(s => s.own.forEach(({ o, shown }) => { o.visible = shown && !design; }));
     drawn.forEach((four, key) => four.forEach(g => { g.visible = !!design && key === design.id; }));
     return wheelNow;
+  }
+
+  // the modelled version of a drawn design has arrived: put it where the drawn wheels are, in the same two materials
+  // so wheel colours and finishes still reach it, and scaled to the wheel the car came with
+  function finer(design, scene) {
+    const four = drawn.get(design.id); if (!four) return;
+    scene.updateMatrixWorld(true);
+    const size = new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3()); if (!(size.y > 0)) return;
+    const extra = new Map();
+    scene.traverse(o => {
+      if (!o.isMesh) return;
+      const name = o.material.name;
+      if (name === 'rim') o.material = drawnRim; else if (name === 'tyre') o.material = drawnTyre;
+      else { if (!extra.has(name)) extra.set(name, o.material); o.material = extra.get(name); }
+      o.castShadow = true; o.receiveShadow = true;
+    });
+    sites.forEach((s, k) => {
+      const old = four[k], g = new THREE.Group(), w = scene.clone(true), f = s.radius * 2 / size.y;
+      g.name = old.name; w.scale.multiplyScalar(f); g.add(w);
+      g.matrixAutoUpdate = false; g.matrix.copy(old.matrix); g.visible = old.visible;
+      old.parent.add(g); old.parent.remove(old); four[k] = g;
+    });
+    if (me.onShape) me.onShape();
   }
 
   // ---------- 5. ride height: everything except the wheels moves down, so the wheels stay on the ground ----------
@@ -271,6 +296,7 @@ export function createCar(root, M) {
   });
   const show = (role, yes) => { if (!role) return; role.meshes.forEach(o => { o.visible = yes; }); role.cuts.forEach(c => { c.mat.visible = yes; }); };
   const own = part => A[part] && A[part].kind === 'own' ? R[A[part].role] : null;
+  const bolts = (A.spoiler && A.spoiler.bolts) || {}, bolted = new Map();   // option flag -> where its model goes; and the ones put on so far
   const on = (m, yes) => { if (m) m.visible = yes; };
   const paint = mats('paint'), roof = mats('roof');
   const wipeBody = wipeKit(paint), wipeRoof = wipeKit(roof);
@@ -347,7 +373,14 @@ export function createCar(root, M) {
     });
     glows.forEach(g => { g.visible = lit; }); beams.forEach(l => { l.intensity = lit ? 90 : 0; });
     const amb = sw('ambient'); glowIn.forEach(l => { l.color.set(amb || '#000000'); l.intensity = amb ? 0.9 : 0; }); cabin.intensity = inside ? (amb ? 0.5 : 1.6) : 0;
-    show(own('spoiler'), !!pick.spoiler);
+    const bolt = opt('spoiler').bolt;                   // a spoiler that is its own model file, bolted on where the manifest says
+    show(own('spoiler'), !!pick.spoiler && !bolt);
+    if (bolt && bolts[bolt] && !bolted.has(bolt) && loadPart) {
+      const spec = bolts[bolt], g = new THREE.Group(); g.name = 'bolt:' + bolt; g.position.fromArray(spec.at); g.scale.setScalar(spec.scale || 1); if (spec.turn) g.rotation.y = THREE.MathUtils.degToRad(spec.turn);
+      extras.add(g); bolted.set(bolt, g);
+      loadPart(spec.file).then(scene => { scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.add(scene); if (me.onShape) me.onShape(); }).catch(() => {});
+    }
+    bolted.forEach((g, key) => { g.visible = key === bolt; });
     show(own('splitter'), !!pick.splitter); show(own('skirts'), !!pick.skirts);
     const cut = [opt('splitter').blade, opt('skirts').blade]; Object.entries(blades).forEach(([name, m]) => on(m, cut.includes(name)));
     show(own('diffuser'), !!pick.rear);
@@ -415,7 +448,7 @@ export function createCar(root, M) {
     // what is on show, in plain values, for tests
     state() { const hex = list => list[0] ? '#' + list[0].color.getHexString() : null, g = mats('glassRear')[0]; return { paint: hex(paint), rims: hex(mats('rims')), finish: paint[0] ? { metalness: paint[0].metalness, roughness: paint[0].roughness, clearcoat: paint[0].clearcoat } : null, lacquerRoughness: paint[0] ? paint[0].clearcoatRoughness : null, flake: wipeBody.flakeNow, rimsLacquer: mats('rims')[0] ? mats('rims')[0].clearcoat || 0 : null, rimsFinish: mats('rims')[0] ? { metalness: mats('rims')[0].metalness, roughness: mats('rims')[0].roughness } : null, sinkMm: Math.round(rideTo * 1000), wheel: wheelNow, wheelLowMm: wheelLow(), tinted: !!g && g.opacity !== g.userData.factory.opacity, pick: { ...pick } }; },
     lights(yes) { lit = yes; apply(); },
-    cats: OUT, all: [...OUT, ...IN], hide: mods.hide || [], names: mods.labels || {},
+    cats: OUT, all: [...OUT, ...IN], hide: [...(mods.hide || []), ...boltless(M)], names: mods.labels || {},
   };
   if (cams.driver && cams.backSeat && IN.length) {
     me.seats = { front: [local(cams.driver.eye), local(cams.driver.look)], back: [local(cams.backSeat.eye), local(cams.backSeat.look)] };
