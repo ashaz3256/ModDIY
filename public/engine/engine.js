@@ -160,6 +160,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     const a = innerWidth / innerHeight; camera.aspect = a;
     camera.fov = moves.seated ? 72 : a < 1.25 ? THREE.MathUtils.radToDeg(2 * Math.atan(HALF / a)) : 32;
     if (a < 1) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.06, innerWidth, innerHeight); else camera.clearViewOffset();
+    stage.ceiling.forEach(o => { o.visible = a >= 1; });
     camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); lamps.resize(innerWidth, innerHeight);
   }
   addEventListener('resize', fit); fit();
