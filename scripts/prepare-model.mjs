@@ -72,7 +72,7 @@ function draft() {
   const words = {
     // English and German names, and the Portuguese ones some Sketchfab cars use (pintura, roda, pneu, freio, farol, lanterna, vidro)
     paint: /paint|body(?!.*(dark|black|glass|kit))|carpaint|lack|pintura/i, rims: /(?<!t|p)rim|alloy|felge|roda/i, tyres: /tyre|tire|rubber|reifen|pneu/i, calipers: /caliper|_freio$/i, discs: /disc|disk|brake|break|rotor|disco/i,
-    trim: /chrome|cromad/i, headlights: /head.?l(ight|amp)|white.?glow|drl|farol/i, taillights: /tail.?l|rear.?l(ight|amp)|red.?glow|glass.?red|lanterna|vermelh/i, seats: /seat|leather|banco/i, glass: /glass|window|windshield|windscreen|vidro/i,
+    trim: /chrome|cromad/i, headlights: /head.?l(ight|amp)|front.?l(ight|amp)|white.?glow|drl|farol/i, taillights: /tail.?l|(rear|back).?l(ight|amp)|red.?glow|glass.?red|lanterna|vermelh/i, seats: /seat|leather|banco/i, glass: /glass|window|windshield|wind.?screen|vidro/i,
   };
   const quote = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // which materials a word finds, biggest first. Falls back to node names when no material is named for it

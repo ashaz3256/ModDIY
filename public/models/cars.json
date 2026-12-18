@@ -98,5 +98,27 @@
       }
     ],
     "changes": "Modified by ModDIY: cut into parts, logos hidden and compressed."
+  },
+  {
+    "id": "audi-a3-8y",
+    "name": "Audi A3 Saloon (8Y)",
+    "file": "audi-a3.glb",
+    "label": "Demo car",
+    "live": true,
+    "turn": 2,
+    "credit": "3D model: Audi A3 2021 trim by WillisChiejina on Sketchfab, CC BY 4.0. Modified by ModDIY: cut into parts, wheel badges hidden and compressed.",
+    "manifest": "manifests/audi-a3-8y.json",
+    "sources": [
+      {
+        "title": "Audi A3 2021 trim",
+        "url": "https://sketchfab.com/3d-models/audi-a3-2021-trim-bb52322182cb47848a6b6ffd7b03bf87",
+        "author": "WillisChiejina",
+        "authorUrl": "https://sketchfab.com/WillisChiejina",
+        "file": "audi-a3.glb",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    ],
+    "changes": "Modified by ModDIY: cut into parts, wheel badges hidden and compressed."
   }
 ]
