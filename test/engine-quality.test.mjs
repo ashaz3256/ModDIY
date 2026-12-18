@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { openCar, cars, THREE } from './engine-harness.mjs';
 import { TIERS, pickTier, startRatio, createGovernor } from '../public/engine/quality.js';
 const { measureParts, insideParts, smallParts, tinyParts, without, hullOf } = await import('../public/engine/detail.js');
+const ONE_PIECE_CABIN = new Set(['bmw-1-series-f20', 'ford-fiesta-mk7']);
 
 test('a phone gets the phone tier; a desktop, a laptop with a touch screen and a narrow desktop window do not', () => {
   assert.equal(pickTier({ width: 412, height: 915, coarse: true }).name, 'phone');
@@ -65,7 +66,8 @@ for (const entry of cars) {
     for (const p of inside) { assert.ok(p.box.min.y > hull.min.y + size.y * 0.29, p.mesh.name + ' is above the sills'); assert.ok(hull.containsBox(p.box), p.mesh.name + ' is within the shell'); }
     for (const p of small) assert.ok(p.radius < Math.max(size.x, size.z) * 0.02 + 1e-9);
     // cars with a real cabin have something to leave out
-    if (manifest.id !== 'bmw-1-series-f20') assert.ok(inside.length >= 20, 'cabin parts found: ' + inside.length);
+    // (the 1 Series and the Sketchfab cars added in Dec 2026 have a one-piece cabin, so there is little to leave out)
+    if (!ONE_PIECE_CABIN.has(manifest.id)) assert.ok(inside.length >= 20, 'cabin parts found: ' + inside.length);
   });
 }
 

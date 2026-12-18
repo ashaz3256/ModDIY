@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "id": "ford-fiesta-mk7",
+ "name": "Ford Fiesta (Mk7)",
+ "file": "fiesta.glb",
+ "credit": "3D model: 2008 Ford Fiesta by tonielpro520 on Sketchfab, CC BY 4.0. Modified by ModDIY: cut into parts, logos hidden and compressed.",
+ "notes": "Materials are named in Portuguese: Pintura paint, Roda rims, Pneu tyres, Freio calipers, Disco_Freio discs, Vidros glass, Farol headlamp, Lanterna tail lamp, Cromado chrome. The two rim pieces each hold one side's front and rear wheel; the four tyres are separate.",
+ "frame": {"scale": 1, "forward": "+z"},
+ "cleanup": {"hide": [{"material": "^(Ford_logo_720x340|Carro_logo_red)$"}], "noTransmission": true},
+ "look": "own",
+ "roles": {
+  "paint": [{"material": "^Carro_Pintura$"}],
+  "roof": [{"material": "^Carro_Pintura$", "mesh": "^Object_1[68]$", "where": {"minY": 1.36, "normalUp": 0.55}}],
+  "rims": [{"material": "^Carro_Roda$"}],
+  "calipers": [{"material": "^Carro_Freio$"}],
+  "trim": [{"material": "^Carro_Cromado$"}],
+  "headlights": [{"material": "^(Carro_Metal_Farol|Carro_Refletor_Farol(_\\d)?)$"}],
+  "taillights": [{"material": "^(Carro_Vidros_Vermelhos|Carro_Metal_Lanterna_Traseira|Carro_Refletor_Lanterna(_\\d)?)$"}],
+  "glassRear": [{"material": "^Carro_Vidros$", "where": {"maxZ": -0.3}}],
+  "glassFront": [{"material": "^Carro_Vidros$", "where": {"minZ": 0.3}}]
+ },
+ "wheels": {
+  "layout": "merged",
+  "merged": {"tyres": {"material": "^Carro_Pneu$"}, "spin": [{"material": "^(Carro_Pneu|Carro_Roda|Carro_Disco_Freio(_1)?)$"}]},
+  "options": [{"id": "stock", "label": "As modelled"}],
+  "default": "stock"
+ },
+ "ride": {"standardMm": 0, "loweredMm": -10, "minMm": -10, "maxMm": 40, "fixed": [{"material": "^(Carro_Pneu|Carro_Roda|Carro_Disco_Freio(_1)?|Carro_Freio)$"}]},
+ "attach": {"splitter": {"kind": "generated"}, "skirts": {"kind": "generated"}, "spoiler": {"kind": "none"}, "diffuser": {"kind": "none"}},
+ "variants": {"frontBumper": [{"id": "standard", "label": "Standard"}]},
+ "lights": {
+  "headlamps": {"x": 0.6, "y": 0.72, "z": 1.72},
+  "cabin": [0, 1.3, -0.15],
+  "ambient": [[-0.4, 0.4, 0.5], [0.4, 0.4, 0.5], [-0.68, 0.6, -0.1], [0.68, 0.6, -0.1], [0, 0.4, -0.7]],
+  "glow": [
+   {"role": "headlights", "init": {"emissive": "color", "emissiveIntensity": 0}, "when": ["lit", "led"], "on": {"emissiveIntensity": 2.5}, "off": {"emissiveIntensity": 0}},
+   {"role": "taillights", "init": {"emissive": "color", "emissiveIntensity": 0}, "when": ["lit"], "on": {"emissiveIntensity": 2}, "off": {"emissiveIntensity": 0}}
+  ]
+ },
+ "cameras": {"driver": {"eye": [-0.36, 1.2, -0.25], "look": [-0.3, 0.98, 0.85]}, "backSeat": {"eye": [0, 1.18, -0.95], "look": [0, 0.95, 0.7]}},
+ "mods": {"outside": ["wrap", "wheels", "calipers", "roof", "splitter", "skirts", "tint", "trim", "lights", "stance"], "inside": ["ambient"]},
+ "tuning": {"blades": {"from": [{"material": "^(Carro_Pintura|Carro_Plastico)$"}], "below": 0.3, "first": true}}
+}

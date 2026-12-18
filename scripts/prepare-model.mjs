@@ -70,8 +70,9 @@ function draft() {
   if (![1, 100, 0.01, 0.001, 0.0254, 1000].includes(scale)) notes.push('frame.scale is a guess that makes the car 4.5 m long. Measure the real car and set it so length x scale is right.');
 
   const words = {
-    paint: /paint|body(?!.*(dark|black|glass|kit))|carpaint|lack/i, rims: /(?<!t|p)rim|alloy|felge/i, tyres: /tyre|tire|rubber|reifen/i, calipers: /caliper/i, discs: /disc|disk|brake|break|rotor/i,
-    trim: /chrome/i, headlights: /head.?l(ight|amp)|white.?glow|drl/i, taillights: /tail.?l|rear.?l(ight|amp)|red.?glow|glass.?red/i, seats: /seat|leather/i, glass: /glass|window|windshield|windscreen/i,
+    // English and German names, and the Portuguese ones some Sketchfab cars use (pintura, roda, pneu, freio, farol, lanterna, vidro)
+    paint: /paint|body(?!.*(dark|black|glass|kit))|carpaint|lack|pintura/i, rims: /(?<!t|p)rim|alloy|felge|roda/i, tyres: /tyre|tire|rubber|reifen|pneu/i, calipers: /caliper|_freio$/i, discs: /disc|disk|brake|break|rotor|disco/i,
+    trim: /chrome|cromad/i, headlights: /head.?l(ight|amp)|white.?glow|drl|farol/i, taillights: /tail.?l|rear.?l(ight|amp)|red.?glow|glass.?red|lanterna|vermelh/i, seats: /seat|leather|banco/i, glass: /glass|window|windshield|windscreen|vidro/i,
   };
   const quote = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // which materials a word finds, biggest first. Falls back to node names when no material is named for it

@@ -114,13 +114,14 @@ export function createCar(root, M, loadPart = null) {
   let wheelLocal = null;                              // the front left wheel's box in the model's own space, for the wheel photo
   if (W.layout === 'hubs') ['FL', 'FR', 'RL', 'RR'].forEach(k => { const h = root.getObjectByName(W.hubs[k]); if (h) { h.userData.r0 = h.rotation.x; hubs.push(h); } else warn('no wheel hub "' + W.hubs[k] + '"'); });
   if (W.layout === 'merged') {
-    const tyre = (find(W.merged.tyres)[0] || {}).o;
-    if (!tyre) warn('wheels.merged.tyres matches nothing');
+    // one tyre piece for all four wheels, or several (one per wheel, or one per side): all of them together
+    const tyres = find(W.merged.tyres).map(i => i.o);
+    if (!tyres.length) warn('wheels.merged.tyres matches nothing');
     else {
       const P = (o, i) => new THREE.Vector3().fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld);
-      tyreBox = new THREE.Box3().setFromObject(tyre);
+      tyreBox = new THREE.Box3(); tyres.forEach(t => tyreBox.expandByObject(t));
       const mid = tyreBox.getCenter(new THREE.Vector3()).dot(forward), quad = p => (p.dot(left) > 0 ? 0 : 1) + (p.dot(forward) > mid ? 0 : 2);
-      const boxes = [0, 1, 2, 3].map(() => new THREE.Box3()); for (let i = 0; i < tyre.geometry.attributes.position.count; i++) { const p = P(tyre, i); boxes[quad(p)].expandByPoint(p); }
+      const boxes = [0, 1, 2, 3].map(() => new THREE.Box3()); tyres.forEach(tyre => { for (let i = 0; i < tyre.geometry.attributes.position.count; i++) { const p = P(tyre, i); boxes[quad(p)].expandByPoint(p); } });
       const centres = boxes.map(b => b.getCenter(new THREE.Vector3())), spin = W.merged.spin.map(matcher);
       tyreQuads = boxes;
       wheelLocal = boxes[0].clone().applyMatrix4(root.matrixWorld.clone().invert());
