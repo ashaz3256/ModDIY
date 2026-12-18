@@ -237,6 +237,26 @@
 .regrow input { display:block; font:500 13px Inter; }
 .sharedcard { margin-top:12px; max-width:340px; padding:12px 14px; background:var(--panel); border:1px solid var(--accent); border-radius:4px; pointer-events:auto; font-size:13.5px; }
 .sharedcard b { color:var(--accent); }
+/* tap a part: what it is, what to watch for, and the way into its mods (public/car-parts.js) */
+.partcard { position:fixed; z-index:6; left:24px; bottom:calc(var(--bar-h, 168px) + 14px); width:min(360px, calc(100vw - 24px)); max-height:min(54vh, 470px); overflow:auto; padding:14px 16px 16px; background:#0e1013; border:1px solid var(--accent); border-radius:10px; font-size:13.5px; line-height:1.45; }
+.partcard h3 { margin:4px 34px 6px 0; font-size:19px; }
+.partcard p { margin:0 0 8px; }
+.partcard .mono { color:var(--accent); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+.partcard ul { margin:0 0 10px; padding-left:18px; }
+.partcard li { margin:2px 0; }
+.partcard .tipline { color:var(--muted); }
+.partcard .acts { display:flex; flex-wrap:wrap; gap:8px; }
+.partcard .acts .tab { min-height:44px; display:inline-flex; align-items:center; cursor:pointer; }
+.partcard .acts .go { background:var(--accent); color:#111; border-color:var(--accent); }
+.partcard .x { position:absolute; top:6px; right:6px; width:44px; height:44px; border:0; background:none; color:var(--ink); font-size:20px; cursor:pointer; }
+/* on a phone the card is a short strip just above the mod bar, so the car and the marker stay in view over it: the
+   name and the buttons come first and the rest scrolls */
+@media (max-width: 860px) {
+  .partcard { left:12px; right:12px; width:auto; max-height:25vh; display:flex; flex-direction:column; padding:10px 14px 12px; }
+  .partcard[hidden] { display:none; }
+  .partcard > * { order:2; flex:none; } .partcard > .mono:first-of-type { display:none; } .partcard > h3 { order:0; } .partcard > .acts { order:1; margin-bottom:10px; }
+}
+
 .sharedcard .row { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
 @media (max-width: 860px) { .duo { display:flex; gap:8px; } .duo > .btn { flex:1; font-size:15px; padding:11px 8px; } .sheet .cost .why { display:none; } .sheet .cost { margin:0 0 6px; } .sheet .cost b { display:inline; font-size:20px; margin-right:6px; } .title .regrow p, .title .sharedcard p { display:block; } .sharedcard { max-width:none; margin-right:16px; } }
 .photo-reference { display:flex; align-items:center; gap:10px; margin:12px 0; color:#aab0bc; font:12px Inter; text-decoration:none; } .photo-reference img { width:64px; height:44px; object-fit:cover; border-radius:6px; border:1px solid #333; }
@@ -254,7 +274,8 @@
   <div class="acct" id="acct" hidden></div>
 </header>
 
-<div class="hint mono" id="hint">Drag to spin · Scroll to zoom</div>
+<div class="hint mono" id="hint">Drag to spin · Tap a part to explore it</div>
+<aside class="partcard" id="partCard" aria-label="About this part" aria-live="polite" hidden></aside>
 <div class="loadcard" id="loading" role="status" aria-live="polite" hidden>
   <div id="loadingText">Loading the 3D model</div>
   <div class="loadbar" id="loadingBar" role="progressbar" aria-label="3D model loading" aria-valuemin="0" aria-valuemax="100"><i></i></div>
@@ -265,7 +286,7 @@
 <div class="title" id="title">
   <div class="mono" id="carMeta">Demo car</div>
   <h1 id="carName">Your build<br><span>starts here</span></h1>
-  <p id="lead">Spin it, pick your mods, then render a photoreal preview from the exact angle you like.</p>
+  <p id="lead">Spin it, tap any part to learn about it, pick your mods, then render a photoreal preview from the exact angle you like.</p>
   <div class="scanrow" id="demoCars" hidden></div>
   <!-- any car: the stand-in takes the shape and size of what is typed here (public/car-shapes.js) -->
   <form class="scanrow" id="myCar" aria-label="Show my car"><input class="tab" id="myCarName" type="text" maxlength="60" placeholder="Your car, e.g. Ford Fiesta" aria-label="Your car (make and model)" autocomplete="off"><button class="tab" type="submit">Show my car</button></form>
@@ -478,6 +499,7 @@ import { canMakeVideo, recordBuildVideo } from '/build-video.js';
 import { openBeforeAfter, shotSize } from '/before-after.js';
 import { ruleFor, checkBuild, summaryLine, LEVELS, TRAPS, DISCLAIMER, SOURCES } from '/road-legal.js';
 import { showInsurance } from '/insurance-quotes.js';
+import { partInfo } from '/car-parts.js';
 
 // This script is the page: buttons, text and the hand-off to the parts finder. Everything drawn in 3D is in /engine/.
 let cat = CATS[0].id;
@@ -719,6 +741,36 @@ async function loadCar() {
 }
 function showName() { if (carName) $('carName').innerHTML = esc(carName).replace(/^(\S+\s+\S+)\s*/, '$1<br><span>') + '</span>'; }
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+// ---------- tap a part of the car: a card says what it is, what to look out for, and takes you to its mods ----------
+// A tap is a press that hardly moves and is soon let go: a drag still spins the car and never opens the card
+let pressed = null;
+function closePart() { $('partCard').hidden = true; engine.mark(null); }
+function showPart(hit) {
+  const info = partInfo(hit.id); if (!info) return closePart();
+  const canMod = info.mods && car && car.cats && car.cats.includes(info.mods);
+  engine.stage.controls.autoRotate = false; engine.mark(hit.point); $('hint').hidden = true;
+  $('partCard').dataset.part = hit.id;
+  $('partCard').innerHTML = '<button class="x" type="button" data-part-act="close" aria-label="Close">×</button><div class="mono">This part</div><h3>' + esc(info.name) + '</h3><p>' + esc(info.does) + '</p>'
+    + '<div class="mono">Worth checking</div><ul>' + info.watch.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul><p class="tipline">' + esc(info.tip) + '</p><div class="acts">'
+    + (canMod ? '<button class="tab go" type="button" data-part-act="mod">Mod this part</button>' : '')
+    + (info.guide ? '<a class="tab" href="' + info.guide + '">Fitting guide</a>' : '') + (info.check ? '<a class="tab" href="/mod-check">Is it legal?</a>' : '') + '</div>';
+  $('partCard').hidden = false; $('partCard').scrollTop = 0;
+}
+$('view').addEventListener('pointerdown', e => { pressed = e.isPrimary ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
+$('view').addEventListener('pointerup', e => {
+  const p = pressed; pressed = null;
+  if (!p || !engine || SHOW || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6 || performance.now() - p.t > 600) return;
+  const hit = engine.partAt(e.clientX, e.clientY);
+  if (hit) showPart(hit); else closePart();
+});
+$('partCard').addEventListener('click', e => {
+  const act = e.target.closest('[data-part-act]'); if (!act) return;
+  const info = partInfo($('partCard').dataset.part);
+  closePart();
+  if (act.dataset.partAct === 'mod' && info) { cat = info.mods; drawCats(); drawOpts(); moves.flyTo(cat, car); }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('partCard').hidden) closePart(); });
 const carReady = loadCar();
 moves.startIntro(carReady);     // the camera sweeps in once the car is there
 // a build saved on /scan (?build=<id>): shown on the car, then checked against the customer's photos. The scan session
@@ -1278,6 +1330,8 @@ if (location.hostname === '127.0.0.1') {     // local hooks for recording demo f
   // screenshot tests (test/studio-baseline.mjs): a fixed camera, picks set through the same update() the buttons use, one rendered frame.
   // Keep these calls working through any engine change; the baseline depends on them.
   window.__test = {
+    // which part is under a point of the page, and the card as it stands (tap a part)
+    partAt: (x, y) => engine.partAt(x, y), partCard: () => ($('partCard').hidden ? null : $('partCard').dataset.part),
     ready: Promise.all([carReady, engine.envReady]),
     carReady,                        // the car alone is on the pad (the studio lighting file may still be on its way)
     quality: () => engine.quality(),

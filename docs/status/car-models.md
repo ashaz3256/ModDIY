@@ -57,6 +57,17 @@ Goal: replace the four Sketchfab models with brandless ones we made ourselves, b
   `public/parts-match.js` does the matching; a roof spoiler, wrap or tint gets no link.
 - The 3D part is our own generic design, not the product on sale, which is why the link says "this kind of part".
 
+## Tap a part to explore it (2026-12-18, the owner's pick for the standout feature)
+- In the studio, a tap on the car (not a drag) opens a card for that part: what it does, what to check, one tip,
+  then "Mod this part" (jumps to that mod category), the fitting guide and the Mod check page.
+- `partOf` in `public/engine/car.js` names the part: by the manifest's roles where it has them, by wheel position,
+  and by where on the body the point is for plain bodywork. The words are in `public/car-parts.js` (20 parts).
+- The Golf is right nearly everywhere. The two BMWs have fewer named roles, so their headlights and some glass edges
+  read as the panel next to them. Giving them `glassFront` and headlight roles in their manifests fixes that.
+- The scan already opens a matched car in the studio, so scan, then tap a part, then mod it works end to end for the
+  cars we have a model of. A stand-in body shape has no parts to tap yet.
+- Not built: a true 3D copy of the scanned car (needs a GPU server), and per-car faults (the notes are general).
+
 ## In progress
 - Waiting for the free Colab GPU allowance to come back, then: build the notebook again without the NVIDIA
   libraries, export the hatch at 600,000 triangles (was 200,000), run `split_parts_t2.py` on it.
