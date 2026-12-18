@@ -193,7 +193,7 @@ parts; a mesh belongs to the first role that selects it.
 
 ### `wheels`
 - `layout: "hubs"`: four named nodes, one per wheel. `layout: "merged"`: all four wheels are one mesh per finish;
-  `merged.tyres` selects the tyre mesh (used to find the four wheel centres) and `merged.spin` everything that
+  `merged.tyres` selects the tyre mesh, or several tyre pieces (one per wheel or per side), used together to find the four wheel centres and `merged.spin` everything that
   turns. The engine cuts each into four and hangs each quarter on a pivot at its wheel centre.
 - Wheel centres and size are measured from the hubs or the tyre mesh, not written down.
 - `options`: wheel designs for this car. `stock` is whatever is in the model file. An option with `file` is a
@@ -315,3 +315,5 @@ glass colour. `{ "replace": true }` drops the defaults for one finish so a recol
 - Wheel designs in `public/engine/wheel-designs.js` may have `model`, a file under `/models/`. The code-drawn wheel
   goes on first and the model replaces it when loaded, scaled to the car's own wheel. In the file, materials named
   `rim` and `tyre` take the car's wheel colour and tyre; any others keep their own look.
+- `wheels.merged.tyres` may select several meshes (the Fiesta has one tyre mesh per wheel). They are measured together
+  to find the four wheel centres; before, only the first one was used and a car with split tyres failed to load.

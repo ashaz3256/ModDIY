@@ -15,7 +15,7 @@ const scanned = () => ({
 test('the browser car list matches the server catalogue', () => {
   assert.deepEqual(CARS.map((c) => c.id), readCars().map((c) => c.id));
   for (const c of CARS) assert.deepEqual(c.bumpers, BUMPERS[c.id] || ['standard'], c.id);
-  for (const c of CARS) assert.equal(c.file, readCars().find((x) => x.id === c.id) && { 'vw-golf-mk6': 'golf.glb', 'bmw-m5-f90': 'm5.glb', 'bmw-1-series-f20': 'bmw.glb' }[c.id]);
+  for (const c of CARS) assert.equal(c.file, readCars().find((x) => x.id === c.id) && { 'vw-golf-mk6': 'golf.glb', 'bmw-m5-f90': 'm5.glb', 'bmw-1-series-f20': 'bmw.glb', 'ford-fiesta-mk7': 'fiesta.glb', 'audi-a3-8y': 'audi-a3.glb', 'honda-civic-ek9': 'honda-civic.glb' }[c.id]);
 });
 
 test('fields under 0.6 must be confirmed before saving; 0.6 itself is enough', () => {

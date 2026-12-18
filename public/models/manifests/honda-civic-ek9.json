@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "id": "honda-civic-ek9",
+ "name": "Honda Civic Type R (EK9)",
+ "file": "honda-civic.glb",
+ "credit": "3D model: Honda Civic Type R -98 (Free Asset) by tiedtke on Sketchfab, CC BY 4.0. Modified by ModDIY: cut into parts, tyre textures made smaller and compressed.",
+ "notes": "Clean model: one body paint material (the body and black trim meshes are cut in five slices by height so the ride and tap-a-part tests have pieces to work with), each wheel its own node. Silver_MAT is both the rims and some body trim, so the rims role takes it only under the wheel nodes. The model's wheels fill the arches, so it can only drop 5 mm (measure-ride); Lowered is offered but barely shows.",
+ "frame": {"scale": 1, "forward": "+z"},
+ "cleanup": {"noTransmission": true},
+ "look": "own",
+ "roles": {
+  "paint": [{"material": "^Body_MAT$"}],
+  "roof": [{"material": "^Body_MAT$", "mesh": "_part4$", "where": {"minY": 1.18, "normalUp": 0.55}}],
+  "rims": [{"material": "^Silver_MAT$", "parent": "^Wheel_"}],
+  "glassRear": [{"material": "^(Glass_MAT|Glass_02_MAT)$", "where": {"maxZ": -0.2}}],
+  "glassFront": [{"material": "^(Glass_MAT|Glass_02_MAT)$", "where": {"minZ": 0.2}}]
+ },
+ "wheels": {
+  "layout": "hubs",
+  "hubs": {"FL": "Wheel_FL", "FR": "Wheel_FR", "RL": "Wheel_RL", "RR": "Wheel_RR"},
+  "options": [{"id": "stock", "label": "As modelled"}],
+  "default": "stock"
+ },
+ "ride": {"standardMm": 0, "loweredMm": -5, "minMm": -5, "maxMm": 40, "fixed": [{"node": "^Wheel_"}]},
+ "attach": {"splitter": {"kind": "generated"}, "skirts": {"kind": "generated"}, "spoiler": {"kind": "none"}, "diffuser": {"kind": "none"}},
+ "variants": {"frontBumper": [{"id": "standard", "label": "Standard"}]},
+ "lights": {
+  "headlamps": {"x": 0.61, "y": 0.52, "z": 1.82},
+  "cabin": [0, 1.12, -0.1],
+  "ambient": [[-0.4, 0.34, 0.6], [0.4, 0.34, 0.6], [-0.66, 0.55, 0], [0.66, 0.55, 0], [0, 0.34, -0.6]],
+  "glow": []
+ },
+ "cameras": {"driver": {"eye": [-0.34, 1.05, -0.2], "look": [-0.3, 0.85, 0.95]}, "backSeat": {"eye": [0, 1.02, -0.9], "look": [0, 0.8, 0.85]}},
+ "mods": {"outside": ["wrap", "wheels", "roof", "splitter", "skirts", "tint", "stance"], "inside": ["ambient"]},
+ "tuning": {"blades": {"from": [{"material": "^(Body_MAT|Black_MAT)$"}], "below": 0.3, "first": true}}
+}
