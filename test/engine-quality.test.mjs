@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { openCar, cars, THREE } from './engine-harness.mjs';
 import { TIERS, pickTier, startRatio, createGovernor } from '../public/engine/quality.js';
 const { measureParts, insideParts, smallParts, tinyParts, without, hullOf } = await import('../public/engine/detail.js');
-const ONE_PIECE_CABIN = new Set(['audi-a3-8y', 'bmw-1-series-f20', 'ford-fiesta-mk7']);
+const ONE_PIECE_CABIN = new Set(['honda-civic-ek9', 'audi-a3-8y', 'bmw-1-series-f20', 'ford-fiesta-mk7']);
 
 test('a phone gets the phone tier; a desktop, a laptop with a touch screen and a narrow desktop window do not', () => {
   assert.equal(pickTier({ width: 412, height: 915, coarse: true }).name, 'phone');

@@ -11,7 +11,7 @@ const cars = json('cars.json');
 const copy = o => JSON.parse(JSON.stringify(o));
 
 test('every car in cars.json has the id the build schema names and a manifest that matches it', () => {
-  assert.deepEqual(cars.map(c => c.id), ['vw-golf-mk6', 'bmw-m5-f90', 'bmw-1-series-f20', 'ford-fiesta-mk7', 'audi-a3-8y']);
+  assert.deepEqual(cars.map(c => c.id), ['vw-golf-mk6', 'bmw-m5-f90', 'bmw-1-series-f20', 'ford-fiesta-mk7', 'audi-a3-8y', 'honda-civic-ek9']);
   for (const car of cars) {
     assert.match(car.id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
     const m = checkManifest(json(car.manifest));

@@ -150,7 +150,8 @@ export function createCar(root, M, loadPart = null) {
     const world = new THREE.Matrix4().makeBasis(out, up, new THREE.Vector3().crossVectors(out, up)).setPosition(box.getCenter(new THREE.Vector3()));
     sites.push({ parent, own: own.map(o => ({ o, shown: o.visible })), radius: size.y / 2, width: size.dot(across), local: parent.matrixWorld.clone().invert().multiply(world) });
   };
-  if (W.layout === 'hubs' && hubs.length === 4) hubs.forEach((h, k) => site(h, new THREE.Box3().setFromObject(h), k % 2 === 0, [...h.children]));
+  // precise: a wheel piece turned inside its hub (the Civic's are) would otherwise give a box up to 1.4 times too big
+  if (W.layout === 'hubs' && hubs.length === 4) hubs.forEach((h, k) => site(h, new THREE.Box3().setFromObject(h, true), k % 2 === 0, [...h.children]));
   if (W.layout === 'merged' && tyreQuads) for (let q = 0; q < 4; q++) { const mine = pivots.filter(v => v.userData.q === q); if (mine.length && !tyreQuads[q].isEmpty()) site(mine[0], tyreQuads[q], q % 2 === 0, mine.map(v => v.userData.own)); }
   const fitted = W.default || 'stock', fittedLabel = ((W.options || []).find(o => o.id === fitted) || {}).label || 'As fitted';
   const drawn = new Map();                             // design id -> its four wheels, made the first time it is asked for

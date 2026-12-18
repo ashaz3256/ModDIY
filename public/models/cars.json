@@ -120,5 +120,27 @@
       }
     ],
     "changes": "Modified by ModDIY: cut into parts, wheel badges hidden and compressed."
+  },
+  {
+    "id": "honda-civic-ek9",
+    "name": "Honda Civic Type R (EK9)",
+    "file": "honda-civic.glb",
+    "label": "Demo car",
+    "live": true,
+    "turn": 0,
+    "credit": "3D model: Honda Civic Type R -98 (Free Asset) by tiedtke on Sketchfab, CC BY 4.0. Modified by ModDIY: cut into parts, tyre textures made smaller and compressed.",
+    "manifest": "manifests/honda-civic-ek9.json",
+    "sources": [
+      {
+        "title": "Honda Civic Type R -98 (Free Asset)",
+        "url": "https://sketchfab.com/3d-models/honda-civic-type-r-98-free-asset-b9604dd71c6546ec842702682019492a",
+        "author": "tiedtke",
+        "authorUrl": "https://sketchfab.com/tiedtke",
+        "file": "honda-civic.glb",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    ],
+    "changes": "Modified by ModDIY: cut into parts, tyre textures made smaller and compressed."
   }
 ]
