@@ -41,6 +41,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
   // across are left out of the main picture. All of it is worked out again a moment after the car changes shape.
   const TINY = 2.5, SMALL = 0.04;
   let parts = [], tiny = [], unlit = [], stale = 0, frame = 0;
+  let marker = null;
   const reshaped = () => { shadow.touch(); if (quality.trim && !stale) stale = 1; };
   // the key light and the car both stand still, so on a phone the shadow map is drawn again only while something moves
   if (quality.trim) renderer.shadowMap.autoUpdate = false;
@@ -286,7 +287,29 @@ export function createEngine(view, { calm = false, show = false, prepared = null
       const cut = out.map(n => Math.min(1, Math.max(0, n)));
       return cut[2] > cut[0] && cut[3] > cut[1] ? cut.map(n => Math.round(n * 1e4) / 1e4) : null;
     },
-    capture: soft => capture(stage, soft),
+    // Which part of the car is under a point of the page (clientX, clientY)? { id, point } with an id from
+    // public/car-parts.js and the place on the car in the room, or null when the point is not on the car
+    partAt(x, y) {
+      if (!car || !car.partOf) return null;
+      const r = renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height * 2 - 1)), camera);
+      const shown = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+      const hit = ray.intersectObject(carGroup, true).find(h => h.object.isMesh && shown(h.object) && [].concat(h.object.material).every(m => m.visible !== false && m.opacity !== 0));
+      if (!hit) return null;
+      const mat = Array.isArray(hit.object.material) ? hit.object.material[hit.face ? hit.face.materialIndex : 0] : hit.object.material;
+      return { id: car.partOf(hit.object, mat, hit.point), point: hit.point.toArray() };
+    },
+    // a small lit marker on the car at a point in the room (as partAt gives it), or none
+    mark(point) {
+      if (!marker) {
+        marker = new THREE.Group(); marker.renderOrder = 999;
+        const dot = (size, opacity) => { const m = new THREE.Mesh(new THREE.SphereGeometry(size, 20, 12), new THREE.MeshBasicMaterial({ color: 0xffcf33, transparent: true, opacity, depthTest: false, fog: false })); m.renderOrder = 999; return m; };
+        marker.add(dot(0.028, 1), dot(0.075, 0.28)); scene.add(marker);
+      }
+      marker.visible = !!point; if (point) marker.position.fromArray(point);
+      reshaped(); eye.makeScale(0, 0, 0);        // draw the next frame even on a phone at rest
+    },
+    capture: soft => { if (marker) marker.visible = false; return capture(stage, soft); },
     viewOf: () => viewOf(stage),
   };
 }

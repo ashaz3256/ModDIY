@@ -427,6 +427,52 @@ export function createCar(root, M, loadPart = null) {
     return [];
   }
 
+  // ---------- 7c. which part of the car a point on it belongs to (the page's "tap a part") ----------
+  // object: the mesh that was hit. material: the material of the triangle hit. point: where, in the room.
+  // Returns a part id from public/car-parts.js. Pieces the manifest names by role are told by that; plain bodywork is
+  // told by where on the car the point is (so "bonnet" and "doors" are regions of the paint, a little loose at the edges).
+  const ROLE_PART = { headlights: 'headlights', headlightBowl: 'headlights', headlightLens: 'headlights', taillights: 'taillights', taillightLens: 'taillights',
+    glassFront: 'windscreen', glassRear: 'windows', roof: 'roof', calipers: 'brakes', trim: 'trim', seats: 'seats', stitching: 'seats', dashTrim: 'dash' };
+  function partOf(object, material, point) {
+    root.updateMatrixWorld(true);
+    const under = top => { for (let o = object; o; o = o.parent) if (o === top) return true; return false; };
+    for (const g of bolted.values()) if (under(g)) return 'spoiler';
+    for (const [name, b] of Object.entries(blades)) if (b && under(b)) return name === 'skirts' ? 'sills' : 'frontBumper';
+    if (own('spoiler') && own('spoiler').meshes.includes(object)) return 'spoiler';
+    // a wheel: the tyre is the outer part of it, the rim the rest. Brake pieces that sit inside a wheel are brakes
+    for (const s of sites) {
+      const box = boxOfSite(s), c = box.getCenter(new THREE.Vector3()), from = Math.hypot(point.y - c.y, point.clone().sub(c).dot(forward.clone().transformDirection(frame.matrixWorld)));
+      const reach = (box.max.y - box.min.y) / 2;                      // the wheel's radius as it stands in the room, whatever units the model is in
+      if (!box.clone().expandByScalar(reach * 0.08).containsPoint(point)) continue;
+      if (/disc|brake|caliper/i.test(object.name + ' ' + (object.parent ? object.parent.name : '') + ' ' + (material ? material.name : ''))) return 'brakes';
+      return from > reach * 0.72 ? 'tyres' : 'wheels';
+    }
+    // bodywork and everything else, by where it is on the car: u from -1 (tail) to 1 (nose), h from 0 (ground) to 1 (roof), side from 0 (middle) to 1
+    const shell = me.shell(), lo = frame.worldToLocal(shell.min.clone()), hi = frame.worldToLocal(shell.max.clone()), q = frame.worldToLocal(point.clone());
+    const zMin = Math.min(lo.z, hi.z), zMax = Math.max(lo.z, hi.z), xHalf = Math.abs(hi.x - lo.x) / 2 || 1, top = shell.max.y || 1;
+    const u = ((q.z - zMin) / (zMax - zMin || 1)) * 2 - 1, h = point.y / top, side = Math.abs(q.x - (lo.x + hi.x) / 2) / xHalf;
+    for (const [role, part] of Object.entries(ROLE_PART)) {
+      const r = R[role]; if (!r || !(r.mats.includes(material) || r.meshes.includes(object))) continue;
+      // the "front glass" of a model is the windscreen and the front door glass together; low down it is a lamp lens
+      if (part === 'windscreen') { if (h < 0.5) break; return side > 0.8 ? 'frontWindows' : 'windscreen'; }
+      return part;
+    }
+    if (inside) return h > 0.62 ? 'dash' : 'seats';
+    // see-through pieces that no role names: glass by where it is, and a clear lens at either end is a lamp
+    if (material && material.transparent && material.opacity < 0.95) {
+      if (h >= 0.5) return side > 0.8 ? (u > -0.05 ? 'frontWindows' : 'windows') : u > 0 ? 'windscreen' : 'windows';
+      if (u > 0.6) return 'headlights'; if (u < -0.6) return 'taillights';
+    }
+    if (side > 0.93 && h > 0.5 && h < 0.75 && u > 0.1 && u < 0.5) return 'mirrors';
+    if (h > 0.86) return 'roof';
+    if (u > 0.8 && h < 0.5) return 'frontBumper';
+    if (u > 0.36 && h >= 0.45 && side < 0.8) return 'bonnet';
+    if (u < -0.8 && h < 0.42) return 'rearBumper';
+    if (u < -0.72 && side < 0.85) return 'tailgate';
+    if (h < 0.2 && Math.abs(u) < 0.55) return 'sills';
+    return 'doors';
+  }
+
   // ---------- 8. what the page needs to know ----------
   // the lowest point of the wheels on show, in millimetres above the floor: it must not move when the body does
   const wheelLow = () => { root.updateMatrixWorld(true); const box = new THREE.Box3(); sites.forEach(s => [s.parent, ...s.own.map(w => w.o)].forEach(top => top.traverseVisible(o => { if (o.isMesh) box.expandByObject(o); }))); return box.isEmpty() ? null : Math.round(box.min.y * 1000); };
@@ -434,7 +480,7 @@ export function createCar(root, M, loadPart = null) {
   frame.updateMatrix();
   const local = p => new THREE.Vector3(...p).applyMatrix4(frame.matrix).toArray();     // car space to the model's own space
   const me = {
-    group: root, manifest: M, apply, base, tick() {}, arches, focus,
+    group: root, manifest: M, apply, base, tick() {}, arches, focus, partOf,
     // the car's outer box in the room: its painted panels and its wheels (not stray pieces a model may carry inside)
     shell() { root.updateMatrixWorld(true); const box = R.paint ? boxOfRole(R.paint) : new THREE.Box3(); sites.forEach(s => box.union(boxOfSite(s))); return box.isEmpty() ? box.setFromObject(root) : box; },
     // set by the engine: called whenever the car's outline may have changed (a part shown, the body moved), for the shadow under it
