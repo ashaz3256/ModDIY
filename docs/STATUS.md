@@ -10,6 +10,19 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Simplified to scan, see, fit (`feature/simplify`, 2026-12-23)
+- Why (owner): the site should be about one thing: scan your car, see mods on it, then the parts and guides to fit them.
+- Done: main menu cut from 11 links to 5 (Scan my car, 3D Studio, Find parts, DIY guides, Account), and the studio, photo
+  and finder headers follow the same journey. New shorter home page. Studio: camera and extra buttons fold behind "Views"
+  and the build sheet's extras behind "Share, render and more" at every size (it was phones only). Scan intro shortened,
+  colour pickers folded away. Account page starts with your cars; invites, diary and shared builds are folded.
+- Nothing was deleted: repairs, mod check, mod ideas, fitters, community, diary and letter of intent keep their addresses,
+  and all but the diary (on the account page) are linked in the home page footer. To bring one back, add it to
+  lib/site/nav.mjs and run `node scripts/sync-nav.mjs`.
+- No change to the server, database, build schema or scan pipeline. No SQL, no keys.
+- Needs the owner: look at the preview, then merge. Decide whether people should be able to try the studio without an account
+  (it asks for a login first, which will lose some of them).
+
 ## Parts finder when live search runs out (integration, 2026-12-15)
 - Cause: on 2026-12-15 the parts finder on production said the search service had "reached its rate or usage limit" for every shop.
   Tavily's free plan gives 1,000 credits a month. One finder search makes up to 3 advanced searches (2 credits each) for each of

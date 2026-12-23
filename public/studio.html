@@ -42,7 +42,18 @@
   .scanrow { display:flex; gap:8px; margin-top:12px; pointer-events:auto; }
   .scanrow .tab { cursor:pointer; font:600 13px Inter; }
   .scanrow input { display:none; }
-  #toolsBtn, #sheetMore { display:none; }
+  /* only the main choices show at first, at every size: the camera and extra buttons fold behind "Views", and once a mod
+     is picked the build sheet shows the price and "Find all parts" with its other buttons behind "Share, render and more" */
+  .scanrow #toolsBtn { display:inline-flex; align-items:center; }
+  #toolsBtn::after { content:""; width:7px; height:7px; margin-left:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
+  #toolsBtn[aria-expanded=true] { border-color:var(--accent); color:var(--accent); }
+  #toolsBtn[aria-expanded=true]::after { transform:translateY(2px) rotate(-135deg); }
+  .title:not(.tools-open) #views, .title:not(.tools-open) #extraTools { display:none !important; }
+  .sheet #sheetMore { display:none; }
+  .sheet:has(#cta:not([hidden])) #sheetMore { display:flex; margin-top:8px; padding:11px; font-size:15px; }
+  #sheetMore::after { content:""; width:7px; height:7px; margin-left:4px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
+  #sheetMore[aria-expanded=true]::after { transform:translateY(2px) rotate(-135deg); }
+  .sheet:has(#cta:not([hidden])):not(.more-open) :is(.duo, #share, #emailBtn, #extraRow, #legalSum) { display:none !important; }
   #myCar input { display:block; flex:1; min-width:0; max-width:240px; font:500 13px Inter; }
   #myCar input::placeholder { color:#8a909c; }
 
@@ -202,28 +213,15 @@
     .top { gap:8px; }
     .top nav { flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; justify-content:flex-start; }
     .top nav::-webkit-scrollbar { display:none; }
-    .top nav a[href="/garage"] { display:none; } /* "Try these mods on your own photos" sits just below */
     .top .tab, .scanrow .tab, .acct .tab { display:inline-flex; align-items:center; min-height:44px; white-space:nowrap; flex:none; }
     .brand { min-height:44px; flex:none; }
     .scanrow { flex-wrap:wrap; }
     #myCar { flex-wrap:nowrap; }
     #myCar input { font-size:16px; } /* 16px stops iPhone zooming the page when the box is tapped */
-    #toolsBtn { display:inline-flex; }
-    #toolsBtn::after { content:""; width:7px; height:7px; margin-left:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
-    #toolsBtn[aria-expanded=true] { border-color:var(--accent); color:var(--accent); }
-    #toolsBtn[aria-expanded=true]::after { transform:translateY(2px) rotate(-135deg); }
-    .title:not(.tools-open) #views, .title:not(.tools-open) #extraTools { display:none !important; }
     #toGarage { white-space:normal; flex:1 1 0; min-width:0; }
     .cat { min-height:44px; }
     .how { padding:12px 4px; margin:-12px 0 -12px 4px; }
     .mcredit:not([hidden]) { padding:12px 0 12px 12px; bottom:0; }
-    .top nav .loi-tab { display:none; }
-    /* the build sheet: once a mod is picked it shows the price and "Find all parts", and folds the other six
-       buttons behind one, so the car stays in view. Tapping it opens them all. */
-    .sheet:has(#cta:not([hidden])) #sheetMore { display:flex; margin-top:8px; padding:11px; font-size:15px; }
-    #sheetMore::after { content:""; width:7px; height:7px; margin-left:4px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
-    #sheetMore[aria-expanded=true]::after { transform:translateY(2px) rotate(-135deg); }
-    .sheet:has(#cta:not([hidden])):not(.more-open) :is(.duo, #share, #emailBtn, #extraRow, #legalSum) { display:none !important; }
     .sheet #cta { padding:12px; }
     /* before any mod is picked the sheet only held a greyed-out "Pick a mod" button over the car: hide it */
     .sheet:has(#render:disabled):has(#cta[hidden]):has(#err:empty):not(:has(#shotRow:not([hidden]))) { display:none; }
@@ -270,7 +268,7 @@
 
 <header class="top">
   <a class="brand" href="/"><b>Mod<span>DIY</span></b><i></i><span class="mono">Build Studio</span></a>
-  <nav><a class="tab" href="/scan">Scan my car</a><a class="tab" href="/studio" aria-current="page">3D Studio</a><a class="tab" href="/garage">Your photos</a><a class="tab loi-tab" href="/loi">Letter of intent</a></nav>
+  <nav><a class="tab" href="/scan">Scan my car</a><a class="tab" href="/studio" aria-current="page">3D Studio</a><a class="tab" href="/demo">Find parts</a><a class="tab" href="/guides">DIY guides</a></nav>
   <div class="acct" id="acct" hidden></div>
 </header>
 
@@ -673,7 +671,7 @@ if (!SHOW) import('/reg-box.js').then(async ({ regLookupAvailable, mountRegBox }
 }).catch(() => {});
 // the AI preview on the customer's own photos: the garage picks up this build (and /scan's photos, if any)
 $('toGarage').hidden = false;
-// phones: the build sheet's extra buttons fold behind "Share, render and more"
+// the build sheet's extra buttons fold behind "Share, render and more"
 $('sheetMore').onclick = () => { const open = document.querySelector('.sheet').classList.toggle('more-open'); $('sheetMore').setAttribute('aria-expanded', open ? 'true' : 'false'); };
 // phones: "Views" shows or hides the camera and extra buttons (folded by default so the car can be seen)
 $('toolsBtn').onclick = () => { const open = $('title').classList.toggle('tools-open'); $('toolsBtn').setAttribute('aria-expanded', open ? 'true' : 'false'); };

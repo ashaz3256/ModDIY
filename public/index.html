@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#08090b">
-<title>ModDIY: fix it or mod it yourself, and know what it takes</title>
-<meta name="description" content="ModDIY is an early demo for UK drivers: see where a repair is on a 3D car, how hard it is and what a garage usually charges, then do it yourself or get a price. Or try mods in 3D and find parts that fit.">
+<title>ModDIY: scan your car, see the mods on it, fit them yourself</title>
+<meta name="description" content="Take four photos of your car, try mods on it in 3D, find UK parts for them and follow a guide to fit them. An early demo for UK drivers.">
 <link rel="canonical" href="https://moddiy.vercel.app">
 <meta property="og:site_name" content="ModDIY">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ModDIY: fix it or mod it yourself, and know what it takes">
-<meta property="og:description" content="ModDIY is an early demo for UK drivers: see where a repair is on a 3D car, how hard it is and what a garage usually charges, then do it yourself or get a price. Or try mods in 3D and find parts that fit.">
+<meta property="og:title" content="ModDIY: scan your car, see the mods on it, fit them yourself">
+<meta property="og:description" content="Take four photos of your car, try mods on it in 3D, find UK parts for them and follow a guide to fit them. An early demo for UK drivers.">
 <meta property="og:url" content="https://moddiy.vercel.app">
 <meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,13 +19,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
 <style>
-  .hero { padding:36px 0 10px; } .hero h1 { font-size:clamp(44px, 9vw, 84px); max-width:11em; }
-  .tag { display:inline-block; border:1px solid var(--accent); color:var(--accent); border-radius:2px; padding:3px 8px; margin-bottom:14px; }
-  .cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-top:12px; }
-  .cols .card h3 { margin:0 0 8px; font:800 22px "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; }
-  .cols ul { margin:0; padding-left:1.15em; color:#d5d8dd; } .cols li { margin:6px 0; }
-  .pill { font:500 11.5px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; padding:2px 6px; border-radius:2px; border:1px solid var(--line2); color:var(--muted); margin-left:6px; white-space:nowrap; }
-  .pill.ok { color:var(--go); border-color:var(--go); } .pill.demo { color:var(--accent); border-color:var(--accent); } .pill.soon { color:#9db8ff; border-color:#9db8ff; }
+  .hero { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr); gap:36px; align-items:center; padding:28px 0 10px; }
+  .hero h1 { font-size:clamp(48px, 7.4vw, 84px); }
+  .hero figure { margin:0; } .hero img { display:block; width:100%; height:auto; border-radius:4px; border:1px solid var(--line); }
+  .hero figcaption { margin-top:8px; color:var(--muted); font-size:13px; }
+  .small { color:var(--muted); font-size:14px; margin:14px 0 0; }
+  .steps { list-style:none; margin:14px 0 0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0 28px; }
+  .steps li { border-top:2px solid var(--accent); padding:14px 0 18px; }
+  .steps h3 { margin:0 0 6px; font:800 24px/1.05 "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; }
+  .steps p { margin:0 0 6px; color:#d5d8dd; } .steps a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; color:var(--accent); }
+  @media (max-width:860px) { .hero { grid-template-columns:1fr; gap:24px; padding-top:8px; } .steps { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width:520px) { .steps { grid-template-columns:1fr; } .hero .btn { flex:1 1 100%; } }
   </style>
 <script src="/site.js" defer></script>
 </head>
@@ -33,61 +37,44 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/mod-check">Mod check</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/diary">Build diary</a><a href="/shops">Fitters near me</a><a href="/scan">Scan my car</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/guides">DIY guides</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
 <p class="notice" id="deleted" role="status" hidden><strong>Your account has been deleted.</strong> Your login, scans and any letters or car requests made with your email are gone.</p>
 <section class="hero">
-  <span class="mono tag">Early demo</span>
-  <h1>Fix it. Mod it. <span>Know what it takes.</span></h1>
-  <p class="lede">ModDIY is for UK drivers, especially new ones. When something needs fixing, see where the part is on a 3D car, how hard the job is, the tools and time it takes, and what a garage usually charges. Then do it yourself or get a garage price. When you want to change how your car looks, try mods in 3D and find parts that fit. It is an early demo built for the A:ME hackathon, so some parts are finished and some are placeholders. This page says which is which.</p>
-  <div class="row">
-    <a class="btn" href="/repairs">Fix something</a>
-    <a class="btn ghost" href="/studio">Try mods in 3D</a>
-    <a class="btn ghost" href="/demo">Find parts</a>
+  <div>
+    <h1>Scan&nbsp;it. See&nbsp;it. <span>Fit&nbsp;it.</span></h1>
+    <p class="lede">Take four photos of your car and try mods on it in 3D. When you like the look, find the parts and fit them yourself with a guide.</p>
+    <div class="row">
+      <a class="btn" href="/scan">Scan my car</a>
+      <a class="btn ghost" href="/studio">Try it on a Golf</a>
+    </div>
+    <p class="small">Early demo, free to use. You need an account to scan or use the 3D studio.</p>
   </div>
+  <figure>
+    <img src="/demo/showcase-render.jpg" width="1280" height="800" alt="A blue VW Golf Mk6 with bronze wheels and a rear spoiler, side on">
+    <figcaption>What a build could look like. AI concept image, not a photo of a real car.</figcaption>
+  </figure>
 </section>
 
-<h2>Where things stand today</h2>
-<div class="cols">
-  <section class="card" aria-labelledby="w1">
-    <h3 id="w1">Works today</h3>
-    <ul>
-      <li><strong><a href="/mod-check">Is my mod legal?</a></strong> <span class="pill ok">new</span><br>Pick a mod, from window tint to a decat to 4D plates. See whether it can fail the MOT, whether it is legal on the road and whether to tell your insurer, each linked to the DVSA MOT manual, GOV.UK or the law.</li>
-      <li><strong>Repairs: DIY or garage</strong> <span class="pill ok">new</span><br>Pick a job, from wiper blades to brake pads to a clutch. See roughly where the part sits on a 3D car shaped like yours, how hard the job is, the tools and time, the MOT angle, and what a garage usually charges (from published UK price guides, linked). Then see live part prices or ask us for a garage price.</li>
-      <li><strong>Parts finder</strong> <span class="pill ok">live</span><br>Type your car and a mod. ModDIY searches UK listings (eBay UK, AliExpress and specialist shops), shows prices it could read, delivery where stated, and what fitment evidence the listing gives. Prices and stock change, so check the seller.</li>
-      <li><strong>Fitting guide</strong> <span class="pill ok">live</span><br>For the product you pick, ModDIY looks for the maker’s instructions and turns them into steps, with the original page numbers. If it cannot find them you can paste a link or upload the booklet.</li>
-      <li><strong>Saved Golf example</strong> <span class="pill ok">works offline</span><br>One fully checked example: Golf GTI mirror caps.</li>
-      <li><strong>Accounts</strong> <span class="pill ok">live</span><br>Sign up to keep your scans, builds and profile. You need an account to scan your car or open the 3D studio; the parts finder works without one.</li>
-    </ul>
-  </section>
-  <section class="card" aria-labelledby="w2">
-    <h3 id="w2">Demo only</h3>
-    <ul>
-      <li><strong>3D studio</strong> <span class="pill ok">any car</span><br>Type any car and pick mods on it in 3D. The VW Golf Mk6 has an exact 3D model. Every other car gets a stand-in with its body shape and size (hatchback, saloon, estate, coupe or SUV), labelled “Similar shape, not your exact car”.</li>
-      <li><strong>Scan my car</strong> <span class="pill demo">early</span><br>Take four guided photos of any car. The AI reads its colour, wheels, ride height and parts and puts them on the 3D car: the exact model for a Golf, a matching stand-in for anything else. Your photos are not turned into a 3D model of your own car yet.</li>
-      <li><strong>AI preview of mods</strong> <span class="pill demo">concept images</span><br>Works on photos of any car. The images are AI-generated concepts. They are not a promise of how a part will look or fit on your car.</li>
-    </ul>
-  </section>
-  <section class="card" aria-labelledby="w3">
-    <h3 id="w3">Coming, not built yet</h3>
-    <ul>
-      <li>A real photo-to-3D scan of your own car <span class="pill soon">planned</span></li>
-      <li>Exact 3D models for more makes and models, in place of the stand-in. Tell us which one you want on <a href="/request-car">Request my car</a>; the most-asked-for come first. <span class="pill soon">planned</span></li>
-      <li>Local garages that quote and fit through ModDIY. Today a person at ModDIY rings round garages by hand when you ask for a price; there are no partner garages yet. <span class="pill soon">planned</span></li>
-      <li>Repair guides for your exact car, and more jobs <span class="pill soon">planned</span></li>
-    </ul>
-  </section>
-</div>
+<h2 id="how">How it works</h2>
+<ol class="steps">
+  <li><h3>Scan your car</h3><p>Four guided photos. We read the colour, wheels and ride height and set up a 3D car to match.</p><a href="/scan">Scan my car</a></li>
+  <li><h3>See the mods</h3><p>Try wheels, wraps, spoilers, tints and lowering, then compare before and after.</p><a href="/studio">Open the studio</a></li>
+  <li><h3>Find the parts</h3><p>See real UK listings with prices, and what each one says about fitting your car.</p><a href="/demo">Find parts</a></li>
+  <li><h3>Fit it yourself</h3><p>Follow the steps, tools and time for the job. Some jobs are best left to a specialist, and we say so.</p><a href="/guides">See the guides</a></li>
+</ol>
 
-<h2>Help shape it</h2>
-<p class="lede">We are asking whether people would actually use this. If you run a garage, a parts shop or a car club, or you fix or mod your own car, a short non-binding <a href="/loi">letter of intent</a> helps more than anything. No sign-up needed. Or watch the <a href="/launch">launch video</a>.</p>
-<p class="notice"><strong>Read before you buy or fit anything.</strong> Fitting and repair guides are guidance. Always check the kit’s own instructions or a guide for your exact car and, if you are unsure, especially with brakes, use a qualified mechanic. Tell your insurer about modifications. See the <a href="/terms">terms</a> and <a href="/privacy">privacy notice</a>.</p>
+<h2>Which cars work?</h2>
+<p class="lede">The VW Golf Mk6 has its own 3D model. Any other car gets a similar body shape in your colour, clearly labelled as not your exact car. The scan doesn’t build a 3D copy of your car yet. <a href="/request-car">Tell us which car to add next</a>.</p>
+
+<p class="notice"><strong>Before you buy or fit anything:</strong> check the part fits your exact car, follow the instructions that come with it, and use a qualified mechanic if you’re unsure, especially with brakes. Some mods affect your MOT or insurance, so <a href="/mod-check">check your mod</a> and tell your insurer.</p>
 </main>
 <footer class="site-footer">
   <div class="in">
     <p>ModDIY is an early demo. Fitting guides are guidance, not a substitute for the kit’s own instructions. AI images are concept images. Not affiliated with or endorsed by Volkswagen, BMW or any car maker.</p>
-    <nav aria-label="Legal and help"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a></nav>
+    <nav aria-label="More from ModDIY"><a href="/mod-check">Is my mod legal?</a><a href="/ideas">Mod ideas</a><a href="/repairs">Repairs</a><a href="/shops">Fitters near me</a><a href="/community">Community</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a><a href="/launch">Launch video</a></nav>
+    <nav aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></nav>
   </div>
 </footer>
 

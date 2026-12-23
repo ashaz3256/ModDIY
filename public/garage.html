@@ -92,7 +92,7 @@
   .panel, .slot, .stage, .chip, .ang, .btn { border-radius:3px !important; }
   .btn { text-transform:uppercase; letter-spacing:.06em; font-size:19px; }
   .panel { background:#111318; border-color:#24272e; }
-  nav.tabs { display:flex; gap:6px; } nav.tabs a { border:1px solid #33373f; color:#f2f3f5; padding:8px 14px; font:600 13px Inter; text-decoration:none; border-radius:3px; }
+  nav.tabs { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; } nav.tabs a { border:1px solid #33373f; color:#f2f3f5; padding:8px 14px; font:600 13px Inter; text-decoration:none; border-radius:3px; }
   nav.tabs a[aria-current=page] { border-color:var(--accent); color:var(--accent); }
 </style>
 </head>
@@ -100,7 +100,7 @@
 <div class="wrap">
   <header>
     <a class="logo" href="/">Mod<span>DIY</span></a>
-    <nav class="tabs"><a href="/studio">3D Studio</a><a href="/garage" aria-current="page">Your photos</a><a href="/loi">Letter of intent</a></nav>
+    <nav class="tabs"><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/guides">DIY guides</a></nav>
   </header>
 
   <h1>See <mark>your</mark> car with the mods on.</h1>

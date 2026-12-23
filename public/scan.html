@@ -114,14 +114,16 @@
   .chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line2); border-radius:22px; padding:5px 14px; min-height:44px; font-size:13px; background:transparent; color:var(--ink); cursor:pointer; }
   .spin { width:28px; height:28px; border-radius:50%; border:3px solid var(--line2); border-top-color:var(--accent); animation:spin .8s linear infinite; margin:30px auto; }
   .acct-name { color:var(--muted); font:600 13px Inter; max-width:9em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  @media (max-width:520px) { .acct-name, .acct a[href="/loi"] { display:none; } }
+  @media (max-width:520px) { .acct-name { display:none; } }
+  details.colours summary { min-height:44px; display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--muted); font-size:13px; }
+  details.colours summary::before { content:"+"; font-weight:700; } details.colours[open] summary::before { content:"\2212"; }
 </style>
 </head>
 <body data-no-footer>
 <script src="/site.js" defer></script>
 <header>
   <a class="brand" href="/">Mod<span>DIY</span></a>
-  <div class="acct"><span id="acct" hidden></span><a class="tab" href="/loi">Letter of intent</a><a class="tab" href="/studio">Skip to studio</a></div>
+  <div class="acct"><span id="acct" hidden></span><a class="tab" href="/studio">Skip to studio</a></div>
 </header>
 
 <div class="stage">
@@ -145,9 +147,9 @@
       <div class="mono">Scan your car</div>
       <h1>Your car.<br><span>Your next look.</span></h1>
       <ol>
-        <li>Park somewhere with space to walk round the car.</li>
-        <li>Take four photos, each lined up with the outline on screen: front corner, side, rear corner, and one wheel close up.</li>
-        <li>We check each photo as you take it, so you only need to retake the ones that are blurry, dark or cut off.</li>
+        <li>Park with space to walk round the car.</li>
+        <li>Take four photos: front corner, side, rear corner and one wheel. Line each up with the outline.</li>
+        <li>Try mods on it in 3D.</li>
       </ol>
       <label class="mono" for="carName">Your car (make, model, year)</label>
       <input type="text" id="carName" maxlength="60" placeholder="e.g. 2016 Ford Fiesta ST or Nissan Qashqai" autocomplete="off">
@@ -157,8 +159,10 @@
         <label class="mono">Or your number plate (optional)</label>
         <div id="regMount"></div>
       </div>
+      <details class="colours"><summary>Set the paint and wheel colour myself</summary>
       <div class="setup"><label>Starting paint<input id="basePaint" type="color" value="#b4b8bd"></label><label>Starting wheels<input id="baseWheels" type="color" value="#303238"></label></div>
-      <p class="demo-note">Demo preview · Uses a prepared 3D model with your chosen colours. Photos are your visual reference; trim and geometry may differ.</p>
+      </details>
+      <p class="demo-note">Your photos set up a ready-made 3D car. They don’t build a copy of yours, so trim and shape may differ.</p>
       <button class="btn ghost" id="review" type="button" hidden style="margin-bottom:8px">Continue with my photos</button>
       <button class="btn" id="open" type="button">Open camera</button>
       <label class="btn ghost" for="pick" style="margin-top:8px">Use photos I already have</label>

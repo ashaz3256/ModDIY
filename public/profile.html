@@ -25,6 +25,8 @@
   li .acts button { min-height:36px; padding:6px 10px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:3px; font:600 12.5px Inter, sans-serif; cursor:pointer; }
   .tag.drop { color:var(--go); border-color:var(--go); }
   .btn.warn { background:transparent; color:var(--stop); border:1px solid var(--stop); }
+  details.more { grid-column:1 / -1; } details.more summary { min-height:44px; display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600; }
+  details.more summary::before { content:"+"; color:var(--accent); font-weight:700; } details.more[open] summary::before { content:"\2212"; } details.more .card { margin-top:14px; }
   @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
 </style>
 <script src="/site.js" defer></script>
@@ -33,7 +35,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/mod-check">Mod check</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/diary">Build diary</a><a href="/shops">Fitters near me</a><a href="/scan">Scan my car</a><a href="/profile" aria-current="page">Account</a></nav>
+  <nav aria-label="Main"><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/guides">DIY guides</a><a href="/profile" aria-current="page">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
   <p class="mono">Your account</p>
@@ -46,6 +48,12 @@
   </div>
 
   <div id="on" hidden class="grid">
+    <section class="card" aria-labelledby="carsHead">
+      <p class="mono" id="carsHead">Your cars</p>
+      <p class="empty" id="scanNote">Loading your scans…</p>
+      <ul id="scans" class="scans"></ul>
+      <div class="row"><a class="btn" href="/scan">Scan my car</a><a class="btn ghost" href="/studio">Open the 3D studio</a></div>
+    </section>
     <section class="card" aria-labelledby="detailsHead">
       <p class="mono" id="detailsHead">Your details</p>
       <form id="nameForm" novalidate>
@@ -56,24 +64,25 @@
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </form>
     </section>
+    <section class="card" aria-labelledby="watchHead">
+      <p class="mono" id="watchHead">Price alerts</p>
+      <p class="empty" id="watchNote">Loading your saved parts…</p>
+      <ul id="watches" class="scans"></ul>
+      <div class="row"><a class="btn ghost" href="/demo">Find parts to watch</a></div>
+    </section>
+    <section class="card" aria-labelledby="pwHead">
+      <p class="mono" id="pwHead">Password</p>
+      <p class="empty">We will email you a link to choose a new password.</p>
+      <button class="btn ghost" id="pwReset" type="button">Email me a reset link</button>
+      <p class="status" id="pwStatus" role="status" aria-live="polite"></p>
+    </section>
+    <details class="more"><summary>Invites, build diary and shared builds</summary>
     <section class="card" aria-labelledby="inviteHead">
       <p class="mono" id="inviteHead">Invite friends</p>
       <p class="empty">Send your link to mates who are into their cars. Anyone who makes an account from it within a week counts as yours. Your build share links carry it too.</p>
       <div class="field"><label class="mono" for="inviteLink">Your invite link</label><input id="inviteLink" readonly value="Loading…"></div>
       <div class="row"><button class="btn" id="inviteShare" type="button" disabled>Share my link</button><button class="btn ghost" id="inviteCopy" type="button" disabled>Copy</button></div>
       <p class="status" id="inviteStatus" role="status" aria-live="polite"></p>
-    </section>
-    <section class="card" aria-labelledby="carsHead">
-      <p class="mono" id="carsHead">Your cars</p>
-      <p class="empty" id="scanNote">Loading your scans…</p>
-      <ul id="scans" class="scans"></ul>
-      <div class="row"><a class="btn" href="/scan">Scan my car</a><a class="btn ghost" href="/studio">Open the 3D studio</a></div>
-    </section>
-    <section class="card" aria-labelledby="watchHead">
-      <p class="mono" id="watchHead">Price alerts</p>
-      <p class="empty" id="watchNote">Loading your saved parts…</p>
-      <ul id="watches" class="scans"></ul>
-      <div class="row"><a class="btn ghost" href="/demo">Find parts to watch</a></div>
     </section>
     <section class="card" aria-labelledby="diaryHead">
       <p class="mono" id="diaryHead">Build diaries</p>
@@ -86,12 +95,7 @@
       <ul id="posts" class="scans"></ul>
       <div class="row"><a class="btn ghost" href="/community">See the community feed</a></div>
     </section>
-    <section class="card" aria-labelledby="pwHead">
-      <p class="mono" id="pwHead">Password</p>
-      <p class="empty">We will email you a link to choose a new password.</p>
-      <button class="btn ghost" id="pwReset" type="button">Email me a reset link</button>
-      <p class="status" id="pwStatus" role="status" aria-live="polite"></p>
-    </section>
+    </details>
     <section class="card danger" aria-labelledby="delHead">
       <p class="mono" id="delHead">Delete my account</p>
       <p class="empty">This removes your login, your scans, your price alerts and shared builds, and any letters of intent or car requests made with your email. It cannot be undone. See the <a href="/privacy">privacy notice</a>.</p>
