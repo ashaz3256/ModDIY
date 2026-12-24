@@ -107,3 +107,20 @@ Goal: replace the four Sketchfab models with brandless ones we made ourselves, b
 - Decide how a scan should treat our own models (offer "hatch-a" as the nearest shape, or never return it). That
   changes `docs/BUILD_SCHEMA.md`, so it is not done yet.
 - Each further car needs the owner's Chrome with Colab open (the Hugging Face token lives there).
+
+## Real cars, batch 1 (2026-12-18, the owner picked "Download the ten real cars")
+From the CC BY shortlist, downloaded through the owner's signed-in Sketchfab in Chrome. Each licence file says CC BY
+4.0, commercial use allowed; credits are in cars.json `sources`, /credits and THIRD_PARTY.md.
+- Added: Ford Fiesta Mk7 (`fiesta.glb`), Audi A3 Saloon 8Y (`audi-a3.glb`, own wheel hubs, turned round on the pad),
+  Honda Civic Type R EK9 (`honda-civic.glb`, tyre textures cut to 1024 px, body sliced by height with
+  `tools/car-models/split-by-height.mjs`; tight arches, so it only lowers 5 mm).
+- Engine fixes found on the way: merged wheels may have one tyre piece per wheel (the Fiesta); hub wheels are measured
+  with precise boxes (the Civic's turned wheel pieces made catalogue wheels 1.4x too big).
+- Not added, and why:
+  - Polo 2016: its page says it was exported from a GTA San Andreas mod (a game rip).
+  - BMW M140i: the same model we already use as the 1 Series.
+  - Fiat 500 Abarth: its number plate reads "Assetto Corsa", so it is taken from that game.
+  - Mini Cooper S and BMW 335i E92: uploader accounts and part names look like game rips too; not risked.
+  - Seat Leon Cupra R: the paint is baked into a shared texture, so wraps cannot work, and the file is tilted.
+  - Ford Focus ST Mk3: every material is plain white (no colours at all); it needs a full recolour like the Golf's.
+- The same rule as the first four models applies: fine for a free demo, replace before charging.

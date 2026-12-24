@@ -11,6 +11,9 @@ export const CARS = [
   { id: 'vw-golf-mk6', name: 'VW Golf Mk6', file: 'golf.glb', bumpers: ['standard', 'gti', 'r'] },
   { id: 'bmw-m5-f90', name: 'BMW M5 F90', file: 'm5.glb', bumpers: ['standard'] },
   { id: 'bmw-1-series-f20', name: 'BMW 1 Series (F20)', file: 'bmw.glb', bumpers: ['standard'] },
+  { id: 'ford-fiesta-mk7', name: 'Ford Fiesta (Mk7)', file: 'fiesta.glb', bumpers: ['standard'] },
+  { id: 'audi-a3-8y', name: 'Audi A3 Saloon (8Y)', file: 'audi-a3.glb', bumpers: ['standard'] },
+  { id: 'honda-civic-ek9', name: 'Honda Civic Type R (EK9)', file: 'honda-civic.glb', bumpers: ['standard'] },
 ];
 export const BUMPER_NAMES = { standard: 'Standard', gti: 'GTI style', r: 'R style' };
 export const bumpersFor = (carId) => CARS.find((c) => c.id === carId)?.bumpers || ['standard'];

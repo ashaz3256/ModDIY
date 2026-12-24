@@ -37,7 +37,7 @@ test('every mod the scan can report is a real studio mod key', () => {
 
 test('car ids come from cars.json and the schema is strict', () => {
   const ids = readCars().map((c) => c.id);
-  assert.deepEqual(ids, ['vw-golf-mk6', 'bmw-m5-f90', 'bmw-1-series-f20']);
+  assert.deepEqual(ids, ['vw-golf-mk6', 'bmw-m5-f90', 'bmw-1-series-f20', 'ford-fiesta-mk7', 'audi-a3-8y', 'honda-civic-ek9']);
   const schema = analysisSchema(ids);
   const walk = (s) => {
     if (s.type === 'object') {

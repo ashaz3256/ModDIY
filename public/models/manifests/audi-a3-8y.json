@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "id": "audi-a3-8y",
+ "name": "Audi A3 Saloon (8Y)",
+ "file": "audi-a3.glb",
+ "credit": "3D model: Audi A3 2021 trim by WillisChiejina on Sketchfab, CC BY 4.0. Modified by ModDIY: cut into parts, wheel badges hidden and compressed.",
+ "notes": "The file faces -z and the car is turned round on the pad (turn 2 in cars.json). Each wheel is its own node (Wheel FL_4 and so on), so modelled catalogue wheels fit. The window glass is one mesh, cut front and back; the darker rear glass is its own material.",
+ "frame": {"scale": 1, "forward": "-z"},
+ "cleanup": {"hide": [{"material": "^audi_emblem$"}], "noTransmission": true},
+ "look": "own",
+ "roles": {
+  "paint": [{"material": "^car_paint$"}],
+  "roof": [{"material": "^car_paint$", "where": {"minY": 1.3, "normalUp": 0.55}}],
+  "rims": [{"material": "^audi_a3_rim$"}],
+  "calipers": [{"material": "^caliper$"}],
+  "trim": [{"material": "^gloss_chrome_trim$"}],
+  "headlights": [{"material": "^led_lights$"}],
+  "taillights": [{"material": "^(led_lights_back|back_light_cover)$"}],
+  "glassRear": [{"material": "^(wind_screen|wind_screen_tint)$", "where": {"maxZ": -0.3}}],
+  "glassFront": [{"material": "^(wind_screen|wind_screen_tint)$", "where": {"minZ": 0.3}}]
+ },
+ "wheels": {
+  "layout": "hubs",
+  "hubs": {"FL": "Wheel_FL_4", "FR": "Wheel_FR_5", "RL": "Wheel_FB_3", "RR": "Wheel_BR_2"},
+  "options": [{"id": "stock", "label": "As modelled"}],
+  "default": "stock"
+ },
+ "ride": {"standardMm": 0, "loweredMm": -25, "minMm": -25, "maxMm": 40, "fixed": [{"node": "^Wheel_"}]},
+ "attach": {"splitter": {"kind": "generated"}, "skirts": {"kind": "generated"}, "spoiler": {"kind": "none"}, "diffuser": {"kind": "none"}},
+ "variants": {"frontBumper": [{"id": "standard", "label": "Standard"}]},
+ "lights": {
+  "headlamps": {"x": 0.66, "y": 0.66, "z": 1.98},
+  "cabin": [0, 1.22, -0.14],
+  "ambient": [[-0.42, 0.34, 0.67], [0.42, 0.34, 0.67], [-0.7, 0.57, 0], [0.7, 0.57, 0], [0, 0.34, -0.68]],
+  "glow": [
+   {"role": "headlights", "init": {"emissive": "color", "emissiveIntensity": 0}, "when": ["lit", "led"], "on": {"emissiveIntensity": 2.5}, "off": {"emissiveIntensity": 0}},
+   {"role": "taillights", "init": {"emissive": "color", "emissiveIntensity": 0}, "when": ["lit"], "on": {"emissiveIntensity": 2}, "off": {"emissiveIntensity": 0}}
+  ]
+ },
+ "cameras": {"driver": {"eye": [-0.36, 1.12, -0.23], "look": [-0.3, 0.89, 0.99]}, "backSeat": {"eye": [0, 1.09, -0.99], "look": [0, 0.86, 0.9]}},
+ "mods": {"outside": ["wrap", "wheels", "calipers", "roof", "splitter", "skirts", "tint", "trim", "lights", "stance"], "inside": ["ambient"]},
+ "tuning": {"blades": {"from": [{"material": "^(car_paint|gloss_dark_trim)$"}], "below": 0.3, "first": true}}
+}
