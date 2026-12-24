@@ -47,7 +47,9 @@ export async function requireUser() {
   if (!configured) return null;
   const user = await getUser();
   if (!user) {
-    location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search));
+    // no login remembered in this browser: most likely a new visitor, so open on Create account
+    const isNew = store(() => localStorage.getItem(REMEMBER)) === null;
+    location.replace('/login?next=' + encodeURIComponent(location.pathname + location.search) + (isNew ? '&mode=signup' : ''));
     await new Promise(() => {}); // stop the page while the browser leaves
   }
   return user;

@@ -108,6 +108,50 @@ async function journey(size) {
     await go('/scan');
     await page.waitForURL(/\/login\?next=/, { timeout: 8000 });
   });
+  await step('studio opens without an account', async () => {
+    await go('/studio');
+    await page.waitForFunction(() => window.__test?.ready, null, { polling: 250, timeout: 45000 });
+    if (new URL(page.url()).pathname !== '/studio') throw new Error('sent to ' + page.url());
+  });
+  await step('photo preview: a photo, two mods, before and after, the parts and the guide', async () => {
+    // never a paid call: the AI picture is one of our own demo photos
+    const { readFileSync } = await import('node:fs');
+    const fake = 'data:image/jpeg;base64,' + readFileSync(join(ROOT, 'public/demo/golf-right.jpg')).toString('base64');
+    let sent = null, refuse = false;
+    await page.route('**/api/preview', (r) => { sent = r.request().postDataJSON(); return refuse ? r.fulfill({ status: 429, json: { error: 'Used up.', code: 'login' } }) : r.fulfill({ json: { image: fake } }); });
+    await go('/garage');
+    if (!await page.isDisabled('#go')) throw new Error('can start with no photo');
+    await page.setInputFiles('#pick', join(ROOT, 'public/demo/golf-left.jpg'));
+    await page.waitForSelector('#before:not([hidden])', { timeout: 30000 });
+    await page.click('[data-key=wheels_bronze]');
+    await page.click('[data-cat=splitter] summary');
+    await page.click('[data-key=front_lip]');
+    await page.fill('#car', 'VW Golf Mk6').catch(() => {});
+    await page.click('#go');
+    await page.waitForSelector('#after:not([hidden])', { timeout: 15000 });
+    if (sent.mods.join() !== 'wheels_bronze,front_lip' || sent.angle !== 'front') throw new Error('sent ' + sent.angle + ' ' + sent.mods);
+    await page.fill('#car', 'VW Golf Mk6');
+    const guide = await page.getAttribute('#list a[href^="/guides/"]', 'href');
+    if (guide !== '/guides/front-lip?car=VW+Golf+Mk6') throw new Error('guide link is ' + guide);
+    if (!/^\/build\?car=VW\+Golf\+Mk6/.test(await page.getAttribute('#parts', 'href'))) throw new Error('parts link has no car');
+    const nameless = await unnamed(page);
+    if (nameless.length) throw new Error('unnamed controls on /garage: ' + nameless.join(' | '));
+    if (await horizontalScroll(page) > 1) throw new Error('photo preview scrolls sideways');
+    if (process.env.E2E_SHOTS) await page.screenshot({ path: process.env.E2E_SHOTS + '/garage-' + size + '.png', fullPage: true });
+    // out of free pictures: offered an account, and the photo and mods are still there afterwards
+    refuse = true;
+    await page.click('[data-key=wheels_silver]');
+    await page.click('#go');
+    await page.click('#err a');
+    await page.waitForURL(/\/login\?next=%2Fgarage&mode=signup/, { timeout: 8000 });
+    await go('/garage');
+    await page.waitForSelector('#before:not([hidden])', { timeout: 15000 });
+    if (await page.getAttribute('[data-key=wheels_silver]', 'aria-pressed') !== 'true') throw new Error('the mods were lost on the way back');
+    await go('/guides');
+    if (!/Front lip/.test(await page.textContent('#forBuild'))) throw new Error('the guides page does not lead with the build');
+    if (await page.inputValue('#car') !== 'VW Golf Mk6') throw new Error('the guides page forgot the car');
+    await page.unroute('**/api/preview');
+  });
   await step('sign up', async () => {
     await go('/login');
     await page.click('#tabSignup');

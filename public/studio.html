@@ -45,6 +45,8 @@
   /* only the main choices show at first, at every size: the camera and extra buttons fold behind "Views", and once a mod
      is picked the build sheet shows the price and "Find all parts" with its other buttons behind "Share, render and more" */
   .scanrow #toolsBtn { display:inline-flex; align-items:center; }
+  #demoCars { flex-wrap:wrap; max-width:330px; }   /* four cars in two short rows, clear of the car */
+  @media (max-width:600px) { .scanrow#demoCars { flex-wrap:nowrap; max-width:calc(100vw - 32px); overflow-x:auto; scrollbar-width:none; } }
   #toolsBtn::after { content:""; width:7px; height:7px; margin-left:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
   #toolsBtn[aria-expanded=true] { border-color:var(--accent); color:var(--accent); }
   #toolsBtn[aria-expanded=true]::after { transform:translateY(2px) rotate(-135deg); }
@@ -266,9 +268,9 @@
 <script src="/site.js" defer></script>
 <div id="view" role="region" aria-label="3D view of the car. Drag to rotate, scroll or pinch to zoom."></div>
 
-<header class="top">
+<header class="top" data-phone-menu>
   <a class="brand" href="/"><b>Mod<span>DIY</span></b><i></i><span class="mono">Build Studio</span></a>
-  <nav><a class="tab" href="/scan">Scan my car</a><a class="tab" href="/studio" aria-current="page">3D Studio</a><a class="tab" href="/demo">Find parts</a><a class="tab" href="/guides">DIY guides</a></nav>
+  <nav aria-label="Pages"><a class="tab" href="/garage">Photo preview</a><a class="tab" href="/scan">Scan my car</a><a class="tab" href="/studio" aria-current="page">3D Studio</a><a class="tab" href="/demo">Find parts</a><a class="tab" href="/guides">DIY guides</a></nav>
   <div class="acct" id="acct" hidden></div>
 </header>
 
@@ -290,7 +292,7 @@
   <form class="scanrow" id="myCar" aria-label="Show my car"><input class="tab" id="myCarName" type="text" maxlength="60" placeholder="Your car, e.g. Ford Fiesta" aria-label="Your car (make and model)" autocomplete="off"><button class="tab" type="submit">Show my car</button></form>
   <div class="scanrow regrow" id="regRow" hidden></div>
   <div class="sharedcard" id="sharedCard" hidden></div>
-  <div class="scanrow"><a class="tab" id="toGarage" href="/garage" hidden>Try these mods on your own photos</a><button class="tab" id="toolsBtn" type="button" aria-expanded="false" aria-controls="views extraTools">Views</button></div>
+  <div class="scanrow"><a class="tab" id="toGarage" href="/garage" hidden>See it on a photo of my car</a><button class="tab" id="toolsBtn" type="button" aria-expanded="false" aria-controls="views extraTools">Views</button></div>
   <div class="scanrow" id="views" role="group" aria-label="Camera view" hidden>
     <button class="tab" type="button" data-view="front34">Front</button><button class="tab" type="button" data-view="side">Side</button><button class="tab" type="button" data-view="rear34">Rear</button><button class="tab" type="button" data-view="wheel">Wheel</button>
   </div>
@@ -454,14 +456,10 @@
 })();
 </script>
 <script type="module">
-// Signed-in users only (the ?showcase=1 demo reel stays open). Shows who is logged in, with a log-out button.
-import { requireUser, mountAccount } from '/auth.js';
-// a shared build (?shared=1) is open to anyone, so a friend tapping the link sees the car, not a login page
+// Open to everyone: an account is asked for only when something is kept (a scan, a post). Shows who is logged in.
+import { getUser, isConfigured, mountAccount } from '/auth.js';
 const q = new URLSearchParams(location.search);
-if (q.get('showcase') !== '1' && q.get('shared') !== '1') {
-  const user = await requireUser();
-  mountAccount(document.getElementById('acct'), user);
-}
+if (q.get('showcase') !== '1' && isConfigured()) mountAccount(document.getElementById('acct'), await getUser());
 </script>
 <script type="importmap">{ "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }</script>
 <script>
@@ -498,6 +496,8 @@ import { openBeforeAfter, shotSize } from '/before-after.js';
 import { ruleFor, checkBuild, summaryLine, LEVELS, TRAPS, DISCLAIMER, SOURCES } from '/road-legal.js';
 import { showInsurance } from '/insurance-quotes.js';
 import { partInfo } from '/car-parts.js';
+import { exactModel } from '/car-match.js';
+import { rememberBuild } from '/mod-guides.js';
 
 // This script is the page: buttons, text and the hand-off to the parts finder. Everything drawn in 3D is in /engine/.
 let cat = CATS[0].id;
@@ -646,13 +646,13 @@ function photoReference() {
   const label = document.createElement('span'); label.textContent = (prepared.count || '') + ' photos added · Start again';
   reference.append(img, label); $('lead').after(reference);
 }
-// "Show my car": the Golf has its exact model; any other car gets the stand-in
+// "Show my car": a car we have an exact model of opens it (public/car-match.js); any other car gets the stand-in
 $('myCar').onsubmit = (e) => {
   e.preventDefault();
   const name = $('myCarName').value.trim(); if (!name) { $('myCarName').focus(); return; }
   sessionStorage.removeItem('moddiy:prepared');
   const paint = regPaint ? '&paint=' + regPaint.slice(1) : '';
-  location.href = /\bgolf\b/i.test(name) && !/\b(estate|variant|cabrio)/i.test(name) ? '/studio' : '/studio?generic=auto&car=' + encodeURIComponent(name) + paint;
+  location.href = exactModel(name) ? '/studio?car=' + encodeURIComponent(name) : '/studio?generic=auto&car=' + encodeURIComponent(name) + paint;
 };
 // ---------- number plate lookup (public/reg-box.js): only when the server has one switched on ----------
 let regPaint = null;
@@ -701,6 +701,7 @@ async function loadCar() {
       photoReference();
     }
     else if (params.get('model')) { await useScan(params.get('model')); }
+    else if (params.get('car') && !params.has('demo') && !exactModel(params.get('car')) && !params.get('generic')) { carName = params.get('car').slice(0, 60); showStandIn('auto'); return; }
     else if (params.get('generic')) { carName = (params.get('car') || '').slice(0, 60); showStandIn(params.get('generic')); return; }
     else {
       // ready-scanned demo cars: listed in /models/cars.json, shown only if their file is really there
@@ -719,7 +720,8 @@ async function loadCar() {
       };
       $('demoCars').hidden = have.length < 2;
       have.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = c.name; b.onclick = () => show(c).catch(() => {}); $('demoCars').appendChild(b); });   // (a failure is on the card; the car before stays)
-      await show(have[Math.min(have.length - 1, Math.max(0, +(params.get('demo') || 0)))]);
+      const asked = have.findIndex(c => c.id === exactModel(params.get('car')));
+      await show(have[Math.min(have.length - 1, Math.max(0, params.has('demo') ? +params.get('demo') || 0 : asked))]);
     }
   } catch (error) {
     if (params.get('prepared') === '1') {
@@ -1277,7 +1279,8 @@ $('render').onclick = async () => {
   const { sharp: shot, draft } = capture();
   $('busy').hidden = false; $('render').disabled = true;
   try {
-    const r = await fetch('/api/preview', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify(scan ? { image: shot, angle:'scan', car: carName, mods: chosen().map(x => x.k) } : { image: draft, view: viewOf(), angle:'studio', car: carName, mods: chosen().map(x => x.k) }) });
+    const { authHeaders } = await import('/auth.js');
+    const r = await fetch('/api/preview', { method:'POST', headers:{ 'content-type':'application/json', ...(await authHeaders()) }, body: JSON.stringify(scan ? { image: shot, angle:'scan', car: carName, mods: chosen().map(x => x.k) } : { image: draft, view: viewOf(), angle:'studio', car: carName, mods: chosen().map(x => x.k) }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.image) throw new Error(j.error || 'Render failed. Try again.');
     showResult(shot, j.image);

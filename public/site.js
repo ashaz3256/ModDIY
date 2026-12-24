@@ -55,8 +55,34 @@
     document.addEventListener('click', function (e) { if (header.classList.contains('open') && !header.contains(e.target)) set(false); });
   }
 
+  // the same for pages with their own header and styles (studio, scan, parts finder): <header data-phone-menu> with one
+  // <nav> in it. The styles come with it, as those pages do not load site.css.
+  function addPageMenu() {
+    var header = document.querySelector('header[data-phone-menu]'), nav = header && header.querySelector('nav');
+    if (!nav) return;
+    var css = document.createElement('style');
+    css.textContent = '.pm-btn{display:none}@media(max-width:860px){'
+      + 'header[data-phone-menu]{z-index:30}header[data-phone-menu]:not(.top){position:relative}'
+      + '.pm-btn{display:inline-flex;align-items:center;order:9;min-height:44px;padding:0 14px;background:rgba(8,9,11,.8);color:#f2f3f5;border:1px solid #33373f;border-radius:3px;font:600 14px Inter,sans-serif;cursor:pointer}'
+      + 'header[data-phone-menu] nav{display:none!important}'
+      + 'header[data-phone-menu].open nav{display:flex!important;position:absolute;top:100%;left:0;right:0;margin:0;padding:4px 18px 8px;flex-direction:column;gap:0;overflow:visible;background:#0d0f13;border-bottom:1px solid #33373f;z-index:60}'
+      + 'header[data-phone-menu].open nav a{display:flex!important;align-items:center;min-height:48px;padding:0 6px;border:0;border-top:1px solid #24272e;border-radius:0;background:none;font:600 16px Inter,sans-serif;text-decoration:none}'
+      + 'header[data-phone-menu].open nav a:first-child{border-top:0}}';
+    document.head.appendChild(css);
+    if (!nav.id) nav.id = 'page-menu';
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'pm-btn'; btn.textContent = 'Menu';
+    btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', nav.id);
+    nav.parentNode.appendChild(btn);
+    function set(open) { header.classList.toggle('open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    btn.addEventListener('click', function () { set(!header.classList.contains('open')); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && header.classList.contains('open')) { set(false); btn.focus(); } });
+    document.addEventListener('click', function (e) { if (header.classList.contains('open') && !header.contains(e.target)) set(false); });
+  }
+
   ready(function () {
     addMenuButton();
+    addPageMenu();
     if (!document.querySelector('footer.site-footer') && !document.querySelector('[data-no-footer]')) {
       var f = document.createElement('footer');
       f.className = 'site-footer';

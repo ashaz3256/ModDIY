@@ -75,6 +75,27 @@ async function requireSignedIn(req) {
   }).catch(() => null);
   if (!r || !r.ok) fail(401, 'Your session has ended. Log in again to scan your car.');
 }
+// AI pictures cost a few pence each, so they are counted (in Supabase when it is set up, so the count holds across
+// servers): a few a day without an account, more with one, and a ceiling for the whole site.
+const PREVIEWS = { guest: 3, member: 15, site: 150 };
+async function chargePreview(req, site) {
+  const day = 86400, { supabaseUrl, supabaseAnonKey } = supabaseConfig(), token = bearer(req);
+  let user = null;
+  if (token && supabaseUrl && supabaseAnonKey) {
+    const r = await fetch(new URL('/auth/v1/user', supabaseUrl), { headers: { apikey: supabaseAnonKey, authorization: 'Bearer ' + token } }).catch(() => null);
+    user = r?.ok ? (await r.json().catch(() => null))?.id || null : null;
+  }
+  const refuse = (message, code) => { throw Object.assign(new Error(message), { status: 429, code }); };
+  try { await (user ? site.limit(req, 'preview-user', PREVIEWS.member, day, user) : site.limit(req, 'preview-guest', PREVIEWS.guest, day)); }
+  catch (e) {
+    if (e.status !== 429) throw e;
+    if (user) refuse('You have used today’s ' + PREVIEWS.member + ' pictures. Come back tomorrow for more.', 'used');
+    refuse('That’s your ' + PREVIEWS.guest + ' free pictures for today. Create a free account to make more.', 'login');
+  }
+  const max = Number.parseInt(process.env.PREVIEW_DAILY_MAX || '', 10);
+  try { await site.limit(req, 'preview-site', Number.isFinite(max) && max >= 0 ? max : PREVIEWS.site, day, 'all'); }
+  catch (e) { if (e.status !== 429) throw e; refuse('We’ve made all the pictures we can today. Try again tomorrow, or use the 3D studio now.', 'busy'); }
+}
 async function studio(req, res, u, site) {
   const handler = (await studioApi[u.pathname]())[req.method];
   if (!handler) fail(405, 'Method unavailable.');
@@ -103,6 +124,7 @@ async function studio(req, res, u, site) {
       headers,
       body: payload,
     }),
+    u.pathname === '/api/preview' ? { charge: () => chargePreview(req, site) } : undefined,
   );
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));

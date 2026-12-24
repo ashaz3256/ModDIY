@@ -2,366 +2,255 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ModDIY Mod Garage - see your car with the mods on</title>
-<meta name="description" content="Upload photos of your car, pick mods, and see an AI preview of your actual car from every angle. Then find the parts and their fitting guides.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>See mods on a photo of your car | ModDIY</title>
+<meta name="description" content="Take a photo of your car, pick your mods and see an AI picture of how it could look. Then find the parts and the guides to fit them.">
+<link rel="canonical" href="https://moddiy.vercel.app/garage">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
 <style>
-  :root { --bg:#0d1014; --bay:#161b22; --card:#1c222b; --line:#2b333f; --ink:#eef1f5; --muted:#9aa4b2; --accent:#ffcf33; --go:#3ccf7a; --warn:#f0a43a; --stop:#ff6b5b; }
-  * { box-sizing:border-box; }
-  [hidden] { display:none !important; }
-  img:not([src]) { visibility:hidden; }
-  body { margin:0; background:radial-gradient(1200px 600px at 50% -10%, #2a2f38 0%, var(--bg) 60%); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100vh; }
-  a { color:var(--accent); }
-  .wrap { max-width:1180px; margin:0 auto; padding:18px 18px 60px; }
-  header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
-  .logo { display:inline-flex; align-items:center; min-height:44px; font-weight:900; letter-spacing:-.02em; font-size:20px; color:var(--ink); text-decoration:none; }
-  .logo span { background:var(--accent); color:#111; padding:0 6px; border-radius:5px; margin-left:4px; }
-  .pill { font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); border:1px solid var(--line); padding:5px 10px; border-radius:99px; }
-  h1 { font-size:clamp(28px,4.4vw,46px); line-height:1.05; margin:4px 0 8px; letter-spacing:-.02em; }
-  h1 mark { background:none; color:var(--accent); }
-  .lede { color:var(--muted); max-width:44em; margin:0 0 22px; }
-  .grid { display:grid; grid-template-columns: 340px 1fr; gap:18px; align-items:start; }
-  @media (max-width: 900px) { .grid { grid-template-columns:1fr; } .stage-col { order:-1; } }
-  .panel { background:var(--bay); border:1px solid var(--line); border-radius:16px; padding:16px; }
-  .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin:0 0 12px; display:flex; gap:8px; align-items:center; }
-  .panel h2 b { background:var(--accent); color:#111; width:22px; height:22px; border-radius:50%; display:inline-grid; place-items:center; font-size:12px; letter-spacing:0; }
-  .slots { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .slot { position:relative; aspect-ratio:4/3; border:1.5px dashed #3a4452; border-radius:12px; display:grid; place-items:center; text-align:center; font-size:13px; color:var(--muted); cursor:pointer; overflow:hidden; background:#12161c; }
-  .slot:hover, .slot:focus-within { border-color:var(--accent); color:var(--ink); }
-  .slot input { position:absolute; inset:0; opacity:0; cursor:pointer; }
-  .slot img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-  .slot .lbl { position:relative; z-index:1; pointer-events:none; }
-  .slot.has .lbl { position:absolute; left:6px; bottom:6px; background:rgba(0,0,0,.65); color:#fff; padding:2px 8px; border-radius:99px; font-size:12px; }
-  .slot .x { position:absolute; top:6px; right:6px; z-index:2; background:rgba(0,0,0,.7); color:#fff; border:0; border-radius:50%; width:24px; height:24px; cursor:pointer; display:none; }
-  .slot.has .x { display:block; }
-  .hint { font-size:12.5px; color:var(--muted); margin:10px 0 0; }
-  .group { margin:0 0 14px; }
-  .group-h { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:7px; }
-  .group-h span { font-weight:700; font-size:14px; }
-  .zone { font-size:12px; padding:2px 8px; border-radius:99px; font-weight:700; letter-spacing:.03em; white-space:nowrap; }
-  .z-diy { background:rgba(60,207,122,.15); color:var(--go); }
-  .z-amb { background:rgba(240,164,58,.15); color:var(--warn); }
-  .z-red { background:rgba(255,107,91,.15); color:var(--stop); }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; }
-  .chip { border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:99px; padding:7px 12px; min-height:44px; font:inherit; font-size:13.5px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
-  .chip i { width:14px; height:14px; border-radius:50%; display:inline-block; border:1px solid rgba(255,255,255,.25); }
-  .chip[aria-pressed=true] { border-color:var(--accent); background:#2a2614; }
-  .chip:focus-visible, .btn:focus-visible, .ang:focus-visible { outline:3px solid #6aa0ff; outline-offset:2px; }
-  .law { font-size:12px; color:var(--muted); margin:6px 0 0; }
-  .btn { display:inline-flex; justify-content:center; align-items:center; gap:8px; width:100%; border:0; border-radius:12px; padding:15px 18px; background:var(--accent); color:#111; font:inherit; font-weight:800; font-size:16px; cursor:pointer; text-decoration:none; }
-  .btn:disabled { opacity:.45; cursor:not-allowed; }
-  .btn.ghost { background:transparent; color:var(--ink); border:1.5px solid var(--line); }
-  .stage { position:relative; aspect-ratio:4/3; border-radius:16px; overflow:hidden; background:
-      radial-gradient(60% 50% at 50% 30%, #2b313b 0%, #12161c 70%); border:1px solid var(--line); user-select:none; touch-action:pan-y; cursor:grab; }
-  .stage:active { cursor:grabbing; }
-  .stage img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
-  .stage .after { clip-path: inset(0 0 0 var(--cut,50%)); }
-  .divider { position:absolute; top:0; bottom:0; left:var(--cut,50%); width:2px; background:var(--accent); box-shadow:0 0 12px rgba(255,207,51,.6); pointer-events:none; }
-  .divider::after { content:"⇆"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--accent); color:#111; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:900; }
-  .tag { position:absolute; top:10px; padding:3px 9px; border-radius:99px; font-size:11.5px; font-weight:800; letter-spacing:.06em; background:rgba(0,0,0,.65); }
-  .tag.l { left:10px; } .tag.r { right:10px; color:var(--accent); }
-  .empty { position:absolute; inset:0; display:grid; place-items:center; text-align:center; color:var(--muted); padding:30px; }
-  .empty strong { display:block; color:var(--ink); font-size:20px; margin-bottom:6px; }
-  .busy { position:absolute; inset:0; display:none; place-items:center; background:rgba(8,10,14,.55); backdrop-filter:blur(2px); text-align:center; font-weight:700; }
-  .busy.on { display:grid; }
-  .spinner { width:42px; height:42px; border-radius:50%; border:4px solid rgba(255,255,255,.15); border-top-color:var(--accent); animation:spin 1s linear infinite; margin:0 auto 10px; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  .slider { width:100%; margin:12px 0 4px; accent-color:var(--accent); }
-  .angles { display:flex; gap:8px; margin-top:10px; overflow-x:auto; padding-bottom:4px; }
-  .ang { flex:0 0 auto; width:96px; border:1.5px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); padding:4px; cursor:pointer; font:inherit; font-size:12px; text-align:center; }
-  .ang img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:7px; display:block; margin-bottom:3px; }
-  .ang[aria-current=true] { border-color:var(--accent); }
-  .ang .st { font-size:11.5px; color:var(--muted); }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
-  .row .btn { width:auto; flex:1 1 200px; }
-  .caption { font-size:12.5px; color:var(--muted); margin:10px 0 0; }
-  .summary { margin-top:16px; }
-  .summary ul { margin:6px 0 0; padding-left:18px; color:var(--muted); font-size:14px; }
-  .err { color:var(--stop); font-size:14px; min-height:1.3em; margin:8px 0 0; }
-  footer { color:var(--muted); font-size:12.5px; margin-top:28px; border-top:1px solid var(--line); padding-top:14px; }
-  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-
-  /* shared ModDIY studio look */
-  body { background:#08090b; font-family:Inter, system-ui, sans-serif; }
-  h1, .logo, .btn, .panel h2 { font-family:"Barlow Condensed", Inter, sans-serif; }
-  h1 { text-transform:uppercase; font-weight:800; font-size:clamp(38px,5.4vw,68px); line-height:.92; letter-spacing:-.005em; }
-  .logo { font-weight:800; font-size:22px; letter-spacing:.02em; } .logo span { background:none; color:var(--accent); padding:0; }
-  .pill, .panel h2 { font-family:"JetBrains Mono", monospace; }
-  .panel, .slot, .stage, .chip, .ang, .btn { border-radius:3px !important; }
-  .btn { text-transform:uppercase; letter-spacing:.06em; font-size:19px; }
-  .panel { background:#111318; border-color:#24272e; }
-  nav.tabs { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; } nav.tabs a { border:1px solid #33373f; color:#f2f3f5; padding:8px 14px; font:600 13px Inter; text-decoration:none; border-radius:3px; }
-  nav.tabs a[aria-current=page] { border-color:var(--accent); color:var(--accent); }
+  main.page { max-width:1180px; padding-top:18px; }
+  .work { display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(300px, 1fr); gap:28px; align-items:start; margin-top:14px; }
+  .stage { position:relative; aspect-ratio:4/3; max-height:72vh; margin:0 auto; overflow:hidden; border-radius:4px; background:var(--panel); }
+  .stage.start { border:1px dashed var(--line2); display:grid; place-items:center; padding:20px; aspect-ratio:auto; min-height:320px; max-height:none; }
+  .stage > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #after { object-fit:fill; clip-path:inset(0 0 0 var(--cut, 50%)); }
+  .line { position:absolute; top:0; bottom:0; left:var(--cut, 50%); width:2px; margin-left:-1px; background:var(--accent); pointer-events:none; }
+  .line::after { content:"\2194"; position:absolute; top:50%; left:50%; width:44px; height:44px; margin:-22px; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:#0b0b0b; font:700 20px/1 Inter, sans-serif; }
+  #cut { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y; }
+  .stage:has(#cut:focus-visible) { outline:2px solid var(--focus); outline-offset:2px; }
+  .lab { position:absolute; top:10px; padding:4px 10px; border-radius:3px; background:rgba(8,9,11,.78); font-weight:600; font-size:13px; pointer-events:none; }
+  .lab.l { left:10px; } .lab.r { right:10px; color:var(--accent); }
+  .wait { position:absolute; inset:0; display:grid; place-items:center; align-content:center; gap:14px; padding:20px; text-align:center; background:rgba(8,9,11,.74); font-weight:600; }
+  .wait i { width:36px; height:36px; border-radius:50%; border:3px solid var(--line2); border-top-color:var(--accent); animation:turn .9s linear infinite; }
+  @keyframes turn { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { .wait i { animation-duration:4s; } }
+  .begin { width:100%; max-width:340px; text-align:center; } .begin .btn { width:100%; margin-top:10px; } .begin p { margin:12px 0 0; color:var(--muted); font-size:14px; }
+  label.btn { cursor:pointer; } .file { position:absolute; width:1px; height:1px; opacity:0; } .file:focus-visible + .btn { outline:2px solid var(--focus); outline-offset:2px; }
+  .under { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; } .under .btn { flex:1 1 150px; }
+  .cap { color:var(--muted); font-size:13px; margin:10px 0 0; }
+  .side { display:inline-flex; border:1px solid var(--line2); border-radius:3px; overflow:hidden; margin-bottom:6px; }
+  .side button { min-height:44px; padding:0 18px; border:0; background:none; color:var(--muted); font:600 14px Inter, sans-serif; cursor:pointer; } .side button[aria-pressed=true] { background:var(--line); color:var(--ink); }
+  details.cat { border-top:1px solid var(--line); } details.cat summary { display:flex; align-items:center; gap:10px; min-height:50px; cursor:pointer; font-weight:600; list-style:none; } details.cat summary::-webkit-details-marker { display:none; }
+  details.cat summary::after { content:"+"; margin-left:auto; color:var(--muted); font-size:20px; } details.cat[open] summary::after { content:"\2212"; } details.cat summary b { color:var(--accent); font-weight:600; font-size:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; padding:2px 0 14px; }
+  .chip { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:6px 14px; border:1px solid var(--line2); border-radius:3px; background:none; color:var(--ink); font:500 14px Inter, sans-serif; cursor:pointer; }
+  .chip i { width:16px; height:16px; border-radius:50%; border:1px solid rgba(255,255,255,.35); } .chip[aria-pressed=true] { border-color:var(--accent); background:#1d1a0e; }
+  .law { flex-basis:100%; margin:0; color:var(--muted); font-size:13px; }
+  .go { position:sticky; bottom:0; padding:12px 0; background:var(--bg); border-top:1px solid var(--line); } .go .btn { width:100%; }
+  .bad { color:var(--stop); margin:8px 0 0; font-size:14px; } .bad:empty { display:none; } .bad a { color:var(--accent); font-weight:600; }
+  .next ul { list-style:none; margin:0; padding:0; } .next li { display:flex; flex-wrap:wrap; align-items:center; gap:2px 14px; padding:8px 0; border-top:1px solid var(--line); } .next li b { flex:1 1 180px; font-weight:600; } .next li a { display:inline-flex; align-items:center; min-height:44px; color:var(--accent); font-weight:600; } .next li span { color:var(--muted); font-size:14px; }
+  @media (max-width:860px) { .work { grid-template-columns:1fr; gap:16px; } h1 { font-size:40px; } }
 </style>
+<script src="/site.js" defer></script>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <a class="logo" href="/">Mod<span>DIY</span></a>
-    <nav class="tabs"><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/guides">DIY guides</a></nav>
-  </header>
-
-  <h1>See <mark>your</mark> car with the mods on.</h1>
-  <p class="lede">Add photos of your car from a few angles, pick your build, and our AI shows your actual car with it fitted. Spin round it, compare before and after, then find the parts and fitting guides for exactly that build.</p>
-
-  <div class="grid">
-    <div>
-      <section class="panel" aria-labelledby="h1s">
-        <h2 id="h1s"><b>1</b> Your car</h2>
-        <div class="slots" id="slots"></div>
-        <p class="hint">More angles give a fuller walk-around. Daylight, whole car in shot, works best. Interior shot for lighting and screens.</p>
-      </section>
-
-      <section class="panel" style="margin-top:14px" aria-labelledby="h2s">
-        <h2 id="h2s"><b>2</b> Your build</h2>
-        <div id="groups"></div>
-        <button class="btn" id="build" disabled>Add a photo to start</button>
-        <p class="err" id="err" role="alert"></p>
-      </section>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/garage" aria-current="page">Photo preview</a><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/guides">DIY guides</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<h1>See it on <span>your car</span></h1>
+<p class="lede" style="margin-bottom:0">Take a photo, pick your mods and see how it could look.</p>
+<div class="work">
+  <div>
+    <div class="stage start" id="stage">
+      <div class="begin" id="begin">
+        <input class="file" type="file" id="snap" accept="image/*" capture="environment"><label class="btn" for="snap">Take a photo</label>
+        <input class="file" type="file" id="pick" accept="image/*"><label class="btn ghost" for="pick">Choose a photo</label>
+        <button class="btn ghost" type="button" id="demo">Use our Golf</button>
+        <p>Works best in daylight, with the whole car in the picture.</p>
+      </div>
+      <img id="before" alt="Your photo" hidden>
+      <img id="after" alt="AI picture of the car with your mods" hidden>
+      <div class="line" id="line" hidden></div>
+      <span class="lab l" id="labL" hidden>Before</span><span class="lab r" id="labR" hidden>After (AI picture)</span>
+      <input type="range" id="cut" min="0" max="100" value="50" aria-label="Slide between before and after" hidden>
+      <div class="wait" id="wait" role="status" hidden><i aria-hidden="true"></i><span id="waitText"></span></div>
     </div>
-
-    <div class="stage-col">
-      <section class="panel" aria-label="Preview">
-        <div class="stage" id="stage" tabindex="0" aria-label="Preview. Drag sideways or use the arrow keys to walk around the car.">
-          <img id="before" alt="">
-          <img id="after" class="after" alt="">
-          <div class="divider" id="divider" hidden></div>
-          <span class="tag l" id="tagL" hidden>BEFORE</span>
-          <span class="tag r" id="tagR" hidden>AFTER</span>
-          <div class="empty" id="empty"><div><strong>Your garage is empty</strong>Add a photo of your car on the left.</div></div>
-          <div class="busy" id="busy"><div><div class="spinner"></div><span id="busyText">Fitting your mods…</span></div></div>
-        </div>
-        <label class="sr" for="cut">Before and after comparison</label>
-        <input type="range" class="slider" id="cut" min="0" max="100" value="50" hidden>
-        <div class="angles" id="angles" role="tablist" aria-label="Angles"></div>
-        <div class="row">
-          <button class="btn ghost" id="walk" hidden>▶ Walk around</button>
-          <a class="btn ghost" id="dl" download="my-build.png" hidden>Save image</a>
-        </div>
-        <p class="caption" id="caption" hidden>AI concept image of your car. The real kit will look slightly different.</p>
-      </section>
-
-      <section class="panel summary" id="summary" hidden>
-        <h2><b>3</b> Make it real</h2>
-        <div id="sumText"></div>
-        <div class="row">
-          <a class="btn" id="cta" href="/demo">Find parts and guides for this build</a>
-        </div>
-        <p class="hint">Finds parts and kit-specific fitting guides for every selected modification.</p>
-      </section>
-    </div>
+    <div class="under" id="under" hidden><a class="btn ghost" id="save" download="my-moddiy-car.png" hidden>Save picture</a><button class="btn ghost" type="button" id="again">Use another photo</button></div>
+    <p class="cap" id="note" role="status"></p>
+    <p class="cap" id="aiNote" hidden>This is an AI picture, so the real part won’t look exactly like this. It doesn’t show whether a part fits.</p>
   </div>
-
-  <footer>
-    Your photos are sent to our AI provider only to make your preview. We don't store them. Previews are AI concept images, not photos of real work or of an exact kit. UK law: front side windows must let at least 70% of light through and the windscreen at least 75%, so we only preview tint on rear glass. Tell your insurer about any mods.
-  </footer>
+  <section aria-labelledby="modsHead">
+    <h2 id="modsHead" style="margin:0 0 10px">Pick your mods</h2>
+    <div class="side" role="group" aria-label="What the photo shows"><button type="button" data-side="ext" aria-pressed="true">Outside</button><button type="button" data-side="int" aria-pressed="false">Inside</button></div>
+    <div id="cats"></div>
+    <div class="go"><button class="btn" type="button" id="go" disabled>Add a photo first</button><p class="bad" id="err" role="alert"></p></div>
+  </section>
 </div>
-
+<section class="next" id="next" aria-labelledby="nextHead" hidden>
+  <h2 id="nextHead">Like it? Make it real</h2>
+  <div class="field" style="max-width:420px"><label class="mono" for="car">Your car</label><input id="car" maxlength="80" autocomplete="off" placeholder="e.g. VW Golf Mk6 2011"></div>
+  <ul id="list"></ul>
+  <div class="row"><a class="btn" id="parts" href="/demo">Find all the parts</a><a class="btn ghost" id="three" href="/studio">See it in 3D</a></div>
+</section>
+<p class="cap" style="margin-top:28px">When you tap “Show me”, your photo goes to an AI image service (Google) to make the picture. We don’t save it. We try to blur people on your device first, but check your photo, and cover the number plate if you’d rather not send it. <a href="/privacy">Privacy</a></p>
+</main>
 <script type="module">
-import { buildUrl } from "/build-selection.js";
-const ANGLES = [
-  { id:'front', label:'Front ¾', side:'ext' },
-  { id:'side', label:'Side', side:'ext' },
-  { id:'rear', label:'Rear', side:'ext' },
-  { id:'interior', label:'Interior', side:'int' },
-];
-// One choice per group (or toggle). Zones match our DIY / fitter rules.
-const GROUPS = [
-  { id:'wrap', label:'Wrap', zone:['z-amb','Pro job'], side:'ext', options:[
-    ['wrap_satin_black','Satin black','#1b1b1b'], ['wrap_nardo_grey','Flat grey','#8a8d8f'], ['wrap_deep_blue','Deep blue','#183a7a'], ['wrap_british_green','Racing green','#0f3d2a'] ] },
-  { id:'wheels', label:'Wheels', zone:['z-amb','Fitter'], side:'ext', options:[
-    ['wheels_gloss_black','Gloss black','#0b0b0b'], ['wheels_bronze','Bronze','#8c6a3c'], ['wheels_silver','Silver','#c9ccd1'] ] },
-  { id:'tint', label:'Window tint', zone:['z-amb','Fitter'], side:'ext', law:'Rear glass only. Front windows stay legal.', options:[ ['tint_rear','Rear tint','#222'] ] },
-  { id:'chrome', label:'Chrome delete', zone:['z-diy','DIY'], side:'ext', options:[ ['chrome_delete','Gloss black trim','#000'] ] },
-  { id:'stance', label:'Stance', zone:['z-amb','Advanced'], side:'ext', options:[ ['lowered','Lowered','#555'] ] },
-  { id:'ambient', label:'Ambient lighting', zone:['z-diy','DIY'], side:'int', options:[
-    ['ambient_white','Warm white','#ffe2b0'], ['ambient_blue','Ice blue','#7fd3ff'], ['ambient_purple','Purple','#b07cff'] ] },
-  { id:'screen', label:'CarPlay screen', zone:['z-amb','DIY or fitter'], side:'int', options:[ ['carplay_screen','Add screen','#3a7bfd'] ] },
-];
-const LABEL = {}; GROUPS.forEach(g => g.options.forEach(([k,l]) => LABEL[k] = g.label + ': ' + l));
+import { buildUrl } from '/build-selection.js';
+import { guideForMod, guideHref, rememberBuild, LEVEL_WORDS } from '/mod-guides.js';
 
-const $ = id => document.getElementById(id);
-const photos = {};      // angle -> dataURL (resized)
-const renders = {};     // angle -> {image, key}
-const pick = {};        // group -> mod key or null
-let current = null, walking = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DRAFT = 'moddiy:garage-draft', CAR_KEY = 'moddiy.repairs.car', MOST = 8;
+const keep = (f) => { try { return f(); } catch { return null; } };
+let photo = null, made = null, side = 'ext', busy = false, turn = 0;   // made: { image, key }, key = the mods it shows
+const pick = {};                                                // category id -> option key
 
-// ---------- photo slots ----------
-ANGLES.forEach(a => {
-  const s = document.createElement('label');
-  s.className = 'slot'; s.id = 'slot-' + a.id;
-  s.innerHTML = `<input type="file" accept="image/*" aria-label="${a.label} photo"><span class="lbl">+ ${a.label}</span><button class="x" type="button" aria-label="Remove ${a.label} photo">×</button>`;
-  s.querySelector('input').addEventListener('change', async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { putPhoto(a, await resize(f, 1024)); } catch { showErr('Could not read that photo. Try a JPEG or PNG.'); return; }
-    refresh();
-  });
-  s.querySelector('.x').addEventListener('click', e => {
-    e.preventDefault(); delete photos[a.id]; delete renders[a.id];
-    s.classList.remove('has'); s.querySelector('.lbl').textContent = '+ ' + a.label; s.querySelector('img')?.remove(); s.querySelector('input').value = '';
-    if (current === a.id) current = Object.keys(photos)[0] || null;
-    refresh();
-  });
-  $('slots').appendChild(s);
-});
-
-function putPhoto(a, dataUrl) {
-  const s = $('slot-' + a.id);
-  photos[a.id] = dataUrl; delete renders[a.id];
-  let img = s.querySelector('img'); if (!img) { img = document.createElement('img'); img.alt = ''; s.prepend(img); }
-  img.src = dataUrl; s.classList.add('has'); s.querySelector('.lbl').textContent = a.label;
-  if (!current) current = a.id;
-}
-function resize(file, max) {
-  return new Promise((res, rej) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      res(c.toDataURL('image/jpeg', 0.86));
-    };
-    img.onerror = rej; img.src = url;
-  });
-}
-
-// ---------- mod picker ----------
-GROUPS.forEach(g => {
-  pick[g.id] = null;
-  const d = document.createElement('div'); d.className = 'group';
-  d.innerHTML = `<div class="group-h"><span>${g.label}</span><span class="zone ${g.zone[0]}">${g.zone[1]}</span></div><div class="chips" role="group" aria-label="${g.label}"></div>${g.law ? `<p class="law">${g.law}</p>` : ''}`;
-  const chips = d.querySelector('.chips');
-  g.options.forEach(([k, l, c]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = `<i style="background:${c}"></i>${l}`;
-    b.addEventListener('click', () => { pick[g.id] = pick[g.id] === k ? null : k; chips.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', 'false')); if (pick[g.id]) b.setAttribute('aria-pressed', 'true'); refresh(); });
-    chips.appendChild(b);
-  });
-  $('groups').appendChild(d);
-});
-
-// ---------- hand-off from /scan and the 3D studio ----------
-// moddiy:garage (from the studio): { car, picks: { group: modKey } }, in this tab only. Photos are never handed over:
-// /scan does not keep full photos (they can show number plates), so they are added here.
-let handedCar = '';
+// the mods we can draw: those with a picture prompt in the shared catalogue (data/mods-catalogue.json)
+let cats = [];
 try {
-  const from = JSON.parse(sessionStorage.getItem('moddiy:garage') || 'null');
-  if (from) {
-    handedCar = String(from.car || '').slice(0, 120);
-    for (const g of GROUPS) {
-      const k = from.picks?.[g.id] ?? (g.id === 'chrome' ? from.picks?.trim : undefined);
-      if (g.options.some(([key]) => key === k)) { pick[g.id] = k; $('groups').querySelectorAll('.chips')[GROUPS.indexOf(g)].children[g.options.findIndex(([key]) => key === k)].setAttribute('aria-pressed', 'true'); }
+  const r = await fetch('/api/mods-catalogue'); if (!r.ok) throw new Error();
+  cats = (await r.json()).categories.map((c) => ({ ...c, options: c.options.filter((o) => o.preview) })).filter((c) => c.options.length);
+} catch { $('err').textContent = 'The list of mods did not load. Reload the page to try again.'; }
+const FIRST = ['wheels', 'wrap', 'stance', 'spoiler', 'tint'];
+cats.sort((a, b) => (FIRST.indexOf(a.id) + 1 || 99) - (FIRST.indexOf(b.id) + 1 || 99));
+const sideOf = (c) => c.options[0].preview.side;
+const chosen = () => cats.filter((c) => sideOf(c) === side && pick[c.id]).map((c) => ({ c, o: c.options.find((o) => o.key === pick[c.id]) }));
+const keyOf = () => chosen().map((x) => x.o.key).join(',');
+
+function drawCats() {
+  $('cats').innerHTML = cats.filter((c) => sideOf(c) === side).map((c, i) => {
+    const on = c.options.find((o) => o.key === pick[c.id]);
+    return `<details class="cat" data-cat="${c.id}"${i === 0 || on ? ' open' : ''}><summary>${esc(c.label)} <b>${on ? esc(on.label) : ''}</b></summary><div class="chips" role="group" aria-label="${esc(c.label)}">`
+      + c.options.map((o) => `<button class="chip" type="button" data-key="${o.key}" aria-pressed="${o.key === pick[c.id]}"><i style="background:${esc(o.swatch)}"></i>${esc(o.label)}</button>`).join('')
+      + (c.legal ? `<p class="law">${esc(c.legal)}</p>` : '') + '</div></details>';
+  }).join('');
+  document.querySelectorAll('[data-side]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
+}
+$('cats').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-key]'); if (!b || busy) return;
+  const d = b.closest('[data-cat]'), id = d.dataset.cat, c = cats.find((x) => x.id === id);
+  $('err').textContent = '';
+  if (pick[id] === b.dataset.key) delete pick[id];
+  else if (!pick[id] && chosen().length >= MOST) { $('err').textContent = `Pick up to ${MOST} mods for one picture.`; return; }
+  else pick[id] = b.dataset.key;
+  d.querySelectorAll('[data-key]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.key === pick[id])));
+  d.querySelector('summary b').textContent = c.options.find((o) => o.key === pick[id])?.label || '';
+  draw();
+});
+document.querySelectorAll('[data-side]').forEach((b) => { b.onclick = () => { if (busy || side === b.dataset.side) return; side = b.dataset.side; made = null; drawCats(); draw(); }; });
+
+function draw() {
+  const list = chosen(), fresh = made && made.key === keyOf();
+  $('begin').hidden = !!photo; $('stage').classList.toggle('start', !photo);
+  $('before').hidden = !photo; $('under').hidden = !photo;
+  for (const id of ['after', 'line', 'labL', 'labR', 'cut', 'save', 'aiNote']) $(id).hidden = !made;
+  if (made) $('labR').textContent = fresh ? 'After (AI picture)' : 'After (your last picture)';
+  $('go').disabled = busy || !photo || !list.length || !!fresh;
+  $('go').textContent = busy ? 'Working on it…' : !photo ? 'Add a photo first' : !list.length ? 'Pick a mod' : fresh ? 'Change a mod to go again' : 'Show me';
+  $('next').hidden = !made || !list.length;
+  if (!$('next').hidden) drawNext(list);
+}
+function drawNext(list) {
+  const car = $('car').value.trim(), mods = list.map((x) => x.o.finderPhrase);
+  $('list').innerHTML = list.map(({ c, o }) => {
+    const g = guideForMod(o.finderPhrase);
+    return `<li><b>${esc(c.label)}: ${esc(o.label)}</b>${g ? `<span>${esc(LEVEL_WORDS[g.level])}</span><a href="${esc(guideHref(g, car))}">How to fit it</a>` : '<span>No DIY guide yet</span><a href="/shops">Find a fitter</a>'}</li>`;
+  }).join('');
+  $('parts').href = buildUrl(car, mods.map((mod) => ({ mod })));
+  $('three').href = '/studio' + (car ? '?' + new URLSearchParams({ car }) : '');
+  rememberBuild(car, mods);
+}
+$('car').addEventListener('input', () => { if (chosen().length) drawNext(chosen()); });
+$('cut').addEventListener('input', () => $('stage').style.setProperty('--cut', $('cut').value + '%'));
+function wait(text) { $('wait').hidden = !text; $('waitText').textContent = text || ''; }
+
+// ---------- the photo ----------
+const image = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
+async function shrink(blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const i = await image(url), k = Math.min(1, 1280 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+    c.getContext('2d', { willReadFrequently: true }).drawImage(i, 0, 0, c.width, c.height);
+    return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+// people are blurred here, on the device, before the photo can go anywhere (the scan's own detector). It loads from a
+// CDN: if it cannot, the photo is still usable and the note says nobody was blurred.
+async function tidy(canvas) {
+  try {
+    const [{ findObjects }, { toRect, grow, pixelate }] = await Promise.all([import('/scan/detect.js'), import('/scan/privacy.js')]);
+    const { car, people } = await findObjects(canvas, 12000);
+    if (people === undefined) return 'We couldn’t check for people in this photo. Use another one if anyone is in it.';
+    if (people.length) {
+      const g = canvas.getContext('2d'), im = g.getImageData(0, 0, canvas.width, canvas.height);
+      for (const b of people) pixelate(im, grow(toRect(b, canvas.width, canvas.height), 0.1, canvas.width, canvas.height));
+      g.putImageData(im, 0, 0);
     }
+    return [people.length ? 'We blurred the people in your photo.' : '', car === null && side === 'ext' ? 'We can’t see a whole car in this photo, so the picture may not come out well.' : ''].filter(Boolean).join(' ');
+  } catch { return 'We couldn’t check for people in this photo. Use another one if anyone is in it.'; }
+}
+async function setPhoto(dataUrl, note = '') {
+  const i = await image(dataUrl);
+  photo = dataUrl; made = null; $('before').src = dataUrl; $('stage').style.aspectRatio = i.naturalWidth + '/' + i.naturalHeight;
+  $('stage').style.width = `min(100%, calc(72vh * ${(i.naturalWidth / i.naturalHeight).toFixed(4)}))`;
+  $('note').textContent = note; draw();
+}
+async function take(blob, check = true) {
+  const id = ++turn;
+  $('err').textContent = ''; $('note').textContent = ''; wait('Checking your photo…');
+  try {
+    const c = await shrink(blob), note = check ? await tidy(c) : '';
+    if (id !== turn) return;
+    await setPhoto(c.toDataURL('image/jpeg', 0.88), note);
+  } catch { $('err').textContent = 'We couldn’t open that photo. Try a JPEG or PNG.'; }
+  finally { if (id === turn) wait(''); }
+}
+for (const id of ['snap', 'pick']) $(id).onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) take(f); };
+$('demo').onclick = async () => {
+  try { const r = await fetch('/demo/golf-left.jpg'); if (!r.ok) throw new Error(); if (!$('car').value) $('car').value = 'VW Golf Mk6'; await take(await r.blob(), false); }
+  catch { $('err').textContent = 'Our photo did not load. Try again, or use your own.'; }
+};
+$('again').onclick = () => { if (busy) return; turn++; photo = made = null; $('note').textContent = ''; $('err').textContent = ''; $('stage').removeAttribute('style'); draw(); $('snap').focus(); };
+
+// ---------- the picture ----------
+$('go').onclick = async () => {
+  const mods = chosen().map((x) => x.o.key), key = keyOf(), from = photo;
+  if (busy || !from || !mods.length) return;
+  busy = true; $('err').textContent = ''; draw(); wait('Fitting your mods. This takes 10 to 30 seconds.');
+  window.modTrack?.('build_started');
+  try {
+    const headers = await import('/auth.js').then((a) => a.authHeaders()).catch(() => ({}));
+    const r = await fetch('/api/preview', { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ image: from, angle: side === 'int' ? 'interior' : 'front', mods }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.image) throw Object.assign(new Error(j.error || 'The picture didn’t work this time. Try again.'), { code: j.code });
+    await image(j.image);
+    made = { image: j.image, key }; $('after').src = j.image; $('save').href = j.image;
+    $('cut').value = 50; $('stage').style.setProperty('--cut', '50%');
+  } catch (e) {
+    $('err').textContent = e.message || 'The picture didn’t work this time. Try again.';
+    if (e.code === 'login') {
+      const a = document.createElement('a'); a.href = '/login?next=%2Fgarage&mode=signup'; a.textContent = 'Create a free account';
+      // the photo waits in this tab only, and is removed as soon as it is picked up again
+      a.onclick = () => keep(() => sessionStorage.setItem(DRAFT, JSON.stringify({ photo, side, pick, car: $('car').value })));
+      $('err').append(' ', a);
+    }
+  } finally {
+    busy = false; wait(''); draw();
+    if (made && !$('err').textContent) $('stage').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
-} catch {}
-const chosen = side => GROUPS.filter(g => g.side === side && pick[g.id]).map(g => pick[g.id]);
-const angleSide = id => ANGLES.find(a => a.id === id).side;
-const keyFor = id => chosen(angleSide(id)).join(',');
+};
 
-// ---------- render ----------
-$('build').addEventListener('click', async () => {
-  showErr('');
-  const todo = Object.keys(photos).filter(id => chosen(angleSide(id)).length && renders[id]?.key !== keyFor(id));
-  if (!todo.length) { showErr(nothingMsg()); return; }
-  stopWalk(); $('build').disabled = true;
-  let done = 0; busy(true, `Fitting your mods… 0 of ${todo.length} angles`);
-  const results = await Promise.all(todo.map(async id => {
-    try {
-      const r = await fetch('/api/preview', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ image: photos[id], angle: id, mods: chosen(angleSide(id)) }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.image) throw new Error(j.error || 'Preview failed.');
-      renders[id] = { image: j.image, key: keyFor(id) };
-      return null;
-    } catch (e) { return e.message; }
-    finally { done++; $('busyText').textContent = `Fitting your mods… ${done} of ${todo.length} angles`; }
-  }));
-  busy(false);
-  const errs = results.filter(Boolean); if (errs.length) showErr(errs[0]);
-  if (!renders[current]) current = todo.find(id => renders[id]) || current;
-  refresh();
-});
-
-function nothingMsg() {
-  const hasExt = Object.keys(photos).some(id => angleSide(id) === 'ext'), hasInt = !!photos.interior;
-  if (!chosen('ext').length && !chosen('int').length) return 'Pick at least one mod.';
-  if (chosen('int').length && !hasInt && !chosen('ext').length) return 'Lighting and screens need an interior photo.';
-  if (chosen('ext').length && !hasExt && !chosen('int').length) return 'Exterior mods need a front, side or rear photo.';
-  return 'Already up to date. Change your build to render again.';
+// ---------- where they came from: back from signing up, or the 3D studio's build ----------
+const take1 = (k) => { const v = keep(() => JSON.parse(sessionStorage.getItem(k) || 'null')); keep(() => sessionStorage.removeItem(k)); return v; };
+const draft = take1(DRAFT), from = keep(() => JSON.parse(sessionStorage.getItem('moddiy:garage') || 'null'));
+const given = draft || (from && { pick: from.picks, car: from.car });
+if (given) {
+  if (given.side === 'int') side = 'int';
+  for (const c of cats) if (c.options.some((o) => o.key === given.pick?.[c.id])) pick[c.id] = given.pick[c.id];
 }
-
-// ---------- viewer ----------
-function show(id) {
-  if (!id || !photos[id]) return;
-  current = id;
-  const r = renders[id], fresh = r && r.key === keyFor(id);
-  $('empty').hidden = true;
-  $('before').src = photos[id]; $('before').alt = ANGLES.find(a => a.id === id).label + ', before';
-  const showAfter = !!r;
-  $('after').hidden = !showAfter; $('divider').hidden = !showAfter; $('cut').hidden = !showAfter;
-  $('tagL').hidden = !showAfter; $('tagR').hidden = !showAfter; $('caption').hidden = !showAfter;
-  $('dl').hidden = !showAfter;
-  if (showAfter) { $('after').src = r.image; $('after').alt = ANGLES.find(a => a.id === id).label + ', AI preview with mods'; $('dl').href = r.image; $('tagR').textContent = fresh ? 'AFTER' : 'AFTER · old build'; }
-  document.querySelectorAll('.ang').forEach(b => b.setAttribute('aria-current', b.dataset.id === id ? 'true' : 'false'));
-}
-function setCut(v) { $('stage').style.setProperty('--cut', v + '%'); $('cut').value = v; }
-$('cut').addEventListener('input', e => setCut(e.target.value));
-setCut(50);
-
-function refresh() {
-  const ids = ANGLES.map(a => a.id).filter(id => photos[id]);
-  // angle strip
-  $('angles').innerHTML = '';
-  ids.forEach(id => {
-    const a = ANGLES.find(x => x.id === id), r = renders[id];
-    const b = document.createElement('button'); b.className = 'ang'; b.dataset.id = id; b.setAttribute('role', 'tab');
-    b.innerHTML = `<img src="${r ? r.image : photos[id]}" alt="">${a.label}<div class="st">${r ? (r.key === keyFor(id) ? 'Modded' : 'Old build') : (chosen(a.side).length ? 'Not built' : 'No mods for this view')}</div>`;
-    b.addEventListener('click', () => { stopWalk(); show(id); });
-    $('angles').appendChild(b);
-  });
-  $('walk').hidden = ids.length < 2;
-  if (!ids.length) { $('empty').hidden = false; ['before','after'].forEach(i => $(i).removeAttribute('src')); ['after','divider','cut','tagL','tagR','caption','dl'].forEach(i => $(i).hidden = true); }
-  else show(ids.includes(current) ? current : ids[0]);
-  // build button
-  const pending = Object.keys(photos).filter(id => chosen(angleSide(id)).length && renders[id]?.key !== keyFor(id)).length;
-  const b = $('build');
-  if (!ids.length) { b.disabled = true; b.textContent = 'Add a photo to start'; }
-  else if (!chosen('ext').length && !chosen('int').length) { b.disabled = true; b.textContent = 'Pick your mods'; }
-  else { b.disabled = false; b.textContent = pending ? `Build it (${pending} ${pending === 1 ? 'angle' : 'angles'})` : 'Built ✓'; }
-  // summary + CTA
-  const all = [...chosen('ext'), ...chosen('int')];
-  const any = Object.keys(renders).length > 0;
-  $('summary').hidden = !(any && all.length);
-  if (all.length) {
-    const zones = GROUPS.filter(g => pick[g.id]).map(g => `<li>${LABEL[pick[g.id]]} <span class="zone ${g.zone[0]}">${g.zone[1]}</span></li>`).join('');
-    $('sumText').innerHTML = `<strong>Your build</strong><ul>${zones}</ul>`;
-    const text = 'Mod Garage build: ' + all.map(k => LABEL[k]).join('; ') + '. My car is: ';
-    $('cta').textContent = 'Check prices for all selected mods';
-    $('cta').href = buildUrl(handedCar, GROUPS.filter(g => pick[g.id]).map(g => ({ mod: LABEL[pick[g.id]] })));
-  }
-}
-
-// ---------- walk-around: drag, keys, auto ----------
-function step(dir) { const ids = ANGLES.map(a => a.id).filter(id => photos[id]); if (ids.length < 2) return; const i = ids.indexOf(current); show(ids[(i + dir + ids.length) % ids.length]); }
-let dragX = null, moved = false;
-$('stage').addEventListener('pointerdown', e => { dragX = e.clientX; moved = false; stopWalk(); });
-$('stage').addEventListener('pointermove', e => {
-  if (dragX === null) return;
-  const dx = e.clientX - dragX;
-  if (Math.abs(dx) > 70) { step(dx < 0 ? 1 : -1); dragX = e.clientX; moved = true; }
-});
-window.addEventListener('pointerup', e => {
-  if (dragX !== null && !moved && !$('after').hidden) { const r = $('stage').getBoundingClientRect(); setCut(Math.round(((e.clientX - r.left) / r.width) * 100)); }
-  dragX = null;
-});
-$('stage').addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
-$('walk').addEventListener('click', () => { if (walking) return stopWalk(); setCut(0); $('walk').textContent = '■ Stop'; walking = setInterval(() => step(1), 1600); });
-function stopWalk() { if (walking) { clearInterval(walking); walking = null; $('walk').textContent = '▶ Walk around'; } }
-
-function busy(on, t) { $('busy').classList.toggle('on', on); if (t) $('busyText').textContent = t; }
-function showErr(t) { $('err').textContent = t; }
-refresh();
+$('car').value = String(given?.car || keep(() => localStorage.getItem(CAR_KEY)) || '').slice(0, 80);
+drawCats(); draw();
+if (/^data:image\/jpeg;base64,/.test(draft?.photo || '')) await setPhoto(draft.photo).catch(() => {});
+// get the people check ready early: it is a large download
+import('/scan/detect.js').then((d) => d.loadDetector()).catch(() => {});
 </script>
 </body>
 </html>

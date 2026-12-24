@@ -64,6 +64,7 @@
   .btn:focus-visible, .tab:focus-visible, .slot:focus-visible, .shutter:focus-visible { outline:2px solid #7aa7ff; outline-offset:2px; }
   .err { color:var(--stop); font-size:13.5px; min-height:1.3em; margin-top:8px; }
   input[type=file] { display:none; }
+  header nav { display:flex; gap:6px; } header nav a[aria-current=page] { border-color:var(--accent); color:var(--accent); }
   .acct, #acct { display:flex; align-items:center; gap:8px; }
 
   /* build screen: plays after "Open my 3D preview", then opens the studio */
@@ -121,9 +122,10 @@
 </head>
 <body data-no-footer>
 <script src="/site.js" defer></script>
-<header>
+<header data-phone-menu>
   <a class="brand" href="/">Mod<span>DIY</span></a>
-  <div class="acct"><span id="acct" hidden></span><a class="tab" href="/studio">Skip to studio</a></div>
+  <nav aria-label="Pages"><a class="tab" href="/garage">Photo preview</a><a class="tab" href="/scan" aria-current="page">Scan my car</a><a class="tab" href="/studio">3D Studio</a><a class="tab" href="/demo">Find parts</a><a class="tab" href="/guides">DIY guides</a></nav>
+  <div class="acct"><span id="acct" hidden></span></div>
 </header>
 
 <div class="stage">

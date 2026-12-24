@@ -36,7 +36,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/guides">DIY guides</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/garage">Photo preview</a><a href="/scan">Scan my car</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/guides">DIY guides</a><a href="/profile">Account</a></nav>
 </header>
 
 <main id="content" class="page wrap-c" tabindex="-1">
@@ -186,6 +186,9 @@ form.addEventListener('submit', async (e) => {
 // Start-up: pick the mode, and skip the form for anyone already signed in.
 const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
 if (query.get('mode') === 'signup') setMode('signup');
+// say why we are asking, when a page sent them here
+const WHY = { '/scan': 'It’s free. You need one to scan your car, so your car and build are kept.', '/garage': 'It’s free, and you get more photo previews each day. Your photo and mods are waiting when you come back.' }[next.split('?')[0]];
+if (WHY && mode === 'signup') $('lede').textContent = WHY;
 if (!isConfigured()) {
   status('Accounts are not switched on in this version of the site. You can still browse parts and use the studio.', 'err');
 } else if (hash.get('error')) {

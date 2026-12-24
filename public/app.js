@@ -1,3 +1,4 @@
+import { rememberBuild } from './mod-guides.js';
 import { normaliseMods, buildUrl, readBuildMods, parseModText } from './build-selection.js';
 import { parsePence } from './costs.js';
 import { buildTotal, saveBuildCost } from './build-cost.js';
@@ -139,7 +140,7 @@ function paint(data) {
 function renderResults() {
   if (last?.groups) {
     const total = buildTotal(last.groups);
-    results().innerHTML = buildResultsView(last.groups, buildViews, total);
+    results().innerHTML = buildResultsView(last.groups, buildViews, total, last.car);
     // once every mod has been searched, keep the total so the studio and its share card can show it
     if (last.groups.every((g) => ['ready', 'error'].includes(g.status)) && total.totalPence != null) {
       saveBuildCost(localStorage, last.car, last.mods, total);
@@ -221,6 +222,7 @@ async function runBuild(car, items, { navigate = true, useCache = false, retry =
     results().innerHTML = stateBox('Check your build', e.message);
     return;
   }
+  rememberBuild(car.trim(), mods.map((m) => m.mod));   // the guides page leads with these
   const version = begin();
   const oldPath = basePath;
   if (navigate) {

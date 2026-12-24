@@ -19,9 +19,21 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Nothing was deleted: repairs, mod check, mod ideas, fitters, community, diary and letter of intent keep their addresses,
   and all but the diary (on the account page) are linked in the home page footer. To bring one back, add it to
   lib/site/nav.mjs and run `node scripts/sync-nav.mjs`.
-- No change to the server, database, build schema or scan pipeline. No SQL, no keys.
-- Needs the owner: look at the preview, then merge. Decide whether people should be able to try the studio without an account
-  (it asks for a login first, which will lose some of them).
+- Round 1 did not touch the server, database, build schema or scan pipeline.
+- Round 2 (2026-12-24, owner asked for "take a picture, see how it would look on your car"):
+  - /garage is now "Photo preview": one photo (camera, gallery or our Golf), pick up to 8 mods from the shared catalogue,
+    one AI picture with a before/after slider, then parts and guides for each mod. It replaced the old four-angle page and
+    its walk-around. People are blurred on the device with the scan's detector; if that cannot load, the page says so.
+  - AI pictures are counted before they are paid for: 3 a day without an account, 15 with one, 150 for the whole site
+    (`PREVIEW_DAILY_MAX`; 0 turns them off). Studio renders count too. A failed picture still uses one up.
+  - Guides follow the build: public/mod-guides.js maps a mod to its guide or to none. Parts list, photo preview and
+    /guides all use it, and the car is filled in.
+  - The studio opens without an account. Scanning and posting still need one, and new visitors land on Create account.
+  - Studio, scan and parts finder have a Menu button on phones.
+  - Merged real cars batch 1 (Fiesta Mk7, A3 Saloon 8Y, Civic EK9). public/car-match.js opens them by name, and a Golf
+    Mk7 no longer opens as the Mk6.
+- Needs the owner: make one real picture on the preview (tests use a stand-in, no paid call was made) and check the Vercel AI
+  Gateway has credit. Then merge. No SQL. `auto/polish` is not merged: it conflicts in six files.
 
 ## Parts finder when live search runs out (integration, 2026-12-15)
 - Cause: on 2026-12-15 the parts finder on production said the search service had "reached its rate or usage limit" for every shop.

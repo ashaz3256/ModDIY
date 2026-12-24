@@ -1,6 +1,7 @@
 // The live parts of the DIY guide pages (lib/guides-render.mjs writes the HTML): your car and experience, the notes
 // for your car, tick-off steps that remember where you got to, part links for your car, the AI helper and
 // "Get this fitted near me". Works on the hub (/guides) and on each guide (/guides/<slug>).
+import { guideForMod, rememberedBuild, LEVEL_WORDS } from '/mod-guides.js';
 import { guideByKey, guidePath, advise, partUrl, leadKey } from '/install-guides.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,6 +29,18 @@ if (hub) {
   carInput?.addEventListener('change', () => { store.set(CAR_KEY, car()); relink(); });
   xpSelect?.addEventListener('change', () => store.set(XP_KEY, xpSelect.value));
   relink();
+  // "You picked these": the mods from the build they came from, each with its guide (public/mod-guides.js)
+  const build = rememberedBuild(), mine = [];
+  for (const m of build?.mods || []) { const g = guideForMod(m); if (g && !mine.some((x) => x.key === g.key)) mine.push(g); }
+  const first = document.querySelector('.grp');
+  if (mine.length && first) {
+    const box = document.createElement('section');
+    box.className = 'card'; box.id = 'forBuild'; box.style.margin = '18px 0'; box.setAttribute('aria-labelledby', 'forBuildHead');
+    box.innerHTML = '<h2 id="forBuildHead" style="margin:0 0 8px">For the mods you picked</h2><ul style="margin:0;padding-left:1.15em">'
+      + mine.map((g) => `<li style="margin:4px 0"><a data-guide="${esc(g.key)}" href="${esc(g.path)}" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600">${esc(g.name)}</a> · ${esc(LEVEL_WORDS[g.level])}</li>`).join('') + '</ul>';
+    first.before(box);
+    relink();
+  }
   // difficulty filter: ?level=easy, remembered in the address so it can be shared
   const chips = [...document.querySelectorAll('.fchip')];
   function filter(level) {

@@ -1,3 +1,4 @@
+import { guideForMod, guideHref, LEVEL_WORDS } from './mod-guides.js';
 import { compareGroups, sourceNames } from './comparison.js';
 import { partLink } from './parts-match.js';
 export const esc = (v) =>
@@ -125,9 +126,16 @@ function buildCostView(total, done) {
   return `<section class="build-total" aria-label="Build cost"><p class="eyebrow">YOUR BUILD COST</p><h2><strong>${esc(money(total.totalPence))}</strong> to get this look</h2><p class="small">${esc(note)}${total.postageUnknown ? ' Some listings did not show postage, so delivery may be extra.' : ''}</p>
     <ul class="build-total-lines">${total.priced.map((r) => `<li><span>${esc(r.mod)}</span><span>${esc(money(r.pence))}${r.delivered ? ' delivered' : ''}${r.seller ? ' · ' + esc(r.seller) : ''}</span></li>`).join('')}</ul></section>`;
 }
-export function buildResultsView(groups, views, total = null) {
+// how to fit it: our DIY guide for this mod with the car filled in, or a fitter when we have no guide
+function guideRow(mod, car) {
+  const g = guideForMod(mod);
+  return g
+    ? `<p class="mod-guide"><a href="${esc(guideHref(g, car))}">${icon('book-open')}How to fit it: ${esc(g.name)}</a><span>${esc(LEVEL_WORDS[g.level])}</span></p>`
+    : '<p class="mod-guide none">We don’t have a DIY guide for this one yet. <a href="/shops">Find a fitter</a></p>';
+}
+export function buildResultsView(groups, views, total = null, car = '') {
   const completed = groups.filter((g) => ['ready', 'error'].includes(g.status)).length;
-  const summary = `<div class="build-overview"><div><p class="eyebrow">YOUR PARTS LIST</p><h2>${groups.length} modifications. One build.</h2></div><span class="build-count">${completed === groups.length ? 'Search complete' : completed + ' of ' + groups.length + ' checked'}</span></div><progress class="build-progress" max="${groups.length}" value="${completed}" aria-label="Modifications checked"></progress>
+  const summary = `<div class="build-overview"><div><p class="eyebrow">YOUR PARTS LIST</p><h2>${groups.length} ${groups.length === 1 ? 'modification' : 'modifications'}. One build.</h2></div><span class="build-count">${completed === groups.length ? 'Search complete' : completed + ' of ' + groups.length + ' checked'}</span></div><progress class="build-progress" max="${groups.length}" value="${completed}" aria-label="Modifications checked"></progress>
     <nav class="build-jumps" aria-label="Jump to modification">${groups.map((g, i) => `<a href="#build-mod-${i}" data-action="jump-mod" data-index="${i}">${i + 1}. ${esc(g.mod)}</a>`).join('')}</nav>${buildCostView(total, completed === groups.length)}`;
   return (
     summary +
@@ -157,7 +165,7 @@ export function buildResultsView(groups, views, total = null) {
             idPrefix: 'mod-' + i + '-',
             compact: true,
           });
-        return `<section class="build-mod" id="build-mod-${i}" data-mod-index="${i}" aria-labelledby="build-mod-title-${i}"><header class="build-mod-heading"><span class="mod-number">${i + 1}</span><h2 id="build-mod-title-${i}">${esc(g.mod)}</h2><span class="mod-status">${g.status === 'ready' ? g.products.length + ' offers' : g.status === 'error' ? 'Retry available' : g.status === 'loading' ? 'Searching' : 'Queued'}</span>${partLink(g.mod) ? `<a class="see-3d" href="${partLink(g.mod)}" target="_blank" rel="noopener" >${icon('arrows-out')}See this kind of part in 3D</a>` : ''}</header>${body}</section>`;
+        return `<section class="build-mod" id="build-mod-${i}" data-mod-index="${i}" aria-labelledby="build-mod-title-${i}"><header class="build-mod-heading"><span class="mod-number">${i + 1}</span><h2 id="build-mod-title-${i}">${esc(g.mod)}</h2><span class="mod-status">${g.status === 'ready' ? g.products.length + ' offers' : g.status === 'error' ? 'Retry available' : g.status === 'loading' ? 'Searching' : 'Queued'}</span>${partLink(g.mod) ? `<a class="see-3d" href="${partLink(g.mod)}" target="_blank" rel="noopener" >${icon('arrows-out')}See this kind of part in 3D</a>` : ''}</header>${guideRow(g.mod, car)}${body}</section>`;
       })
       .join('')
   );
