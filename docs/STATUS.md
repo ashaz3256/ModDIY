@@ -30,8 +30,9 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   phone. The 3D car on /repairs stays on a dark panel, because the lit part is hard to see on white.
 - `feature/simplify` has a different menu. After merging it, keep `lib/site/nav.mjs` from here and run `node scripts/sync-nav.mjs`.
 - Next: the remaining pages (guides, ideas, community, fitters, account, legal), then the finder and the studio.
-- Needs the owner: about 10 real quotes or MOT sheets (names and plates covered) to test it on; one real number plate lookup on the live site;
-  a new name before promoting, because MODDIY (moddiy.com) is an established PC cable shop.
+- Needs the owner: about 10 real quotes or MOT sheets (names and plates covered) to test it on; one real number plate lookup on the live site.
+- Owner's decision (2026-12-27): keep the name ModDIY for now, knowing that MODDIY (moddiy.com) is an established PC cable shop.
+- When the owner has bought moddiy.co.uk: connect it in Vercel, set the login redirect address in Supabase, then change moddiy.vercel.app in the code.
 
 ## Parts finder when live search runs out (integration, 2026-12-15)
 - Cause: on 2026-12-15 the parts finder on production said the search service had "reached its rate or usage limit" for every shop.
