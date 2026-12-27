@@ -1,19 +1,22 @@
-// Builds public/mot-stats.json: what each popular car most often fails its MOT on, by age (docs/QUOTE_CHECK.md).
+// Builds public/mot-stats.json: what each popular car most often fails its MOT on, by age and mileage (docs/QUOTE_CHECK.md).
 //   node scripts/mot-data-download.mjs   (once: 2.9 GB of open data into scratch/mot, git-ignored)
 //   node scripts/build-mot-stats.mjs
 // Source: DVSA anonymised MOT data, Open Government Licence v3.0. No number plates and no people in it.
 // Counted: normal first tests (type NT) of class 4 vehicles with a pass, a fail, or a pass after a fix on the spot (PRS).
 // A PRS counts as a fail, because the car did not pass as it arrived. Failure reasons are grouped by matchItem(), the same
 // matcher the page uses on people's quotes.
+// Mileage: a zero or blank means no reading was taken (DVSA user guide v5.1), and a car of three or more with under 1,000
+// miles is nearly always a slip of the keys. Those tests still count for the car's age, but not in any mileage group.
 import { createReadStream, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { matchItem } from '../public/quote-match.js';
-import { AGE_BANDS, bandFor, baseModel, modelName, statKey } from '../public/mot-stats.js';
+import { AGE_BANDS, MILE_BANDS, bandFor, baseModel, milesBand, modelName, statKey } from '../public/mot-stats.js';
 
 const DIR = new URL('../scratch/mot/', import.meta.url);
 const MIN_TESTS = 1000;   // a car and age with fewer tests than this is left out: the shares would be too shaky
 const MIN_MODEL = 5000;   // a model with fewer tests than this in all is left out, to keep the list to cars people drive
+const MIN_MILES = 1000;   // a lower reading is not used
 const TOP = 6;            // how many reasons to keep per car and age
 
 // every line of a big CSV as a Buffer slice's text; the MOT files have no quoted commas in the columns used here
@@ -47,7 +50,7 @@ export function reasonKeys() {
 }
 
 async function month(name) {
-  const cars = new Map(), tests = new Map(); // cars: "MAKE|Model|band" -> { n, fail, why: {key: tests} }
+  const cars = new Map(), tests = new Map(); // cars: "MAKE|Model|age|miles" -> { n, fail, why: {key: tests} }
   await eachLine(new URL(`dft_test_result_extract_${name}.csv`, DIR), (line) => {
     const a = line.split(',');
     if (a[3] !== '4' || a[4] !== 'NT') return;
@@ -56,7 +59,8 @@ async function month(name) {
     const age = (Date.parse(a[2]) - Date.parse(a[13])) / (365.25 * 86400000);
     const band = bandFor(age), model = modelName(a[8], a[9]);
     if (!band || !model) return;
-    const id = `${a[8]}|${model}|${band}`;
+    const miles = Number(a[6]) >= MIN_MILES ? milesBand(Number(a[6])) : '';
+    const id = `${a[8]}|${model}|${band}|${miles}`;
     let car = cars.get(id); if (!car) cars.set(id, car = { n: 0, fail: 0, why: {} });
     car.n++; if (failed) { car.fail++; tests.set(Number(a[0]), { car, seen: '' }); }
   });
@@ -85,27 +89,35 @@ else {
   const count = {};
   for (const p of parts) for (const [id, c] of p.cars) { const [make, model] = id.split('|'); (count[make] ??= {})[model] = (count[make][model] || 0) + c.n; }
   const families = Object.fromEntries(Object.entries(count).map(([make, m]) => [make, new Set(Object.keys(m).filter((k) => m[k] >= MIN_TESTS))]));
-  const cars = new Map(); let reasons = 0, known = 0;
+  const add = (map, id, c) => {
+    const all = map.get(id) || { n: 0, fail: 0, why: {} };
+    all.n += c.n; all.fail += c.fail;
+    for (const [k, v] of Object.entries(c.why)) all.why[k] = (all.why[k] || 0) + v;
+    map.set(id, all);
+  };
+  const cars = new Map(), byMiles = new Map(); let reasons = 0, known = 0;
   for (const p of parts) {
     reasons += p.reasons; known += p.known;
     for (const [rawId, c] of p.cars) {
-      const [rawMake, rawModel, band] = rawId.split('|');
+      const [rawMake, rawModel, band, miles] = rawId.split('|');
       const id = [rawMake.replace(' (MCC)', ''), baseModel(rawModel, families[rawMake]), band].join('|');
-      const all = cars.get(id) || { n: 0, fail: 0, why: {} };
-      all.n += c.n; all.fail += c.fail;
-      for (const [k, v] of Object.entries(c.why)) all.why[k] = (all.why[k] || 0) + v;
-      cars.set(id, all);
+      add(cars, id, c); if (miles) add(byMiles, id + '|' + miles, c);
     }
   }
   const total = { n: 0, fail: 0, why: {} }, makes = {}, popular = {};
   const pct = (a, b) => Math.round((1000 * a) / b) / 10;
-  const summary = (c) => ({ n: c.n, fail: pct(c.fail, c.n), top: Object.entries(c.why).filter(([k]) => k !== 'other').sort((a, b) => b[1] - a[1]).slice(0, TOP).map(([k, v]) => [k, pct(v, c.n)]) });
+  const most = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1);   // equal reasons in A to Z order, so a rebuild gives the same file
+  const summary = (c, top = TOP) => ({ n: c.n, fail: pct(c.fail, c.n), top: Object.entries(c.why).filter(([k]) => k !== 'other').sort(most).slice(0, top).map(([k, v]) => [k, pct(v, c.n)]) });
   for (const [id, c] of cars) {
     const [make, model, band] = id.split('|');
     total.n += c.n; total.fail += c.fail;
     for (const [k, v] of Object.entries(c.why)) total.why[k] = (total.why[k] || 0) + v;
     if (c.n < MIN_TESTS) continue;
-    ((makes[make] ??= {})[model] ??= {})[band] = summary(c);
+    const row = ((makes[make] ??= {})[model] ??= {})[band] = summary(c);
+    for (const m of MILE_BANDS) {
+      const g = byMiles.get(id + '|' + m.id); if (!g || g.n < MIN_TESTS) continue;
+      (row.miles ??= {})[m.id] = summary(g, 5);
+    }
     popular[make + '|' + model] = (popular[make + '|' + model] || 0) + c.n;
   }
   for (const [make, models] of Object.entries(makes)) {
@@ -116,8 +128,8 @@ else {
   const sorted = Object.fromEntries(Object.keys(makes).sort().map((make) => [make, Object.fromEntries(
     Object.entries(makes[make]).sort((a, b) => popular[make + '|' + b[0]] - popular[make + '|' + a[0]])
       .map(([model, bands]) => [model, Object.fromEntries(AGE_BANDS.filter((b) => bands[b.id]).map((b) => [b.id, bands[b.id]]))]))]));
-  const out = { months, tests: total.n, all: { ...summary(total), top: Object.entries(total.why).filter(([k]) => k !== 'other').sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => [k, pct(v, total.n)]) }, makes: sorted };
+  const out = { months, tests: total.n, all: { ...summary(total), top: Object.entries(total.why).filter(([k]) => k !== 'other').sort(most).slice(0, 12).map(([k, v]) => [k, pct(v, total.n)]) }, makes: sorted };
   writeFileSync(new URL('../public/mot-stats.json', import.meta.url), JSON.stringify(out) + '\n');
   console.log(`${total.n.toLocaleString('en-GB')} tests, ${pct(total.fail, total.n)}% failed first time; ${pct(known, reasons)}% of ${reasons.toLocaleString('en-GB')} failure reasons recognised`);
-  console.log(`${Object.values(sorted).reduce((n, m) => n + Object.keys(m).length, 0)} models, ${Object.values(sorted).flatMap((m) => Object.values(m)).reduce((n, b) => n + Object.keys(b).length, 0)} car-and-age groups with ${MIN_TESTS}+ tests`);
+  console.log(`${Object.values(sorted).reduce((n, m) => n + Object.keys(m).length, 0)} models, ${Object.values(sorted).flatMap((m) => Object.values(m)).reduce((n, b) => n + Object.keys(b).length, 0)} car-and-age groups with ${MIN_TESTS}+ tests, ${Object.values(sorted).flatMap((m) => Object.values(m)).flatMap((b) => Object.values(b)).reduce((n, r) => n + Object.keys(r.miles || {}).length, 0)} mileage groups inside them`);
 }

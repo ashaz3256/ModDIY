@@ -31,6 +31,7 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - `feature/simplify` has a different menu. After merging it, keep `lib/site/nav.mjs` from here and run `node scripts/sync-nav.mjs`.
 - Next: the remaining pages (guides, ideas, community, fitters, account, legal), then the finder and the studio.
 - Needs the owner: about 10 real quotes or MOT sheets (names and plates covered) to test it on.
+- Done (2026-12-27), waiting to go live: mileage on "What does your car usually fail on?" (docs/QUOTE_CHECK.md, MOT figures).
 - Live since 2026-12-27 (PR #59). Checked on moddiy.co.uk: the pages work, and the number plate box returns real DVLA data with an MOT date.
 - Owner's decision (2026-12-27): keep the name ModDIY for now, knowing that MODDIY (moddiy.com) is an established PC cable shop.
 - Done (2026-12-27): the owner bought moddiy.co.uk (Cloudflare). DNS points at Vercel ("DNS only", not proxied), www forwards to the main address, and

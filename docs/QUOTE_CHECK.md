@@ -12,7 +12,7 @@ what their car usually fails its MOT on, and add an MOT reminder to their calend
 | `public/light.css` | The lighter look, on top of `site.css`. To move another page over: add this file and `<body class="light">` |
 | `public/quote-match.js` | Turns typed or pasted text into jobs, prices and MOT marks. Plain word matching, no AI, runs in the browser |
 | `public/quote-check.js` | The jobs, prices, sources, verdicts, questions for the garage, calendar file |
-| `public/mot-stats.js`, `public/mot-stats.json` | MOT failure shares by make, model and age, and the code that reads them |
+| `public/mot-stats.js`, `public/mot-stats.json` | MOT failure shares by make, model, age and mileage, and the code that reads them |
 | `scripts/mot-data-download.mjs`, `scripts/build-mot-stats.mjs` | Rebuild the MOT figures |
 | `POST /api/quote-check/car` | `{ reg }` to `{ vehicle, mot: { valid, expiry } }` through the DVLA lookup |
 | `test/quote-check.test.mjs` | Tests for all of it |
@@ -32,8 +32,13 @@ From the DVSA's anonymised MOT data (Open Government Licence v3.0, credited on t
 A test that passed only after a fix on the spot counts as a fail. The matcher recognises 99% of the failure reasons. A car and
 age needs 1,000 tests to be shown.
 
+Mileage is optional on the page. Each car and age is also split into five mileage groups (`MILE_BANDS`), again with 1,000 tests
+or more each; if a group has fewer, the page shows the figures for any mileage and says so. The readings are miles: the DVSA has
+converted kilometres since the 2022 data. A zero means no reading was taken, and under 1,000 miles is treated as a typing slip:
+those tests count for the age but not for a mileage group. What people type is used in the browser only.
+
     node scripts/mot-data-download.mjs    # 2.9 GB into scratch/mot (git-ignored)
-    node scripts/build-mot-stats.mjs      # about 15 seconds, about 2 GB of memory
+    node scripts/build-mot-stats.mjs      # about 20 seconds, about 2.5 GB of memory
 
 ## Checking it works
 - Links can open with a quote filled in: `/quote-check?q=front brake pads £150`.
