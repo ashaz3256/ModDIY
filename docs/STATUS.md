@@ -10,6 +10,19 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Is your garage quote fair? (integration, 2026-12-27)
+- Why: the owner wants real users from one genuinely useful free tool, ahead of the 3D work. This is it. See docs/QUOTE_CHECK.md.
+- Done: `/quote-check` (paste a quote or MOT result, see meaning, urgency, usual price with source, questions to ask), MOT expiry by
+  number plate, what each model usually fails on (10.4 million real tests), calendar reminder. Linked from the home page and /repairs.
+- Done: first page in the lighter look (`public/light.css`). Every other page still has the dark look.
+- Changed: front and rear brake prices on /repairs now use RAC's 2026 figures (pads £100-300, discs and pads £200-500 per axle).
+  The older ClickMechanic figures were lower, and the two pages would have disagreed.
+- Decisions made without the owner: not in the main menu yet (that edits about 90 pages and would clash with `feature/simplify`);
+  a calendar file plus GOV.UK's own reminders instead of our own emails; four months of MOT data instead of twelve.
+- Next: the owner's view of the look, then the home page and the rest move to it. Then add this page to the menu.
+- Needs the owner: about 10 real quotes or MOT sheets (names and plates covered) to test it on; one real number plate lookup on the live site;
+  a new name before promoting, because MODDIY (moddiy.com) is an established PC cable shop.
+
 ## Parts finder when live search runs out (integration, 2026-12-15)
 - Cause: on 2026-12-15 the parts finder on production said the search service had "reached its rate or usage limit" for every shop.
   Tavily's free plan gives 1,000 credits a month. One finder search makes up to 3 advanced searches (2 credits each) for each of

@@ -1,0 +1,28 @@
+/* The lighter ModDIY look, on top of site.css. First used by /quote-check; add <body class="light"> and this file to move
+   another page over. One type family (Barlow, already the brand face), sentence case, and yellow kept for the number
+   plate and the main button. Severity colours only ever mean severity. */
+body.light { --bg:#f3f5f7; --panel:#fff; --line:#dbe1e7; --line2:#b9c3cd; --ink:#15191e; --muted:#56616d; --accent:#ffd21f; --stop:#b3261e; --care:#8a5300; --go:#1a6b3c; --focus:#0b5fcc; --data:#2f6f9f; --band:#c9dbe8;
+  color-scheme:light; background:var(--bg); color:var(--ink); font:400 17px/1.5 Barlow, system-ui, sans-serif; }
+html:has(body.light) { background:#f3f5f7; }
+.light .site-header { background:#fff; border-bottom:1px solid var(--line); }
+.light .brand { font:800 24px Barlow, system-ui, sans-serif; text-transform:none; letter-spacing:-.01em; color:var(--ink); }
+.light .brand span { color:var(--ink); background:var(--accent); padding:0 5px; margin-left:2px; border-radius:3px; }
+.light .site-header nav a { font:500 15px Barlow, system-ui, sans-serif; }
+.light .site-header nav a[aria-current=page] { color:var(--ink); text-decoration:underline; text-decoration-thickness:3px; text-decoration-color:var(--accent); text-underline-offset:6px; }
+.light .menu-btn { font:600 16px Barlow, system-ui, sans-serif; border-radius:8px; }
+.light h1 { font:700 clamp(33px, 8.4vw, 52px)/1.06 Barlow, system-ui, sans-serif; letter-spacing:-.02em; text-transform:none; margin:0 0 10px; }
+.light h2 { font:700 25px/1.2 Barlow, system-ui, sans-serif; letter-spacing:-.01em; text-transform:none; margin:0 0 8px; }
+.light h3 { font:700 20px/1.25 Barlow, system-ui, sans-serif; margin:0; }
+.light .lede { color:var(--muted); font-size:18px; margin:0 0 20px; }
+.light main a { color:var(--ink); text-underline-offset:3px; }
+.light .btn { font:700 18px/1.2 Barlow, system-ui, sans-serif; letter-spacing:0; text-transform:none; border-radius:8px; min-height:50px; padding:12px 22px; color:#15191e; text-decoration:none; }
+.light .btn:hover { background:#f5c500; }
+.light .btn.ghost { background:#fff; border:1px solid var(--line2); }
+.light .btn.ghost:hover { background:#eef1f4; }
+.light input, .light select, .light textarea { background:#fff; color:var(--ink); border:1px solid #8c98a4; border-radius:8px; font:400 17px/1.45 Barlow, system-ui, sans-serif; }
+.light input::placeholder, .light textarea::placeholder { color:#6d7884; }
+.light input:focus-visible, .light select:focus-visible, .light textarea:focus-visible { border-color:var(--focus); }
+.light label { font-weight:600; }
+.light .card { border-radius:12px; border-color:var(--line); }
+.light .help { color:var(--muted); font-size:15px; }
+.light .site-footer { background:#fff; font-size:15px; }

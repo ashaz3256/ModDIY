@@ -9,7 +9,7 @@
 export const CHECKED = 'December 2026';
 
 export const SOURCES = {
-  cm_brakes: { name: 'ClickMechanic: brake pads replacement cost guide', url: 'https://www.clickmechanic.com/price-estimates/brake-pads-replacement' },
+  rac_brakes: { name: 'RAC: brake pads and discs replacement (2026 prices)', url: 'https://www.rac.co.uk/car-care/car-repairs/brake-pads-and-discs-repair' },
   cm_spark: { name: 'ClickMechanic: spark plug change', url: 'https://www.clickmechanic.com/jobs/spark-plug-change' },
   cm_clutch: { name: 'ClickMechanic: clutch replacement cost guide', url: 'https://www.clickmechanic.com/price-estimates/clutch-replacement' },
   cm_cambelt: { name: 'ClickMechanic: cambelt change', url: 'https://www.clickmechanic.com/jobs/cambelt-change' },
@@ -126,7 +126,7 @@ export const JOBS = [
     steps: ['Loosen the wheel nuts, raise the car onto axle stands and take the wheel off.', 'Undo the caliper, push the piston back, swap the pads.', 'Refit, torque everything, pump the pedal before you drive, and bed the pads in gently.'],
     mot: 'Worn pads or a brake warning light are MOT fails.',
     warn: 'Brakes are safety-critical. If you are not sure every bolt is right, have a garage do or check it.',
-    garage: { low: 75, high: 175, avg: 99, source: 'cm_brakes' },
+    garage: { low: 100, high: 300, source: 'rac_brakes' }, garageNote: 'Per axle: both front wheels.',
     parts: null, finder: 'front brake pads',
   },
   {
@@ -136,7 +136,7 @@ export const JOBS = [
     steps: ['As for pads, then remove the caliper carrier and the old disc.', 'Clean the hub face so the new disc sits flat.', 'Fit disc, carrier and pads, torque everything, bed in gently.'],
     mot: 'Badly worn or damaged discs are an MOT fail.',
     warn: 'Carrier bolts are very tight and must be torqued right. Brakes are safety-critical.',
-    garage: { low: 130, high: 375, avg: 185, source: 'cm_brakes' },
+    garage: { low: 200, high: 500, source: 'rac_brakes' }, garageNote: 'Per axle: both front wheels.',
     parts: null, finder: 'front brake discs and pads',
   },
   {
@@ -146,7 +146,7 @@ export const JOBS = [
     steps: ['Raise the car safely, take the wheel off.', 'Release the caliper and wind the piston back (it often has to turn).', 'Fit pads, refit, torque, check the handbrake works.'],
     mot: 'Worn pads or a weak handbrake are MOT fails.',
     warn: 'Cars with an electric parking brake need a scan tool to open the rear calipers. Without one, it is a garage job.',
-    garage: { low: 70, high: 150, avg: 95, source: 'cm_brakes' },
+    garage: { low: 100, high: 300, source: 'rac_brakes' }, garageNote: 'Per axle: both rear wheels.',
     parts: null, finder: 'rear brake pads',
   },
   {

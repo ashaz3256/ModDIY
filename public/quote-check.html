@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Is my garage quote fair? Free UK car repair price check | ModDIY</title>
+<meta name="description" content="Paste a garage quote or MOT result. See what each repair means, how urgent it is and the usual UK price, with sources. Free, no account.">
+<link rel="canonical" href="https://moddiy.vercel.app/quote-check">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Is my garage quote fair?">
+<meta property="og:description" content="Paste a garage quote or MOT result. See what each repair means, how urgent it is and the usual UK price.">
+<meta property="og:url" content="https://moddiy.vercel.app/quote-check">
+<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
+<style>
+  main.page { max-width:760px; }
+  .ask label { display:block; margin-bottom:8px; font-size:18px; }
+  .ask textarea { min-height:132px; padding:14px; }
+  .ask .row { margin-top:12px; }
+  #askMsg { color:var(--stop); min-height:0; } #askMsg:empty { margin:0; }
+  .quick { margin-top:26px; } .quick p { margin:0 0 10px; font-weight:600; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { background:#fff; border:1px solid var(--line2); border-radius:8px; color:var(--ink); font:500 16px Barlow, system-ui, sans-serif; min-height:44px; padding:8px 14px; cursor:pointer; }
+  .chip:hover { background:#eef1f4; }
+  #out { margin-top:34px; scroll-margin-top:12px; }
+  .sum { margin-bottom:18px; } .sum p { margin:0; } .sum .big { font:700 27px/1.25 Barlow, system-ui, sans-serif; letter-spacing:-.01em; text-wrap:balance; } .sum .sub { margin-top:6px; color:var(--muted); }
+  .alert { margin:0 0 16px !important; padding:14px 16px; border-radius:8px; background:#fbe9e7; color:#7d1610; font-weight:600; }
+  .list { list-style:none; margin:0; padding:0; background:#fff; border:1px solid var(--line); border-radius:12px; }
+  .item { padding:20px 18px; } .item + .item { border-top:1px solid var(--line); }
+  .top { display:flex; justify-content:space-between; gap:14px; align-items:flex-start; }
+  .paid { display:flex; align-items:center; gap:4px; flex:none; font-weight:600; } .paid input { width:92px; min-height:44px; padding:6px 10px; font-weight:600; text-align:right; }
+  .said { margin:3px 0 0; color:var(--muted); font-size:15px; overflow-wrap:anywhere; }
+  .res { margin:14px 0 0; font-weight:700; font-size:18px; display:flex; gap:9px; align-items:center; }
+  .res svg { flex:none; } .res.ok svg { color:var(--go); } .res.care svg { color:var(--care); } .res.none svg { color:var(--muted); }
+  .why { margin:3px 0 0; }
+  .range { margin:16px 0 4px; }
+  .track { position:relative; height:10px; border-radius:5px; background:#e8ecf0; }
+  .band { position:absolute; top:0; bottom:0; border-radius:4px; background:var(--data); }
+  .you { position:absolute; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; background:var(--ink); box-shadow:0 0 0 3px #fff; }
+  .scale { position:relative; height:24px; margin-top:5px; font-size:15px; color:var(--muted); font-variant-numeric:tabular-nums; } .scale span { position:absolute; white-space:nowrap; }
+  .src { margin:6px 0 0; color:var(--muted); font-size:15px; } .light main .src a { color:var(--muted); }
+  .opts { display:flex; flex-wrap:wrap; gap:10px 14px; margin-top:14px; } .opts label { font-weight:500; font-size:15px; color:var(--muted); } .opts select { width:auto; min-height:44px; padding:6px 10px; margin-top:3px; display:block; font-size:16px; }
+  [hidden] { display:none !important; }
+  .mark { margin:14px 0 0; padding-left:12px; border-left:4px solid var(--line2); } .mark.stop { border-color:var(--stop); } .mark.care { border-color:#d98a00; } .mark.ok { border-color:var(--go); } .mark b { display:block; }
+  details { margin-top:12px; } summary { cursor:pointer; font-weight:600; min-height:44px; display:flex; align-items:center; gap:8px; list-style:none; } summary::-webkit-details-marker { display:none; }
+  summary::before { content:""; width:8px; height:8px; border-right:2px solid; border-bottom:2px solid; transform:rotate(-45deg); flex:none; } details[open] summary::before { transform:rotate(45deg); }
+  details ul { margin:0 0 6px; padding-left:22px; } details li { margin:4px 0; }
+  .links { display:flex; flex-wrap:wrap; gap:4px 18px; } .links a, .link { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
+  .link { background:none; border:0; padding:0; color:var(--muted); font:500 15px Barlow, system-ui, sans-serif; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .after { margin-top:18px; } .toast { min-height:1.5em; margin:8px 0 0; color:var(--go); font-weight:600; }
+  .car { margin-top:44px; } .car > p { margin:0 0 14px; color:var(--muted); }
+  .plate { display:flex; gap:10px; } .plate input { flex:1; min-width:0; max-width:270px; background:#ffd21f; border:2px solid #15191e; border-radius:8px; font:700 25px/1 Barlow, system-ui, sans-serif; letter-spacing:.06em; text-align:center; text-transform:uppercase; min-height:54px; padding:6px 8px; } .plate input::placeholder { color:#6b5600; opacity:1; } .plate .btn { width:auto; flex:none; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; } .two label { display:block; margin-bottom:4px; }
+  .mot { margin-top:18px; } .mot p { margin:0; } .mot .d { font-weight:700; font-size:20px; }
+  .bars { list-style:none; margin:14px 0 0; padding:0; } .bars li { margin:0 0 13px; } .bars .t { display:flex; justify-content:space-between; gap:12px; } .bars .t b { font-variant-numeric:tabular-nums; } .bars i { display:block; height:10px; margin-top:4px; background:var(--data); border-radius:0 4px 4px 0; min-width:3px; }
+  .fine { margin-top:44px; color:var(--muted); font-size:15px; } .fine p { margin:0 0 10px; }
+  @media (max-width:520px) { .ask .row .btn { flex:1 1 auto; width:auto; } .item { padding:18px 14px; } }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body class="light">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/mod-check">Mod check</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/diary">Build diary</a><a href="/shops">Fitters near me</a><a href="/scan">Scan my car</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<h1>Is your garage quote fair?</h1>
+<p class="lede">Paste what the garage or MOT tester told you. See what each job means, how urgent it is and what it usually costs.</p>
+
+<form class="ask" id="ask">
+  <label for="q">Your quote or MOT result</label>
+  <textarea id="q" rows="4" maxlength="6000" autocomplete="off" placeholder="Front brake discs and pads £380&#10;Broken front spring £210&#10;2 tyres £180"></textarea>
+  <div class="row"><button class="btn" type="submit">Check it</button><button class="btn ghost" type="button" id="example">Try an example</button></div>
+  <p class="toast" id="askMsg" role="status"></p>
+</form>
+<div class="quick"><p>Or tap what you were told</p><div class="chips" id="chips"></div></div>
+
+<section id="out" hidden tabindex="-1" aria-labelledby="sumBig">
+  <div class="sum" id="sum" aria-live="polite"></div>
+  <ul class="list" id="list"></ul>
+  <div class="after">
+    <button class="btn" type="button" id="copy">Copy questions for the garage</button>
+    <p class="toast" id="toast" role="status"></p>
+  </div>
+</section>
+
+<section class="car" aria-labelledby="carH">
+  <h2 id="carH">What does your car usually fail on?</h2>
+  <p>From <span id="nTests">millions of</span> real MOT tests in 2025. Good to check before your next one.</p>
+  <div id="regBox" hidden>
+    <form class="plate" id="regForm"><input id="reg" name="reg" maxlength="10" placeholder="AB12 CDE" aria-label="Number plate" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Look up</button></form>
+    <p class="help" id="regMsg" role="status">Your plate goes to the DVLA to find the car. We do not save it.</p>
+  </div>
+  <div class="two">
+    <div><label for="make">Make</label><select id="make"><option value="">Choose</option></select></div>
+    <div><label for="model">Model</label><select id="model" disabled><option value="">Choose</option></select></div>
+    <div><label for="year">Year</label><select id="year"><option value="">Choose</option></select></div>
+  </div>
+  <div class="mot" id="mot" hidden></div>
+  <div id="stats" aria-live="polite" style="margin-top:22px"></div>
+</section>
+
+<section class="fine">
+  <p>Prices are typical UK ranges published by the sources linked under each one, read in <span id="checked"></span>. They are a guide for small and medium cars, not a quote. Bigger cars, premium brands and main dealers cost more.</p>
+  <p>What you type stays on your device. This is general guidance and cannot tell you whether a car is safe: if in doubt, ask a qualified mechanic.</p>
+  <p id="ogl"></p>
+</section>
+</main>
+
+<script type="module">
+import { COMMON, CHECKED, MARK_INFO, RULES, SOURCES, daysLeft, garageMessage, gbp, itemByKey, priceIndex, rangeFor, rangeText, reminderIcs, renewFrom, totals, verdict } from '/quote-check.js';
+import { parseQuote } from '/quote-match.js';
+import { AGE_BANDS, STATS_SOURCE, STAT_LABELS, modelsIn, statsFor } from '/mot-stats.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const link = (s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`;
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const params = new URLSearchParams(location.search);
+const EXAMPLE = 'Front brake discs and pads £380\nBroken front coil spring £310\n2 tyres £180';
+const ICON = {
+  ok: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="currentColor"/><path d="M6 11.5l3.4 3.4L16 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  care: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="currentColor"/><path d="M11 16V6.5M6.8 10.4L11 6.2l4.2 4.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  none: '<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="11" fill="currentColor"/><path d="M7 11h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+};
+let lines = [], car = null, stats = null, counted = false;
+
+$('checked').textContent = CHECKED;
+$('chips').innerHTML = COMMON.map((i) => `<button class="chip" type="button" data-add="${i.key}">${esc(i.short)}</button>`).join('');
+
+// ---------- the quote ----------
+const fill = (l) => { const item = itemByKey(l.key); l.pi ??= item ? priceIndex(item, l) : 0; l.n ??= l.qty || 1; l.range = item ? rangeFor(item, l.pi, l.n) : null; return l; };
+
+// the usual range as a band, with a dot for the price quoted
+function rangeBar(r, price) {
+  if (r?.low == null || r?.high == null) return '';
+  const max = Math.max(r.high, price || 0) * 1.12, at = (v) => Math.round((1000 * v) / max) / 10;
+  const text = `Usual range ${rangeText(r)}` + (price ? `, you were quoted ${gbp(price)}` : '');
+  return `<div class="range" role="img" aria-label="${esc(text)}" title="${esc(text)}"><div class="track"><span class="band" style="left:${at(r.low)}%;right:${100 - at(r.high)}%"></span>${price ? `<span class="you" style="left:${at(price)}%"></span>` : ''}</div>
+    <div class="scale" aria-hidden="true"><span style="left:${at(r.low)}%;transform:translateX(${at(r.low) < 8 ? '-20%' : '-50%'})">${gbp(r.low)}</span><span style="left:${at(r.high)}%;transform:translateX(${at(r.high) > 85 ? '-80%' : '-50%'})">${gbp(r.high)}</span></div></div>`;
+}
+
+// what they wrote, only when it adds something to the repair's name
+const plain = (t) => t.toLowerCase().replace(/£\s?[\d,.]+/g, ' ').replace(/\b(?:and|the|a|new)\b|[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+const said = (l, item) => { const t = plain(l.raw); return t && !plain(item.name).includes(t) && !t.split(' ').every((w) => plain(item.name).includes(w.replace(/s$/, '')) || /^\d$/.test(w)) ? `You wrote: ${l.raw}` : ''; };
+
+function row(l, i) {
+  const item = itemByKey(l.key);
+  if (!item) return `<li class="item" data-i="${i}"><div class="top"><h3>We don't know this one yet</h3>${l.price ? `<span>${gbp(l.price)}</span>` : ''}</div>
+    <p class="said">${esc(l.raw)}</p><p class="why">Ask the garage to show you the part and say what happens if you leave it.</p><button class="link" type="button" data-remove>Remove</button></li>`;
+  const r = l.range;
+  const units = item.prices.length > 1 ? `<label>Price is for<select data-unit>${item.prices.map((p, k) => `<option value="${k}"${k === l.pi ? ' selected' : ''}>${esc(p.unit)}</option>`).join('')}</select></label>` : '';
+  const many = item.prices.some((p) => p.each) ? `<label data-many${r?.each ? '' : ' hidden'}>How many<select data-n>${[1, 2, 3, 4].map((n) => `<option${n === l.n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` : '';
+  const marks = `<label>MOT marked it<select data-mark><option value="">Not sure</option>${Object.entries(MARK_INFO).map(([k, m]) => `<option value="${k}"${k === l.mark ? ' selected' : ''}>${m.label}</option>`).join('')}</select></label>`;
+  const diy = item.job ? `<a href="/repairs?${new URLSearchParams({ job: item.job, ...(car?.name ? { car: car.name } : {}) })}">Can I do this myself?</a>` : '';
+  return `<li class="item" data-i="${i}">
+    <div class="top"><div><h3>${esc(item.name)}</h3>${said(l, item) ? `<p class="said">${esc(said(l, item))}</p>` : ''}</div>
+      <label class="paid"><span aria-hidden="true">£</span><input data-price type="text" inputmode="decimal" value="${l.price ?? ''}" placeholder="Price" aria-label="Price quoted for ${esc(item.name.toLowerCase())}"></label></div>
+    <div data-out>${result(l, item)}</div>
+    ${units || many ? `<div class="opts">${units}${many}</div>` : ''}
+    <details><summary>What it is and what to ask</summary><p style="margin:0 0 8px">${esc(item.what)}</p><ul>${item.ask.map((q) => `<li>${esc(q)}</li>`).join('')}</ul><div class="opts">${marks}</div></details>
+    <div class="links">${diy}<button class="link" type="button" data-remove aria-label="Remove ${esc(item.name.toLowerCase())}">Remove</button></div></li>`;
+}
+// The part of a row that changes as you edit it. The boxes themselves are never redrawn, so focus and clicks are not lost.
+function result(l, item) {
+  const r = l.range, v = verdict(item, r, l.price), mark = MARK_INFO[l.mark];
+  const src = r ? `<p class="src">${esc(r.unit[0].toUpperCase() + r.unit.slice(1))}${r.n > 1 ? `, times ${r.n}` : ''}${r.avg && r.low != null ? `, average ${gbp(r.avg)}` : ''}. ${r.sources.map((x) => link(SOURCES[x])).join(' and ')}.${r.note ? ' ' + esc(r.note) : ''}</p>` : '';
+  return `${mark ? `<div class="mark ${mark.tone}"><b>${mark.label}</b>${esc(mark.advice)} ${link(l.mark === 'major' ? RULES.retest : RULES.result)}</div>` : ''}
+    <p class="res ${v.tone}">${ICON[v.tone]}${esc(v.title)}</p>${v.text ? `<p class="why">${esc(v.text)}</p>` : ''}
+    ${rangeBar(r, l.price)}${src}
+    ${l.vat ? '<p class="src">We added 20% VAT to the price you typed.</p>' : ''}${l.assumedAxle ? '<p class="src">You did not say front or rear, so we used front.</p>' : ''}`;
+}
+
+function summary() {
+  const t = totals(lines), above = lines.filter((l) => itemByKey(l.key) && verdict(itemByKey(l.key), l.range, l.price).code === 'above').length;
+  const danger = lines.some((l) => l.mark === 'dangerous') ? `<p class="alert">${esc(MARK_INFO.dangerous.advice)}</p>` : '';
+  let big = '', sub = '';
+  if (t.count) {
+    big = t.quoted > t.high ? `You were quoted ${gbp(t.quoted)}. That is more than these jobs usually cost.` : t.quoted < t.low ? `You were quoted ${gbp(t.quoted)}. That is less than these jobs usually cost.` : `You were quoted ${gbp(t.quoted)}. That is within the usual range.`;
+    sub = `Usually ${gbp(t.low)} to ${gbp(t.high)}${t.count < lines.length ? ` for the ${t.count === 1 ? 'one job' : t.count + ' jobs'} we can compare` : ''}.` + (above && lines.length > 1 ? (above === 1 ? ' One job is above its usual range, so ask about that first.' : ` ${above} jobs are above their usual range, so ask about those first.`) : '');
+  } else { big = lines.length === 1 ? 'Here is what we know about it' : `Here is what we know about these ${lines.length} jobs`; sub = 'Add the prices you were quoted to compare them.'; }
+  $('sum').innerHTML = danger + `<p class="big" id="sumBig">${esc(big)}</p><p class="sub">${esc(sub)}</p>`;
+}
+function draw() {
+  lines.forEach(fill);
+  $('out').hidden = !lines.length;
+  if (!lines.length) return;
+  summary();
+  $('list').innerHTML = lines.map(row).join('');
+  if (!counted) { counted = true; window.modTrack?.('repair_viewed'); }  // counted once per visit, with this page's path
+}
+let later;
+function update(i) {
+  const li = $('list').children[i], l = fill(lines[i]);
+  li.querySelector('[data-out]').innerHTML = result(l, itemByKey(l.key));
+  const many = li.querySelector('[data-many]'); if (many) many.hidden = !l.range?.each;
+  clearTimeout(later); later = setTimeout(summary, 350);                 // so a screen reader is not told every keystroke
+}
+function check(scroll = true) {
+  lines = parseQuote($('q').value);
+  $('askMsg').textContent = lines.length ? '' : $('q').value.trim() ? 'We could not find a repair in that. Try one job per line, like "front brake pads £150".' : 'Type or paste what the garage said first.';
+  draw();
+  if (!lines.length) $('q').focus();
+  else if (scroll) { $('out').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'start' }); $('out').focus({ preventScroll: true }); }
+}
+$('ask').addEventListener('submit', (e) => { e.preventDefault(); check(); });
+$('example').addEventListener('click', () => { $('q').value = EXAMPLE; check(); });
+$('chips').addEventListener('click', (e) => {
+  const key = e.target.closest('[data-add]')?.dataset.add; if (!key) return;
+  if (!lines.some((l) => l.key === key)) lines.push({ key, raw: '', mark: null, price: null, qty: null, axle: null });
+  $('askMsg').textContent = ''; draw();
+  const li = $('list').children[lines.findIndex((l) => l.key === key)];
+  li.scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'center' }); li.querySelector('[data-price]')?.focus({ preventScroll: true });
+});
+const at = (e) => { const li = e.target.closest('[data-i]'); return li ? Number(li.dataset.i) : -1; };
+$('list').addEventListener('input', (e) => {
+  const i = at(e), d = e.target.dataset, l = lines[i]; if (!l) return;
+  if ('price' in d) { const n = Number(e.target.value.replace(/[£,\s]/g, '')); l.price = n > 0 && n <= 20000 ? n : null; l.vat = false; }
+  else if ('unit' in d) l.pi = Number(e.target.value);
+  else if ('n' in d) l.n = Number(e.target.value);
+  else if ('mark' in d) l.mark = e.target.value || null;
+  else return;
+  update(i);
+});
+$('list').addEventListener('click', (e) => { if (!e.target.closest('[data-remove]')) return; lines.splice(at(e), 1); draw(); (lines.length ? $('out') : $('q')).focus({ preventScroll: true }); });
+$('copy').addEventListener('click', async () => {
+  const text = garageMessage(lines, car?.name);
+  try { await navigator.clipboard.writeText(text); $('toast').textContent = 'Copied. Paste it into a text or email to the garage.'; }
+  catch { $('toast').textContent = 'Your browser blocked copying. The questions are under each job above.'; }
+});
+
+// ---------- the car ----------
+const titleCase = (s) => s.length <= 3 ? s : s.toLowerCase().replace(/(^|[\s-])[a-z]/g, (c) => c.toUpperCase());
+const thisYear = new Date().getFullYear();
+$('year').innerHTML += Array.from({ length: 28 }, (_, i) => thisYear - 3 - i).map((y) => `<option>${y}</option>`).join('');
+const options = (el, list, label = (x) => x) => { el.innerHTML = '<option value="">Choose</option>' + list.map((x) => `<option value="${esc(x)}">${esc(label(x))}</option>`).join(''); };
+const ready = fetch('/mot-stats.json').then((r) => r.json()).then((d) => {
+  stats = d; options($('make'), Object.keys(d.makes), titleCase);
+  $('nTests').textContent = (Math.floor(d.tests / 1e5) / 10).toLocaleString('en-GB') + ' million';
+  $('ogl').innerHTML = `MOT figures: ${link(STATS_SOURCE)}, tests in February, May, August and November 2025. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.`;
+}).catch(() => { $('stats').innerHTML = '<p>The MOT figures did not load. Refresh the page to try again.</p>'; });
+
+function drawStats() {
+  const make = $('make').value, model = $('model').value, year = $('year').value;
+  car = make && model ? { ...car, name: [year, titleCase(make), model].filter(Boolean).join(' ') } : null;
+  if (!stats || !make || !model || !year) { $('stats').innerHTML = ''; return; }
+  const s = statsFor(stats, make, model, year);
+  if (!s) { $('stats').innerHTML = `<p>There were too few MOT tests on a ${esc(car.name)} to give fair figures.</p>`; return; }
+  const max = s.top[0][1], label = AGE_BANDS.find((b) => b.id === s.band).label;
+  $('stats').innerHTML = `<h3>${esc(titleCase(make))} ${esc(model)}, ${label}</h3>
+    <p style="margin:4px 0 0">${Math.round(s.fail)} in 100 failed their MOT first time. Across all cars it was ${Math.round(stats.all.fail)} in 100.</p>
+    <ul class="bars">${s.top.slice(0, 5).map(([k, p]) => `<li title="${p}% of ${s.n.toLocaleString('en-GB')} tests"><div class="t"><span>${esc(STAT_LABELS[k] || k)}</span><b>${p}%</b></div><i style="width:${Math.round((100 * p) / max)}%"></i></li>`).join('')}</ul>
+    <p class="src">Share of ${s.n.toLocaleString('en-GB')} tests that failed for each reason. A car can fail for more than one.</p>`;
+}
+function setMake(make) { $('make').value = make; const list = modelsIn(stats, make); options($('model'), list); $('model').disabled = !list.length; }
+$('make').addEventListener('change', () => { setMake($('make').value); drawStats(); });
+$('model').addEventListener('change', drawStats); $('year').addEventListener('change', drawStats);
+
+const longDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+function drawMot(mot) {
+  $('mot').hidden = !mot; if (!mot) return;
+  if (!mot.expiry) { $('mot').innerHTML = '<p class="d">No MOT date on record</p><p>That is normal for a car under three years old.</p>'; return; }
+  const n = daysLeft(mot.expiry), gone = n < 0 || mot.valid === false;
+  $('mot').innerHTML = gone
+    ? `<p class="d" style="color:var(--stop)">The MOT ran out on ${longDate(mot.expiry)}</p><p>You can only drive it to a repair or a booked MOT test.</p>`
+    : `<p class="d">MOT runs out on ${longDate(mot.expiry)}</p><p>${n === 0 ? 'That is today.' : `That is in ${n} day${n === 1 ? '' : 's'}.`} You can renew from ${longDate(renewFrom(mot.expiry))} and keep the same date.</p>
+      <div class="row"><button class="btn ghost" type="button" id="ics">Add a reminder to my calendar</button></div><p class="help">Prefer a text or email? ${link(RULES.reminder)} (free).</p>`;
+  $('ics')?.addEventListener('click', () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reminderIcs(mot.expiry, car?.name || 'my car')], { type: 'text/calendar' }));
+    a.download = 'mot-reminder.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+}
+fetch('/api/scan/reg').then((r) => r.json()).then((j) => { $('regBox').hidden = !j.available; }).catch(() => {});
+$('regForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const reg = $('reg').value.trim(); if (!reg) { $('reg').focus(); return; }
+  const button = e.target.querySelector('button'); button.disabled = true; $('regMsg').textContent = 'Looking it up…';
+  try {
+    const r = await fetch('/api/quote-check/car', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reg }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'The lookup did not work. Choose your car below instead.');
+    await ready; $('reg').value = ''; window.modTrack?.('reg_looked_up');
+    const v = j.vehicle, make = Object.keys(stats?.makes || {}).find((m) => m === String(v.make).toUpperCase());
+    drawMot(j.mot);
+    if (make) setMake(make); else { $('make').value = ''; options($('model'), []); $('model').disabled = true; }
+    if (v.year && ![...$('year').options].some((o) => o.value === String(v.year))) $('year').add(new Option(v.year, v.year), 1);
+    $('year').value = v.year || '';
+    const found = [v.year, v.colour?.toLowerCase(), v.make].filter(Boolean).join(' ');
+    $('regMsg').textContent = make ? `Found a ${found}. Now choose the model.` : `Found a ${found}. We do not have enough MOT figures for that make yet.`;
+    if (make) $('model').focus();
+    drawStats();
+  } catch (err) { $('regMsg').textContent = err.message; } finally { button.disabled = false; }
+});
+
+// /quote-check?q=front brake pads £150 opens with that checked (for links in posts and replies)
+if (params.get('q')) { $('q').value = params.get('q').slice(0, 1000); check(false); }
+</script>
+</body>
+</html>
