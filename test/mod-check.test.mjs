@@ -88,7 +88,7 @@ test('the page uses the checker, counts it and is linked from the site', () => {
   const html = readFileSync(new URL('../public/mod-check.html', import.meta.url), 'utf8');
   assert.match(html, /from '\/mod-check\.js'/);
   assert.match(html, /modTrack\?\.\('legal_checked'\)/, 'reuses the existing event, so no database change');
-  assert.match(html, /rel="canonical" href="https:\/\/moddiy\.vercel\.app\/mod-check"/);
+  assert.match(html, /rel="canonical" href="https:\/\/moddiy\.co\.uk\/mod-check"/);
   assert.doesNotMatch(html, /innerHTML = [^;]*\$\('q'\)\.value/, 'search text is never written as HTML');
   const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   assert.match(read('public/sitemap.xml'), /\/mod-check</);

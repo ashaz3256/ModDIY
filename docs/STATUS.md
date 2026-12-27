@@ -32,7 +32,10 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Next: the remaining pages (guides, ideas, community, fitters, account, legal), then the finder and the studio.
 - Needs the owner: about 10 real quotes or MOT sheets (names and plates covered) to test it on; one real number plate lookup on the live site.
 - Owner's decision (2026-12-27): keep the name ModDIY for now, knowing that MODDIY (moddiy.com) is an established PC cable shop.
-- When the owner has bought moddiy.co.uk: connect it in Vercel, set the login redirect address in Supabase, then change moddiy.vercel.app in the code.
+- Done (2026-12-27): the owner bought moddiy.co.uk (Cloudflare). DNS points at Vercel ("DNS only", not proxied), www forwards to the main address, and
+  the certificate works. Every page, email link and share picture now uses it. moddiy.vercel.app keeps working, and old shared links still open.
+- Needs the owner: in Supabase, Authentication, URL Configuration: add `https://moddiy.co.uk/**` to the redirect URLs, then make
+  `https://moddiy.co.uk` the Site URL. Until then, sign-up and password emails may send people to the old address.
 
 ## Parts finder when live search runs out (integration, 2026-12-15)
 - Cause: on 2026-12-15 the parts finder on production said the search service had "reached its rate or usage limit" for every shop.

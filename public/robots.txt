@@ -4,4 +4,4 @@ Disallow: /stats
 Disallow: /profile
 Disallow: /login
 
-Sitemap: https://moddiy.vercel.app/sitemap.xml
+Sitemap: https://moddiy.co.uk/sitemap.xml

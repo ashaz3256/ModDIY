@@ -88,8 +88,8 @@ test('the pages in public/ideas/ match the data (run node scripts/build-ideas.mj
 
 test('every page is in the sitemap, each has its own title and canonical, and the home page links to /ideas', async () => {
   const xml = read('public/sitemap.xml');
-  for (const c of CARS) for (const b of BUDGETS) assert.ok(xml.includes('https://moddiy.vercel.app' + pagePath(c, b) + '<'), pagePath(c, b));
-  assert.ok(xml.includes('https://moddiy.vercel.app/ideas<'));
+  for (const c of CARS) for (const b of BUDGETS) assert.ok(xml.includes('https://moddiy.co.uk' + pagePath(c, b) + '<'), pagePath(c, b));
+  assert.ok(xml.includes('https://moddiy.co.uk/ideas<'));
   // replacing the block keeps the rest of the sitemap and does not repeat it
   const again = withSitemap(xml, '2026-01-01');
   assert.equal(again.split('<!-- ideas pages').length, 2);
@@ -101,7 +101,7 @@ test('every page is in the sitemap, each has its own title and canonical, and th
     const t = html.match(/<title>([^<]+)<\/title>/)[1];
     assert.ok(!titles.has(t), 'duplicate title ' + t); titles.add(t);
     const slug = name === 'index.html' ? '' : '/' + name.replace(/\.html$/, '');
-    assert.ok(html.includes(`<link rel="canonical" href="https://moddiy.vercel.app/ideas${slug}">`), name);
+    assert.ok(html.includes(`<link rel="canonical" href="https://moddiy.co.uk/ideas${slug}">`), name);
     assert.ok(html.includes('<script src="/site.js" defer></script>'), name);
     JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
   }

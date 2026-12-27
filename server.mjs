@@ -128,7 +128,7 @@ export async function sharedStudio(html, searchParams) {
   if (!s) return html;
   const meta = `<title>${attr(s.title)}</title>
 <meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">
-<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">`;
+<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">`;
   return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, meta));
 }
 // A public diary's link preview. Anything wrong (unknown id, private diary, database down) leaves the page as it is.
@@ -141,7 +141,7 @@ export async function sharedDiary(html, id, { store, host, record = () => {} }) 
     const d = publicDiary(row, entries);
     const s = diarySummary(d);
     const pic = [...d.entries].reverse().find((e) => e.photo)?.photo;
-    const image = pic && host ? 'https://' + host + pic : 'https://moddiy.vercel.app/assets/moddiy-launch.jpg';
+    const image = pic && host ? 'https://' + host + pic : 'https://moddiy.co.uk/assets/moddiy-launch.jpg';
     await record();
     const meta = `<title>${attr(s.title)}</title>
 <meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">

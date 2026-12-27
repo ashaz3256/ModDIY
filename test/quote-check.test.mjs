@@ -135,7 +135,7 @@ test('a car with no MOT on record is not called failed', async () => {
 test('the page is wired up, linked and credited', () => {
   const html = read('public/quote-check.html');
   assert.match(html, /modTrack\?\.\('repair_viewed'\)/, 'reuses an existing event, so no database change');
-  assert.match(html, /rel="canonical" href="https:\/\/moddiy\.vercel\.app\/quote-check"/);
+  assert.match(html, /rel="canonical" href="https:\/\/moddiy\.co\.uk\/quote-check"/);
   assert.match(html, /Open Government Licence/); assert.match(html, /esc\(l\.raw\)/, 'what people paste is escaped');
   assert.match(read('server.mjs'), /'\/quote-check': '\/quote-check\.html'/);
   for (const f of ['public/index.html', 'public/repairs.html', 'public/credits.html']) assert.match(read(f), /(?:href|action)="\/quote-check"/, f);

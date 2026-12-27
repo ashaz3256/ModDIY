@@ -71,7 +71,7 @@ function carWindow(src, camera) {
 // Records the clip. Returns { blob, type, ext }.
 //   engine:   the studio's engine (public/engine/engine.js): stage, moves, lookFrom
 //   stock():  take the mods off (called at the start); modded(): put them back (called at MODDED_AT)
-//   car:      the car's name; mods: chip words; costPence: the build total or null; site: 'moddiy.vercel.app'
+//   car:      the car's name; mods: chip words; costPence: the build total or null; site: 'moddiy.co.uk'
 //   preview:  optional canvas to show the frames on while recording; onTime(seconds): progress
 export async function recordBuildVideo({ engine, stock, modded, car, mods = [], costPence = null, site = '', preview = null, onTime = () => {} }) {
   const V = VIDEO, type = pickVideoType(MediaRecorder.isTypeSupported.bind(MediaRecorder));

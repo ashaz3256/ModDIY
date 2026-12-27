@@ -14,7 +14,7 @@ gets their build and its parts list, so they can come back later. It brings visi
    "Send waiting build emails" to send the ones that waited (50 per press).
 
 ## Rules
-- Links in the email are rebuilt on `SITE_URL` (default https://moddiy.vercel.app) from known query keys only, never
+- Links in the email are rebuilt on `SITE_URL` (default https://moddiy.co.uk) from known query keys only, never
   copied whole from the browser.
 - "Also email me about price drops and new mods" is a separate unticked box (`marketing_ok`). Only those rows may get
   other emails. Their email carries a one-click unsubscribe link (`/api/build-emails/unsubscribe?t=<token>`), which
@@ -25,4 +25,4 @@ gets their build and its parts list, so they can come back later. It brings visi
 ## Owner setup
 - Run `supabase/migrations/2026-12-15-build-emails.sql` (or all of `supabase/schema.sql`, safe to re-run).
 - To send: a Resend account with a verified domain, then `RESEND_API_KEY` and `NOTIFY_FROM` (for example
-  `ModDIY <builds@yourdomain>`) in Vercel. Optional `SITE_URL` if the site moves off moddiy.vercel.app.
+  `ModDIY <builds@yourdomain>`) in Vercel. Optional `SITE_URL` if the site moves off moddiy.co.uk.
