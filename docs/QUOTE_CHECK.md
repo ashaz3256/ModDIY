@@ -24,7 +24,8 @@ what their car usually fails its MOT on, and add an MOT reminder to their calend
 - Only one source page mentions VAT, so the page does not claim that the ranges include it.
 - The quote text stays in the browser. The plate goes to the DVLA only: not stored, logged or sent back. 10 lookups an hour
   per visitor.
-- The DVLA has no model and no past advisories. The DVSA's MOT history service does, but was closed to new sign-ups on 2026-12-27.
+- The DVLA has no model and no past advisories. So a plate shows figures for any model of that make and age (`brands` in the JSON),
+  or for all makes when the make is rare (`ages`), and asks for the model to narrow it. The DVSA's MOT history service does, but was closed to new sign-ups on 2026-12-27.
 
 ## MOT figures
 From the DVSA's anonymised MOT data (Open Government Licence v3.0, credited on the page, `/credits` and in THIRD_PARTY.md).

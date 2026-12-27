@@ -51,7 +51,7 @@
   .car { margin-top:44px; scroll-margin-top:16px; } .car > p { margin:0 0 14px; color:var(--muted); }
   .plate { display:flex; gap:10px; } .plate input { flex:1; min-width:0; max-width:270px; background:#ffd21f; border:2px solid #15191e; border-radius:8px; font:700 25px/1 Barlow, system-ui, sans-serif; letter-spacing:.06em; text-align:center; text-transform:uppercase; min-height:54px; padding:6px 8px; } .plate input::placeholder { color:#6b5600; opacity:1; } .plate .btn { width:auto; flex:none; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; } .two label { display:block; margin-bottom:4px; }
-  .opt { color:var(--muted); font-weight:400; } #milesMsg:empty { margin:0; }
+  .opt { color:var(--muted); font-weight:400; } #milesMsg:empty { margin:0; } #regMsg { scroll-margin-top:12px; } #stats h3:focus { outline:none; }
   .mot { margin-top:18px; } .mot p { margin:0; } .mot .d { font-weight:700; font-size:20px; }
   .bars { list-style:none; margin:14px 0 0; padding:0; } .bars li { margin:0 0 13px; } .bars .t { display:flex; justify-content:space-between; gap:12px; } .bars .t b { font-variant-numeric:tabular-nums; } .bars i { display:block; height:10px; margin-top:4px; background:var(--data); border-radius:0 4px 4px 0; min-width:3px; }
   .fine { margin-top:44px; color:var(--muted); font-size:15px; } .fine p { margin:0 0 10px; }
@@ -114,7 +114,7 @@
 <script type="module">
 import { COMMON, CHECKED, MARK_INFO, RULES, SOURCES, daysLeft, garageMessage, gbp, itemByKey, priceIndex, rangeFor, rangeText, reminderIcs, renewFrom, totals, verdict } from '/quote-check.js';
 import { parseQuote } from '/quote-match.js';
-import { AGE_BANDS, MILE_BANDS, STATS_SOURCE, STAT_LABELS, modelsIn, parseMiles, statsFor } from '/mot-stats.js';
+import { AGE_BANDS, MILE_BANDS, STATS_SOURCE, STAT_LABELS, modelsIn, makeKey, parseMiles, statsFor } from '/mot-stats.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -239,7 +239,7 @@ const thisYear = new Date().getFullYear();
 $('year').innerHTML += Array.from({ length: 28 }, (_, i) => thisYear - 3 - i).map((y) => `<option>${y}</option>`).join('');
 const options = (el, list, label = (x) => x) => { el.innerHTML = '<option value="">Choose</option>' + list.map((x) => `<option value="${esc(x)}">${esc(label(x))}</option>`).join(''); };
 const ready = fetch('/mot-stats.json').then((r) => r.json()).then((d) => {
-  stats = d; options($('make'), Object.keys(d.makes), titleCase);
+  stats = d; options($('make'), Object.keys(d.brands), titleCase);
   $('nTests').textContent = (Math.floor(d.tests / 1e5) / 10).toLocaleString('en-GB') + ' million';
   $('ogl').innerHTML = `MOT figures: ${link(STATS_SOURCE)}, tests in February, May, August and November 2025. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>.`;
 }).catch(() => { $('stats').innerHTML = '<p>The MOT figures did not load. Refresh the page to try again.</p>'; });
@@ -249,16 +249,31 @@ function drawStats() {
   car = make && model ? { ...car, name: [year, titleCase(make), model].filter(Boolean).join(' ') } : null;
   const miles = parseMiles($('miles').value);
   $('milesMsg').textContent = Number.isNaN(miles) ? 'Type the full mileage, like 85,000.' : '';
-  if (!stats || !make || !model || !year) { $('stats').innerHTML = ''; return; }
-  const s = statsFor(stats, make, model, year, new Date(), miles);
-  if (!s) { $('stats').innerHTML = `<p>There were too few MOT tests on a ${esc(car.name)} to give fair figures.</p>`; return; }
+  if (!stats || !make || !year) { $('stats').innerHTML = ''; return; }
+  const s = statsFor(stats, make, model, year, new Date(), miles), name = titleCase(make);
+  if (!s) {
+    $('stats').innerHTML = Number(year) >= thisYear - 3 ? '<p>A car needs its first MOT at three years old, or four in Northern Ireland, so there are no figures for one this new.</p>' : '<p>There were too few MOT tests on cars this old to give fair figures.</p>';
+    return;
+  }
   const max = s.top[0][1], label = AGE_BANDS.find((b) => b.id === s.band).label, at = MILE_BANDS.find((b) => b.id === s.miles)?.label;
-  const compare = at ? `For this car and age at any mileage it was ${Math.round(s.ageFail)} in 100.` : `Across all cars it was ${Math.round(stats.all.fail)} in 100.`;
-  $('stats').innerHTML = `<h3>${esc(titleCase(make))} ${esc(model)}, ${label}${at ? ', ' + at : ''}</h3>
-    <p style="margin:4px 0 0">${Math.round(s.fail)} in 100 failed their MOT first time. ${compare}</p>${miles && !at ? '\n    <p style="margin:4px 0 0">There were too few tests at your mileage, so this is for any mileage.</p>' : ''}
+  const who = { model: `${name} ${model}`, make: `${name}, any model`, all: 'All makes' }[s.of];
+  const compare = at ? `For ${s.of === 'model' ? 'this car and age' : 'these cars'} at any mileage it was ${Math.round(s.ageFail)} in 100.` : `Across all cars${s.of === 'all' ? ' of any age' : ''} it was ${Math.round(stats.all.fail)} in 100.`;
+  const picks = model ? [] : modelsIn(stats, make, s.band).slice(0, 6);
+  const notes = [
+    s.of === 'make' && model && `There were too few tests on a ${name} ${model} this old, so this is for any ${name}.`,
+    s.of === 'all' && `There were too few tests on a ${name} this old, so this is for all makes.`,
+    miles && !at && 'There were too few tests at your mileage, so this is for any mileage.',
+  ].filter(Boolean);
+  $('stats').innerHTML = `<h3 tabindex="-1">${esc(who)}, ${label}${at ? ', ' + at : ''}</h3>
+    <p style="margin:4px 0 0">${Math.round(s.fail)} in 100 failed their MOT first time. ${compare}</p>${notes.map((n) => `<p style="margin:4px 0 0">${esc(n)}</p>`).join('')}
+    ${picks.length ? `<p style="margin:14px 0 8px"><strong>Which ${esc(name)} is it?</strong> Pick it for closer figures, or use the model list above.</p><div class="chips">${picks.map((m) => `<button class="chip" type="button" data-model="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}
     <ul class="bars">${s.top.slice(0, 5).map(([k, p]) => `<li title="${p}% of ${s.n.toLocaleString('en-GB')} tests"><div class="t"><span>${esc(STAT_LABELS[k] || k)}</span><b>${p}%</b></div><i style="width:${Math.round((100 * p) / max)}%"></i></li>`).join('')}</ul>
     <p class="src">Share of ${s.n.toLocaleString('en-GB')} tests that failed for each reason. A car can fail for more than one.</p>`;
 }
+$('stats').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-model]'); if (!b) return;
+  $('model').value = b.dataset.model; drawStats(); $('stats').querySelector('h3')?.focus({ preventScroll: true });
+});
 function setMake(make) { $('make').value = make; const list = modelsIn(stats, make); options($('model'), list); $('model').disabled = !list.length; }
 $('make').addEventListener('change', () => { setMake($('make').value); drawStats(); });
 $('model').addEventListener('change', drawStats); $('year').addEventListener('change', drawStats);
@@ -287,15 +302,15 @@ $('regForm').addEventListener('submit', async (e) => {
     const r = await fetch('/api/quote-check/car', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reg }) });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'The lookup did not work. Choose your car below instead.');
     await ready; $('reg').value = ''; window.modTrack?.('reg_looked_up');
-    const v = j.vehicle, make = Object.keys(stats?.makes || {}).find((m) => m === String(v.make).toUpperCase());
-    drawMot(j.mot);
-    if (make) setMake(make); else { $('make').value = ''; options($('model'), []); $('model').disabled = true; }
+    const v = j.vehicle, make = makeKey(v.make);
+    if (![...$('make').options].some((o) => o.value === make)) $('make').add(new Option(titleCase(make), make));   // a rare make
+    setMake(make);
     if (v.year && ![...$('year').options].some((o) => o.value === String(v.year))) $('year').add(new Option(v.year, v.year), 1);
     $('year').value = v.year || '';
+    drawMot(j.mot); drawStats();
     const found = [v.year, v.colour?.toLowerCase(), v.make].filter(Boolean).join(' ');
-    $('regMsg').textContent = make ? `Found a ${found}. Now choose the model.` : `Found a ${found}. We do not have enough MOT figures for that make yet.`;
-    if (make) $('model').focus();
-    drawStats();
+    $('regMsg').textContent = `Found a ${found}.` + (!v.year ? ' Now choose the year.' : $('model').disabled ? '' : ' The DVLA does not tell us the model, so pick that yourself.');
+    $('reg').blur(); $('regMsg').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'start' });
   } catch (err) { $('regMsg').textContent = err.message; } finally { button.disabled = false; }
 });
 

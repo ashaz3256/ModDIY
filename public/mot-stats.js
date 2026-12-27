@@ -87,13 +87,22 @@ export function parseMiles(text) {
   return n >= 1000 && n < 1000000 ? n : NaN;                          // "85" could be 85 or 85,000, so the page asks
 }
 
-// The figures for one car, or null: { band, n, fail, top }. year: the year it was made. With a mileage and enough tests on
-// cars like it, the figures are for that mileage group, with { miles: its id, ageFail: the share for any mileage }.
+// The DVLA's make as the MOT data spells it
+export const makeKey = (make) => { const m = String(make || '').trim().toUpperCase().replace(' (MCC)', ''); return m === 'MERCEDES' ? 'MERCEDES-BENZ' : m; };
+
+// The closest figures there are for a car, or null if it is too new or too old: { of, band, n, fail, top }.
+// of: 'model', or 'make' when the model is not known or has too few tests at that age, or 'all' for any make.
+// year: the year it was made. With a mileage and enough tests on cars like it, the figures are for that mileage group, with
+// { miles: its id, ageFail: the share for any mileage }.
 export function statsFor(data, make, model, year, today = new Date(), mileage = null) {
-  const bands = data?.makes?.[String(make || '').toUpperCase()]?.[model]; if (!bands) return null;
-  const band = bandFor(today.getFullYear() - Number(year) + today.getMonth() / 12 - 0.5);
-  if (!band || !bands[band]) return null;
-  const { miles, ...age } = bands[band], id = mileage ? milesBand(mileage) : null;
-  return id && miles?.[id] ? { band, miles: id, ageFail: age.fail, ...miles[id] } : { band, ...age };
+  const band = bandFor(today.getFullYear() - Number(year) + today.getMonth() / 12 - 0.5), key = makeKey(make); if (!band) return null;
+  const id = mileage ? milesBand(mileage) : null;
+  for (const [of, rows] of [['model', data?.makes?.[key]?.[model]], ['make', data?.brands?.[key]], ['all', data?.ages]]) {
+    if (!rows?.[band]) continue;
+    const { miles, ...age } = rows[band];
+    return id && miles?.[id] ? { of, band, miles: id, ageFail: age.fail, ...miles[id] } : { of, band, ...age };
+  }
+  return null;
 }
-export const modelsIn = (data, make) => Object.keys(data?.makes?.[String(make || '').toUpperCase()] || {});
+// The models of a make with figures, most tested first. band: only those with figures at that age.
+export const modelsIn = (data, make, band = null) => Object.entries(data?.makes?.[makeKey(make)] || {}).filter(([, ages]) => !band || ages[band]).map(([model]) => model);
