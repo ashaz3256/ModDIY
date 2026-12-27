@@ -54,6 +54,10 @@
   .opt { color:var(--muted); font-weight:400; } #milesMsg:empty { margin:0; } #regMsg { scroll-margin-top:12px; } #stats h3:focus { outline:none; }
   .mot { margin-top:18px; } .mot p { margin:0; } .mot .d { font-weight:700; font-size:20px; }
   .bars { list-style:none; margin:14px 0 0; padding:0; } .bars li { margin:0 0 13px; } .bars .t { display:flex; justify-content:space-between; gap:12px; } .bars .t b { font-variant-numeric:tabular-nums; } .bars i { display:block; height:10px; margin-top:4px; background:var(--data); border-radius:0 4px 4px 0; min-width:3px; }
+  .light .bars details { margin:0; } .light .bars summary { display:block; min-height:0; font-weight:400; } .light .bars summary::before { display:none; }
+  .bars .more { display:flex; align-items:center; min-height:34px; color:var(--muted); font-size:15px; font-weight:600; } .bars .more span { text-decoration:underline; text-underline-offset:3px; } .bars .more::after { content:""; width:6px; height:6px; margin:-3px 0 0 9px; border-right:2px solid; border-bottom:2px solid; transform:rotate(45deg); }
+  .bars details:not([open]) .hide, .bars details[open] .show { display:none; } .bars details[open] .more::after { transform:rotate(-135deg); margin-top:4px; }
+  .info { background:#fff; border:1px solid var(--line2); border-radius:8px; padding:14px 14px 6px; margin:2px 0 8px; } .info p { margin:0 0 12px; } .info p b { display:block; } .info .src { margin:-8px 0 12px; } .info .link { color:var(--ink); font-size:inherit; font-weight:600; }
   .fine { margin-top:44px; color:var(--muted); font-size:15px; } .fine p { margin:0 0 10px; }
   @media (max-width:520px) { .item { padding:18px 14px; } }
 </style>
@@ -115,6 +119,7 @@
 import { COMMON, CHECKED, MARK_INFO, RULES, SOURCES, daysLeft, garageMessage, gbp, itemByKey, priceIndex, rangeFor, rangeText, reminderIcs, renewFrom, totals, verdict } from '/quote-check.js';
 import { parseQuote } from '/quote-match.js';
 import { AGE_BANDS, MILE_BANDS, STATS_SOURCE, STAT_LABELS, modelsIn, makeKey, parseMiles, statsFor } from '/mot-stats.js';
+import { reasonInfo } from '/mot-checks.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -209,13 +214,13 @@ function check(scroll = true) {
 }
 $('ask').addEventListener('submit', (e) => { e.preventDefault(); check(); });
 $('example').addEventListener('click', () => { $('q').value = EXAMPLE; check(); });
-$('chips').addEventListener('click', (e) => {
-  const key = e.target.closest('[data-add]')?.dataset.add; if (!key) return;
+$('chips').addEventListener('click', (e) => { const key = e.target.closest('[data-add]')?.dataset.add; if (key) addJob(key); });
+function addJob(key) {
   if (!lines.some((l) => l.key === key)) lines.push({ key, raw: '', mark: null, price: null, qty: null, axle: null });
   $('askMsg').textContent = ''; draw();
   const li = $('list').children[lines.findIndex((l) => l.key === key)];
   li.scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'center' }); li.querySelector('[data-price]')?.focus({ preventScroll: true });
-});
+}
 const at = (e) => { const li = e.target.closest('[data-i]'); return li ? Number(li.dataset.i) : -1; };
 $('list').addEventListener('input', (e) => {
   const i = at(e), d = e.target.dataset, l = lines[i]; if (!l) return;
@@ -264,20 +269,32 @@ function drawStats() {
     s.of === 'all' && `There were too few tests on a ${name} this old, so this is for all makes.`,
     miles && !at && 'There were too few tests at your mileage, so this is for any mileage.',
   ].filter(Boolean);
+  const open = new Set([...$('stats').querySelectorAll('details[open]')].map((d) => d.dataset.k));   // stay open when the figures change
   $('stats').innerHTML = `<h3 tabindex="-1">${esc(who)}, ${label}${at ? ', ' + at : ''}</h3>
     <p style="margin:4px 0 0">${Math.round(s.fail)} in 100 failed their MOT first time. ${compare}</p>${notes.map((n) => `<p style="margin:4px 0 0">${esc(n)}</p>`).join('')}
     ${picks.length ? `<p style="margin:14px 0 8px"><strong>Which ${esc(name)} is it?</strong> Pick it for closer figures, or use the model list above.</p><div class="chips">${picks.map((m) => `<button class="chip" type="button" data-model="${esc(m)}">${esc(m)}</button>`).join('')}</div>` : ''}
-    <ul class="bars">${s.top.slice(0, 5).map(([k, p]) => `<li title="${p}% of ${s.n.toLocaleString('en-GB')} tests"><div class="t"><span>${esc(STAT_LABELS[k] || k)}</span><b>${p}%</b></div><i style="width:${Math.round((100 * p) / max)}%"></i></li>`).join('')}</ul>
+    <ul class="bars">${s.top.slice(0, 5).map(([k, p]) => `<li><details data-k="${k}"${open.has(k) ? ' open' : ''}><summary title="${p}% of ${s.n.toLocaleString('en-GB')} tests"><span class="t"><span>${esc(STAT_LABELS[k] || k)}</span><b>${p}%</b></span><i style="width:${Math.round((100 * p) / max)}%"></i><span class="more"><span class="show">More info</span><span class="hide">Hide</span></span></summary>${info(k)}</details></li>`).join('')}</ul>
     <p class="src">Share of ${s.n.toLocaleString('en-GB')} tests that failed for each reason. A car can fail for more than one.</p>`;
 }
+// "More info" on one reason: what it is, how to check it, what it costs
+function info(key) {
+  const r = reasonInfo(key); if (!r) return '';
+  const from = [...new Set(r.prices.flatMap((p) => p.sources))].map((x) => link(SOURCES[x])).join(' and '), notes = [...new Set(r.prices.map((p) => p.note).filter(Boolean))].join(' ');
+  return `<div class="info"><p>${esc(r.what)}</p>
+    ${r.check ? `<p><b>Check it before your MOT</b>${esc(r.check)}${r.source ? ' ' + link(r.source) : ''}</p>` : ''}
+    <p><b>Usual price</b>${r.prices.length ? r.prices.map((p) => esc(p.text)).join('<br>') : esc(r.noPrice)}</p>${from ? `<p class="src">${notes ? esc(notes) + ' ' : ''}From ${from}.</p>` : ''}
+    <div class="links"><button class="link" type="button" data-quote="${r.quote}">Check a quote for this</button>${r.job ? `<a href="/repairs?${new URLSearchParams({ job: r.job, ...(car?.name ? { car: car.name } : {}) })}">Can I do this myself?</a>` : ''}${r.rule ? `<a href="${esc(r.rule)}" target="_blank" rel="noopener">Official MOT rule</a>` : ''}</div></div>`;
+}
 $('stats').addEventListener('click', (e) => {
+  const q = e.target.closest('[data-quote]'); if (q) { addJob(q.dataset.quote); return; }
   const b = e.target.closest('[data-model]'); if (!b) return;
   $('model').value = b.dataset.model; drawStats(); $('stats').querySelector('h3')?.focus({ preventScroll: true });
 });
 function setMake(make) { $('make').value = make; const list = modelsIn(stats, make); options($('model'), list); $('model').disabled = !list.length; }
 $('make').addEventListener('change', () => { setMake($('make').value); drawStats(); });
 $('model').addEventListener('change', drawStats); $('year').addEventListener('change', drawStats);
-let typing; $('miles').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(drawStats, 500); }); $('miles').addEventListener('change', drawStats);
+// Not on 'change' too: that fires as you leave the box, and redrawing then would lose the tap that took you out of it.
+let typing; $('miles').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(drawStats, 500); });
 
 const longDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 function drawMot(mot) {

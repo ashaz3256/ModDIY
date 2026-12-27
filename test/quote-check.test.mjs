@@ -9,6 +9,7 @@ import { mockLookup, dvlaLookup } from '../lib/scan/reg.mjs';
 import { matchItem, parseQuote } from '../public/quote-match.js';
 import { SOURCES as REPAIR_SOURCES, jobByKey } from '../public/repairs.js';
 import { COMMON, ITEMS, MARK_INFO, MOT_MAX_FEE, SOURCES, daysLeft, garageMessage, itemByKey, priceIndex, rangeFor, rangeText, reminderIcs, renewFrom, totals, verdict } from '../public/quote-check.js';
+import { CHECKS, MANUAL, reasonInfo } from '../public/mot-checks.js';
 import { AGE_BANDS, MILE_BANDS, STAT_LABELS, bandFor, makeKey, milesBand, modelsIn, parseMiles, statsFor } from '../public/mot-stats.js';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
@@ -147,6 +148,24 @@ test('a make and year alone, all a number plate gives, still get MOT figures', (
   assert.equal(of('Volkswagen', 'No such model', 2012, today), 'make'); assert.equal(of('Trabant', '', 2012, today), 'all');
   assert.equal(statsFor(d, 'Volkswagen', '', 2012, today, 95000).miles, '90-120'); assert.equal(statsFor(d, 'Volkswagen', '', 2025, today), null, 'too new for an MOT');
   assert.ok(modelsIn(d, 'Volkswagen', '10-14').slice(0, 6).includes('Golf'));
+});
+
+test('every reason the page can show has more info: what it is, how to check it, a price or why not, and the rule', () => {
+  const d = JSON.parse(read('public/mot-stats.json')), shown = new Set();
+  const see = (rows) => { for (const s of Object.values(rows)) for (const g of [s, ...Object.values(s.miles || {})]) g.top.slice(0, 5).forEach(([k]) => shown.add(k)); };
+  see(d.ages); Object.values(d.brands).forEach(see); Object.values(d.makes).forEach((m) => Object.values(m).forEach(see));
+  assert.ok(shown.size > 25);
+  for (const key of new Set([...shown, ...Object.keys(CHECKS)])) {
+    assert.ok(STAT_LABELS[key], key + ' is not a reason'); assert.ok(CHECKS[key], key + ' has no check: add one to public/mot-checks.js');
+    for (const k of CHECKS[key].items || [key]) assert.ok(itemByKey(k), k);
+    const r = reasonInfo(key);
+    assert.ok(r.what.length > 20 && r.check.length > 20, key); assert.ok(!/£/.test(r.check), key + ': prices belong in ITEMS'); assert.ok(r.rule.startsWith(MANUAL), key);
+    assert.ok(r.prices.length ? r.prices.every((p) => /£\d/.test(p.text) && p.sources.length && p.sources.every((s) => SOURCES[s])) : r.noPrice, key);
+    assert.ok(itemByKey(r.quote), key);
+  }
+  assert.deepEqual(reasonInfo('brake_pads').prices.map((p) => p.text.split(',')[0]), ['Front brake pads', 'Rear brake pads']);
+  assert.match(reasonInfo('bulbs').prices[0].text, /fitting: from £11, plus the bulb$/);
+  assert.equal(reasonInfo('brake_pads').job, 'front_pads'); assert.equal(reasonInfo('nope'), null);
 });
 
 test('the plate lookup gives the car and MOT date, never the plate', async (t) => {
