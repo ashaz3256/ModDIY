@@ -23,9 +23,6 @@
   main.page { max-width:760px; }
   #askMsg { color:var(--stop); min-height:0; } #askMsg:empty { margin:0; }
   .quick { margin-top:26px; } .quick p { margin:0 0 10px; font-weight:600; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chip { background:#fff; border:1px solid var(--line2); border-radius:8px; color:var(--ink); font:500 16px Barlow, system-ui, sans-serif; min-height:44px; padding:8px 14px; cursor:pointer; }
-  .chip:hover { background:#eef1f4; }
   #out { margin-top:34px; scroll-margin-top:12px; }
   .sum { margin-bottom:18px; } .sum p { margin:0; } .sum .big { font:700 27px/1.25 Barlow, system-ui, sans-serif; letter-spacing:-.01em; text-wrap:balance; } .sum .sub { margin-top:6px; color:var(--muted); }
   .alert { margin:0 0 16px !important; padding:14px 16px; border-radius:8px; background:#fbe9e7; color:#7d1610; font-weight:600; }
@@ -46,8 +43,7 @@
   .opts { display:flex; flex-wrap:wrap; gap:10px 14px; margin-top:14px; } .opts label { font-weight:500; font-size:15px; color:var(--muted); } .opts select { width:auto; min-height:44px; padding:6px 10px; margin-top:3px; display:block; font-size:16px; }
   [hidden] { display:none !important; }
   .mark { margin:14px 0 0; padding-left:12px; border-left:4px solid var(--line2); } .mark.stop { border-color:var(--stop); } .mark.care { border-color:#d98a00; } .mark.ok { border-color:var(--go); } .mark b { display:block; }
-  details { margin-top:12px; } summary { cursor:pointer; font-weight:600; min-height:44px; display:flex; align-items:center; gap:8px; list-style:none; } summary::-webkit-details-marker { display:none; }
-  summary::before { content:""; width:8px; height:8px; border-right:2px solid; border-bottom:2px solid; transform:rotate(-45deg); flex:none; } details[open] summary::before { transform:rotate(45deg); }
+  details { margin-top:12px; }
   details ul { margin:0 0 6px; padding-left:22px; } details li { margin:4px 0; }
   .links { display:flex; flex-wrap:wrap; gap:4px 18px; } .links a, .link { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
   .link { background:none; border:0; padding:0; color:var(--muted); font:500 15px Barlow, system-ui, sans-serif; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
@@ -66,7 +62,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/mod-check">Mod check</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/diary">Build diary</a><a href="/shops">Fitters near me</a><a href="/scan">Scan my car</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/quote-check" aria-current="page">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/demo">Find parts</a><a href="/studio">3D Studio</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
 <h1>Is your garage quote fair?</h1>

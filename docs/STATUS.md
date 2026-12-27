@@ -24,7 +24,12 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   there is handed to /quote-check in sessionStorage, never in the address, so it is not sent to the server.
 - `feature/simplify` also has a new home page, built around photos of mods. The two will conflict on `public/index.html`: keep this one
   unless the owner decides otherwise. Its shorter menu does not have the quote check in it.
-- Next: a shorter main menu with the quote check in it, then move /repairs and /mod-check to the lighter look.
+- Done (2026-12-27, the owner said go): the main menu is six links on all 98 pages that have it (Check a quote, Repairs, Mod check, Find parts, 3D Studio,
+  Account). Guides, ideas, community, build diary, fitters and scan are linked from the home page footer.
+- Done: /repairs and /mod-check are in the lighter look with less text. Mod groups on /mod-check start shut, so the page is far shorter on a
+  phone. The 3D car on /repairs stays on a dark panel, because the lit part is hard to see on white.
+- `feature/simplify` has a different menu. After merging it, keep `lib/site/nav.mjs` from here and run `node scripts/sync-nav.mjs`.
+- Next: the remaining pages (guides, ideas, community, fitters, account, legal), then the finder and the studio.
 - Needs the owner: about 10 real quotes or MOT sheets (names and plates covered) to test it on; one real number plate lookup on the live site;
   a new name before promoting, because MODDIY (moddiy.com) is an established PC cable shop.
 

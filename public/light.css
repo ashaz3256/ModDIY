@@ -32,3 +32,17 @@ html:has(body.light) { background:#f3f5f7; }
 .light .ask textarea { min-height:132px; padding:14px; }
 .light .ask .row { margin-top:12px; }
 @media (max-width:520px) { .light .ask .row .btn { flex:1 1 auto; width:auto; } }
+/* plain labels in place of the dark look's small capitals */
+.light .mono { font:600 16px/1.4 Barlow, system-ui, sans-serif; letter-spacing:0; text-transform:none; color:var(--ink); }
+.light .hint { font-size:15px; font-weight:600; } .light .status { font-size:16px; } .light .check { color:var(--ink); font-size:16px; font-weight:400; }
+/* buttons you tap to choose something; picked is dark, because yellow means "go" */
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { display:inline-flex; align-items:center; gap:8px; text-align:left; background:#fff; border:1px solid var(--line2); border-radius:8px; color:var(--ink); font:500 16px Barlow, system-ui, sans-serif; min-height:44px; padding:8px 14px; cursor:pointer; }
+.chip:hover { background:#eef1f4; }
+.chip[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
+/* sections that open: summary with an arrow */
+.light summary { cursor:pointer; font-weight:600; min-height:44px; display:flex; align-items:center; gap:8px; list-style:none; } .light summary::-webkit-details-marker { display:none; }
+.light summary::before { content:""; width:8px; height:8px; border-right:2px solid; border-bottom:2px solid; transform:rotate(-45deg); flex:none; } .light details[open] > summary::before { transform:rotate(45deg); }
+/* an answer with a tint: always with words, never colour alone */
+.tone { border:1px solid var(--line2); border-radius:8px; background:#fff; } .tone.stop { border-color:#e3b4b0; background:#fbe9e7; } .tone.care { border-color:#e6cd9c; background:#fdf4e1; } .tone.ok { border-color:#afd3bd; background:#e9f5ed; }
+.tone.stop > b { color:#7d1610; } .tone.care > b { color:#6d4200; } .tone.ok > b { color:#14532e; }
