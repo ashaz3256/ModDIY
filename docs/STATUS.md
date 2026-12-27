@@ -10,6 +10,33 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Is your garage quote fair? (integration, 2026-12-27)
+- Why: the owner wants real users from one genuinely useful free tool, ahead of the 3D work. This is it. See docs/QUOTE_CHECK.md.
+- Done: `/quote-check` (paste a quote or MOT result, see meaning, urgency, usual price with source, questions to ask), MOT expiry by
+  number plate, what each model usually fails on (10.4 million real tests), calendar reminder. Linked from the home page and /repairs.
+- Done: first page in the lighter look (`public/light.css`). Every other page still has the dark look.
+- Changed: front and rear brake prices on /repairs now use RAC's 2026 figures (pads £100-300, discs and pads £200-500 per axle).
+  The older ClickMechanic figures were lower, and the two pages would have disagreed.
+- Decisions made without the owner: not in the main menu yet (that edits about 90 pages and would clash with `feature/simplify`);
+  a calendar file plus GOV.UK's own reminders instead of our own emails; four months of MOT data instead of twelve.
+- Done (2026-12-27, the owner liked the look and asked for less on the home page): the home page is now the quote box and four links,
+  in the lighter look. What was cut (the lists of what works, what is a demo and what is planned) is still in git history. The quote typed
+  there is handed to /quote-check in sessionStorage, never in the address, so it is not sent to the server.
+- `feature/simplify` also has a new home page, built around photos of mods. The two will conflict on `public/index.html`: keep this one
+  unless the owner decides otherwise. Its shorter menu does not have the quote check in it.
+- Done (2026-12-27, the owner said go): the main menu is six links on all 98 pages that have it (Check a quote, Repairs, Mod check, Find parts, 3D Studio,
+  Account). Guides, ideas, community, build diary, fitters and scan are linked from the home page footer.
+- Done: /repairs and /mod-check are in the lighter look with less text. Mod groups on /mod-check start shut, so the page is far shorter on a
+  phone. The 3D car on /repairs stays on a dark panel, because the lit part is hard to see on white.
+- `feature/simplify` has a different menu. After merging it, keep `lib/site/nav.mjs` from here and run `node scripts/sync-nav.mjs`.
+- Next: the remaining pages (guides, ideas, community, fitters, account, legal), then the finder and the studio.
+- Needs the owner: about 10 real quotes or MOT sheets (names and plates covered) to test it on; one real number plate lookup on the live site.
+- Owner's decision (2026-12-27): keep the name ModDIY for now, knowing that MODDIY (moddiy.com) is an established PC cable shop.
+- Done (2026-12-27): the owner bought moddiy.co.uk (Cloudflare). DNS points at Vercel ("DNS only", not proxied), www forwards to the main address, and
+  the certificate works. Every page, email link and share picture now uses it. moddiy.vercel.app keeps working, and old shared links still open.
+- Needs the owner: in Supabase, Authentication, URL Configuration: add `https://moddiy.co.uk/**` to the redirect URLs, then make
+  `https://moddiy.co.uk` the Site URL. Until then, sign-up and password emails may send people to the old address.
+
 ## Parts finder when live search runs out (integration, 2026-12-15)
 - Cause: on 2026-12-15 the parts finder on production said the search service had "reached its rate or usage limit" for every shop.
   Tavily's free plan gives 1,000 credits a month. One finder search makes up to 3 advanced searches (2 credits each) for each of

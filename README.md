@@ -57,7 +57,7 @@ To use Claude instead of Groq, set `ANTHROPIC_API_KEY`: every model call (extrac
 
 ## Live deployment
 
-The combined app runs at <https://moddiy.vercel.app> on Vercel. `server.mjs` has a default export that Vercel serves, and `vercel.json` sets the time limit and bundled files. Every push to `main` deploys automatically; other branches get a preview link. Live search needs `TAVILY_API_KEY` and `GROQ_API_KEY` set in the Vercel project, and the photo scan needs `ANTHROPIC_API_KEY` or `GROQ_API_KEY` (`FAL_KEY` only for the old photo-to-3D route, which is off). Poppler is not available there, so PDF booklet reading only works when run locally. The cache is in `/tmp` and is not kept between cold starts, unless the optional Supabase cache is on: run `supabase/finder-cache.sql` once and set `SUPABASE_SERVICE_ROLE_KEY` (server only) next to `SUPABASE_URL`.
+The combined app runs at <https://moddiy.co.uk> on Vercel (the older <https://moddiy.vercel.app> still works). `server.mjs` has a default export that Vercel serves, and `vercel.json` sets the time limit and bundled files. Every push to `main` deploys automatically; other branches get a preview link. Live search needs `TAVILY_API_KEY` and `GROQ_API_KEY` set in the Vercel project, and the photo scan needs `ANTHROPIC_API_KEY` or `GROQ_API_KEY` (`FAL_KEY` only for the old photo-to-3D route, which is off). Poppler is not available there, so PDF booklet reading only works when run locally. The cache is in `/tmp` and is not kept between cold starts, unless the optional Supabase cache is on: run `supabase/finder-cache.sql` once and set `SUPABASE_SERVICE_ROLE_KEY` (server only) next to `SUPABASE_URL`.
 
 ## Accounts and database
 
@@ -65,7 +65,7 @@ Sign-in uses Supabase Auth, and a `scans` table records each user's photo scans.
 
 1. Create a project at [supabase.com](https://supabase.com). In **SQL Editor**, run `supabase/schema.sql`.
 2. In **Project Settings → API**, copy the Project URL and the `anon` public key. Set them as `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the Vercel project, and in your shell when running locally.
-3. In **Authentication → URL Configuration**, set the Site URL to `https://moddiy.vercel.app` and add `http://localhost:3000/**` to the redirect URLs. For a quick demo, you can turn off **Confirm email** under Authentication → Providers → Email.
+3. In **Authentication → URL Configuration**, set the Site URL to `https://moddiy.co.uk` and add `https://moddiy.co.uk/**`, `https://moddiy.vercel.app/**` and `http://localhost:3000/**` to the redirect URLs. For a quick demo, you can turn off **Confirm email** under Authentication → Providers → Email.
 
 For the demo, **Build my 3D car** on `/scan` no longer calls the paid photo scan: any photos play a short loading screen, then open the Golf in the studio. These uploads are recorded as `sample_shown`, not `model_ready`, so the traction numbers stay honest. `/api/scan` still exists for when real scans return.
 

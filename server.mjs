@@ -46,7 +46,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/parts': '/parts.html' };
+const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/parts': '/parts.html' };
 // Mod ideas pages (lib/ideas.mjs): static files in public/ideas/, served without the .html ending like Vercel's cleanUrls.
 const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/(?:ideas|guides)\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
 // '/' is the landing page; the product finder is /demo and /build.
@@ -128,7 +128,7 @@ export async function sharedStudio(html, searchParams) {
   if (!s) return html;
   const meta = `<title>${attr(s.title)}</title>
 <meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">
-<meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">`;
+<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">`;
   return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, meta));
 }
 // A public diary's link preview. Anything wrong (unknown id, private diary, database down) leaves the page as it is.
@@ -141,7 +141,7 @@ export async function sharedDiary(html, id, { store, host, record = () => {} }) 
     const d = publicDiary(row, entries);
     const s = diarySummary(d);
     const pic = [...d.entries].reverse().find((e) => e.photo)?.photo;
-    const image = pic && host ? 'https://' + host + pic : 'https://moddiy.vercel.app/assets/moddiy-launch.jpg';
+    const image = pic && host ? 'https://' + host + pic : 'https://moddiy.co.uk/assets/moddiy-launch.jpg';
     await record();
     const meta = `<title>${attr(s.title)}</title>
 <meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">
@@ -270,6 +270,16 @@ export function createApp(catalogue, options = {}) {
         const vehicle = await regLookup.lookup(data.reg);
         if (!vehicle) fail(404, 'No car found for that number plate. Type your car instead.');
         return json(res, 200, { vehicle });
+      }
+      // The quote checker's number plate box (docs/QUOTE_CHECK.md). No account needed, so it is limited per visitor. The
+      // plate goes to the DVLA only: it is not stored, logged or sent back.
+      if (path === '/api/quote-check/car') {
+        if (req.method !== 'POST') fail(405, 'Method unavailable.');
+        if (!regLookup) fail(404, 'Number plate lookup is not switched on.');
+        await site.limit(req, 'quote-check-car', 10, 3600);
+        const found = await regLookup.lookupMot((await body(req, 2000)).reg);
+        if (!found) fail(404, 'No car found for that number plate. Type your car instead.');
+        return json(res, 200, found);
       }
       if (req.method === 'GET') {
         if (path === '/api/config') return json(res, 200, supabaseConfig());

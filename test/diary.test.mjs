@@ -60,6 +60,7 @@ test('a photo must be a JPEG and must have had its plate checked on the device',
 
 test('a planned build keeps only the share link keys', () => {
   assert.equal(cleanPlan('https://moddiy.vercel.app/b?shared=1&car=Ford+Fiesta&mods=wheels_bronze&evil=1#x'), 'shared=1&car=Ford+Fiesta&mods=wheels_bronze');
+  assert.equal(cleanPlan('https://moddiy.co.uk/b?shared=1&car=Ford+Fiesta&mods=wheels_bronze&evil=1#x'), 'shared=1&car=Ford+Fiesta&mods=wheels_bronze');
   assert.equal(cleanPlan('/b?shared=1&cost=64000'), 'shared=1&cost=64000');
   assert.equal(cleanPlan(''), null);
   assert.throws(() => cleanPlan('https://example.com/login?shared=0'), /Share my build/);

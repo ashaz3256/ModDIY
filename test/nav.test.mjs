@@ -18,10 +18,18 @@ test('every page has the same main menu (run node scripts/sync-nav.mjs after cha
 });
 
 test('the menu marks the page you are on', () => {
-  assert.match(navHtml('/guides'), /<a href="\/guides" aria-current="page">DIY guides<\/a>/);
-  assert.equal((navHtml('/guides').match(/aria-current/g) || []).length, 1);
+  assert.match(navHtml('/repairs'), /<a href="\/repairs" aria-current="page">Repairs<\/a>/);
+  assert.equal((navHtml('/repairs').match(/aria-current/g) || []).length, 1);
+  assert.doesNotMatch(navHtml('/guides'), /aria-current/, 'a page outside the menu marks nothing');
+  assert.equal(navCurrentFor('quote-check.html'), '/quote-check');
   assert.equal(navCurrentFor('ideas/vw-golf-mk6-under-100.html'), '/ideas');
   assert.equal(navCurrentFor('finder.html'), '/demo');
   assert.equal(navCurrentFor('privacy.html'), '');
   assert.equal(new Set(MAIN_NAV.map(([h]) => h)).size, MAIN_NAV.length);
+});
+
+test('the menu stays short, and pages left out of it are linked from the home page footer', () => {
+  assert.ok(MAIN_NAV.length <= 6);
+  const home = readFileSync(join(PUBLIC, 'index.html'), 'utf8'), footer = home.slice(home.indexOf('<footer'));
+  for (const p of ['/guides', '/ideas', '/community', '/diary', '/shops', '/scan']) assert.ok(footer.includes(`href="${p}"`), p);
 });

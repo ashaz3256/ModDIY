@@ -109,7 +109,7 @@ test('only active, listed shops have a page; the page carries the shop\'s name; 
   assert.equal(page.status, 200);
   const html = await page.text();
   assert.match(html, /<title>Northern Wraps · [^<]*M12[^<]*<\/title>/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/moddiy\.vercel\.app\/shops\/northern-wraps-ab12">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/moddiy\.co\.uk\/shops\/northern-wraps-ab12">/);
   assert.equal((await call('/shops/pending-shop-1111', { accept: 'text/html' })).status, 404);
   // the page file is deployed with the server function on Vercel
   assert.match(read('vercel.json'), /public\/shop\.html/);

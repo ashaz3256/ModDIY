@@ -6,7 +6,7 @@
 <title>Build diary · ModDIY</title>
 <meta name="description" content="Log every mod you do to your car, with photos, dates and what it cost. Keep it private or share the whole build with one link.">
 <link rel="icon" href="/assets/pitlane.png" type="image/png">
-<meta property="og:title" content="Build diary · ModDIY"><meta property="og:description" content="Every mod on one car, with photos and costs."><meta property="og:image" content="https://moddiy.vercel.app/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Build diary · ModDIY"><meta property="og:description" content="Every mod on one car, with photos and costs."><meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
@@ -59,7 +59,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/mod-check">Mod check</a><a href="/repairs">Repairs</a><a href="/studio">3D Studio</a><a href="/demo">Find parts</a><a href="/community">Community</a><a href="/diary" aria-current="page">Build diary</a><a href="/shops">Fitters near me</a><a href="/scan">Scan my car</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/demo">Find parts</a><a href="/studio">3D Studio</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
   <p class="status" id="status" role="status" aria-live="polite">Loading…</p>
@@ -102,7 +102,7 @@
             <div class="field"><label class="mono" for="sCar">Car</label><input id="sCar" maxlength="60"></div>
             <div class="field"><label class="mono" for="sTitle">Build name</label><input id="sTitle" maxlength="60"></div>
           </div>
-          <div class="field"><label class="mono" for="sPlan">Planned build (the link from "Share my build" in the 3D studio)</label><input id="sPlan" maxlength="1600" placeholder="https://moddiy.vercel.app/b?shared=1&…"><p class="help">Shows "See the finished look in 3D" on your diary. <a href="/studio">Open the studio</a> to make one.</p></div>
+          <div class="field"><label class="mono" for="sPlan">Planned build (the link from "Share my build" in the 3D studio)</label><input id="sPlan" maxlength="1600" placeholder="https://moddiy.co.uk/b?shared=1&…"><p class="help">Shows "See the finished look in 3D" on your diary. <a href="/studio">Open the studio</a> to make one.</p></div>
           <div class="field"><label class="mono" for="sCommunity">Your community post for this car</label><select id="sCommunity"><option value="">None</option></select><p class="help">A public diary shows a link on that post in the <a href="/community">community feed</a>, and the other way round.</p></div>
           <div class="row" style="margin-top:4px"><button class="btn" type="submit" id="sGo">Save settings</button><button class="btn ghost" type="button" id="delDiary">Delete diary</button></div>
           <p class="status" id="sStatus" role="status" aria-live="polite"></p>

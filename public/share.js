@@ -118,7 +118,7 @@ export async function drawShareCard(shot, { car, mods, costLine, url }) {
   // footer
   g.fillStyle = '#24272e'; g.fillRect(60, H - 96, W - 120, 2);
   g.font = '500 26px "JetBrains Mono", ui-monospace, monospace'; g.fillStyle = '#8b919c';
-  g.fillText('Build yours free · ' + String(url || 'moddiy.vercel.app').replace(/^https?:\/\//, '').replace(/\/.*$/, ''), 60, H - 48);
+  g.fillText('Build yours free · ' + String(url || 'moddiy.co.uk').replace(/^https?:\/\//, '').replace(/\/.*$/, ''), 60, H - 48);
   return new Promise((ok) => c.toBlob(ok, 'image/png'));
 }
 function wrap(g, text, x, y, max, lh, lines) {
