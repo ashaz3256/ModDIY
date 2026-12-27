@@ -28,7 +28,7 @@ const listingLink = (p, label, cls) => link(p.outboundUrl || p.url, label, cls, 
 const affiliateNote = (p) =>
   p.affiliate ? '<p class="small affiliate-note">Affiliate link: ModDIY may earn a commission if you buy, at no extra cost to you.</p>' : '';
 export function searchShell(car, mod, mods = null) {
-  return `<header class="page-heading finder-heading"><p class="eyebrow">MODDIY / PARTS FINDER</p><h1>Your build. <span>Real parts.</span></h1><p class="finder-intro">Add your modifications once. Find matching parts for the whole build.</p></header>
+  return `<header class="page-heading finder-heading"><h1>Find parts for your car</h1><p class="finder-intro">Type your car and what you want to fit. We search UK shops, compare prices and check the part fits.</p></header>
     <form id="search-form" class="search-form" data-build="${Boolean(mods)}" data-mods="${esc(JSON.stringify(mods || []))}">
       <label><span>Your car</span><span class="input-shell">${icon('car-profile')}<input name="car" id="car" required maxlength="180" value="${esc(car)}" placeholder="e.g. 2016 VW Golf GTI, five-door"></span></label>
       <label><span>Your modifications</span><span class="input-shell">${icon('wrench')}${mods ? `<textarea name="mod" id="mod" aria-label="Modifications" required rows="${Math.min(5, Math.max(2, mods.length))}" maxlength="6000">${mods.map((m) => esc(m.mod)).join('\n')}</textarea>` : `<input name="mod" id="mod" aria-label="Modification" required maxlength="6000" value="${esc(mod)}" placeholder="Black spoiler, mirror caps, alloy wheels">`}</span><small>${mods ? 'Enter searches all mods · Shift+Enter adds a line' : 'Separate parts with commas, then press Enter'}</small></label>

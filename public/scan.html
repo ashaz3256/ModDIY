@@ -16,8 +16,8 @@
   a { color:inherit; }
   .mono { font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
   header { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; flex:none; }
-  .brand { display:inline-flex; align-items:center; min-height:44px; font:800 20px "Barlow Condensed",sans-serif; letter-spacing:.02em; text-decoration:none; text-transform:uppercase; }
-  .brand span { color:var(--accent); }
+  .brand { display:inline-flex; align-items:center; min-height:44px; font:800 20px "Barlow Condensed",sans-serif; letter-spacing:.02em; text-decoration:none; }
+  .brand span { background:#ffd21f; color:#15191e; padding:0 5px; margin-left:2px; border-radius:3px; }
   .tab { display:inline-flex; align-items:center; min-height:44px; border:1px solid var(--line2); color:var(--ink); padding:8px 14px; font:600 13px Inter; text-decoration:none; border-radius:3px; background:transparent; cursor:pointer; }
 
   /* viewfinder */
@@ -41,7 +41,7 @@
   .intro h1 span { color:var(--accent); }
   .intro ol { margin:0 0 16px; padding-left:20px; color:#d5d8dd; }
   .intro li { margin:5px 0; }
-  .intro input[type=text] { width:100%; padding:13px 12px; margin:0 0 10px; background:#0f1115; color:var(--ink); border:1px solid var(--line2); border-radius:3px; font:500 16px Inter; }
+  .intro input[type=text], #regMount input { width:100%; padding:13px 12px; margin:0 0 10px; background:#0f1115; color:var(--ink); border:1px solid var(--line2); border-radius:3px; font:500 16px Inter; }
   .intro label.mono { display:block; margin-bottom:6px; }
   .intro .btn { width:100%; }
   .fine { color:var(--muted); font-size:12.5px; margin:12px 0 0; }
@@ -121,7 +121,7 @@
 <script src="/site.js" defer></script>
 <header>
   <a class="brand" href="/">Mod<span>DIY</span></a>
-  <div class="acct"><span id="acct" hidden></span><a class="tab" href="/loi">Letter of intent</a><a class="tab" href="/studio">Skip to studio</a></div>
+  <div class="acct"><span id="acct" hidden></span><a class="tab" href="/studio">Skip to studio</a></div>
 </header>
 
 <div class="stage">

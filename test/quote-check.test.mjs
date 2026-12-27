@@ -180,8 +180,9 @@ test('the plate lookup gives the car and MOT date, never the plate', async (t) =
   assert.equal(r.status, 200); assert.equal(j.vehicle.make, 'Volkswagen'); assert.deepEqual(j.mot, { valid: true, expiry: '2027-03-14' });
   assert.ok(!JSON.stringify(j).includes('AB12'), 'the plate is not echoed back');
   assert.equal((await on('POST', { reg: 'ZZ99ZZZ' })).status, 404); assert.equal((await on('POST', { reg: 'hello' })).status, 400); assert.equal((await on('GET')).status, 405);
-  const codes = []; for (let i = 0; i < 10; i++) codes.push((await on('POST', { reg: 'ab12cde' })).status);
-  assert.ok(codes.includes(429), 'lookups are limited per visitor');
+  const codes = []; for (let i = 0; i < 62; i++) codes.push((await on('POST', { reg: 'ab12cde' })).status);
+  assert.ok(codes.includes(429), 'lookups are limited per connection');
+  assert.ok(codes.indexOf(429) >= 50, 'but a room full of people on one Wi-Fi can all use it: ' + codes.indexOf(429));
 });
 
 test('a car with no MOT on record is not called failed', async () => {
@@ -201,11 +202,14 @@ test('the page is wired up, linked and credited', () => {
   assert.match(read('THIRD_PARTY.md'), /Open Government Licence v3/);
 });
 
-test('the home page is short and leads with the quote check', () => {
+test('the home page is short, leads with the number plate, then the quote check', () => {
   const html = read('public/index.html'), main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   const words = main.replace(/<p class="notice"[\s\S]*?<\/p>/, '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length;
   assert.ok(words <= 130, words + ' words: keep the home page short');
   assert.match(main, /<form class="ask" id="ask" action="\/quote-check">/);
-  assert.doesNotMatch(main, /<textarea[^>]*\bname=/, 'the quote must not end up in the address');
+  assert.match(main, /<form class="plate" id="plate" action="\/mot">/);
+  assert.ok(main.indexOf('id="plate"') < main.indexOf('id="ask"'), 'the number plate comes first');
+  assert.doesNotMatch(main, /<(textarea|input)[^>]*\bname=/, 'neither the quote nor the plate may end up in the address');
+  assert.match(html, /sessionStorage\.setItem\('moddiy_reg'/); assert.match(read('public/mot.html'), /sessionStorage\.removeItem\('moddiy_reg'/, 'the plate is dropped once it is used');
   assert.match(html, /sessionStorage\.setItem\('moddiy_quote'/); assert.match(read('public/quote-check.html'), /sessionStorage\.getItem\('moddiy_quote'/);
 });

@@ -8,32 +8,33 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/pitlane.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
 <style>
   .grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); gap:20px; align-items:start; }
   .field p { margin:0; overflow-wrap:anywhere; }
   .mono { margin:0 0 6px; }
   ul.scans { list-style:none; margin:0 0 16px; padding:0; }
   ul.scans li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
-  li b { font-weight:600; overflow-wrap:anywhere; } li small { display:block; color:var(--muted); font-size:12.5px; }
-  .tag { flex:none; font:500 11.5px "JetBrains Mono", monospace; letter-spacing:.12em; text-transform:uppercase; padding:3px 7px; border:1px solid var(--line2); border-radius:2px; color:var(--muted); }
+  li b { font-weight:600; overflow-wrap:anywhere; } li small { display:block; color:var(--muted); font-size:15px; }
+  .tag { flex:none; font:500 15px Barlow, system-ui, sans-serif; padding:3px 7px; border:1px solid var(--line2); border-radius:6px; color:var(--muted); }
   .tag.ready { color:var(--go); border-color:var(--go); } .tag.failed { color:var(--stop); border-color:var(--stop); }
   .empty { color:var(--muted); margin:0 0 16px; }
   .danger { margin-top:20px; border-color:#5a2a26; }
   li .acts { display:flex; gap:6px; flex:none; }
-  li .acts button { min-height:36px; padding:6px 10px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:3px; font:600 12.5px Inter, sans-serif; cursor:pointer; }
+  li .acts button { min-height:36px; padding:6px 10px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:8px; font:600 15px Barlow, system-ui, sans-serif; cursor:pointer; }
   .tag.drop { color:var(--go); border-color:var(--go); }
   .btn.warn { background:transparent; color:var(--stop); border:1px solid var(--stop); }
   @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
 </style>
 <script src="/site.js" defer></script>
 </head>
-<body>
+<body class="light">
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/demo">Find parts</a><a href="/studio">3D Studio</a><a href="/profile" aria-current="page">Account</a></nav>
+  <nav aria-label="Main"><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile" aria-current="page">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
   <p class="mono">Your account</p>
@@ -101,6 +102,12 @@
     </section>
   </div>
 </main>
+<footer class="site-footer">
+  <div class="in">
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
+  </div>
+</footer>
 <script type="module">
 import { supabase, isConfigured, requireUser, displayName, signOut, authHeaders } from '/auth.js';
 import { createAccountActions, friendlyError, deleteAccount } from '/auth-forms.js';

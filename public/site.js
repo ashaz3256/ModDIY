@@ -60,8 +60,8 @@
     if (!document.querySelector('footer.site-footer') && !document.querySelector('[data-no-footer]')) {
       var f = document.createElement('footer');
       f.className = 'site-footer';
-      f.innerHTML = '<div class="in"><p>ModDIY is an early demo. Fitting guides are guidance, not a substitute for the kit’s own instructions. AI images are concept images. Not affiliated with or endorsed by Volkswagen, BMW or any car maker.</p>' +
-        '<nav aria-label="Legal and help"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a></nav></div>';
+      f.innerHTML = '<div class="in"><p style="margin:0">General guidance, not a mechanic’s advice. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>' +
+        '<p style="margin:8px 0 0;display:flex;flex-wrap:wrap;gap:0 18px"><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></p></div>';
       document.body.appendChild(f);
     }
     fetch('/api/site-status').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {

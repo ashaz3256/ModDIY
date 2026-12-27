@@ -6,60 +6,61 @@
 <title>Build diary · ModDIY</title>
 <meta name="description" content="Log every mod you do to your car, with photos, dates and what it cost. Keep it private or share the whole build with one link.">
 <link rel="icon" href="/assets/pitlane.png" type="image/png">
-<meta property="og:title" content="Build diary · ModDIY"><meta property="og:description" content="Every mod on one car, with photos and costs."><meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Build diary · ModDIY"><meta property="og:description" content="Every mod on one car, with photos and costs."><meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
 <style>
   .page { max-width:860px; }
   .diaries { list-style:none; padding:0; margin:0 0 24px; display:grid; gap:10px; }
-  .diaries a { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:16px 18px; background:var(--panel); border:1px solid var(--line); border-radius:4px; text-decoration:none; }
+  .diaries a { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:16px 18px; background:var(--panel); border:1px solid var(--line); border-radius:12px; text-decoration:none; }
   .diaries a:hover { border-color:var(--line2); }
-  .diaries b { font:800 22px/1.1 "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; }
+  .diaries b { font:800 22px/1.1 Barlow, system-ui, sans-serif; }
   .diaries small { color:var(--muted); display:block; margin-top:2px; }
-  .tag { font:500 12px "JetBrains Mono", monospace; letter-spacing:.1em; text-transform:uppercase; border:1px solid var(--line2); border-radius:2px; padding:3px 7px; color:#c9ccd2; white-space:nowrap; }
+  .tag { font:500 15px Barlow, system-ui, sans-serif; border:1px solid var(--line2); border-radius:6px; padding:3px 7px; color:var(--ink); white-space:nowrap; }
   .tag.on { border-color:var(--go); color:var(--go); }
   .stats { display:flex; gap:22px; flex-wrap:wrap; margin:4px 0 18px; }
   .stats div { min-width:90px; }
-  .stats b { display:block; font:800 34px/1 "Barlow Condensed", Inter, sans-serif; color:var(--accent); }
-  .stats span { color:var(--muted); font-size:12.5px; }
+  .stats b { display:block; font:800 34px/1 Barlow, system-ui, sans-serif; color:var(--ink); }
+  .stats span { color:var(--muted); font-size:15px; }
   .links { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 22px; }
-  .links .btn { padding:10px 16px; font-size:16px; }
+  .links .btn { padding:10px 16px; font-size:17px; }
   details.card { margin:0 0 22px; padding:0; }
-  details.card > summary { cursor:pointer; padding:16px 20px; list-style:none; font:800 20px "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; }
+  details.card > summary { cursor:pointer; padding:16px 20px; list-style:none; font:800 20px Barlow, system-ui, sans-serif; }
   details.card > summary::after { content:'+'; float:right; color:var(--muted); }
   details.card[open] > summary::after { content:'–'; }
   details.card > div { padding:0 20px 20px; }
   .share-box { display:flex; gap:8px; flex-wrap:wrap; }
-  .share-box input { flex:1 1 240px; font:500 14px "JetBrains Mono", monospace; }
-  .share-box .btn { padding:10px 16px; font-size:16px; }
+  .share-box input { flex:1 1 240px; font:500 16px Barlow, system-ui, sans-serif; }
+  .share-box .btn { padding:10px 16px; font-size:17px; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
   @media (max-width:560px) { .grid2 { grid-template-columns:1fr; } }
   .timeline { list-style:none; padding:0; margin:0 0 26px; border-left:2px solid var(--line2); }
   .entry { position:relative; padding:0 0 26px 22px; }
   .entry::before { content:''; position:absolute; left:-7px; top:6px; width:12px; height:12px; border-radius:50%; background:var(--accent); }
   .entry .when { margin:0; }
-  .entry h3 { margin:4px 0 6px; font:800 24px/1.05 "Barlow Condensed", Inter, sans-serif; text-transform:uppercase; }
+  .entry h3 { margin:4px 0 6px; font:800 24px/1.05 Barlow, system-ui, sans-serif; }
   .entry .meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0 0 8px; }
-  .entry .cost { font:800 20px "Barlow Condensed", Inter, sans-serif; color:var(--accent); }
-  .entry p.note { margin:0 0 10px; color:#c9ccd2; white-space:pre-line; max-width:40em; }
-  .entry img { display:block; max-width:100%; max-height:520px; border-radius:4px; border:1px solid var(--line); background:#111; }
+  .entry .cost { font:800 20px Barlow, system-ui, sans-serif; color:var(--ink); }
+  .entry p.note { margin:0 0 10px; color:var(--ink); white-space:pre-line; max-width:40em; }
+  .entry img { display:block; max-width:100%; max-height:520px; border-radius:12px; border:1px solid var(--line); background:#e8ecf0; }
   .entry .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-  .entry .acts a, .entry .acts button { font:600 13px Inter, sans-serif; padding:8px 12px; min-height:40px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:3px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+  .entry .acts a, .entry .acts button { font:600 15px Barlow, system-ui, sans-serif; padding:8px 12px; min-height:40px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:8px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
   .empty { color:var(--muted); }
   #editor { margin-top:6px; }
-  #editor canvas { display:block; max-width:100%; height:auto; border-radius:4px; border:1px solid var(--line2); touch-action:none; cursor:crosshair; }
+  #editor canvas { display:block; max-width:100%; height:auto; border-radius:12px; border:1px solid var(--line2); touch-action:none; cursor:crosshair; }
   .tools { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 6px; }
-  .tools button { font:600 13px Inter, sans-serif; padding:8px 12px; min-height:40px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:3px; cursor:pointer; }
-  .covered { color:var(--go); font-size:13.5px; margin:6px 0 10px; }
+  .tools button { font:600 15px Barlow, system-ui, sans-serif; padding:8px 12px; min-height:40px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:8px; cursor:pointer; }
+  .covered { color:var(--go); font-size:16px; margin:6px 0 10px; }
 </style>
 <script src="/site.js" defer></script>
 </head>
-<body>
+<body class="light">
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/demo">Find parts</a><a href="/studio">3D Studio</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
   <p class="status" id="status" role="status" aria-live="polite">Loading…</p>
@@ -142,6 +143,12 @@
     <p class="help" id="publicHelp">Costs are what the owner says they paid. Photos are the owner's own; plates are covered before upload. See something that should not be here? Use the request form on the <a href="/privacy">privacy page</a>.</p>
   </section>
 </main>
+<footer class="site-footer">
+  <div class="in">
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
+  </div>
+</footer>
 <script type="module">
 import { coverPlate, dragBox, loadPhoto, blurPeople, toJpeg } from '/diary-photo.js';
 const $ = (id) => document.getElementById(id);

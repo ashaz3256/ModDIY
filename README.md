@@ -1,8 +1,12 @@
 # ModDIY
 
-AME hackathon — ModDIY.
+**Will your car pass its MOT, and is the garage's price fair?** Live at <https://moddiy.co.uk>. Free, no account.
 
-ModDIY finds UK listings for a driver’s car and chosen modification, checks costs, and opens fitting instructions for the exact product. The 3D viewer only needs to supply two strings.
+- **MOT check** (`/mot`): type a number plate and see when the MOT and tax run out, what cars like yours fail on (10.3 million real
+  tests), what to check yourself first, and what the rest usually costs. See [docs/MOT_PAGES.md](docs/MOT_PAGES.md).
+- **Quote check** (`/quote-check`): paste a garage quote or MOT result to see what each job means and the usual UK price, with its
+  source. See [docs/QUOTE_CHECK.md](docs/QUOTE_CHECK.md).
+- **Repairs, mod law, DIY guides, a parts finder and a 3D studio** for people who want to do more themselves.
 
 ## Run it locally
 

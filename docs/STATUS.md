@@ -10,6 +10,27 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Ready to show investors (integration, 2026-12-27)
+- Why: the owner wants the site good enough to show VCs.
+- Done: the MOT check has its own page (`/mot`) and the home page leads with the number plate. 270 car pages, 36 make pages and a ranking come
+  from the same data. See docs/MOT_PAGES.md.
+- Done: every page except the 3D studio, scan and photo garage now has the same light look, menu, footer and share picture. Notes to
+  ourselves ("check before launch", "owner to confirm") and hackathon wording are off the public pages; a test keeps them off.
+- Checked: all 23 database tables the site needs exist on the live project (issue #3 can be closed once the owner agrees).
+- Decisions made without the owner: number plate first on the home page, quote box second; the menu is five links (MOT check, Check a quote, Repairs, Mod
+  check, Account), with Find parts and 3D Studio in the footer; letters of intent signed from now on say they may be shown to investors (it
+  said the A:ME judges before).
+- Needs the owner:
+  - A name (person or company) and a contact email for the privacy page. UK law asks for both. Until then it says "a small student team"
+    and points to the request form.
+  - A lawyer to read the privacy notice and terms, and to confirm how long quote requests (one year), letters and car requests (two years)
+    are kept. Nothing deletes old rows automatically yet.
+  - Someone who works on cars to read the ten-minute checks in `public/mot-checks.js`.
+  - The parts search is out of Tavily credits (last seen 26 December). Results fall back to saved listings, Claude search or shop links.
+  - Vercel's Hobby plan is for non-commercial sites. Move to a paid plan before earning money.
+  - The GitHub repo is public, still described as a hackathon project, has no licence file, and its open issues can be read by anyone.
+  - 3 of the 4 Sketchfab car models may have come from games or a car maker's own tool (issue #10). Replace them before charging or advertising.
+
 ## Is your garage quote fair? (integration, 2026-12-27)
 - Why: the owner wants real users from one genuinely useful free tool, ahead of the 3D work. This is it. See docs/QUOTE_CHECK.md.
 - Done: `/quote-check` (paste a quote or MOT result, see meaning, urgency, usual price with source, questions to ask), MOT expiry by

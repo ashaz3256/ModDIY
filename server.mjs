@@ -25,6 +25,7 @@ import { createReferralApi, memoryReferralStore, supabaseReferralStore } from '.
 import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
 import { shareSummary } from './public/share.js';
 import { insuranceOptions } from './lib/insurance.mjs';
+import { motPage } from './lib/mot-pages.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
 const types = {
@@ -46,7 +47,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/parts': '/parts.html' };
+const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
 // Mod ideas pages (lib/ideas.mjs): static files in public/ideas/, served without the .html ending like Vercel's cleanUrls.
 const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/(?:ideas|guides)\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
 // '/' is the landing page; the product finder is /demo and /build.
@@ -271,12 +272,14 @@ export function createApp(catalogue, options = {}) {
         if (!vehicle) fail(404, 'No car found for that number plate. Type your car instead.');
         return json(res, 200, { vehicle });
       }
-      // The quote checker's number plate box (docs/QUOTE_CHECK.md). No account needed, so it is limited per visitor. The
-      // plate goes to the DVLA only: it is not stored, logged or sent back.
+      // The quote checker's number plate box (docs/QUOTE_CHECK.md). No account needed, so it is limited: 60 an hour per
+      // connection (phones on one mobile network, or a whole room on one Wi-Fi, share an address), and 1,500 an hour for the site so nobody
+      // can copy the DVLA's records through it. The plate goes to the DVLA only: it is not stored, logged or sent back.
       if (path === '/api/quote-check/car') {
         if (req.method !== 'POST') fail(405, 'Method unavailable.');
         if (!regLookup) fail(404, 'Number plate lookup is not switched on.');
-        await site.limit(req, 'quote-check-car', 10, 3600);
+        await site.limit(req, 'quote-check-car', 60, 3600);
+        await site.limit(req, 'quote-check-car', 1500, 3600, 'everyone');
         const found = await regLookup.lookupMot((await body(req, 2000)).reg);
         if (!found) fail(404, 'No car found for that number plate. Type your car instead.');
         return json(res, 200, found);
@@ -429,6 +432,14 @@ export function createApp(catalogue, options = {}) {
       }
       if (path.startsWith('/api/')) fail(404, 'Unknown API request.');
       if (!['GET', 'HEAD'].includes(req.method)) fail(405, 'Method unavailable.');
+      // /mot/<car> is a page about one car, one make, or the ranking (lib/mot-pages.mjs). It only changes when we deploy, so
+      // Vercel's edge may keep it for a day.
+      const motName = /^\/mot\/([a-z0-9-]{1,60})$/.exec(path)?.[1];
+      if (motName) {
+        const html = await motPage(motName); if (!html) fail(404, 'No such car.');
+        res.writeHead(200, { 'Content-Type': types['.html'], 'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800' });
+        return res.end(req.method === 'HEAD' ? undefined : html);
+      }
       // /shops/<slug> is a fitter's public page (docs/SHOP_PAGES.md): public/shop.html with the shop's name in its title
       const shopPage = /^\/shops\/[a-z0-9-]{1,60}$/.test(path) ? path.slice(7) : '';
       const file = resolve(

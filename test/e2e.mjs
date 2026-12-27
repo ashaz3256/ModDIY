@@ -104,6 +104,28 @@ async function journey(size) {
     await page.waitForSelector('h1');
     if (await horizontalScroll(page) > 1) throw new Error('home scrolls sideways');
   });
+  await step('home: a number plate leads to the MOT report, which survives a reload and never shows the plate in the address', async () => {
+    await go('/');
+    await page.fill('#reg', 'CA64 ACT');
+    await page.click('#plate button');
+    await page.waitForSelector('#report:not([hidden])');
+    if (/CA64|ACT/i.test(page.url())) throw new Error('the plate is in the address: ' + page.url());
+    await page.click('[data-model="500"]');
+    await page.waitForFunction(() => /Fiat 500/.test(document.querySelector('#carName').textContent));
+    await page.check('[data-tick] >> nth=0');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#report:not([hidden])');
+    if (!/Fiat 500/.test(await page.textContent('#carName')) || !/^1 of 8/.test(await page.textContent('#doneText'))) throw new Error('the report was lost on reload');
+    const bad = await unnamed(page); if (bad.length) throw new Error('no accessible name: ' + bad.join(' '));
+    if (await horizontalScroll(page) > 1) throw new Error('the report scrolls sideways');
+  });
+  await step('a car page and the ranking', async () => {
+    await go('/mot/ranking');
+    await page.fill('#find', 'fiesta');
+    await page.click('a[href="/mot/ford-fiesta"]:visible');
+    await page.waitForSelector('.dots');
+    if (await horizontalScroll(page) > 1) throw new Error('the car page scrolls sideways');
+  });
   await step('scan asks for login when signed out', async () => {
     await go('/scan');
     await page.waitForURL(/\/login\?next=/, { timeout: 8000 });
