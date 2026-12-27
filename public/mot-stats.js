@@ -1,6 +1,6 @@
 // MOT failure stats by car and age (/quote-check). The numbers are in public/mot-stats.json, written by
 // scripts/build-mot-stats.mjs from the DVSA's anonymised MOT data (Open Government Licence v3.0).
-// This file holds what the script and the page both need: age bands, model names and how reasons are grouped.
+// This file holds what the script and the page both need: age and mileage bands, model names and how reasons are grouped.
 
 export const STATS_SOURCE = { name: 'DVSA anonymised MOT data', url: 'https://www.data.gov.uk/dataset/c63fca52-ae4c-4b75-bab5-8b4735e1a4c9/anonymised-mot-tests-and-results' };
 
@@ -12,6 +12,16 @@ export const AGE_BANDS = [
 ];
 // 2.9 counts as 3: most first MOTs are done in the month before the car's third birthday
 export const bandFor = (age) => AGE_BANDS.find((b) => age >= b.from - 0.1 && age < b.to - 0.1)?.id || null;
+
+// Miles on the clock at the test. The DVSA has already turned kilometres into miles.
+export const MILE_BANDS = [
+  { id: '0-30', from: 0, to: 30000, label: 'under 30,000 miles' },
+  { id: '30-60', from: 30000, to: 60000, label: '30,000 to 60,000 miles' },
+  { id: '60-90', from: 60000, to: 90000, label: '60,000 to 90,000 miles' },
+  { id: '90-120', from: 90000, to: 120000, label: '90,000 to 120,000 miles' },
+  { id: '120+', from: 120000, to: Infinity, label: 'over 120,000 miles' },
+];
+export const milesBand = (miles) => MILE_BANDS.find((b) => miles >= b.from && miles < b.to)?.id || null;
 
 // Repairs that are one line in the stats, whatever the axle or lamp
 const MERGE = { front_pads: 'brake_pads', rear_pads: 'brake_pads', front_pads_discs: 'brake_discs', rear_pads_discs: 'brake_discs', headlight_bulb: 'bulbs', bulb: 'bulbs', number_plate_lamp: 'bulbs' };
@@ -68,10 +78,31 @@ export function baseModel(model, known) {
   return families.get(words.join(' ')) || model;
 }
 
-// The row for one car: { band, n, fail, top } or null. year: the year it was made.
-export function statsFor(data, make, model, year, today = new Date()) {
-  const bands = data?.makes?.[String(make || '').toUpperCase()]?.[model]; if (!bands) return null;
-  const band = bandFor(today.getFullYear() - Number(year) + today.getMonth() / 12 - 0.5);
-  return band && bands[band] ? { band, ...bands[band] } : null;
+// What someone typed as their mileage ("85,000", "85k", "85000 miles") as a number. Null: empty. NaN: not a usable mileage.
+export function parseMiles(text) {
+  const t = String(text ?? '').trim().toLowerCase().replace(/[,\s]/g, '').replace(/(?:miles?|mi)$/, '');
+  if (!t) return null;
+  const m = /^(\d+(?:\.\d+)?)(k?)$/.exec(t); if (!m) return NaN;
+  const n = Math.round(Number(m[1]) * (m[2] ? 1000 : 1));
+  return n >= 1000 && n < 1000000 ? n : NaN;                          // "85" could be 85 or 85,000, so the page asks
 }
-export const modelsIn = (data, make) => Object.keys(data?.makes?.[String(make || '').toUpperCase()] || {});
+
+// The DVLA's make as the MOT data spells it
+export const makeKey = (make) => { const m = String(make || '').trim().toUpperCase().replace(' (MCC)', ''); return m === 'MERCEDES' ? 'MERCEDES-BENZ' : m; };
+
+// The closest figures there are for a car, or null if it is too new or too old: { of, band, n, fail, top }.
+// of: 'model', or 'make' when the model is not known or has too few tests at that age, or 'all' for any make.
+// year: the year it was made. With a mileage and enough tests on cars like it, the figures are for that mileage group, with
+// { miles: its id, ageFail: the share for any mileage }.
+export function statsFor(data, make, model, year, today = new Date(), mileage = null) {
+  const band = bandFor(today.getFullYear() - Number(year) + today.getMonth() / 12 - 0.5), key = makeKey(make); if (!band) return null;
+  const id = mileage ? milesBand(mileage) : null;
+  for (const [of, rows] of [['model', data?.makes?.[key]?.[model]], ['make', data?.brands?.[key]], ['all', data?.ages]]) {
+    if (!rows?.[band]) continue;
+    const { miles, ...age } = rows[band];
+    return id && miles?.[id] ? { of, band, miles: id, ageFail: age.fail, ...miles[id] } : { of, band, ...age };
+  }
+  return null;
+}
+// The models of a make with figures, most tested first. band: only those with figures at that age.
+export const modelsIn = (data, make, band = null) => Object.entries(data?.makes?.[makeKey(make)] || {}).filter(([, ages]) => !band || ages[band]).map(([model]) => model);

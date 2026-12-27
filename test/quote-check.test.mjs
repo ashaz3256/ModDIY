@@ -9,7 +9,8 @@ import { mockLookup, dvlaLookup } from '../lib/scan/reg.mjs';
 import { matchItem, parseQuote } from '../public/quote-match.js';
 import { SOURCES as REPAIR_SOURCES, jobByKey } from '../public/repairs.js';
 import { COMMON, ITEMS, MARK_INFO, MOT_MAX_FEE, SOURCES, daysLeft, garageMessage, itemByKey, priceIndex, rangeFor, rangeText, reminderIcs, renewFrom, totals, verdict } from '../public/quote-check.js';
-import { AGE_BANDS, STAT_LABELS, bandFor, modelsIn, statsFor } from '../public/mot-stats.js';
+import { CHECKS, MANUAL, reasonInfo } from '../public/mot-checks.js';
+import { AGE_BANDS, MILE_BANDS, STAT_LABELS, bandFor, makeKey, milesBand, modelsIn, parseMiles, statsFor } from '../public/mot-stats.js';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const keys = (text) => parseQuote(text).map((l) => l.key);
@@ -108,6 +109,63 @@ test('the MOT figures are complete and believable', () => {
   const s = statsFor(d, 'VOLKSWAGEN', 'Golf', 2012, new Date(2026, 11, 27)); assert.equal(s.band, '10-14');
   assert.equal(statsFor(d, 'VOLKSWAGEN', 'Golf', 2026, new Date(2026, 11, 27)), null, 'too new for an MOT');
   assert.ok(!bandFor(1));
+});
+
+test('mileage narrows the MOT figures, and falls back to any mileage when there are too few tests', () => {
+  assert.deepEqual(['85,000', '85k', ' 85000 miles ', '7.5k', ''].map(parseMiles), [85000, 85000, 85000, 7500, null]);
+  for (const bad of ['85', 'lots', '-5000', '12345678', '8 5 k k']) assert.ok(Number.isNaN(parseMiles(bad)), bad);
+  assert.deepEqual([1000, 29999, 30000, 120000, 400000].map(milesBand), ['0-30', '0-30', '30-60', '120+', '120+']);
+  const d = JSON.parse(read('public/mot-stats.json')), today = new Date(2026, 11, 27);
+  let groups = 0;
+  for (const [make, models] of Object.entries(d.makes)) for (const [model, bands] of Object.entries(models)) for (const [band, s] of Object.entries(bands)) {
+    let n = 0;
+    for (const [id, g] of Object.entries(s.miles || {})) {
+      const at = [make, model, band, id].join(' '); groups++; n += g.n;
+      assert.ok(MILE_BANDS.some((b) => b.id === id), at); assert.ok(g.n >= 1000, at + ' has too few tests to publish');
+      assert.ok(g.fail > 0 && g.fail < 100 && g.top.length, at);
+      g.top.forEach(([k, pct], i) => { assert.ok(STAT_LABELS[k], at + ' ' + k); assert.ok(pct <= g.fail && (!i || pct <= g.top[i - 1][1]), at); });
+    }
+    assert.ok(n <= s.n, [make, model, band].join(' ') + ' has more tests by mileage than in all');
+  }
+  assert.ok(groups > 1000);
+  const any = statsFor(d, 'FORD', 'Fiesta', 2014, today), low = statsFor(d, 'FORD', 'Fiesta', 2014, today, 20000), high = statsFor(d, 'FORD', 'Fiesta', 2014, today, 130000);
+  assert.deepEqual([any.miles, low.miles, high.miles], [undefined, '0-30', '120+']);
+  assert.ok(low.fail < any.fail && any.fail < high.fail); assert.equal(high.ageFail, any.fail);
+  const fake = { makes: { X: { Y: { '10-14': { n: 1500, fail: 30, top: [['tyre', 9]] } } } } };
+  assert.deepEqual(statsFor(fake, 'X', 'Y', 2014, today, 50000), { of: 'model', band: '10-14', n: 1500, fail: 30, top: [['tyre', 9]] });
+});
+
+test('a make and year alone, all a number plate gives, still get MOT figures', () => {
+  const d = JSON.parse(read('public/mot-stats.json')), today = new Date(2026, 11, 27);
+  assert.deepEqual([makeKey('Volkswagen'), makeKey('Mercedes'), makeKey('Mercedes-Benz'), makeKey('Smart (MCC)')], ['VOLKSWAGEN', 'MERCEDES-BENZ', 'MERCEDES-BENZ', 'SMART']);
+  assert.deepEqual(Object.keys(d.ages), AGE_BANDS.map((b) => b.id)); assert.equal(Object.values(d.ages).reduce((n, a) => n + a.n, 0), d.tests, 'every test is in one age group');
+  for (const make of Object.keys(d.makes)) assert.ok(d.brands[make], make); assert.ok(!d.brands.MERCEDES);
+  for (const rows of [d.ages, ...Object.values(d.brands)]) for (const s of Object.values(rows)) for (const g of [s, ...Object.values(s.miles || {})]) {
+    assert.ok(g.n >= 1000 && g.fail > 0 && g.fail < 100); for (const [k] of g.top) assert.ok(STAT_LABELS[k], k);
+  }
+  const of = (...a) => statsFor(d, ...a)?.of;
+  assert.equal(of('Volkswagen', '', 2012, today), 'make'); assert.equal(of('Volkswagen', 'Golf', 2012, today), 'model');
+  assert.equal(of('Volkswagen', 'No such model', 2012, today), 'make'); assert.equal(of('Trabant', '', 2012, today), 'all');
+  assert.equal(statsFor(d, 'Volkswagen', '', 2012, today, 95000).miles, '90-120'); assert.equal(statsFor(d, 'Volkswagen', '', 2025, today), null, 'too new for an MOT');
+  assert.ok(modelsIn(d, 'Volkswagen', '10-14').slice(0, 6).includes('Golf'));
+});
+
+test('every reason the page can show has more info: what it is, how to check it, a price or why not, and the rule', () => {
+  const d = JSON.parse(read('public/mot-stats.json')), shown = new Set();
+  const see = (rows) => { for (const s of Object.values(rows)) for (const g of [s, ...Object.values(s.miles || {})]) g.top.slice(0, 5).forEach(([k]) => shown.add(k)); };
+  see(d.ages); Object.values(d.brands).forEach(see); Object.values(d.makes).forEach((m) => Object.values(m).forEach(see));
+  assert.ok(shown.size > 25);
+  for (const key of new Set([...shown, ...Object.keys(CHECKS)])) {
+    assert.ok(STAT_LABELS[key], key + ' is not a reason'); assert.ok(CHECKS[key], key + ' has no check: add one to public/mot-checks.js');
+    for (const k of CHECKS[key].items || [key]) assert.ok(itemByKey(k), k);
+    const r = reasonInfo(key);
+    assert.ok(r.what.length > 20 && r.check.length > 20, key); assert.ok(!/£/.test(r.check), key + ': prices belong in ITEMS'); assert.ok(r.rule.startsWith(MANUAL), key);
+    assert.ok(r.prices.length ? r.prices.every((p) => /£\d/.test(p.text) && p.sources.length && p.sources.every((s) => SOURCES[s])) : r.noPrice, key);
+    assert.ok(itemByKey(r.quote), key);
+  }
+  assert.deepEqual(reasonInfo('brake_pads').prices.map((p) => p.text.split(',')[0]), ['Front brake pads', 'Rear brake pads']);
+  assert.match(reasonInfo('bulbs').prices[0].text, /fitting: from £11, plus the bulb$/);
+  assert.equal(reasonInfo('brake_pads').job, 'front_pads'); assert.equal(reasonInfo('nope'), null);
 });
 
 test('the plate lookup gives the car and MOT date, never the plate', async (t) => {

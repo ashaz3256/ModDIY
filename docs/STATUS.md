@@ -30,12 +30,15 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   phone. The 3D car on /repairs stays on a dark panel, because the lit part is hard to see on white.
 - `feature/simplify` has a different menu. After merging it, keep `lib/site/nav.mjs` from here and run `node scripts/sync-nav.mjs`.
 - Next: the remaining pages (guides, ideas, community, fitters, account, legal), then the finder and the studio.
-- Needs the owner: about 10 real quotes or MOT sheets (names and plates covered) to test it on; one real number plate lookup on the live site.
+- Needs the owner: about 10 real quotes or MOT sheets (names and plates covered) to test it on.
+- Done (2026-12-27), waiting to go live: mileage on "What does your car usually fail on?", and a number plate now shows figures
+  straight away for that make and age, before a model is picked (docs/QUOTE_CHECK.md, MOT figures). Each reason has a "More info" button: what it is, how to check
+  it before the test, the usual price and the official rule.
+- Live since 2026-12-27 (PR #59). Checked on moddiy.co.uk: the pages work, and the number plate box returns real DVLA data with an MOT date.
 - Owner's decision (2026-12-27): keep the name ModDIY for now, knowing that MODDIY (moddiy.com) is an established PC cable shop.
 - Done (2026-12-27): the owner bought moddiy.co.uk (Cloudflare). DNS points at Vercel ("DNS only", not proxied), www forwards to the main address, and
   the certificate works. Every page, email link and share picture now uses it. moddiy.vercel.app keeps working, and old shared links still open.
-- Needs the owner: in Supabase, Authentication, URL Configuration: add `https://moddiy.co.uk/**` to the redirect URLs, then make
-  `https://moddiy.co.uk` the Site URL. Until then, sign-up and password emails may send people to the old address.
+- Done: Supabase accepts moddiy.co.uk for sign-in links, and it is the Site URL.
 
 ## Parts finder when live search runs out (integration, 2026-12-15)
 - Cause: on 2026-12-15 the parts finder on production said the search service had "reached its rate or usage limit" for every shop.
