@@ -8,6 +8,7 @@ what their car usually fails its MOT on, and add an MOT reminder to their calend
 | File | What it does |
 | --- | --- |
 | `public/quote-check.html` | The page |
+| `public/index.html` | The home page: the same box, handed over inside the browser tab (`sessionStorage`), and four links |
 | `public/light.css` | The lighter look, on top of `site.css`. To move another page over: add this file and `<body class="light">` |
 | `public/quote-match.js` | Turns typed or pasted text into jobs, prices and MOT marks. Plain word matching, no AI, runs in the browser |
 | `public/quote-check.js` | The jobs, prices, sources, verdicts, questions for the garage, calendar file |

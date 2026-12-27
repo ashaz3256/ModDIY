@@ -19,7 +19,12 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   The older ClickMechanic figures were lower, and the two pages would have disagreed.
 - Decisions made without the owner: not in the main menu yet (that edits about 90 pages and would clash with `feature/simplify`);
   a calendar file plus GOV.UK's own reminders instead of our own emails; four months of MOT data instead of twelve.
-- Next: the owner's view of the look, then the home page and the rest move to it. Then add this page to the menu.
+- Done (2026-12-27, the owner liked the look and asked for less on the home page): the home page is now the quote box and four links,
+  in the lighter look. What was cut (the lists of what works, what is a demo and what is planned) is still in git history. The quote typed
+  there is handed to /quote-check in sessionStorage, never in the address, so it is not sent to the server.
+- `feature/simplify` also has a new home page, built around photos of mods. The two will conflict on `public/index.html`: keep this one
+  unless the owner decides otherwise. Its shorter menu does not have the quote check in it.
+- Next: a shorter main menu with the quote check in it, then move /repairs and /mod-check to the lighter look.
 - Needs the owner: about 10 real quotes or MOT sheets (names and plates covered) to test it on; one real number plate lookup on the live site;
   a new name before promoting, because MODDIY (moddiy.com) is an established PC cable shop.
 

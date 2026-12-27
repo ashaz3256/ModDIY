@@ -138,7 +138,16 @@ test('the page is wired up, linked and credited', () => {
   assert.match(html, /rel="canonical" href="https:\/\/moddiy\.vercel\.app\/quote-check"/);
   assert.match(html, /Open Government Licence/); assert.match(html, /esc\(l\.raw\)/, 'what people paste is escaped');
   assert.match(read('server.mjs'), /'\/quote-check': '\/quote-check\.html'/);
-  for (const f of ['public/index.html', 'public/repairs.html', 'public/credits.html']) assert.match(read(f), /href="\/quote-check"/, f);
+  for (const f of ['public/index.html', 'public/repairs.html', 'public/credits.html']) assert.match(read(f), /(?:href|action)="\/quote-check"/, f);
   assert.match(read('public/sitemap.xml'), /\/quote-check</); assert.match(read('public/privacy.html'), /Number plate lookup/);
   assert.match(read('THIRD_PARTY.md'), /Open Government Licence v3/);
+});
+
+test('the home page is short and leads with the quote check', () => {
+  const html = read('public/index.html'), main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  const words = main.replace(/<p class="notice"[\s\S]*?<\/p>/, '').replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length;
+  assert.ok(words <= 130, words + ' words: keep the home page short');
+  assert.match(main, /<form class="ask" id="ask" action="\/quote-check">/);
+  assert.doesNotMatch(main, /<textarea[^>]*\bname=/, 'the quote must not end up in the address');
+  assert.match(html, /sessionStorage\.setItem\('moddiy_quote'/); assert.match(read('public/quote-check.html'), /sessionStorage\.getItem\('moddiy_quote'/);
 });

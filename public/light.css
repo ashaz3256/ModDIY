@@ -26,3 +26,9 @@ html:has(body.light) { background:#f3f5f7; }
 .light .card { border-radius:12px; border-color:var(--line); }
 .light .help { color:var(--muted); font-size:15px; }
 .light .site-footer { background:#fff; font-size:15px; }
+.light .notice { background:#fff; border-color:var(--line2); border-radius:8px; color:var(--ink); font-size:16px; }
+/* the big "type it here" box on the home page and /quote-check */
+.light .ask label { display:block; margin-bottom:8px; font-size:18px; }
+.light .ask textarea { min-height:132px; padding:14px; }
+.light .ask .row { margin-top:12px; }
+@media (max-width:520px) { .light .ask .row .btn { flex:1 1 auto; width:auto; } }
