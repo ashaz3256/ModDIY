@@ -36,7 +36,7 @@ test('paint: pixels are sampled only inside the boxes, and a photo with too few 
 
 test('catalogue helpers', () => {
   const ids = readCars().map((c) => c.id);
-  assert.equal(nearestCar('saloon', ids), 'bmw-m5-f90');
+  assert.equal(nearestCar('saloon', ids), 'bmw-1-series-f20');
   assert.equal(nearestCar('hatchback', ['bmw-1-series-f20']), 'bmw-1-series-f20'); // first car when the usual one is missing
   assert.equal(nearestCar('van', []), null);
   assert.deepEqual(bumpersFor('vw-golf-mk6'), ['standard', 'gti', 'r']);

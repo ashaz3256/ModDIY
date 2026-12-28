@@ -14,6 +14,7 @@ const RULES = [
   [/\blowering\b|\bcoilovers?\b/, 'lowering_springs', 'Lowering springs or coilovers', 'fitter'],
   [/\bwheel spacers?\b/, 'wheel_spacers', 'Wheel spacers', 'fitter'],
   [/\bchrome delete\b/, 'chrome_delete', 'Chrome delete with vinyl', 'medium'],
+  [/\bfront grille\b/, 'grille', 'Grille swap', 'medium'],
   [/\brear\b.*\btint\b|\btint\b.*\brear\b/, 'rear_tint', 'Rear window tint', 'hard'],
   [/\bled headlights?\b/, 'led_headlight_units', 'LED headlight units', 'fitter'],
   [/\bheadlight bulbs?\b/, 'headlight_bulbs', 'Brighter headlight bulbs (the legal way)', 'easy'],

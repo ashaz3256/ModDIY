@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Review cars | ModDIY (this computer only)</title>
+<link rel="icon" href="/assets/pitlane.png"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/light.css">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+<style>
+body.light { font-family:system-ui, sans-serif; } .light h1 { font:700 24px/1.2 system-ui, sans-serif; margin:0; } .light h2 { font:700 19px/1.3 system-ui, sans-serif; margin:0 0 8px; }
+.top { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:baseline; padding:14px 20px; background:#fff; border-bottom:1px solid var(--line); } .top p { margin:0; color:var(--muted); font-size:15px; }
+.cols { display:grid; grid-template-columns:270px minmax(0, 1fr); } .list { border-right:1px solid var(--line); background:#fff; height:calc(100vh - 62px); overflow:auto; position:sticky; top:0; }
+.list button { display:block; width:100%; text-align:left; padding:10px 16px; border:0; border-bottom:1px solid var(--line); background:none; color:var(--ink); font:500 15px/1.35 system-ui, sans-serif; cursor:pointer; } .list button[aria-current=true] { background:#eef2f6; box-shadow:inset 4px 0 var(--ink); } .list button:disabled { color:#7b8792; cursor:default; } .list small { display:block; color:var(--muted); font-size:13px; }
+.filter { padding:10px 16px; position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); } .filter select { width:100%; min-height:40px; font-size:15px; }
+.work { padding:20px 24px 60px; max-width:1180px; } .head { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-bottom:14px; } .tag { display:inline-block; padding:3px 10px; border-radius:6px; font:600 14px/1.5 system-ui, sans-serif; background:#e6ebf0; } .tag.public { background:#dcefe2; color:#124f2b; } .tag.prototype { background:#f7e3cf; color:#6d3d00; } .tag.approved { background:#1a6b3c; color:#fff; } .tag.rejected { background:#b3261e; color:#fff; }
+.two { display:grid; grid-template-columns:minmax(0, 1.55fr) minmax(280px, 1fr); gap:22px; align-items:start; } #view { height:440px; border-radius:10px; overflow:hidden; background:#101215; } #view canvas { display:block; touch-action:none; }
+.box { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; } .box + .box { margin-top:16px; } .tools { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; align-items:center; font-size:15px; } .tools button, .tools select { min-height:38px; padding:0 12px; border:1px solid var(--line2); border-radius:7px; background:#fff; color:var(--ink); font:500 15px system-ui, sans-serif; cursor:pointer; } .tools button[aria-pressed=true] { background:var(--ink); color:#fff; } .tools label { font-weight:500; display:inline-flex; gap:8px; align-items:center; }
+.sw { width:38px; padding:0 !important; } .pics { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px; margin-top:16px; } .pics figure { margin:0; } .pics img { width:100%; display:block; border-radius:8px; border:1px solid var(--line); background:#e9ebee; } .pics figcaption { color:var(--muted); font-size:14px; margin-top:4px; }
+.part { padding:9px 0; border-top:1px solid var(--line); } .part:first-of-type { border-top:0; } .part b { display:inline-block; min-width:84px; } .part small, .flag small { display:block; color:var(--muted); font-size:14px; line-height:1.4; } .pct { float:right; font-weight:700; font-variant-numeric:tabular-nums; } .pct.no { color:#8a5300; } .light .box label { font-weight:500; } .tick { display:flex; gap:10px; align-items:flex-start; padding:7px 0; } .tick input { width:20px; height:20px; min-height:0; margin:2px 0 0; flex:none; }
+ul.flags { margin:0; padding-left:20px; } ul.flags li { margin:0 0 8px; font-size:15px; } table { width:100%; border-collapse:collapse; font-size:15px; } td, th { text-align:left; padding:5px 0; border-top:1px solid var(--line); font-weight:400; } thead th { border:0; color:var(--muted); } .go { display:flex; gap:10px; margin-top:12px; } .light .go .btn { min-height:46px; font-size:16px; font-family:system-ui, sans-serif; flex:1; } .key { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; } #said { margin:10px 0 0; font-weight:600; } #note { width:100%; min-height:60px; }
+@media (max-width:900px) { .cols, .two { grid-template-columns:1fr; } .list { height:auto; max-height:240px; position:static; } .work { padding:16px; } #view { height:300px; } }
+</style></head>
+<body class="light">
+<header class="top"><h1>Review cars</h1><p id="sum">Loading…</p></header>
+<div class="cols"><nav class="list" aria-label="Cars"><div class="filter"><select id="show" aria-label="Which cars"><option value="ready">Prepared cars</option><option value="review">Waiting for you</option><option value="public">Public list</option><option value="prototype">Prototypes</option><option value="all">All cars</option></select></div><div id="cars"></div></nav>
+<main class="work" id="work"><p>Pick a car on the left.</p></main></div>
+<script type="module">
+import { createEngine } from '/engine/engine.js';
+import { CATS } from '/engine/mods.js';
+const $ = (id) => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k !== null && k !== undefined)); return e; };
+const STATUS = { approved: 'Approved', rejected: 'Rejected', review: 'Waiting for you', waiting: 'Not downloaded yet', skipped: 'Skipped', failed: 'Failed' }, mb = (n) => (n / 1048576).toFixed(1) + ' MB', num = (n) => n.toLocaleString('en-GB');
+let cars = [], now = null, engine = null;
+const view = el('div', { id: 'view' });                      // one 3D view for the whole visit: the old car is freed when the next one loads
+const ready = (c) => ['approved', 'rejected', 'review'].includes(c.status);
+async function load() {
+  cars = (await (await fetch('/api/review')).json()).cars;
+  const n = (s) => cars.filter((c) => c.status === s).length; $('sum').textContent = `${n('review')} waiting for you, ${n('approved')} approved, ${n('rejected')} rejected, ${n('waiting')} not downloaded yet${n('skipped') + n('failed') ? `, ${n('skipped') + n('failed')} skipped or failed` : ''}. This page only works on this computer.`;
+  draw();
+}
+function draw() {
+  const f = $('show').value, list = cars.filter((c) => f === 'all' || (f === 'ready' ? ready(c) : f === 'review' ? c.status === 'review' : c.release === f));
+  $('cars').replaceChildren(...list.map((c) => { const b = el('button', { type: 'button', disabled: !ready(c), onclick: () => open(c.uid) }, c.name, el('small', { textContent: `${STATUS[c.status]}${c.changed ? ' again: it changed' : ''} · ${c.release}${c.flags && ready(c) ? ` · ${c.flags} to check` : ''}${c.why ? ' · ' + c.why : ''}` })); b.setAttribute('aria-current', !!now && now.uid === c.uid); return b; }));
+  if (!list.length) $('cars').append(el('p', { textContent: 'None yet.', style: 'padding:12px 16px;color:var(--muted)' }));
+}
+$('show').onchange = draw;
+async function open(uid) {
+  now = await (await fetch('/api/review/' + uid)).json(); history.replaceState(null, '', '#' + uid.slice(0, 8)); draw();
+  const r = now.report, v = now.review && now.review.key === r.key ? now.review : null, pic = (f, t) => el('figure', {}, el('img', { src: `/files/${uid}/${f}?${r.key.slice(0, 8)}`, alt: t, loading: 'lazy' }), el('figcaption', { textContent: t }));
+  const tools = el('div', { className: 'tools' }), tools2 = el('div', { className: 'tools' }), said = el('p', { id: 'said', role: 'status' }), note = el('textarea', { id: 'note', maxLength: 500, value: (v && v.note) || '', placeholder: 'A note to yourself (optional)' });
+  const ticks = {}, tick = (id, on, title, why, off) => { const i = el('input', { type: 'checkbox', checked: on && !off, disabled: !!off, id: 't_' + id }); ticks[id] = i; return el('div', { className: 'tick' }, i, el('label', { htmlFor: 't_' + id }, title, el('small', { textContent: why, style: 'display:block;color:var(--muted)' }))); };
+  const PARTS = { paint: 'Paint', glass: 'Glass', wheels: 'Wheels', bumpers: 'Bumpers', spoiler: 'Spoiler' };
+  const decide = async (decision) => {
+    said.textContent = decision === 'approved' ? 'Getting it ready… this takes about half a minute.' : 'Saving…'; document.querySelectorAll('.go button').forEach((b) => { b.disabled = true; });
+    const res = await fetch('/api/review/' + uid, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision, key: r.key, note: note.value, parts: { paint: ticks.paint.checked, wheels: ticks.wheels.checked, ride: ticks.ride.checked }, remove: r.badges.filter((b) => ticks[b.key].checked).map((b) => b.key) }) }), j = await res.json();
+    document.querySelectorAll('.go button').forEach((b) => { b.disabled = false; });
+    if (!res.ok) { said.textContent = j.error; return; } await load(); await open(uid); $('said').textContent = decision === 'approved' ? (now.release === 'public' ? 'Approved. It is on the public list, and goes live the next time you put the site live.' : 'Approved for this computer only. It is a prototype, so it can never go on the public site.') : decision === 'rejected' ? 'Rejected. It will not be shown anywhere.' : 'Back to waiting.';
+  };
+  const go = (text, cls, d) => el('button', { type: 'button', className: 'btn' + cls, textContent: text, onclick: () => decide(d) });
+  $('work').replaceChildren(
+    el('div', { className: 'head' }, el('h1', { textContent: now.name }), el('span', { className: 'tag ' + now.release, textContent: now.release === 'public' ? 'Public: can go on the live site' : 'Prototype: this computer only' }), el('span', { className: 'tag ' + now.status, textContent: STATUS[now.status] })),
+    el('div', { className: 'two' },
+      el('div', {}, view, tools, tools2, el('div', { className: 'pics' }, pic('front.webp', 'Front'), pic('side.webp', 'Side'), pic('rear.webp', 'Rear'), pic('corner.webp', 'Rear corner'), pic('parts.webp', 'What each part was taken to be'), pic('parts-rear.webp', 'The same from behind'), pic('mobile.webp', 'The mobile version'))),
+      el('div', {},
+        el('section', { className: 'box' }, el('h2', { textContent: 'What people may change' }), tick('paint', v ? v.parts?.paint : r.can.paint, 'Paint', r.can.paint ? 'Tick if the right panels change colour' : 'We are not sure which part is the paint', !r.can.paint), tick('wheels', v ? v.parts?.wheels : r.can.wheels, 'Wheels', r.can.wheels ? 'Tick if the other wheels sit right' : 'We are not sure which parts are the wheels', !r.can.wheels), tick('ride', v ? v.parts?.ride : r.can.ride, 'Ride height', r.can.ride ? `Down ${-r.ride.lowest.stock} mm, up ${r.ride.highest} mm` : 'Needs the wheels', !r.can.ride),
+          el('h2', { textContent: 'Take off', style: 'margin-top:12px' }), ...(r.badges.length ? r.badges.map((b) => tick(b.key, v ? (v.removed || []).includes(b.key) : b.remove, `${b.kind === 'plate' ? 'Number plate' : 'Badge'}, ${b.end}`, `${Math.max(b.size[0], b.size[2])} × ${b.size[1]} mm, ${b.why}`)) : [el('p', { textContent: 'No badges or plates were spotted. Check the pictures.', style: 'margin:0;color:var(--muted)' })]),
+          note, el('div', { className: 'go' }, go('Approve', '', 'approved'), go('Reject', ' ghost', 'rejected')), now.status === 'approved' || now.status === 'rejected' ? el('div', { className: 'go' }, go('Undo this', ' ghost', 'waiting')) : null, said),
+        el('section', { className: 'box' }, el('h2', { textContent: 'Check these' }), r.flags.length ? el('ul', { className: 'flags' }, ...r.flags.map((f) => el('li', { textContent: f.text }))) : el('p', { textContent: 'Nothing was flagged.', style: 'margin:0' })),
+        el('section', { className: 'box' }, el('h2', { textContent: 'Parts found' }), ...Object.entries(r.parts).map(([k, p]) => el('div', { className: 'part' }, el('span', { className: 'pct' + (p.ok ? '' : ' no'), textContent: Math.round(p.sure * 100) + '%' }), el('b', { textContent: PARTS[k] }), el('small', { textContent: p.why.join('; ') })))),
+        el('section', { className: 'box' }, el('h2', { textContent: 'Size' }), el('table', {}, el('thead', {}, el('tr', {}, ...['', 'Triangles', 'File'].map((t) => el('th', { textContent: t })))), el('tbody', {}, ...[['As it came', r.was.triangles, r.was.bytes], ['High', r.levels.high.triangles, r.levels.high.bytes], ['Mobile', r.levels.mobile.triangles, r.levels.mobile.bytes]].map((x) => el('tr', {}, el('th', { textContent: x[0] }), el('td', { textContent: num(x[1]) }), el('td', { textContent: mb(x[2]) }))))),
+          el('p', { style: 'margin:10px 0 0;font-size:15px;color:var(--muted)', textContent: `${num(r.size.measured.length)} × ${num(r.size.measured.width)} × ${num(r.size.measured.height)} mm with mirrors.${r.size.real ? ` The real car: ${num(r.size.real.length)} × ${num(r.size.real.width)} × ${num(r.size.real.height)} mm without.` : ''} On screen the mobile version looks ${r.looks}% different from the high one.` })),
+        el('section', { className: 'box' }, el('h2', { textContent: 'Credit' }), el('p', { textContent: now.credit + (r.alsoCredit || []).map((s) => ` ${s.why} ${s.name}.`).join(''), style: 'margin:0 0 8px;font-size:15px;overflow-wrap:anywhere' }), el('a', { href: now.url, target: '_blank', rel: 'noopener noreferrer', textContent: 'See it on Sketchfab' })))));
+  $('work').focus?.();
+  // the live car
+  const e = engine = engine || createEngine(view, { calm: true, inPage: true }); for (const k in e.pick) e.pick[k] = null;
+  const press = (list, b) => list.forEach((x) => x.setAttribute('aria-pressed', x === b)), state = { rideMm: 0, wheelStyle: 'stock' }, badges = () => { for (const b of r.badges) for (const n of b.nodes) { const o = e.car.group.getObjectByName(n); if (o) o.visible = !ticks[b.key].checked; } }, redo = () => { e.car.base(state); e.apply(); badges(); };
+  async function show(file) { const keep = { ...e.pick }; await e.showModel({ manifest: 'manifest.json', from: `/files/${uid}/`, file }); Object.assign(e.pick, keep); redo(); e.view('front34'); }
+  await show('high.glb'); r.badges.forEach((b) => { ticks[b.key].onchange = badges; });
+  const versions = [['High', 'high.glb'], ['Mobile', 'mobile.glb']].map(([t, f]) => { const b = el('button', { type: 'button', textContent: t }); b.onclick = () => { press(versions, b); show(f); }; return b; }); press(versions, versions[0]);
+  tools.append(...versions, ...[['Front', 'front34'], ['Side', 'side'], ['Rear', 'rear34'], ['Wheel', 'wheel']].map(([t, n]) => el('button', { type: 'button', textContent: t, onclick: () => e.view(n) })));
+  if (r.can.paint) { const sw = [[null, 'As it came', 'conic-gradient(#fff 50%, #c3cad1 0)'], ...CATS.find((c) => c.id === 'wrap').opts.map((o) => [o[0], o[1], o[3]])].map(([k, t, c]) => { const b = el('button', { type: 'button', className: 'sw', title: t, ariaLabel: 'Paint: ' + t }); b.style.background = c; b.onclick = () => { e.pick.wrap = k; redo(); }; return b; }); tools2.append(...sw); }
+  if (r.can.wheels) { const s = el('select', { ariaLabel: 'Wheels' }, ...e.car.wheels.map((w) => el('option', { value: w.id, textContent: w.label }))); s.onchange = () => { state.wheelStyle = s.value; limit(); redo(); }; tools2.append(s); }
+  const slide = el('input', { type: 'range', step: 5, value: 0, ariaLabel: 'Ride height' }), out = el('output', { textContent: 'standard' }), limit = () => { if (!r.ride) return; slide.min = r.ride.lowest[state.wheelStyle]; slide.max = r.ride.highest; state.rideMm = Number(slide.value); out.textContent = state.rideMm ? `${Math.abs(state.rideMm)} mm ${state.rideMm < 0 ? 'lower' : 'higher'}` : 'standard'; };
+  if (r.can.ride) { limit(); slide.oninput = () => { limit(); redo(); }; tools2.append(el('label', {}, 'Ride height', slide, out)); }
+  window.review = { engine: e, open, state };
+}
+await load(); const want = location.hash.slice(1), first = cars.find((c) => want && c.uid.startsWith(want) && ready(c)) || cars.find((c) => c.status === 'review') || cars.find(ready); if (first) await open(first.uid);
+</script></body></html>

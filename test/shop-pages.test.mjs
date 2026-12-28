@@ -258,3 +258,16 @@ test('deleting an account deletes that driver\'s reviews; the schema and migrati
   // shop pages add no event names, so they cannot clash with other migrations' event lists
   assert.ok(!/site_events/.test(read('supabase/migrations/2026-12-15-shop-pages.sql')));
 });
+
+test('a review hidden by reports stays hidden when it is written again, until the owner has looked', async (t) => {
+  const { sb, call } = await setup(t); const f = shop(); sb.db.fitters.push(f); const id = randomUUID(), me = sb.addUser('sam', {});
+  sb.db.fitter_reviews.push({ id, fitter_id: f.id, user_id: me.id, rating: 1, body: 'Terrible, never again, they ruined my car.', reports: 3, hidden: true, hidden_by: 'reports' });
+  assert.equal((await call('/api/shops/' + f.slug + '/reviews', { method: 'POST', token: 'sam', body: review() })).status, 200);
+  assert.equal(sb.db.fitter_reviews[0].hidden, true); assert.equal(sb.db.fitter_reviews[0].hidden_by, 'reports');
+});
+
+test('a shop that is live is found by its login even when the same address has signed up again', async (t) => {
+  const { sb, call } = await setup(t); sb.addUser('jo', { email: 'jo@northernwraps.example' }); sb.db.fitters.push(shop());
+  await call('/api/my-shop', { token: 'jo' }); const asked = sb.log.filter((l) => l.path === '/rest/v1/fitters' && /email=eq/.test(l.search)).at(-1);
+  assert.match(asked.search, /order=status\.asc,created_at\.asc/); assert.deepEqual(['pending', 'active', 'paused'].sort()[0], 'active');
+});

@@ -159,7 +159,7 @@ test('a car that cannot say where its parts or seats are still gets the views it
 });
 
 test('on a tall phone screen the named views still show the whole car', async () => {
-  const { car, root } = await openCar('bmw-m5-f90', m => m, { onPad: true }), s = stage({ aspect: 0.5 });
+  const { car, root } = await openCar('bmw-1-series-f20', m => m, { onPad: true }), s = stage({ aspect: 0.5 });
   s.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(0.36 / 0.5)); s.camera.updateProjectionMatrix();     // what engine.fit() sets on a narrow screen
   for (const name of ['front34', 'side', 'rear34']) { s.moves.view(name, car); s.play(); inFrame(s.camera, carBox(root), name + ' on a phone'); }
 });

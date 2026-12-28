@@ -26,7 +26,9 @@ income) and pass the jobs people should not DIY to mod fitters (leads, docs/FITT
 - **Parts you need**: each part opens the live parts finder (`/build?car=…&mod=…&ref=guides`), which carries the
   affiliate links. The page discloses the commission. No made-up prices.
 - **MOT, law and insurance**: from `public/road-legal.js` (`ruleFor(cat, mod)`), one sourced set of rules.
-- **Get this fitted near me** posts to `/api/quotes` with `source: 'guides'` and a key that matches the right fitter
+- **Used by the build plan** (docs/BUILD_PLAN.md): it takes each guide's advice, time and tools. A new tool line that repeats one we have in other words
+  goes in `SPLIT` in `lib/build-plan.mjs`; a test catches the common ones.
+- **Get this fitted near me** (`public/quote-form.js`, shared with the build plan) posts to `/api/quotes` with `source: 'guides'` and a key that matches the right fitter
   trade (`leadKey()`). A test checks every guide reaches the right trade.
 - Old links `/guides?g=<key>` redirect to the guide's own page.
 

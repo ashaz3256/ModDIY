@@ -9,7 +9,7 @@ garage price requests from /repairs, are still handled by hand. The site promise
    Opening it counts `quote_opened`.
 2. `POST /api/quotes` (lib/site/routes.mjs): honeypot and a 3-second minimum, validation (`quoteRequest` in
    lib/site/validate.mjs), rate limits (5 an hour per connection, 3 a day per email), then:
-   - saves the row in `public.quote_requests` (service key; anon insert is allowed by policy as a fallback), and
+   - saves the row in `public.quote_requests` (with the service key: the table takes nothing straight from a browser), and
    - emails the owner (OWNER_EMAILS) through Resend if `RESEND_API_KEY` is set (lib/site/notify.mjs).
    Either one succeeding is enough, so a request is not lost if the table is missing or email is off. Both failing is
    a 502; neither configured is a 503. Counts `quote_requested`.

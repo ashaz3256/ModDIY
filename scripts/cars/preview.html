@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Draws one car for the pipeline (scripts/cars/pictures.mjs). Only the local review server serves this page. -->
+<html lang="en-GB"><head><meta charset="utf-8"><title>Car pictures</title>
+<style>body{margin:0;background:#e9ebee}#view{width:900px;height:560px}</style>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script></head>
+<body><div id="view"></div>
+<script type="module">
+import * as THREE from 'three';
+import { createEngine } from '/engine/engine.js';
+const COLOURS = { paint: '#e4572e', glass: '#3a86ff', wheels: '#ffbe0b', bumpers: '#8338ec', spoiler: '#fb5607', flag: '#ff006e', other: '#c3cad1' };
+const engine = createEngine(document.getElementById('view'), { calm: true, tier: 'full', inPage: true });
+engine.still();
+window.cars = {
+  async open(uid, file, hide) {
+    await engine.showModel({ manifest: 'manifest.json', from: '/files/' + uid + '/', file });
+    for (const n of hide || []) { const o = engine.car.group.getObjectByName(n); if (o) o.visible = false; }
+    engine.apply(); await engine.envReady; engine.loop(); engine.loop();
+    return { held: engine.held(), state: engine.car.state() };
+  },
+  // a graphics card may still be getting ready when the first picture is asked for, and leaves parts out: so a picture only
+  // counts once two in a row are exactly the same
+  async shot(view, width, height) {
+    let last = null;
+    for (let i = 0; i < 20; i++) { const now = await engine.snapshot({ view, width, height }); if (now === last) return now; last = now; await new Promise(r => setTimeout(r, 60)); }
+    throw new Error('the picture never settled');
+  },
+  // the same car with each part in a flat colour. names: { part: [piece names] }
+  paintParts(names) {
+    const of = {}; for (const [part, list] of Object.entries(names)) for (const n of list) of[n] = part;
+    const flat = {}; for (const [k, c] of Object.entries(COLOURS)) flat[k] = new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.45, side: THREE.DoubleSide });
+    engine.car.group.traverse(o => { if (o.isMesh) o.material = flat[of[o.name] || (o.parent && of[o.parent.name]) || 'other']; });
+  },
+  change(picks, wheel, rideMm) { for (const k in engine.pick) engine.pick[k] = null; engine.car.base({ rideMm, wheelStyle: wheel }); Object.assign(engine.pick, picks); engine.apply(); engine.loop(); },
+};
+</script></body></html>

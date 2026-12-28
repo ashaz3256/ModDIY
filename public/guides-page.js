@@ -2,6 +2,7 @@
 // for your car, tick-off steps that remember where you got to, part links for your car, the AI helper and
 // "Get this fitted near me". Works on the hub (/guides) and on each guide (/guides/<slug>).
 import { guideByKey, guidePath, advise, partUrl, leadKey } from '/install-guides.js';
+import { wireQuoteForm } from '/quote-form.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -148,28 +149,7 @@ if (guide) {
     ($('qCar').value ? $('qPostcode') : $('qCar')).focus({ preventScroll: true });
   });
   $('qClose').addEventListener('click', () => { $('quote').hidden = true; $('fitBtn').focus(); });
-  $('quoteForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = $('quoteForm'), v = (id) => $(id).value;
-    f.querySelectorAll('.hint').forEach((p) => { p.textContent = ''; });
-    $('qErr').textContent = ''; $('qSend').disabled = true;
-    try {
-      const { authHeaders } = await import('/auth.js');
-      const ok = $('qOk').checked;
-      const body = { car: v('qCar'), postcode: v('qPostcode'), timing: v('qTiming'), name: v('qName'), email: v('qEmail'), phone: v('qPhone'), notes: v('qNotes'), website: v('qWebsite'), contact_ok: ok, share_ok: ok,
-        mods: [{ key: leadKey(guide), label: 'Fit: ' + guide.name }], source: 'guides' + (params.get('ref') ? '.' + params.get('ref') : ''), elapsed: Date.now() - openedAt };
-      const r = await fetch('/api/quotes', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders().catch(() => ({}))) }, body: JSON.stringify(body) });
-      const j = await r.json().catch(() => ({}));
-      if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) { const p = f.querySelector(`.hint[data-for="${k}"]`); if (p) p.textContent = m; else $('qErr').textContent = m; } return; }
-      if (!r.ok) throw new Error(j.error || 'Could not send. Try again.');
-      const first = v('qName').trim().split(' ')[0], pc = v('qPostcode').toUpperCase().trim();
-      $('qDoneText').textContent = j.matched
-        ? `Thanks, ${first}. We've passed this to ${j.matched} ${j.matched === 1 ? 'shop' : 'shops'} near ${pc}. They'll get in touch with you directly. Nothing is booked until you choose.`
-        : `Thanks, ${first}. We'll look for a shop near ${pc} that does this and email ${v('qEmail').trim()}. Nothing is booked until you choose.`;
-      $('qForm').hidden = true; $('qDone').hidden = false;
-    } catch (err) { $('qErr').textContent = err.message; }
-    finally { $('qSend').disabled = false; }
-  });
+  wireQuoteForm({ url: '/api/quotes', openedAt: () => openedAt, source: () => 'guides' + (params.get('ref') ? '.' + params.get('ref') : ''), mods: () => [{ key: leadKey(guide), label: 'Fit: ' + guide.name }] });
 }
 
 export { guidePath };

@@ -77,7 +77,7 @@ for (let i = 0; i < cars.length; i++) {
   await page.close(); console.log('ok scan');
 }
 { // loading: a progress card and a stand-in while a model is on its way; a clear message when it does not arrive; never an empty pad
-  const golf = cars.findIndex(c => c.id === 'vw-golf-mk6'), m5 = cars.findIndex(c => c.id === 'bmw-m5-f90');
+  const golf = cars.findIndex(c => c.id === 'vw-golf-mk6'), other = cars.findIndex(c => c.id === 'bmw-1-series-f20');
   const fresh = async () => { const page = await context.newPage(); page.on('pageerror', e => problems.push('loading: ' + e)); return page; };
   const card = page => page.evaluate(() => window.__test.loading()), pad = page => page.evaluate(() => window.__test.onPad());
   const settled = page => page.waitForFunction(() => window.__test && window.__test.loading().state !== 'loading' && window.__test.onPad() !== 'ghost' && window.__test.onPad() !== 'empty', null, { timeout: 120000 });
@@ -120,10 +120,10 @@ for (let i = 0; i < cars.length; i++) {
 
   // 4. changing to a car that will not load: the message, and the car that was there stays
   page = await fresh();
-  await page.route('**/models/m5.glb', r => r.request().method() === 'GET' ? r.abort('connectionfailed') : r.continue());
+  await page.route('**/models/bmw.glb', r => r.request().method() === 'GET' ? r.abort('connectionfailed') : r.continue());
   await page.goto(base + '/studio?demo=' + golf, { waitUntil: 'commit', timeout: 120000 }); await settled(page);
   const named = () => page.evaluate(() => document.getElementById('carName').textContent + ' / ' + window.__test.state().paint), before = await named();
-  await page.locator('#demoCars button', { hasText: cars[m5].name }).dispatchEvent('click');
+  await page.locator('#demoCars button', { hasText: cars[other].name }).dispatchEvent('click');
   await page.waitForFunction(() => window.__test.loading().state === 'failed', null, { timeout: 120000 });
   c = await card(page);
   if (!c.bad || !c.retry || /standard car/.test(c.text)) problems.push('change of car: card ' + JSON.stringify(c));

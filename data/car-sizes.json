@@ -1,0 +1,82 @@
+{
+ "about": "Real sizes of the public cars in the library, in millimetres, used to scale each model (scripts/cars/normalise.mjs). Sizes for prototype cars go in .cars/car-sizes.json, which is not in this repo.",
+ "cars": {
+  "bb52322182cb47848a6b6ffd7b03bf87": {
+   "length": 4495,
+   "width": 1816,
+   "height": 1425,
+   "wheelbase": 2636,
+   "source": "https://en.wikipedia.org/wiki/Audi_A3"
+  },
+  "ac3c7013434e403e8faff87948caf422": {
+   "length": 4345,
+   "width": 1680,
+   "height": 1370,
+   "wheelbase": 2562,
+   "source": "https://en.wikipedia.org/wiki/BMW_M3"
+  },
+  "45cb02e634ed477a9a04bb19813443f2": {
+   "length": 4285,
+   "width": 1760,
+   "height": 1230,
+   "wheelbase": 2446,
+   "source": "https://en.wikipedia.org/wiki/Mazda_RX-7"
+  },
+  "119c5e10733142b197aa53b86f6aeb04": {
+   "length": 4868,
+   "width": 1854,
+   "height": 1470,
+   "wheelbase": 2874,
+   "source": "https://en.wikipedia.org/wiki/Mercedes-Benz_E-Class_(W212)"
+  },
+  "f4eaecb588254bfabf295fedfdf01775": {
+   "length": 3054,
+   "width": 1410,
+   "height": 1346,
+   "wheelbase": 2036,
+   "source": "https://en.wikipedia.org/wiki/Mini"
+  },
+  "e2e0be2c52994e3bb6cae225f3e7482d": {
+   "length": 4000,
+   "width": 1642,
+   "height": 1498,
+   "wheelbase": 2460,
+   "source": "https://en.wikipedia.org/wiki/%C5%A0koda_Fabia"
+  },
+  "eb9bb1eb41db431cb078088ae1ce45f8": {
+   "length": 4515,
+   "width": 1810,
+   "height": 1275,
+   "wheelbase": 2550,
+   "source": "https://en.wikipedia.org/wiki/Toyota_Supra"
+  },
+  "75d636ab26b1423ca61ffd0fd758fd0a": {
+   "length": 4723,
+   "width": 1861,
+   "height": 1360,
+   "wheelbase": 2766,
+   "source": "https://www.auto-data.net/en/audi-rs5-coupe-ii-f5-generation-5398"
+  },
+  "814cf3f8cfd64594b1c4f96e873c3cef": {
+   "length": 3894,
+   "width": 1752,
+   "height": 1503,
+   "wheelbase": 2530,
+   "source": "https://en.wikipedia.org/wiki/Honda_e"
+  },
+  "ee88ad9414884bdabaf0658943ac339b": {
+   "length": 4490,
+   "width": 1770,
+   "height": 1450,
+   "wheelbase": 2625,
+   "source": "https://en.wikipedia.org/wiki/Mitsubishi_Lancer_Evolution"
+  },
+  "23e8f278995448e7be905b0777a31529": {
+   "length": 3985,
+   "width": 1665,
+   "height": 1415,
+   "wheelbase": 2470,
+   "source": "https://en.wikipedia.org/wiki/Volkswagen_Golf_Mk2"
+  }
+ }
+}

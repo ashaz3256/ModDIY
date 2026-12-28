@@ -13,12 +13,12 @@ import { fixture } from './finder-fixture.mjs';
 
 const catalogue = await readCatalogue();
 const JPEG = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1, 0xff, 0xd9]).toString('base64');
-const USERS = { 'tok-a': { id: 'user-a', email: 'a@example.com' }, 'tok-b': { id: 'user-b', email: 'b@example.com' } };
+const USERS = { 'tok-a': { id: 'user-a', email: 'a@example.com' }, 'tok-b': { id: 'user-b', email: 'b@example.com' }, 'tok-owner': { id: 'user-o', email: 'owner@example.com', email_confirmed_at: '2026-01-01' }, 'tok-fake': { id: 'user-f', email: 'owner@example.com' } };
 const fakeSupabase = { configured: true, hasService: false, user: async (t) => USERS[t] || null };
 
 async function setup(t) {
   const diaryStore = memoryDiaryStore(), communityStore = memoryCommunityStore();
-  const server = createApp(catalogue, { ...fixture(), supabase: fakeSupabase, diaryStore, communityStore, env: {} }).listen(0, '127.0.0.1');
+  const server = createApp(catalogue, { ...fixture(), supabase: fakeSupabase, diaryStore, communityStore, env: { OWNER_EMAILS: 'owner@example.com' } }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise((r) => { server.close(r); server.closeAllConnections(); }));
   const origin = 'http://127.0.0.1:' + server.address().port;
@@ -185,4 +185,15 @@ test('schema.sql and the migration create the same diary tables, for the server 
   assert.match(migration, /grant select, insert, update, delete on public\.build_diaries, public\.diary_entries to service_role/);
   // the diary page is shipped with the server function, so /d can read it on Vercel
   assert.match(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'), /public\/diary\.html/);
+});
+
+test('the site owner can take a public diary down, and do nothing else to it', async (t) => {
+  const { call } = await setup(t), as = (token, method, body, path = '') => call('/api/diary/' + id + path, { method, body, token });
+  const id = (await call('/api/diary', { method: 'POST', token: 'tok-a', body: { car: 'VW Golf Mk6' } })).data.diary.id;
+  assert.equal((await as('tok-owner', 'PATCH', { public: false })).status, 404, 'a private diary is private from the site owner too');
+  await as('tok-a', 'PATCH', { public: true }); assert.equal((await as('tok-owner', 'GET')).data.canTakeDown, true); assert.equal((await as('tok-b', 'GET')).data.canTakeDown, undefined);
+  for (const [who, body] of [['tok-b', { public: false }], ['tok-fake', { public: false }], ['tok-owner', { title: 'Mine now' }], ['tok-owner', { public: false, title: 'Mine now' }], ['tok-owner', { public: true }]]) assert.equal((await as(who, 'PATCH', body)).status, 403, who);
+  assert.equal((await as('tok-owner', 'POST', { title: 'Sneaky' }, '/entries')).status, 403);
+  assert.equal((await as('tok-owner', 'PATCH', { public: false })).status, 200); assert.equal((await as(undefined, 'GET')).status, 404); assert.equal((await as('tok-a', 'GET')).status, 200, 'its writer still has it');
+  await as('tok-a', 'PATCH', { public: true }); assert.equal((await as('tok-b', 'DELETE')).status, 403); assert.equal((await as('tok-owner', 'DELETE')).status, 200); assert.equal((await as('tok-a', 'GET')).status, 404);
 });

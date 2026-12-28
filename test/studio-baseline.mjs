@@ -2,7 +2,7 @@
 //
 //   node test/studio-baseline.mjs            compare every shot with the baseline (exit 1 on any difference)
 //   node test/studio-baseline.mjs --update   save the current shots as the baseline
-//   --car=golf,m5      only these cars (golf, m5, bmw, fallback)
+//   --car=golf,bmw     only these cars (golf, bmw, fallback)
 //   --only=wrap        only states whose name contains this text (stock is always taken)
 //   --jobs=4           how many cars to photograph at once
 //

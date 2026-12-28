@@ -33,7 +33,7 @@ export function friendlyError(err) {
 }
 
 // Only same-site paths may be used as a "go here after login" target.
-export const safeNext = (n, fallback = '/scan') => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/\\') ? n : fallback);
+export const safeNext = (n, fallback = '/scan') => (typeof n === 'string' && n.startsWith('/') && !/^\/[/\\]/.test(n) && !/[\u0000-\u001f\\]/.test(n) ? n : fallback);
 
 export function createAccountActions(supabase, { origin = '', next = '/scan' } = {}) {
   const must = ({ error }) => { if (error) throw error; };

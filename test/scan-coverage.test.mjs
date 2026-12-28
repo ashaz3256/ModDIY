@@ -20,10 +20,10 @@ test('every car in cars.json can be identified and has ride-height figures; ever
 
 test('a supported BMW is returned with its own id and standard bumper', async () => {
   const reply = structuredClone(answer);
-  reply.car = { ...reply.car, make: 'BMW', model: 'M5', generation: 'F90', bodyShape: 'saloon', carId: 'bmw-m5-f90' };
+  reply.car = { ...reply.car, make: 'BMW', model: '1 Series', generation: 'F20', bodyShape: 'hatchback', carId: 'bmw-1-series-f20' };
   reply.frontBumper = { value: 'gti', confidence: 0.9 };
   const { build, details } = await run(reply);
-  assert.equal(build.car, 'bmw-m5-f90');
+  assert.equal(build.car, 'bmw-1-series-f20');
   assert.equal(build.variants.frontBumper, 'standard'); // gti is a Golf bumper
   assert.deepEqual(details.support, { supported: true });
 });
@@ -35,8 +35,8 @@ test('an unsupported car gets a clear message and the nearest body shape, and is
   assert.equal(build.car, null);
   assert.equal(build.confidence.car, 0);
   assert.equal(details.support.supported, false);
-  assert.equal(details.support.nearest, 'bmw-m5-f90');
-  assert.match(details.support.message, /^Ford Focus Mk3 is not supported yet\. .*BMW M5 F90/);
+  assert.equal(details.support.nearest, 'bmw-1-series-f20');
+  assert.match(details.support.message, /^Ford Focus Mk3 is not supported yet\. .*BMW 1 Series \(F20\)/);
   const calls = [];
   const fetchImpl = async (url, init) => { calls.push({ url: String(url), body: JSON.parse(init.body) }); return { ok: true }; };
   assert.equal(await logUnsupported(details, { token: 't', supabaseUrl: 'https://db.example.test', supabaseAnonKey: 'a', fetchImpl }), true);

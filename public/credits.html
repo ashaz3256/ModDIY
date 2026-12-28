@@ -41,10 +41,15 @@
 <tbody>
 <tr><td>VW Golf Mk6</td><td><a href="https://sketchfab.com/3d-models/volkswagen-golf-r-mk6-463c9e0a7f1b49b3819c8dc454614345" rel="noopener">Volkswagen Golf R MK6</a></td><td><a href="https://sketchfab.com/DR1KING100K" rel="noopener">DR1KING100K</a></td><td><a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></td><td><code>golf.glb</code></td></tr>
 <tr><td>VW Golf Mk6 (wheels)</td><td><a href="https://sketchfab.com/3d-models/volkswagen-golf-mk-6-72ff1ac5981e4b77a0aa2c22437eca82" rel="noopener">Volkswagen Golf MK 6</a></td><td><a href="https://sketchfab.com/DR1KING100K" rel="noopener">DR1KING100K</a></td><td><a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></td><td><code>golf-wheel.glb</code></td></tr>
-<tr><td>BMW M5 F90</td><td><a href="https://sketchfab.com/3d-models/2018-bmw-m5-f90-5478e978bd634337adc8e3dc413fbfa3" rel="noopener">2018 Bmw M5 F90</a></td><td><a href="https://sketchfab.com/Res1n" rel="noopener">Res1n</a></td><td><a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></td><td><code>m5.glb</code></td></tr>
 <tr><td>BMW 1 Series (F20)</td><td><a href="https://sketchfab.com/3d-models/2018-bmw-m140i-24f09cc46773424fb2a3922427f1c37d" rel="noopener">2018 BMW M140i</a></td><td><a href="https://sketchfab.com/ddiaz-design" rel="noopener">Ddiaz Design</a></td><td><a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></td><td><code>bmw.glb</code></td></tr>
 </tbody>
 </table></div>
+
+<section id="library" hidden>
+<h2>The car library</h2>
+<p>The cars at <a href="/cars">Pick a car</a> are by these artists on Sketchfab, shared under the Creative Commons Attribution 4.0 licence (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>), with no warranties. We have modified every one of them: resized and turned, made smaller for phones and, where it says so, badges and number plates taken off and the parts made changeable.</p>
+<ul id="libraryList"></ul>
+</section>
 
 <h2>Car makers’ names and badges</h2>
 <p id="trademarks">ModDIY is not affiliated with or endorsed by Volkswagen AG, BMW AG or any other car maker. Car names, model names and badges are trade marks of their owners. We use them only to say which car a model or part is for.</p>
@@ -73,10 +78,20 @@
 </main>
 <footer class="site-footer">
   <div class="in">
-    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
     <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
   </div>
 </footer>
 
+<script type="module">
+// the car library's own credit lines, from the same list the picker uses, so a car can never be shown without its credit
+try {
+  const { creditParts } = await import('/car-library.js'), { cars } = await (await fetch('/api/cars')).json();
+  if (cars.length) {
+    document.getElementById('libraryList').replaceChildren(...cars.map((c) => { const li = document.createElement('li'); li.append(c.name + ': ', ...creditParts(c.credit, c.sources).map((p) => { if (!p.href) return p.text; const a = document.createElement('a'); a.href = p.href; a.rel = 'noopener'; a.textContent = p.text; return a; }), ' ' + c.changes); return li; }));
+    const box = document.getElementById('library'); box.hidden = false; if (location.hash === '#library') box.scrollIntoView();
+  }
+} catch { /* the rest of the page still stands */ }
+</script>
 </body>
 </html>

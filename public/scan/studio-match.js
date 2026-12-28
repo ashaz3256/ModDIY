@@ -74,7 +74,10 @@ export async function fetchBuild(id, headers = {}) {
 export async function openBuild({ id, loaded, load, apply, snapshot, say = () => {}, headers = {} }) {
   const build = await fetchBuild(id, headers);
   if (!build?.car) { say('This build has no car picked, so it is shown on the demo car.', true); return { build, skipped: [], match: null }; }
-  if (loaded !== build.car) await load(build.car);
+  try { if (loaded !== build.car) await load(build.car); } catch (e) {
+    if (!/there is no car/.test(e?.message || '')) throw e;
+    say('We no longer have the 3D model this build was made on, so the demo car is shown. Your build is still saved.', true); return { build, skipped: [], match: null };
+  }
   const skipped = apply(build) || [];
   const kept = read(MATCH_KEY);
   if (kept?.id !== id) return { build, skipped, match: null };

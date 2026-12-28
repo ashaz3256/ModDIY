@@ -360,13 +360,13 @@
   <div class="card">
     <h3 id="sTitle">Share your build</h3>
     <form id="shareForm">
-      <p class="soft">Your build goes on the public community feed with a picture of the 3D car. Your name, email and photos are never shown. Leave number plates and personal details out.</p>
+      <p class="soft">Your build goes on the public community feed with a picture of the 3D car, once we have checked the picture. Your name, email and photos are never shown. Leave number plates and personal details out.</p>
       <label class="mono" for="sCar">Car (make and model)</label><input id="sCar" class="tab sin" maxlength="60" required autocomplete="off">
       <label class="mono" for="sName">Title (optional)</label><input id="sName" class="tab sin" maxlength="60" placeholder="e.g. Weekend Golf" autocomplete="off">
       <p class="err" id="sErr" role="alert"></p>
       <div class="row"><button class="btn" id="sGo" type="submit">Publish</button><button class="btn ghost" id="sClose" type="button">Cancel</button></div>
     </form>
-    <div id="sDone" hidden><p>Your build is on the community feed.</p><div class="row"><a class="btn" id="sView" href="/community">See it in the feed</a><button class="btn ghost" id="sDoneClose" type="button">Back to the studio</button></div></div>
+    <div id="sDone" hidden><p id="sSaid">Your build is on the community feed.</p><div class="row"><a class="btn" id="sView" href="/community">See it in the feed</a><button class="btn ghost" id="sDoneClose" type="button">Back to the studio</button></div></div>
   </div>
 </div>
 
@@ -1049,7 +1049,9 @@ $('shareForm').onsubmit = async e => {
       location.assign('/login?next=' + encodeURIComponent(location.pathname + '?' + back)); return;
     }
     if (!r.ok) throw new Error(j.error || 'Could not publish. Try again.');
-    $('sView').href = '/community#' + j.post.id;
+    $('sView').href = '/community' + (j.post.hidden ? '' : '#' + j.post.id);
+    $('sView').textContent = j.post.hidden ? 'Look at the feed' : 'See it in the feed';
+    $('sSaid').textContent = j.post.hidden ? 'Thanks, we have your build. We look at every picture first, so it isn’t on the feed yet. You can see where it has got to on your account page.' : 'Your build is on the community feed.';
     $('shareForm').hidden = true; $('sDone').hidden = false; $('sView').focus();
   } catch (err) { $('sErr').textContent = err.message; }
   finally { $('sGo').disabled = false; }

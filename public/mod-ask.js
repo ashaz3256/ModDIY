@@ -47,6 +47,12 @@ export function colourOption(key) {
   const label = words[0].toUpperCase() + words.slice(1).toLowerCase(), p = PAINTED[m[1]], said = label.toLowerCase();
   return { key: m[0], category: m[1], label, note: 'Your colour', swatch: hex, finish: finish || null, finderPhrase: p.phrase(said), preview: { side: 'ext', text: p.text(said) } };
 }
+// What a pick is called: "Bronze wheels", "Racing green wrap". cat: a category from data/mods-catalogue.json, o: one of its options
+export function modName(c, o) {
+  if (c.id === 'wheels' || c.id === 'calipers' || (c.id === 'stripes' && !/stripe/i.test(o.label))) return o.label + ' ' + c.label.toLowerCase();
+  if (c.id === 'wrap' || c.id === 'mirrors' || (c.id === 'roof' && !/roof/i.test(o.label))) return o.label + ' ' + { wrap: 'wrap', roof: 'roof', mirrors: 'mirrors' }[c.id];
+  return c.id === 'ambient' ? o.label + ' cabin lights' : o.label;
+}
 // The colour here that is nearest to a hex the visitor mixed in the 3D studio
 export function nearestColour(hex) {
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

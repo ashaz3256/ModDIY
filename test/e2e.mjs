@@ -1,8 +1,8 @@
 // End-to-end smoke test in a real browser, phone and desktop sizes. No paid calls, no network keys.
 //   npm run test:e2e            (needs Chromium: `npx playwright install chromium`, or set BROWSER_EXECUTABLE)
 //
-// Sign-in is mocked: SUPABASE_URL points at a tiny local server, and the supabase-js script that auth.js loads from the
-// CDN is replaced by a small stand-in. The scan uses the built-in demo photos (no vision call).
+// Sign-in is mocked: SUPABASE_URL points at a tiny local server, and the supabase-js script that auth.js loads from
+// public/vendor is replaced by a small stand-in. The scan uses the built-in demo photos (no vision call).
 // three.js is served from /vendor, so the studio needs no network either.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
@@ -90,7 +90,7 @@ const SIZES = { phone: { width: 390, height: 844, isMobile: true, hasTouch: true
 
 async function newPage(size) {
   const ctx = await browser.newContext({ viewport: { width: SIZES[size].width, height: SIZES[size].height }, isMobile: SIZES[size].isMobile, hasTouch: SIZES[size].hasTouch, reducedMotion: 'reduce' });
-  await ctx.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/, (r) => r.fulfill({ contentType: 'text/javascript', body: STUB }));
+  await ctx.route(/\/vendor\/supabase\/supabase\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: STUB }));
   ctx.setDefaultTimeout(12000);
   const page = await ctx.newPage();
   page.errors = [];
@@ -283,7 +283,7 @@ async function journey(size) {
     await page.waitForSelector('body');
     if (await horizontalScroll(page) > 1) throw new Error('finder scrolls sideways');
   });
-  await step('see a mod on a photo: ask, picture, change it, go back for free', async () => {
+  await step('see a mod on a photo: ask, picture, change it, go back for free, then the build plan', async () => {
     // a stand-in for the paid picture; the people check's download is skipped
     const fake = 'data:image/jpeg;base64,' + readFileSync(join(ROOT, 'public/demo/golf-right.jpg')).toString('base64'), sent = [];
     await page.route('**/api/preview', (r) => { sent.push(r.request().postDataJSON()); return r.fulfill({ json: { image: fake } }); });
@@ -303,6 +303,17 @@ async function journey(size) {
       await page.click('#shots button >> nth=1');
       const nameless = await unnamed(page); if (nameless.length) throw new Error('unnamed controls: ' + nameless.join(' | '));
       if (await horizontalScroll(page) > 1) throw new Error('the photo page scrolls sideways');
+      // and on to the build plan: nothing typed twice, and the photo left behind
+      await page.click('#plan'); await page.waitForURL(/\/plan\?car=VW\+Golf\+Mk6&mods=/); await page.waitForSelector('.step');
+      const order = await page.$$eval('.step h3', (l) => l.map((h) => h.textContent.trim().replace(/\s+/g, ' ')).join('|'));
+      if (order !== '1 Lowered suspension|2 Gold wheels') throw new Error('the plan says ' + order);
+      if (/data:image|blob:/.test(await page.content())) throw new Error('the photo is in the plan');
+      await page.click('#save'); await page.selectOption('#xp', 'lots'); await page.waitForURL(/xp=lots/); await page.click('.step:nth-of-type(1) [data-fit]');
+      if (await page.inputValue('#qCar') !== 'VW Golf Mk6' || await page.locator('[data-job]:checked').count() < 1) throw new Error('the fitter form does not know the car or the job');
+      const plain = await unnamed(page); if (plain.length) throw new Error('unnamed controls on the plan: ' + plain.join(' | '));
+      if (await horizontalScroll(page) > 1) throw new Error('the plan scrolls sideways');
+      await page.click('#change'); await page.waitForURL(/\/garage/); await page.waitForFunction(() => document.querySelectorAll('#picked .chip').length === 2);
+      if (!await page.isVisible('#after')) throw new Error('going back to change the mods lost the picture');
     } finally { await page.unroute('**/api/preview'); await page.unroute(/mediapipe/); }
   });
   await step('how hot is your car: vote before logging in, then log in, cover the plate and enter', async () => {
@@ -398,7 +409,7 @@ async function journey(size) {
     if (!await page.isHidden('#sharePanel')) throw new Error('Escape did not close the share panel');
     // a friend opens the link: no account, the same mods, the owner's total
     const ctx = await browser.newContext({ viewport: { width: SIZES[size].width, height: SIZES[size].height }, isMobile: SIZES[size].isMobile, hasTouch: SIZES[size].hasTouch, reducedMotion: 'reduce' });
-    await ctx.route(/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/, (r) => r.fulfill({ contentType: 'text/javascript', body: STUB }));
+    await ctx.route(/\/vendor\/supabase\/supabase\.js/, (r) => r.fulfill({ contentType: 'text/javascript', body: STUB }));
     const friend = await ctx.newPage();
     try {
       await friend.goto(link, { waitUntil: 'domcontentloaded' });

@@ -145,7 +145,7 @@
 </main>
 <footer class="site-footer">
   <div class="in">
-    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
     <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
   </div>
 </footer>
@@ -159,7 +159,7 @@ const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000
 const say = (el, text, cls = '') => { el.className = 'status' + (cls ? ' ' + cls : ''); el.textContent = text; };
 const params = new URLSearchParams(location.search);
 const diaryId = params.get('id');
-let authMod = null, diary = null, editing = null, categories = [];
+let authMod = null, diary = null, editing = null, categories = [], canTakeDown = false;
 
 const auth = async () => (authMod ||= await import('/auth.js').catch(() => null));
 const headers = async () => { const a = await auth(); return a ? a.authHeaders() : {}; };
@@ -214,7 +214,8 @@ async function render() {
     (first ? `<div><b>${esc(new Date(first + 'T12:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }))}</b><span>first mod</span></div>` : '');
   $('dLinks').innerHTML = (d.plan ? `<a class="btn" href="${esc(d.plan)}">See the finished look in 3D</a>` : '') +
     (d.community ? `<a class="btn ghost" href="${esc(d.community)}">On the community feed</a>` : '') +
-    (!d.mine ? `<a class="btn ghost" href="/diary">Start your own diary</a>` : '');
+    (!d.mine ? `<a class="btn ghost" href="/diary">Start your own diary</a>` : '') +
+    (canTakeDown ? '<button class="btn ghost" id="takeDown" type="button">Take this diary off the site</button>' : '');
   const list = $('entries'); list.innerHTML = '';
   for (const e of [...d.entries].reverse()) {
     const li = document.createElement('li'); li.className = 'entry'; li.id = 'e-' + e.id;
@@ -238,12 +239,16 @@ async function render() {
 async function showDiary() {
   $('diaryView').hidden = false;
   try {
-    const [{ diary: d }, cat] = await Promise.all([call('/api/diary/' + encodeURIComponent(diaryId)), fetch('/api/mods-catalogue').then((r) => r.json()).catch(() => ({ categories: [] }))]);
-    diary = d; categories = cat.categories || [];
+    const [{ diary: d, canTakeDown: down }, cat] = await Promise.all([call('/api/diary/' + encodeURIComponent(diaryId)), fetch('/api/mods-catalogue').then((r) => r.json()).catch(() => ({ categories: [] }))]);
+    diary = d; categories = cat.categories || []; canTakeDown = down === true;
     $('eCat').innerHTML = '<option value="">Other</option>' + categories.map((c) => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('');
     say($('status'), '');
     await render();
     if (d.mine) ownerSetup(); else $('publicHelp').hidden = false;
+    if (canTakeDown) $('takeDown').onclick = async () => {
+      if ($('takeDown').dataset.sure !== '1') { $('takeDown').dataset.sure = '1'; $('takeDown').textContent = 'Press again to take it off the site'; return; }
+      try { await call('/api/diary/' + d.id, { method: 'PATCH', body: JSON.stringify({ public: false }) }); $('diaryView').hidden = true; say($('status'), 'That diary is private now. Only the person who wrote it can see it.', 'ok'); } catch (e) { say($('status'), e.message, 'err'); }
+    };
   } catch (e) { $('diaryView').hidden = true; say($('status'), e.message, 'err'); }
 }
 

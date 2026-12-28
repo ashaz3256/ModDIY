@@ -10,6 +10,86 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Phone and desktop pass (integration, 2026-12-28)
+- Why: the owner asked for every type of page to be checked at 375 px and on a desktop: layout, speed, dead links, confusing words, untrue claims, keyboard
+  and screen readers.
+- Checked by one reviewer per page type, then by two more who tried to prove each finding wrong. 190 findings: 189 were real, and
+  one needs the owner (the first one below).
+- Done: about 185 fixes across the site. Forms point at the box that is wrong and say when there is no signal. Messages appear where the person is looking.
+  Everything can be worked from a keyboard. Words are plainer, and claims the site cannot back up are gone.
+- Done: the quote checker reads "£85 each", two jobs on one line, and labour or VAT on a line of its own.
+- Done: the privacy page now lists everything that is kept, and the owner is emailed when somebody asks for their data.
+- Done: four guide drawings redrawn, and all guide and idea pages rebuilt.
+- Done: in the 3D studio the car stays in view on a phone once a mod is on it, nothing hides behind the mod bar on a laptop, and picking a mod with the
+  keyboard no longer loses your place. The studio says it is loading instead of showing a black screen.
+- Next: a smaller Golf file for phones. The studio still takes long on a slow connection (3.8 MB for the car). Left because the owner put the 3D cars on hold.
+Needs the owner:
+- Has any fitting shop signed up yet? The studio form says "we only have a few partner shops so far", and /repairs says there are none. One of them is
+  wrong. A test holds the studio wording, so it was left.
+- The launch video is 15 MB, which is slow on a phone. Make a smaller copy together with any cut below.
+- The launch video says two named companies have agreed to partner, and ends on the old web address. Confirm the two agreements, or have that part cut.
+- Email sending is not set up (`RESEND_API_KEY`, `NOTIFY_FROM`). Until it is, quote requests, data requests and waiting cars send no email: look at /stats and /hot.
+- Ask a mechanic to read `public/mot-checks.js` and the guides.
+- Visit counts have no end date. The privacy page says so. Decide how long to keep them.
+Decisions made without the owner:
+- The 8 MB people checker is only fetched once somebody chooses a photo or starts a scan. If it has not arrived, the page says the photo was not checked.
+- On a phone the studio's number plate box is now behind "Views", so the car can be seen.
+- Wheel shapes in the studio are still not saved in a build. The page now says so.
+- "Try it on my car" on the community page is now "Open in 3D", because it opens the car it was built on.
+
+## Tidying what the site accepts and keeps (integration, 2026-12-28)
+- Why: the owner asked for a check of every route, upload, limit and database rule before showing the site to more people.
+- Done: daily limits for everything that costs money (docs/RATE_LIMITS.md), and limits on how much one account can keep.
+- Done: the forms are saved by the server only. Needs the SQL below; the site works the same before and after it.
+- Done: a shared studio build with a picture now waits for the owner on `/hot`, like a real car does. One without a picture goes up at once.
+- Done: the owner can take a public diary down, on the diary's own page. "Email me this build" is written from our own menu and link.
+- Done: the login library is in the repo (`public/vendor/supabase/`), so it only changes when we change it.
+Needs the owner:
+- After merging, run `supabase/migrations/2026-12-28-server-saves-forms.sql` in Supabase. The service key it needs is set in Vercel.
+- Look at `/hot` for studio builds that are waiting, as well as cars.
+- Set a monthly spending limit with each paid service (Anthropic, Groq, Tavily, Vercel AI Gateway).
+Decisions made without the owner:
+- The list that keeps private cars off the site is now a list of the cars that may be shown. Anything else is refused, and the file names no other car.
+- "Most requested cars" shows only makes and models we know, in our own spelling. The owner still sees what people typed.
+- Limits are set well above normal use and can be changed in Vercel (`SEARCH_DAILY_MAX`, `FINDER_AI_DAILY_MAX`, `SCAN_SITE_DAILY_MAX`).
+- Where the old Golf demo photo came from is not recorded, so replace it if it is ever used in public.
+
+## Your build plan, and old data (integration, 2026-12-28)
+- Why: the owner wants "See a mod on your car" to lead to something you can act on, and the privacy page promised deletions that nothing did.
+- Done: `/plan`, "Your build plan". Every mod in fitting order, who should fit it, time, one tools list, MOT and insurance, sourced prices, guides, parts and
+  a fitter form. The car and mods come across from `/garage`. Save, print or share it; the photo is never in it. See docs/BUILD_PLAN.md.
+- Done: SQL that deletes quote requests and build emails after one year, and letters and car requests after two. It counts first. See docs/OLD_DATA.md.
+- Tests can now run our SQL on a real Postgres inside Node (`test/pg.mjs`), for tests only.
+Needs the owner:
+- Run `supabase/migrations/2026-12-28-old-data-1-check.sql`, look at the counts, then `2026-12-28-old-data-2-daily.sql`.
+Decisions made without the owner:
+- A saved plan stays in that browser and not in the account. It needs no new table and no login, and accounts can be added later.
+- The old-data job runs inside Supabase, not on Vercel, so a missing key or a paused site cannot stop it.
+- Deleting is a second file, so nothing goes until the owner has seen the counts.
+
+## The car library: 171 cars from the owner's list (integration, 2026-12-28)
+- Why: the owner asked for every car in `data/moddiy-cars.csv` to be added through one repeatable command. 41 may be public. 130 are prototypes for our own
+  computers only. See docs/CAR_LIBRARY.md.
+- Done, step A: the pipeline, the review page, `/cars`, credits, the request link, the off switch and the lock that keeps private cars off the site.
+- Done, step B: the first 12 cars, downloaded by hand, are prepared and on the review page: 11 ready, and the VW Golf Mk2 "view only". The Audi A3 2021 is the
+  example car. Nothing is approved yet, so nothing shows on the live site.
+- Owner's decisions (2026-12-28): one car whose maker says it was reworked from someone else's model is now local only. The BMW M5 is off the site.
+- Fixed in the pipeline, for every car: wheels stored turned or leaning are put straight, grilles and wipers are no longer taken for badges, flat sheets on the
+  ground are taken off, and plate shapes are told apart from trim.
+- Next: C (29 cars), D (129 prototypes), once Sketchfab answers. Automatic downloads stay off until then.
+Needs the owner:
+- Approve or reject the 12 cars (`npm run cars:review`). Reject the Golf Mk2: it is a scan of a real parked car with its real number plate.
+- Close pull request 58: it still holds a car that is now local only.
+- Ask Sketchfab whether we may download the cars once and show them to everybody (the message is written). Nothing is downloaded until they agree.
+- Storage for the files: Cloudflare R2 is recommended, free at our size. Not set up.
+- Run `supabase/migrations/2026-12-28-car-flags.sql` in Supabase before `/cars` goes live, or it shows no cars.
+Decisions made without the owner:
+- The list and the `.cars` folder are kept out of git, because this repo is public and they name the prototypes.
+- Any 3D file that is not in `data/our-models.json` stops a build, so a private car cannot slip in under another name.
+- `/cars` is not in the menu or the sitemap until the live site has cars to show.
+- A saved studio build of the M5 now says that the car is no longer available, rather than opening another car.
+- The Honda e keeps more detail than the size aims allow (18 MB and 6 MB), because at the target it lost its shape.
+
 ## See a mod on your car, voting and a drag race (integration, 2026-12-28)
 - Why: the owner wants asking about a mod and seeing it on a photo to be the main thing, plus a community: "how hot is your car",
   competitions people vote in, and a mini drag race.

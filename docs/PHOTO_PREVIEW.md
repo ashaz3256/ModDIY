@@ -11,7 +11,8 @@ The main thing on the site: say which mod you want, add a photo, see an AI pictu
    Going back to a set of mods already made is free.
 4. **Edit.** On the same photo, by asking again ("make the wheels gold") or picking from the list. The 3D studio is left out
    on purpose for now: the owner is not happy with the models (28 December 2026).
-5. **Enter it** in "How hot is your car?" (docs/HOT.md).
+5. **Get the build plan** (docs/BUILD_PLAN.md): the order to fit them, who should do each, tools, MOT, insurance and prices. The car and mods go with you.
+6. **Enter it** in "How hot is your car?" (docs/HOT.md).
 
 Mods with `studio: false` (boot spoiler, exhaust tips, stripes, arches, grille, mirrors, roof bars) show on photos only.
 

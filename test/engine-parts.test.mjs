@@ -244,7 +244,7 @@ test('capture: crops a 16:10 window round the car and gives the AI a soft copy',
 // the network and the model reader, replaced: what loadModel asks for, in order, and what it does with the answers
 async function withNet({ manifest = { ok: true }, model = 'ok', wheels = 'ok' }, work) {
   const realFetch = globalThis.fetch, realLoad = loader.loadAsync, asked = [];
-  const { manifestOf } = await import('./engine-harness.mjs'), m = await manifestOf('bmw-m5-f90');
+  const { manifestOf } = await import('./engine-harness.mjs'), m = await manifestOf('bmw-1-series-f20');
   globalThis.fetch = async url => { asked.push(url); if (manifest.throws) throw manifest.throws; return { ok: manifest.ok, status: manifest.status || (manifest.ok ? 200 : 404), json: async () => manifest.body || m }; };
   loader.loadAsync = async (url, onProgress) => {
     asked.push(url); const kind = url.endsWith(m.file) ? model : wheels;

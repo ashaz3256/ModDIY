@@ -1,5 +1,5 @@
 // Makes a car model smaller without changing how it looks or what its parts are called, using glTF Transform (MIT).
-//   node scripts/compress-model.mjs public/models/m5.glb            writes over the file, prints before and after
+//   node scripts/compress-model.mjs public/models/golf.glb            writes over the file, prints before and after
 //   node scripts/compress-model.mjs in.glb out.glb                  writes a new file
 //   node scripts/compress-model.mjs in.glb --dry                    prints what it would save, writes nothing
 // What it does, and why each step is safe for a manifest (docs/ENGINE_MANIFEST.md):

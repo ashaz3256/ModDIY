@@ -37,6 +37,14 @@ export const cars = JSON.parse(await readFile(new URL('cars.json', models), 'utf
 export const manifestOf = async id => JSON.parse(await readFile(new URL(cars.find(c => c.id === id).manifest, models), 'utf8'));
 
 export { THREE };
+// a car from the car library (scripts/cars/): its manifest and model file, wherever they are on this computer
+export async function openModel(manifest, file) {
+  const b = await readFile(file), root = (await loader.parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '')).scene;
+  const warnings = [], warn = console.warn; console.warn = (...a) => warnings.push(a.join(' '));
+  for (const k in state.pick) state.pick[k] = null;
+  let car; try { car = createCar(root, checkManifest(manifest)); car.apply(); } finally { console.warn = warn; }
+  return { car, root, manifest, warnings, THREE, pick: state.pick };
+}
 // id: a car from cars.json. change: edits the manifest before the car is built. Does what loader.js does, from disk
 export async function openCar(id, change = m => m, { onPad = false } = {}) {
   const m = await manifestOf(id); change(m);

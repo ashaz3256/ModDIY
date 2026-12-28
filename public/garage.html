@@ -48,7 +48,7 @@
   .go { position:sticky; bottom:0; z-index:3; margin-top:14px; padding:10px 0 12px; background:var(--bg); } .go .btn { width:100%; } .go:has(.btn:disabled) { position:static; }
   .bad { color:var(--stop); margin:8px 0 0; } .bad:empty { display:none; } .light main .bad a { color:var(--stop); font-weight:700; }
   .three { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:26px; } .three p { margin:0 0 12px; color:var(--muted); }
-  .next { margin-top:34px; } .next input { display:block; width:100%; max-width:380px; min-height:50px; padding:10px 14px; margin:6px 0 14px; } .next ul { list-style:none; margin:0 0 16px; padding:0; background:#fff; border:1px solid var(--line); border-radius:12px; } .next li { padding:12px 16px; border-top:1px solid var(--line); } .next li:first-child { border-top:0; } .next li b { display:block; } .next li span { color:var(--muted); } .next li a { display:inline-flex; align-items:center; min-height:44px; margin-right:18px; font-weight:600; }
+  .next input { display:block; width:100%; max-width:380px; min-height:50px; padding:10px 14px; margin:6px 0 14px; } .next .btn { width:auto; } .skip { margin:4px 0 0; } .light main .skip a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
   @media (min-width:900px) { .work { grid-template-columns:minmax(0, 1.45fr) minmax(320px, 1fr); gap:34px; } .stage.start { min-height:430px; } }
 </style>
 <script src="/site.js" defer></script>
@@ -91,32 +91,30 @@
     <details class="browse" id="browse"><summary>Or pick from the list</summary><div id="cats"></div></details>
     <div class="viewbox"><span id="viewLabel">Your photo shows the</span><div class="seg" role="group" aria-labelledby="viewLabel"><button type="button" data-view="front">Front</button><button type="button" data-view="side">Side</button><button type="button" data-view="rear">Back</button><button type="button" data-view="interior">Inside</button></div></div>
     <div class="go"><button class="btn" type="button" id="go" disabled>Add a photo first</button><p class="bad" id="err" role="alert"></p></div>
+    <p class="skip" id="skip" hidden><a id="skipTo" href="/plan">Skip the picture and see the build plan</a></p>
   </section>
 </div>
+<section class="three next" id="next" aria-labelledby="nextHead" hidden>
+  <h2 id="nextHead">Ready to do it for real?</h2>
+  <p>Get one plan for <span id="planMods"></span>: what to fit first, what to leave to a fitter, the tools, the price, and the MOT and insurance rules.</p>
+  <label for="car">Your car</label><input id="car" maxlength="60" autocomplete="off" placeholder="e.g. Ford Fiesta">
+  <a class="btn" id="plan" href="/plan">Get my build plan</a>
+</section>
 <section class="three" id="three" aria-labelledby="threeHead" hidden>
   <h2 id="threeHead">How hot is it?</h2>
   <p>Put this picture up and let people vote.</p>
   <button class="btn dark" type="button" id="enter">Enter it</button>
 </section>
-<section class="next" id="next" aria-labelledby="nextHead" hidden>
-  <h2 id="nextHead">Before you buy</h2>
-  <label for="car">Your car</label><input id="car" maxlength="60" autocomplete="off" placeholder="e.g. Ford Fiesta">
-  <ul id="list"></ul>
-  <a class="btn ghost" id="parts" href="/demo">Find the parts</a>
-</section>
 <p class="cap" style="margin-top:28px">When you make a picture, your photo goes to an AI image service (Google). We don’t save it. We try to blur people on your device first, but check your photo, and cover the number plate if you’d rather not send it. <a href="/privacy">Privacy</a></p>
 </main>
 <footer class="site-footer">
   <div class="in">
-    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
     <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
   </div>
 </footer>
 <script type="module">
-import { buildUrl } from '/build-selection.js';
-import { guideForMod, guideHref, LEVEL_WORDS } from '/mod-guides.js';
-import { COLOURS, LEGAL_ID, PHOTO_VIEWS, SEEN_FROM, bestView, colourKey, colourOption, nearestColour, readAsk, shows, understood } from '/mod-ask.js';
-import { answers, modRule } from '/mod-check.js';
+import { COLOURS, PHOTO_VIEWS, SEEN_FROM, bestView, colourKey, colourOption, modName, nearestColour, readAsk, shows, understood } from '/mod-ask.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -138,7 +136,7 @@ const optionOf = (c, key) => c.options.find((o) => o.key === key) || colourOptio
 const chosen = () => cats.filter((c) => pick[c.id]).map((c) => ({ c, o: optionOf(c, pick[c.id]) })).filter((x) => x.o);
 const drawn = () => chosen().filter((x) => shows(x.c.id, view));  // the mods this photo can show
 const keyOf = () => drawn().map((x) => x.o.key).join(',');
-const nameOf = ({ c, o }) => (c.id === 'wheels' || c.id === 'calipers' || c.id === 'stripes' && !/stripe/i.test(o.label) ? o.label + ' ' + c.label.toLowerCase() : c.id === 'wrap' || c.id === 'roof' && !/roof/i.test(o.label) || c.id === 'mirrors' ? o.label + ' ' + { wrap: 'wrap', roof: 'roof', mirrors: 'mirrors' }[c.id] : c.id === 'ambient' ? o.label + ' cabin lights' : o.label);
+const nameOf = ({ c, o }) => modName(c, o);
 
 // ---------- what to change ----------
 function choose(id, key) {
@@ -195,8 +193,8 @@ function draw() {
   $('go').textContent = busy ? 'Working on it…' : !photo ? 'Add a photo first' : !all.length ? 'Say what you want to see' : !list.length ? 'That doesn’t show from here' : fresh ? 'Change something to go again' : made ? 'Make the new picture' : 'See it on my car';
   if (lost.length && !$('err').textContent) $('note').textContent = `${lost.map(nameOf).join(' and ')} won’t show in a photo of the ${PHOTO_VIEWS[view]}. Try one of the ${PHOTO_VIEWS[bestView(lost.map((x) => x.c.id), view)]}.`;
   else if (!lost.length && /won’t show in a photo/.test($('note').textContent)) $('note').textContent = '';
-  $('three').hidden = !made || view === 'interior'; $('next').hidden = !made || !list.length;
-  if (!$('next').hidden) drawNext(list);
+  $('three').hidden = !made || view === 'interior'; $('next').hidden = !made; $('skip').hidden = !!made || !all.length;
+  if (all.length) drawNext(all); else $('next').hidden = true;
 }
 $('shots').addEventListener('click', (e) => {
   const b = e.target.closest('[data-shot]'); if (!b || busy) return;
@@ -204,15 +202,17 @@ $('shots').addEventListener('click', (e) => {
   for (const x of drawn()) delete pick[x.c.id];                   // put back the mods that picture shows
   Object.assign(pick, s.pick); draw();
 });
+// the plan has every mod picked, including any this photo cannot show. Only the car and the mods go in its address
 function drawNext(list) {
-  const car = $('car').value.trim();
-  $('list').innerHTML = list.map((x) => {
-    const g = guideForMod(x.o.finderPhrase), rule = LEGAL_ID[x.c.id] && modRule(LEGAL_ID[x.c.id]), a = rule && answers(rule);
-    return `<li><b>${esc(nameOf(x))}</b>${a ? `<span>${esc(a.road)}. ${esc(a.insurer)}.</span><br>` : ''}${a ? `<a href="/mod-check?m=${esc(rule.id)}">Is it legal?</a>` : ''}${g ? `<a href="${esc(guideHref(g, car))}">How to fit it (${esc(LEVEL_WORDS[g.level].toLowerCase())})</a>` : ''}</li>`;
-  }).join('');
-  $('parts').href = buildUrl(car, list.map((x) => ({ mod: x.o.finderPhrase })));
+  const q = new URLSearchParams(), car = $('car').value.trim(); if (car) q.set('car', car); q.set('mods', list.map((x) => x.o.key).join(','));
+  $('planMods').textContent = list.length === 1 ? 'your mod' : `your ${list.length} mods`; $('plan').href = $('skipTo').href = '/plan?' + q;
 }
-$('car').addEventListener('input', () => { if (!$('next').hidden) drawNext(drawn()); });
+$('car').addEventListener('input', () => drawNext(chosen()));
+for (const id of ['plan', 'skipTo']) $(id).addEventListener('click', async (e) => {   // keep the photo in this tab, for coming back to change something
+  keep(() => { const car = $('car').value.trim(); if (car) localStorage.setItem('moddiy.repairs.car', car); });
+  if (!photo || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); await saveDraft(); location.assign($(id).href);
+});
 $('cut').addEventListener('input', () => $('stage').style.setProperty('--cut', $('cut').value + '%'));
 function wait(text) { $('wait').hidden = !text; $('waitText').textContent = text || ''; }
 
@@ -314,6 +314,7 @@ $('enter').onclick = async () => {
 };
 const take1 = (k) => { const v = keep(() => JSON.parse(sessionStorage.getItem(k) || 'null')); keep(() => sessionStorage.removeItem(k)); return v; };
 const draft = take1(DRAFT), from3d = take1('moddiy:garage');
+const link = new URLSearchParams(location.search), linked = (link.get('mods') || '').split(',').filter(Boolean).slice(0, MOST);   // back from /plan to change something
 if (PHOTO_VIEWS[draft?.view]) view = draft.view;
 const valid = (c, key) => c.options.some((o) => o.key === key) || colourOption(key)?.category === c.id;
 for (const c of cats) {
@@ -321,9 +322,10 @@ for (const c of cats) {
   if (from3d) {                                                  // sent here by the 3D studio
     if (key === 'custom') { const n = nearestColour(from3d.custom?.[c.id]), f = from3d.finish?.[c.id]; if (n) pick[c.id] = f === 'satin' || f === 'matte' ? `${c.id}:${f}-${n}` : colourKey(c.id, n); }
     else if (key && valid(c, key)) pick[c.id] = key;
-  } else if (was && valid(c, was)) pick[c.id] = was;
+  } else if (linked.length) { const k = linked.find((m) => valid(c, m)); if (k) pick[c.id] = k; }
+  else if (was && valid(c, was)) pick[c.id] = was;
 }
-$('car').value = String(from3d?.car || draft?.car || keep(() => localStorage.getItem('moddiy.repairs.car')) || '').slice(0, 60);
+$('car').value = String(from3d?.car || link.get('car') || draft?.car || keep(() => localStorage.getItem('moddiy.repairs.car')) || '').slice(0, 60);
 if (!draft) view = bestView(Object.keys(pick), view);
 draw();
 if (/^data:image\/jpeg;base64,/.test(draft?.photo || '')) {

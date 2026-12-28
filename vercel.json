@@ -1,5 +1,6 @@
 {
   "cleanUrls": true,
+  "buildCommand": "node scripts/check-release.mjs",
   "functions": {
     "server.mjs": {
       "maxDuration": 300,

@@ -10,8 +10,13 @@
     "start": "node server.mjs",
     "dev": "node --watch server.mjs",
     "local": "node --env-file-if-exists=.env --watch server.mjs",
+    "local:cars": "node --env-file-if-exists=.env --watch server.mjs --private-cars",
+    "cars": "node --env-file-if-exists=.env scripts/cars/run.mjs",
+    "cars:review": "node scripts/cars/review.mjs",
+    "check-release": "node scripts/check-release.mjs",
     "test": "node --test test/*.test.mjs",
     "test:e2e": "node test/e2e.mjs",
+    "test:cars": "node test/cars-browser.mjs",
     "test:studio": "node test/studio-baseline.mjs",
     "test:builds": "node test/studio-builds.mjs",
     "eval": "node test/eval/run.mjs"
@@ -25,6 +30,7 @@
     "undici": "^6.23.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
