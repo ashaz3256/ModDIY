@@ -1,10 +1,14 @@
 // A picture that comes back the same as the photo is noticed (lib/studio/changed.mjs), tried once more, and never called ready. No AI is called here.
 import test from 'node:test';
+import { once } from 'node:events';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { changedShare, unchanged } from '../lib/studio/changed.mjs';
 import { POST } from '../lib/studio/preview.js';
+import { createApp } from '../server.mjs';
+import { readCatalogue } from '../lib/builds.mjs';
+import { fixture } from './finder-fixture.mjs';
 
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 let street = ''; for (let i = 0; i < 260; i++) street += `<rect x="${rnd() * 1280}" y="${rnd() * 860}" width="${10 + rnd() * 70}" height="${8 + rnd() * 40}" fill="hsl(${rnd() * 360} 18% ${35 + rnd() * 40}%)"/>`;
@@ -47,4 +51,21 @@ test('the page says when little changed, and keeps what was typed or chosen befo
   const html = readFileSync(new URL('../public/garage.html', import.meta.url), 'utf8');
   assert.match(html, /faint \? 'The AI hardly changed anything this time\./); assert.match(html, /onsubmit="this\.dataset\.early=1;return false"/); assert.match(html, /if \(early && !photo\) take\(early\)/);
   assert.match(readFileSync(new URL('../server.mjs', import.meta.url), 'utf8'), /again: \(\) => chargeSite\(req, site\)/);
+});
+
+// the whole way through the server, with the AI swapped for a stand-in: this is what counts a picture and what refuses one
+async function server(t, pictures) {
+  let made = 0; const app = createApp(await readCatalogue(), { ...fixture(), makePicture: async () => file(pictures[made++ % pictures.length]) }).listen(0, '127.0.0.1'); await once(app, 'listening'); t.after(() => new Promise((ok) => { app.close(ok); app.closeAllConnections(); }));
+  const send = async (from) => { const r = await fetch('http://127.0.0.1:' + app.address().port + '/api/preview', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': from }, body: JSON.stringify({ image: 'data:image/jpeg;base64,' + photo.toString('base64'), angle: 'front', mods: ['wheels_bronze'] }) }); return { status: r.status, ...(await r.json()) }; };
+  return { send, made: () => made };
+}
+test('through the server: three pictures a day without an account, then a login is asked for', async (t) => {
+  const { send, made } = await server(t, [bronze]), all = []; for (let i = 0; i < 4; i++) all.push(await send('10.8.0.1'));
+  assert.deepEqual(all.map((r) => r.status), [200, 200, 200, 429]); assert.ok(all[0].image.startsWith('data:image/png')); assert.equal(all[3].code, 'login'); assert.equal(made(), 3, 'nothing is drawn, or paid for, once it says no');
+});
+test('through the server: a second try counts for the site, not for the visitor', async (t) => {
+  const old = process.env.PREVIEW_DAILY_MAX; process.env.PREVIEW_DAILY_MAX = '3'; t.after(() => { if (old === undefined) delete process.env.PREVIEW_DAILY_MAX; else process.env.PREVIEW_DAILY_MAX = old; });
+  const { send, made } = await server(t, [same, bronze, same, bronze]), a = await send('10.8.1.1'); assert.equal(a.status, 200); assert.equal(a.faint, undefined); assert.equal(made(), 2);
+  const b = await send('10.8.1.1'); assert.equal(b.status, 200); assert.equal(b.faint, true, 'the site is full, so no second try'); assert.equal(made(), 3);
+  const c = await send('10.8.1.2'); assert.equal(c.status, 429); assert.equal(c.code, 'busy'); assert.equal(made(), 3);
 });

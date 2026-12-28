@@ -101,10 +101,10 @@ async function chargePreview(req, site) {
 // the ceiling for the whole site. A second try at a picture that came back unchanged counts here too, but not against the visitor
 async function chargeSite(req, site, refuse = (message, code) => { throw Object.assign(new Error(message), { status: 429, code }); }) {
   const max = Number.parseInt(process.env.PREVIEW_DAILY_MAX || '', 10);
-  try { await site.limit(req, 'preview-site', Number.isFinite(max) && max >= 0 ? max : PREVIEWS.site, day, 'all'); }
+  try { await site.limit(req, 'preview-site', Number.isFinite(max) && max >= 0 ? max : PREVIEWS.site, 86400, 'all'); }
   catch (e) { if (e.status !== 429) throw e; refuse('We’ve made all the pictures we can today. Try again tomorrow.', 'busy'); }
 }
-async function studio(req, res, u, site) {
+async function studio(req, res, u, site, makePicture) {
   const handler = (await studioApi[u.pathname]())[req.method];
   if (!handler) fail(405, 'Method unavailable.');
   // Photo scans cost money per call: when accounts are switched on, only signed-in users can start one.
@@ -132,7 +132,7 @@ async function studio(req, res, u, site) {
       headers,
       body: payload,
     }),
-    u.pathname === '/api/preview' ? { charge: () => chargePreview(req, site), again: () => chargeSite(req, site) } : undefined,
+    u.pathname === '/api/preview' ? { charge: () => chargePreview(req, site), again: () => chargeSite(req, site), ...(makePicture ? { make: makePicture } : {}) } : undefined,
   );
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
@@ -287,7 +287,7 @@ export function createApp(catalogue, options = {}) {
       if (path.startsWith('/api/') && (await invites(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await priceWatch(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await guideHelp(req, res, u, { json, readBody: body }))) return;
-      if (studioApi[path]) return await studio(req, res, u, site);
+      if (studioApi[path]) return await studio(req, res, u, site, options.makePicture);
       // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
       if (path === '/api/builds' || path.startsWith('/api/builds/')) {
         const token = bearer(req);
