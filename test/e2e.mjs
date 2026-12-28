@@ -74,7 +74,8 @@ export const createClient = () => ({
 `;
 
 const executablePath = process.env.BROWSER_EXECUTABLE || (existsSync('/usr/bin/google-chrome') && !existsSync(join(ROOT, '.playwright-browsers')) ? '/usr/bin/google-chrome' : undefined);
-const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
+// say how to draw 3D: left to choose, Chrome took 32 s to load the studio on one machine and 7 s with this
+const browser = await chromium.launch({ executablePath, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
 const failures = [];
 const ONLY = process.argv.find((a) => a.startsWith('--size='))?.slice(7);
@@ -359,6 +360,8 @@ async function journey(size) {
     await page.waitForFunction(() => /Community build/.test(document.querySelector('#communityNote')?.textContent || ''), null, { polling: 250, timeout: 45000 });
   });
   await step('studio: number plate lookup, then pick the model', async () => {
+    // the studio needs an account. The sign up step is in the 3d part, so on its own this part signs in here
+    if (PART === 'build') { await go('/privacy'); await page.evaluate(() => localStorage.setItem('e2e.session', JSON.stringify({ access_token: 'e2e-token', user: { id: 'u1', email: 'e2e@example.com', user_metadata: { name: 'E2E' } } }))); }
     await go('/studio');
     await page.waitForFunction(() => window.__test?.ready, null, { polling: 250, timeout: 45000 });
     await page.waitForSelector('#regRow button', { state: 'visible', timeout: 15000 });
