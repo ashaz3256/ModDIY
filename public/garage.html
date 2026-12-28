@@ -2,366 +2,339 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ModDIY Mod Garage - see your car with the mods on</title>
-<meta name="description" content="Upload photos of your car, pick mods, and see an AI preview of your actual car from every angle. Then find the parts and their fitting guides.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>See a mod on your car before you buy it | ModDIY</title>
+<meta name="description" content="Say which mod you want, add a photo of your car and see an AI picture of how it could look. Then change it on the same photo. Free to try.">
+<link rel="canonical" href="https://moddiy.co.uk/garage">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:title" content="See a mod on your car before you buy it">
+<meta property="og:description" content="Say which mod you want, add a photo of your car and see how it could look.">
+<meta property="og:url" content="https://moddiy.co.uk/garage">
+<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
 <style>
-  :root { --bg:#0d1014; --bay:#161b22; --card:#1c222b; --line:#2b333f; --ink:#eef1f5; --muted:#9aa4b2; --accent:#ffcf33; --go:#3ccf7a; --warn:#f0a43a; --stop:#ff6b5b; }
-  * { box-sizing:border-box; }
-  [hidden] { display:none !important; }
-  img:not([src]) { visibility:hidden; }
-  body { margin:0; background:radial-gradient(1200px 600px at 50% -10%, #2a2f38 0%, var(--bg) 60%); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100vh; }
-  a { color:var(--accent); }
-  .wrap { max-width:1180px; margin:0 auto; padding:18px 18px 60px; }
-  header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
-  .logo { display:inline-flex; align-items:center; min-height:44px; font-weight:900; letter-spacing:-.02em; font-size:20px; color:var(--ink); text-decoration:none; }
-  .logo span { background:var(--accent); color:#111; padding:0 6px; border-radius:5px; margin-left:4px; }
-  .pill { font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); border:1px solid var(--line); padding:5px 10px; border-radius:99px; }
-  h1 { font-size:clamp(28px,4.4vw,46px); line-height:1.05; margin:4px 0 8px; letter-spacing:-.02em; }
-  h1 mark { background:none; color:var(--accent); }
-  .lede { color:var(--muted); max-width:44em; margin:0 0 22px; }
-  .grid { display:grid; grid-template-columns: 340px 1fr; gap:18px; align-items:start; }
-  @media (max-width: 900px) { .grid { grid-template-columns:1fr; } .stage-col { order:-1; } }
-  .panel { background:var(--bay); border:1px solid var(--line); border-radius:16px; padding:16px; }
-  .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin:0 0 12px; display:flex; gap:8px; align-items:center; }
-  .panel h2 b { background:var(--accent); color:#111; width:22px; height:22px; border-radius:50%; display:inline-grid; place-items:center; font-size:12px; letter-spacing:0; }
-  .slots { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .slot { position:relative; aspect-ratio:4/3; border:1.5px dashed #3a4452; border-radius:12px; display:grid; place-items:center; text-align:center; font-size:13px; color:var(--muted); cursor:pointer; overflow:hidden; background:#12161c; }
-  .slot:hover, .slot:focus-within { border-color:var(--accent); color:var(--ink); }
-  .slot input { position:absolute; inset:0; opacity:0; cursor:pointer; }
-  .slot img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-  .slot .lbl { position:relative; z-index:1; pointer-events:none; }
-  .slot.has .lbl { position:absolute; left:6px; bottom:6px; background:rgba(0,0,0,.65); color:#fff; padding:2px 8px; border-radius:99px; font-size:12px; }
-  .slot .x { position:absolute; top:6px; right:6px; z-index:2; background:rgba(0,0,0,.7); color:#fff; border:0; border-radius:50%; width:24px; height:24px; cursor:pointer; display:none; }
-  .slot.has .x { display:block; }
-  .hint { font-size:12.5px; color:var(--muted); margin:10px 0 0; }
-  .group { margin:0 0 14px; }
-  .group-h { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:7px; }
-  .group-h span { font-weight:700; font-size:14px; }
-  .zone { font-size:12px; padding:2px 8px; border-radius:99px; font-weight:700; letter-spacing:.03em; white-space:nowrap; }
-  .z-diy { background:rgba(60,207,122,.15); color:var(--go); }
-  .z-amb { background:rgba(240,164,58,.15); color:var(--warn); }
-  .z-red { background:rgba(255,107,91,.15); color:var(--stop); }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; }
-  .chip { border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:99px; padding:7px 12px; min-height:44px; font:inherit; font-size:13.5px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
-  .chip i { width:14px; height:14px; border-radius:50%; display:inline-block; border:1px solid rgba(255,255,255,.25); }
-  .chip[aria-pressed=true] { border-color:var(--accent); background:#2a2614; }
-  .chip:focus-visible, .btn:focus-visible, .ang:focus-visible { outline:3px solid #6aa0ff; outline-offset:2px; }
-  .law { font-size:12px; color:var(--muted); margin:6px 0 0; }
-  .btn { display:inline-flex; justify-content:center; align-items:center; gap:8px; width:100%; border:0; border-radius:12px; padding:15px 18px; background:var(--accent); color:#111; font:inherit; font-weight:800; font-size:16px; cursor:pointer; text-decoration:none; }
-  .btn:disabled { opacity:.45; cursor:not-allowed; }
-  .btn.ghost { background:transparent; color:var(--ink); border:1.5px solid var(--line); }
-  .stage { position:relative; aspect-ratio:4/3; border-radius:16px; overflow:hidden; background:
-      radial-gradient(60% 50% at 50% 30%, #2b313b 0%, #12161c 70%); border:1px solid var(--line); user-select:none; touch-action:pan-y; cursor:grab; }
-  .stage:active { cursor:grabbing; }
-  .stage img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; }
-  .stage .after { clip-path: inset(0 0 0 var(--cut,50%)); }
-  .divider { position:absolute; top:0; bottom:0; left:var(--cut,50%); width:2px; background:var(--accent); box-shadow:0 0 12px rgba(255,207,51,.6); pointer-events:none; }
-  .divider::after { content:"⇆"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--accent); color:#111; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:900; }
-  .tag { position:absolute; top:10px; padding:3px 9px; border-radius:99px; font-size:11.5px; font-weight:800; letter-spacing:.06em; background:rgba(0,0,0,.65); }
-  .tag.l { left:10px; } .tag.r { right:10px; color:var(--accent); }
-  .empty { position:absolute; inset:0; display:grid; place-items:center; text-align:center; color:var(--muted); padding:30px; }
-  .empty strong { display:block; color:var(--ink); font-size:20px; margin-bottom:6px; }
-  .busy { position:absolute; inset:0; display:none; place-items:center; background:rgba(8,10,14,.55); backdrop-filter:blur(2px); text-align:center; font-weight:700; }
-  .busy.on { display:grid; }
-  .spinner { width:42px; height:42px; border-radius:50%; border:4px solid rgba(255,255,255,.15); border-top-color:var(--accent); animation:spin 1s linear infinite; margin:0 auto 10px; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  .slider { width:100%; margin:12px 0 4px; accent-color:var(--accent); }
-  .angles { display:flex; gap:8px; margin-top:10px; overflow-x:auto; padding-bottom:4px; }
-  .ang { flex:0 0 auto; width:96px; border:1.5px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); padding:4px; cursor:pointer; font:inherit; font-size:12px; text-align:center; }
-  .ang img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:7px; display:block; margin-bottom:3px; }
-  .ang[aria-current=true] { border-color:var(--accent); }
-  .ang .st { font-size:11.5px; color:var(--muted); }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:12px; }
-  .row .btn { width:auto; flex:1 1 200px; }
-  .caption { font-size:12.5px; color:var(--muted); margin:10px 0 0; }
-  .summary { margin-top:16px; }
-  .summary ul { margin:6px 0 0; padding-left:18px; color:var(--muted); font-size:14px; }
-  .err { color:var(--stop); font-size:14px; min-height:1.3em; margin:8px 0 0; }
-  footer { color:var(--muted); font-size:12.5px; margin-top:28px; border-top:1px solid var(--line); padding-top:14px; }
-  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
-
-  /* shared ModDIY studio look */
-  body { background:#08090b; font-family:Inter, system-ui, sans-serif; }
-  h1, .logo, .btn, .panel h2 { font-family:"Barlow Condensed", Inter, sans-serif; }
-  h1 { text-transform:uppercase; font-weight:800; font-size:clamp(38px,5.4vw,68px); line-height:.92; letter-spacing:-.005em; }
-  .logo { font-weight:800; font-size:22px; letter-spacing:.02em; } .logo span { background:#ffd21f; color:#15191e; padding:0 5px; margin-left:2px; border-radius:3px; }
-  .pill, .panel h2 { font-family:"JetBrains Mono", monospace; }
-  .panel, .slot, .stage, .chip, .ang, .btn { border-radius:3px !important; }
-  .btn { text-transform:uppercase; letter-spacing:.06em; font-size:19px; }
-  .panel { background:#111318; border-color:#24272e; }
-  nav.tabs { display:flex; gap:6px; } nav.tabs a { border:1px solid #33373f; color:#f2f3f5; padding:8px 14px; font:600 13px Inter; text-decoration:none; border-radius:3px; }
-  nav.tabs a[aria-current=page] { border-color:var(--accent); color:var(--accent); }
+  main.page { max-width:1120px; }
+  .work { display:grid; gap:22px; align-items:start; }
+  .stage { position:relative; aspect-ratio:4/3; max-height:72vh; margin:0 auto; overflow:hidden; border-radius:14px; background:#dfe5ea; }
+  .stage.start { border:2px dashed var(--line2); background:#fff; display:grid; place-items:center; padding:24px 18px; aspect-ratio:auto; min-height:280px; max-height:none; }
+  .stage > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #after { object-fit:fill; clip-path:inset(0 0 0 var(--cut, 50%)); }
+  .line { position:absolute; top:0; bottom:0; left:var(--cut, 50%); width:3px; margin-left:-1.5px; background:#fff; box-shadow:0 0 6px rgba(0,0,0,.45); pointer-events:none; }
+  .line::after { content:"\2039\00a0\203a"; position:absolute; top:50%; left:50%; width:44px; height:44px; margin:-22px; border-radius:50%; display:grid; place-items:center; background:var(--accent); color:#15191e; font:700 26px/1 Barlow, sans-serif; padding-bottom:4px; box-shadow:0 1px 6px rgba(0,0,0,.4); }
+  #cut { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y; }
+  .stage:has(#cut:focus-visible) { outline:3px solid var(--focus); outline-offset:2px; }
+  .lab { position:absolute; top:10px; padding:4px 10px; border-radius:6px; background:rgba(21,25,30,.82); color:#fff; font-weight:600; font-size:14px; pointer-events:none; } .lab.l { left:10px; } .lab.r { right:10px; }
+  .wait { position:absolute; inset:0; display:grid; place-items:center; align-content:center; gap:14px; padding:20px; text-align:center; background:rgba(255,255,255,.88); font-weight:600; }
+  .wait i { width:36px; height:36px; border-radius:50%; border:4px solid var(--line); border-top-color:var(--ink); animation:turn .9s linear infinite; } @keyframes turn { to { transform:rotate(360deg); } } @media (prefers-reduced-motion:reduce) { .wait i { animation-duration:4s; } }
+  .begin { width:100%; max-width:340px; text-align:center; } .begin .btn { width:100%; margin-top:10px; } .begin p { margin:12px 0 0; color:var(--muted); font-size:16px; }
+  label.btn { display:inline-flex; align-items:center; justify-content:center; cursor:pointer; } .file { position:absolute; width:1px; height:1px; opacity:0; } .file:focus-visible + .btn { outline:3px solid var(--focus); outline-offset:2px; }
+  .shots { display:flex; gap:8px; margin-top:10px; overflow-x:auto; padding:3px; } .shots button { flex:none; width:86px; height:60px; padding:0; border:2px solid var(--line2); border-radius:8px; overflow:hidden; background:#fff; cursor:pointer; } .shots button[aria-pressed=true] { border-color:var(--ink); } .shots img { width:100%; height:100%; object-fit:cover; display:block; }
+  .under { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; } .under .btn { flex:1 1 140px; }
+  .cap { color:var(--muted); font-size:15px; margin:10px 0 0; } .cap:empty { display:none; }
+  .askrow { display:flex; gap:10px; margin-top:8px; } .askrow input { flex:1; min-width:0; min-height:52px; padding:10px 14px; } .askrow .btn { flex:none; width:auto; } .askbox label { font-size:19px; }
+  .said { margin:10px 0 0; } .said:empty { display:none; } .said p { margin:0 0 8px; }
+  .picked { margin-top:12px; } .picked:empty { display:none; } .picked .chip::after { content:"\00d7"; font-size:20px; line-height:1; color:var(--muted); } .picked .off { color:var(--muted); border-style:dashed; }
+  .chip i { flex:none; width:16px; height:16px; border-radius:50%; border:1px solid rgba(0,0,0,.25); }
+  .browse { margin-top:8px; } .browse h3 { font-size:16px; margin:12px 0 8px; } .law { margin:8px 0 0; color:var(--muted); font-size:15px; }
+  .seg { display:flex; border:1px solid var(--line2); border-radius:8px; overflow:hidden; background:#fff; margin-top:6px; } .seg button { flex:1; min-height:46px; padding:0 6px; border:0; border-left:1px solid var(--line); background:none; color:var(--ink); font:500 16px Barlow, sans-serif; cursor:pointer; } .seg button:first-child { border-left:0; } .seg button[aria-pressed=true] { background:var(--ink); color:#fff; } .seg button:focus-visible { outline-offset:-3px; }
+  .viewbox { margin-top:14px; } .viewbox span { font-weight:600; }
+  .go { position:sticky; bottom:0; z-index:3; margin-top:14px; padding:10px 0 12px; background:var(--bg); } .go .btn { width:100%; } .go:has(.btn:disabled) { position:static; }
+  .bad { color:var(--stop); margin:8px 0 0; } .bad:empty { display:none; } .light main .bad a { color:var(--stop); font-weight:700; }
+  .three { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:26px; } .three p { margin:0 0 12px; color:var(--muted); }
+  .next { margin-top:34px; } .next input { display:block; width:100%; max-width:380px; min-height:50px; padding:10px 14px; margin:6px 0 14px; } .next ul { list-style:none; margin:0 0 16px; padding:0; background:#fff; border:1px solid var(--line); border-radius:12px; } .next li { padding:12px 16px; border-top:1px solid var(--line); } .next li:first-child { border-top:0; } .next li b { display:block; } .next li span { color:var(--muted); } .next li a { display:inline-flex; align-items:center; min-height:44px; margin-right:18px; font-weight:600; }
+  @media (min-width:900px) { .work { grid-template-columns:minmax(0, 1.45fr) minmax(320px, 1fr); gap:34px; } .stage.start { min-height:430px; } }
 </style>
+<script src="/site.js" defer></script>
 </head>
-<body>
-<div class="wrap">
-  <header>
-    <a class="logo" href="/">Mod<span>DIY</span></a>
-    <nav class="tabs"><a href="/studio">3D Studio</a><a href="/garage" aria-current="page">Your photos</a><a href="/mot">MOT check</a></nav>
-  </header>
-
-  <h1>See <mark>your</mark> car with the mods on.</h1>
-  <p class="lede">Add photos of your car from a few angles, pick your build, and our AI shows your actual car with it fitted. Spin round it, compare before and after, then find the parts and fitting guides for exactly that build.</p>
-
-  <div class="grid">
-    <div>
-      <section class="panel" aria-labelledby="h1s">
-        <h2 id="h1s"><b>1</b> Your car</h2>
-        <div class="slots" id="slots"></div>
-        <p class="hint">More angles give a fuller walk-around. Daylight, whole car in shot, works best. Interior shot for lighting and screens.</p>
-      </section>
-
-      <section class="panel" style="margin-top:14px" aria-labelledby="h2s">
-        <h2 id="h2s"><b>2</b> Your build</h2>
-        <div id="groups"></div>
-        <button class="btn" id="build" disabled>Add a photo to start</button>
-        <p class="err" id="err" role="alert"></p>
-      </section>
+<body class="light">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/garage" aria-current="page">See a mod</a><a href="/hot">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<h1>See a mod on your car</h1>
+<p class="lede">Say what you want, add a photo and see how it could look.</p>
+<div class="work">
+  <div>
+    <div class="stage start" id="stage">
+      <div class="begin" id="begin">
+        <input class="file" type="file" id="snap" accept="image/*" capture="environment"><label class="btn" for="snap">Take a photo</label>
+        <input class="file" type="file" id="pick" accept="image/*"><label class="btn ghost" for="pick">Choose a photo</label>
+        <button class="btn ghost" type="button" id="demo">Use our Golf</button>
+        <p>Works best in daylight, with the whole car in the picture.</p>
+      </div>
+      <img id="before" alt="Your photo" hidden>
+      <img id="after" alt="AI picture of the car with your mods" hidden>
+      <div class="line" id="line" hidden></div>
+      <span class="lab l" id="labL" hidden>Before</span><span class="lab r" id="labR" hidden>AI picture</span>
+      <input type="range" id="cut" min="0" max="100" value="50" aria-label="Slide between before and after" hidden>
+      <div class="wait" id="wait" role="status" hidden><i aria-hidden="true"></i><span id="waitText"></span></div>
     </div>
-
-    <div class="stage-col">
-      <section class="panel" aria-label="Preview">
-        <div class="stage" id="stage" tabindex="0" aria-label="Preview. Drag sideways or use the arrow keys to walk around the car.">
-          <img id="before" alt="">
-          <img id="after" class="after" alt="">
-          <div class="divider" id="divider" hidden></div>
-          <span class="tag l" id="tagL" hidden>BEFORE</span>
-          <span class="tag r" id="tagR" hidden>AFTER</span>
-          <div class="empty" id="empty"><div><strong>Your garage is empty</strong>Add a photo of your car to start.</div></div>
-          <div class="busy" id="busy"><div><div class="spinner"></div><span id="busyText">Fitting your mods…</span></div></div>
-        </div>
-        <label class="sr" for="cut">Before and after comparison</label>
-        <input type="range" class="slider" id="cut" min="0" max="100" value="50" hidden>
-        <div class="angles" id="angles" role="tablist" aria-label="Angles"></div>
-        <div class="row">
-          <button class="btn ghost" id="walk" hidden>▶ Walk around</button>
-          <a class="btn ghost" id="dl" download="my-build.png" hidden>Save image</a>
-        </div>
-        <p class="caption" id="caption" hidden>AI concept image of your car. The real kit will look slightly different.</p>
-      </section>
-
-      <section class="panel summary" id="summary" hidden>
-        <h2><b>3</b> Make it real</h2>
-        <div id="sumText"></div>
-        <div class="row">
-          <a class="btn" id="cta" href="/demo">Find parts and guides for this build</a>
-        </div>
-        <p class="hint">Finds parts and kit-specific fitting guides for every selected modification.</p>
-      </section>
-    </div>
+    <div class="shots" id="shots" role="group" aria-label="Pictures you have made" hidden></div>
+    <div class="under" id="under" hidden><a class="btn ghost" id="save" download="my-moddiy-car.png" hidden>Save picture</a><button class="btn ghost" type="button" id="again">Use another photo</button></div>
+    <p class="cap" id="note" role="status"></p>
+    <p class="cap" id="aiNote" hidden>This is an AI picture. The real part won’t look exactly the same, and it doesn’t show whether a part fits.</p>
   </div>
-
-  <footer>
-    Your photos are sent to our AI provider only to make your preview. We don't store them. Previews are AI concept images, not photos of real work or of an exact kit. UK law: front side windows must let at least 70% of light through and the windscreen at least 75%, so we only preview tint on rear glass. Tell your insurer about any mods.
-  </footer>
+  <section aria-label="Your mods">
+    <form class="askbox" id="askForm"><label for="ask" id="askLabel">What do you want to see?</label>
+      <div class="askrow"><input id="ask" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="e.g. bronze wheels and lowered"><button class="btn ghost" type="submit">Add</button></div></form>
+    <div class="said" id="said" role="status"></div>
+    <div class="chips picked" id="picked"></div>
+    <details class="browse" id="browse"><summary>Or pick from the list</summary><div id="cats"></div></details>
+    <div class="viewbox"><span id="viewLabel">Your photo shows the</span><div class="seg" role="group" aria-labelledby="viewLabel"><button type="button" data-view="front">Front</button><button type="button" data-view="side">Side</button><button type="button" data-view="rear">Back</button><button type="button" data-view="interior">Inside</button></div></div>
+    <div class="go"><button class="btn" type="button" id="go" disabled>Add a photo first</button><p class="bad" id="err" role="alert"></p></div>
+  </section>
 </div>
-
+<section class="three" id="three" aria-labelledby="threeHead" hidden>
+  <h2 id="threeHead">How hot is it?</h2>
+  <p>Put this picture up and let people vote.</p>
+  <button class="btn dark" type="button" id="enter">Enter it</button>
+</section>
+<section class="next" id="next" aria-labelledby="nextHead" hidden>
+  <h2 id="nextHead">Before you buy</h2>
+  <label for="car">Your car</label><input id="car" maxlength="60" autocomplete="off" placeholder="e.g. Ford Fiesta">
+  <ul id="list"></ul>
+  <a class="btn ghost" id="parts" href="/demo">Find the parts</a>
+</section>
+<p class="cap" style="margin-top:28px">When you make a picture, your photo goes to an AI image service (Google). We don’t save it. We try to blur people on your device first, but check your photo, and cover the number plate if you’d rather not send it. <a href="/privacy">Privacy</a></p>
+</main>
+<footer class="site-footer">
+  <div class="in">
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
+  </div>
+</footer>
 <script type="module">
-import { buildUrl } from "/build-selection.js";
-const ANGLES = [
-  { id:'front', label:'Front ¾', side:'ext' },
-  { id:'side', label:'Side', side:'ext' },
-  { id:'rear', label:'Rear', side:'ext' },
-  { id:'interior', label:'Interior', side:'int' },
-];
-// One choice per group (or toggle). Zones match our DIY / fitter rules.
-const GROUPS = [
-  { id:'wrap', label:'Wrap', zone:['z-amb','Pro job'], side:'ext', options:[
-    ['wrap_satin_black','Satin black','#1b1b1b'], ['wrap_nardo_grey','Flat grey','#8a8d8f'], ['wrap_deep_blue','Deep blue','#183a7a'], ['wrap_british_green','Racing green','#0f3d2a'] ] },
-  { id:'wheels', label:'Wheels', zone:['z-amb','Fitter'], side:'ext', options:[
-    ['wheels_gloss_black','Gloss black','#0b0b0b'], ['wheels_bronze','Bronze','#8c6a3c'], ['wheels_silver','Silver','#c9ccd1'] ] },
-  { id:'tint', label:'Window tint', zone:['z-amb','Fitter'], side:'ext', law:'Rear glass only. Front windows stay legal.', options:[ ['tint_rear','Rear tint','#222'] ] },
-  { id:'chrome', label:'Chrome delete', zone:['z-diy','DIY'], side:'ext', options:[ ['chrome_delete','Gloss black trim','#000'] ] },
-  { id:'stance', label:'Stance', zone:['z-amb','Advanced'], side:'ext', options:[ ['lowered','Lowered','#555'] ] },
-  { id:'ambient', label:'Ambient lighting', zone:['z-diy','DIY'], side:'int', options:[
-    ['ambient_white','Warm white','#ffe2b0'], ['ambient_blue','Ice blue','#7fd3ff'], ['ambient_purple','Purple','#b07cff'] ] },
-  { id:'screen', label:'CarPlay screen', zone:['z-amb','DIY or fitter'], side:'int', options:[ ['carplay_screen','Add screen','#3a7bfd'] ] },
-];
-const LABEL = {}; GROUPS.forEach(g => g.options.forEach(([k,l]) => LABEL[k] = g.label + ': ' + l));
+import { buildUrl } from '/build-selection.js';
+import { guideForMod, guideHref, LEVEL_WORDS } from '/mod-guides.js';
+import { COLOURS, LEGAL_ID, PHOTO_VIEWS, SEEN_FROM, bestView, colourKey, colourOption, nearestColour, readAsk, shows, understood } from '/mod-ask.js';
+import { answers, modRule } from '/mod-check.js';
 
-const $ = id => document.getElementById(id);
-const photos = {};      // angle -> dataURL (resized)
-const renders = {};     // angle -> {image, key}
-const pick = {};        // group -> mod key or null
-let current = null, walking = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DRAFT = 'moddiy:garage-draft', MOST = 8;
+const keep = (f) => { try { return f(); } catch { return null; } };
+let photo = null, view = 'front', busy = false, turn = 0;
+let shots = [], cur = -1;                                        // pictures made from this photo: { key, image }; cur = the one on show
+const pick = {};                                                // category id -> option key ("wheels_bronze", or "wheels:gold" for a colour not on the menu)
 
-// ---------- photo slots ----------
-ANGLES.forEach(a => {
-  const s = document.createElement('label');
-  s.className = 'slot'; s.id = 'slot-' + a.id;
-  s.innerHTML = `<input type="file" accept="image/*" aria-label="${a.label} photo"><span class="lbl">+ ${a.label}</span><button class="x" type="button" aria-label="Remove ${a.label} photo">×</button>`;
-  s.querySelector('input').addEventListener('change', async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try { putPhoto(a, await resize(f, 1024)); } catch { showErr('Could not read that photo. Try a JPEG or PNG.'); return; }
-    refresh();
-  });
-  s.querySelector('.x').addEventListener('click', e => {
-    e.preventDefault(); delete photos[a.id]; delete renders[a.id];
-    s.classList.remove('has'); s.querySelector('.lbl').textContent = '+ ' + a.label; s.querySelector('img')?.remove(); s.querySelector('input').value = '';
-    if (current === a.id) current = Object.keys(photos)[0] || null;
-    refresh();
-  });
-  $('slots').appendChild(s);
-});
-
-function putPhoto(a, dataUrl) {
-  const s = $('slot-' + a.id);
-  photos[a.id] = dataUrl; delete renders[a.id];
-  let img = s.querySelector('img'); if (!img) { img = document.createElement('img'); img.alt = ''; s.prepend(img); }
-  img.src = dataUrl; s.classList.add('has'); s.querySelector('.lbl').textContent = a.label;
-  if (!current) current = a.id;
-}
-function resize(file, max) {
-  return new Promise((res, rej) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      res(c.toDataURL('image/jpeg', 0.86));
-    };
-    img.onerror = rej; img.src = url;
-  });
-}
-
-// ---------- mod picker ----------
-GROUPS.forEach(g => {
-  pick[g.id] = null;
-  const d = document.createElement('div'); d.className = 'group';
-  d.innerHTML = `<div class="group-h"><span>${g.label}</span><span class="zone ${g.zone[0]}">${g.zone[1]}</span></div><div class="chips" role="group" aria-label="${g.label}"></div>${g.law ? `<p class="law">${g.law}</p>` : ''}`;
-  const chips = d.querySelector('.chips');
-  g.options.forEach(([k, l, c]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', 'false');
-    b.innerHTML = `<i style="background:${c}"></i>${l}`;
-    b.addEventListener('click', () => { pick[g.id] = pick[g.id] === k ? null : k; chips.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', 'false')); if (pick[g.id]) b.setAttribute('aria-pressed', 'true'); refresh(); });
-    chips.appendChild(b);
-  });
-  $('groups').appendChild(d);
-});
-
-// ---------- hand-off from /scan and the 3D studio ----------
-// moddiy:garage (from the studio): { car, picks: { group: modKey } }, in this tab only. Photos are never handed over:
-// /scan does not keep full photos (they can show number plates), so they are added here.
-let handedCar = '';
+// the mods we can draw: those with a picture prompt in the shared catalogue (data/mods-catalogue.json)
+let cats = [];
 try {
-  const from = JSON.parse(sessionStorage.getItem('moddiy:garage') || 'null');
-  if (from) {
-    handedCar = String(from.car || '').slice(0, 120);
-    for (const g of GROUPS) {
-      const k = from.picks?.[g.id] ?? (g.id === 'chrome' ? from.picks?.trim : undefined);
-      if (g.options.some(([key]) => key === k)) { pick[g.id] = k; $('groups').querySelectorAll('.chips')[GROUPS.indexOf(g)].children[g.options.findIndex(([key]) => key === k)].setAttribute('aria-pressed', 'true'); }
+  const r = await fetch('/api/mods-catalogue'); if (!r.ok) throw new Error();
+  cats = (await r.json()).categories.map((c) => ({ ...c, options: c.options.filter((o) => o.preview) })).filter((c) => c.options.length && SEEN_FROM[c.id]);
+} catch { $('err').textContent = 'The list of mods did not load. Reload the page to try again.'; }
+const FIRST = ['wheels', 'wrap', 'stance', 'spoiler', 'boot', 'tint', 'roof'];
+cats.sort((a, b) => (FIRST.indexOf(a.id) + 1 || 99) - (FIRST.indexOf(b.id) + 1 || 99));
+const optionOf = (c, key) => c.options.find((o) => o.key === key) || colourOption(key);
+const chosen = () => cats.filter((c) => pick[c.id]).map((c) => ({ c, o: optionOf(c, pick[c.id]) })).filter((x) => x.o);
+const drawn = () => chosen().filter((x) => shows(x.c.id, view));  // the mods this photo can show
+const keyOf = () => drawn().map((x) => x.o.key).join(',');
+const nameOf = ({ c, o }) => (c.id === 'wheels' || c.id === 'calipers' || c.id === 'stripes' && !/stripe/i.test(o.label) ? o.label + ' ' + c.label.toLowerCase() : c.id === 'wrap' || c.id === 'roof' && !/roof/i.test(o.label) || c.id === 'mirrors' ? o.label + ' ' + { wrap: 'wrap', roof: 'roof', mirrors: 'mirrors' }[c.id] : c.id === 'ambient' ? o.label + ' cabin lights' : o.label);
+
+// ---------- what to change ----------
+function choose(id, key) {
+  if (key && !pick[id] && chosen().length >= MOST) { $('err').textContent = `Pick up to ${MOST} mods for one picture.`; return; }
+  if (key) pick[id] = key; else delete pick[id];
+}
+function hear(text) {
+  $('err').textContent = ''; $('said').textContent = '';
+  if (!text.trim()) return;
+  const r = readAsk(text, pick), lines = [];
+  for (const id of r.drop) choose(id, null);
+  for (const [id, key] of Object.entries(r.picks)) if (cats.some((c) => c.id === id)) choose(id, key);
+  if (!photo) view = bestView([...Object.keys(pick), ...r.ask], view);
+  for (const c of r.cannot) lines.push(`<p>${esc(c.name)}: ${esc(c.say || 'we can’t draw that yet.')}</p>`);
+  const TRY = { wheels: ['black', 'white', 'silver', 'gunmetal', 'gold', 'bronze'], wrap: ['black', 'white', 'grey', 'blue', 'dark_green', 'purple'], calipers: ['red', 'yellow', 'blue', 'green'], roof: ['black', 'white'] };
+  for (const id of r.ask) lines.push(`<p>Which colour ${id === 'wrap' ? 'wrap' : id}?</p><div class="chips">` + TRY[id].map((k) => `<button class="chip" type="button" data-cat="${id}" data-key="${esc(colourKey(id, k))}"><i style="background:${COLOURS[k][1]}"></i>${esc(COLOURS[k][0])}</button>`).join('') + '</div>');
+  if (!understood(r)) lines.push('<p>We didn’t catch a mod in that. Try “bronze wheels”, or pick from the list.</p>');
+  $('said').innerHTML = lines.join('');
+  if (understood(r)) $('ask').value = '';
+  draw();
+}
+$('askForm').onsubmit = (e) => { e.preventDefault(); if (!busy) hear($('ask').value); };
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-key]'); if (!b || busy) return;
+  const id = b.dataset.cat; $('err').textContent = '';
+  choose(id, pick[id] === b.dataset.key ? null : b.dataset.key);
+  if (b.closest('#said')) $('said').textContent = '';
+  if (!photo) view = bestView(Object.keys(pick), view);
+  draw();
+});
+document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { if (busy) return; view = b.dataset.view; draw(); }; });
+
+function chip(c, o, extra = '') { return `<button class="chip${extra}" type="button" data-cat="${c.id}" data-key="${esc(o.key)}" aria-pressed="${pick[c.id] === o.key}"><i style="background:${esc(o.swatch)}"></i>${esc(o.label)}</button>`; }
+function draw() {
+  const all = chosen(), list = drawn(), key = keyOf(), hit = shots.findIndex((s) => s.key === key);
+  if (hit >= 0) cur = hit;                                       // already made this one: show it again, free
+  const made = shots[cur], fresh = Boolean(made && hit >= 0);
+  $('begin').hidden = !!photo; $('stage').classList.toggle('start', !photo); $('before').hidden = !photo; $('under').hidden = !photo;
+  for (const id of ['after', 'line', 'labL', 'labR', 'cut', 'save', 'aiNote']) $(id).hidden = !made;
+  if (made && $('after').getAttribute('src') !== made.image) { $('after').src = made.image; $('save').href = made.image; }
+  $('labR').textContent = fresh || !made ? 'AI picture' : 'Your last picture';
+  $('shots').hidden = shots.length < 2;
+  $('shots').innerHTML = shots.length < 2 ? '' : shots.map((s, i) => `<button type="button" data-shot="${i}" aria-pressed="${i === cur}" aria-label="Picture ${i + 1}: ${esc(s.name)}"><img src="${s.image}" alt=""></button>`).join('');
+  $('askLabel').textContent = made ? 'Change something' : 'What do you want to see?';
+  $('ask').placeholder = made ? 'e.g. make the wheels gold' : 'e.g. bronze wheels and lowered';
+  $('picked').innerHTML = all.map((x) => `<button class="chip${shows(x.c.id, view) ? '' : ' off'}" type="button" data-cat="${x.c.id}" data-key="${esc(x.o.key)}" aria-label="Remove ${esc(nameOf(x))}"><i style="background:${esc(x.o.swatch)}"></i>${esc(nameOf(x))}</button>`).join('');
+  const open = $('browse').open, inView = cats.filter((c) => shows(c.id, view));
+  $('cats').innerHTML = inView.map((c) => `<h3>${esc(c.label)}</h3><div class="chips" role="group" aria-label="${esc(c.label)}">${c.options.map((o) => chip(c, o)).join('')}</div>${c.legal && pick[c.id] ? `<p class="law">${esc(c.legal)}</p>` : ''}`).join('');
+  $('browse').open = open;
+  document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  const lost = all.filter((x) => !shows(x.c.id, view));
+  $('viewLabel').textContent = photo ? 'Your photo shows the' : 'Use a photo of the';
+  $('go').disabled = busy || !photo || !list.length || fresh;
+  $('go').textContent = busy ? 'Working on it…' : !photo ? 'Add a photo first' : !all.length ? 'Say what you want to see' : !list.length ? 'That doesn’t show from here' : fresh ? 'Change something to go again' : made ? 'Make the new picture' : 'See it on my car';
+  if (lost.length && !$('err').textContent) $('note').textContent = `${lost.map(nameOf).join(' and ')} won’t show in a photo of the ${PHOTO_VIEWS[view]}. Try one of the ${PHOTO_VIEWS[bestView(lost.map((x) => x.c.id), view)]}.`;
+  else if (!lost.length && /won’t show in a photo/.test($('note').textContent)) $('note').textContent = '';
+  $('three').hidden = !made || view === 'interior'; $('next').hidden = !made || !list.length;
+  if (!$('next').hidden) drawNext(list);
+}
+$('shots').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-shot]'); if (!b || busy) return;
+  const s = shots[+b.dataset.shot]; cur = +b.dataset.shot;
+  for (const x of drawn()) delete pick[x.c.id];                   // put back the mods that picture shows
+  Object.assign(pick, s.pick); draw();
+});
+function drawNext(list) {
+  const car = $('car').value.trim();
+  $('list').innerHTML = list.map((x) => {
+    const g = guideForMod(x.o.finderPhrase), rule = LEGAL_ID[x.c.id] && modRule(LEGAL_ID[x.c.id]), a = rule && answers(rule);
+    return `<li><b>${esc(nameOf(x))}</b>${a ? `<span>${esc(a.road)}. ${esc(a.insurer)}.</span><br>` : ''}${a ? `<a href="/mod-check?m=${esc(rule.id)}">Is it legal?</a>` : ''}${g ? `<a href="${esc(guideHref(g, car))}">How to fit it (${esc(LEVEL_WORDS[g.level].toLowerCase())})</a>` : ''}</li>`;
+  }).join('');
+  $('parts').href = buildUrl(car, list.map((x) => ({ mod: x.o.finderPhrase })));
+}
+$('car').addEventListener('input', () => { if (!$('next').hidden) drawNext(drawn()); });
+$('cut').addEventListener('input', () => $('stage').style.setProperty('--cut', $('cut').value + '%'));
+function wait(text) { $('wait').hidden = !text; $('waitText').textContent = text || ''; }
+
+// ---------- the photo ----------
+const image = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
+function paintOn(i, most) {
+  const w = i.naturalWidth || i.width, h = i.naturalHeight || i.height, k = Math.min(1, most / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d', { willReadFrequently: true }).drawImage(i, 0, 0, c.width, c.height);
+  return c;
+}
+async function shrink(blob) { const url = URL.createObjectURL(blob); try { return paintOn(await image(url), 1280); } finally { URL.revokeObjectURL(url); } }
+// people are blurred here, on the device, before the photo can go anywhere (the scan's own detector). It loads from a
+// CDN: if it cannot, the photo is still usable and the note says nobody was blurred.
+async function tidy(canvas) {
+  const UNSURE = 'We couldn’t check for people in this photo. Use another one if anyone is in it.';
+  try {
+    const [{ findObjects }, { toRect, grow, pixelate }] = await Promise.all([import('/scan/detect.js'), import('/scan/privacy.js')]);
+    const { car, people } = await findObjects(canvas, 12000);
+    if (people === undefined) return UNSURE;
+    if (people.length) {
+      const g = canvas.getContext('2d'), im = g.getImageData(0, 0, canvas.width, canvas.height);
+      for (const b of people) pixelate(im, grow(toRect(b, canvas.width, canvas.height), 0.1, canvas.width, canvas.height));
+      g.putImageData(im, 0, 0);
     }
+    if (car && view === 'front' && car.width / car.height > 2.1) view = 'side';   // much wider than it is tall: side on
+    return [people.length ? 'We blurred the people in your photo.' : '', car === null && view !== 'interior' ? 'We can’t see a whole car in this photo, so the picture may not come out well.' : ''].filter(Boolean).join(' ');
+  } catch { return UNSURE; }
+}
+async function setPhoto(dataUrl, note = '') {
+  const i = await image(dataUrl), r = i.naturalWidth / i.naturalHeight;
+  photo = dataUrl; shots = []; cur = -1; $('before').src = dataUrl; $('stage').style.aspectRatio = i.naturalWidth + '/' + i.naturalHeight;
+  $('stage').style.width = `min(100%, calc(72vh * ${r.toFixed(4)}))`;
+  $('note').textContent = note; draw();
+}
+async function take(blob, check = true) {
+  const id = ++turn;
+  $('err').textContent = ''; $('note').textContent = ''; wait('Checking your photo…');
+  try {
+    const c = await shrink(blob), note = check ? await tidy(c) : '';
+    if (id !== turn) return;
+    await setPhoto(c.toDataURL('image/jpeg', 0.88), note);
+  } catch { $('err').textContent = 'We couldn’t open that photo. Try a JPEG or PNG.'; }
+  finally { if (id === turn) wait(''); }
+}
+for (const id of ['snap', 'pick']) $(id).onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) take(f); };
+const OURS = { front: 'golf-front', side: 'golf-left', rear: 'golf-rear' };
+$('demo').onclick = async () => {
+  if (view === 'interior') view = 'side';
+  try { const r = await fetch('/demo/' + OURS[view] + '.jpg'); if (!r.ok) throw new Error(); if (!$('car').value) $('car').value = 'VW Golf Mk6'; await take(await r.blob(), false); }
+  catch { $('err').textContent = 'Our photo did not load. Try again, or use your own.'; }
+};
+$('again').onclick = () => { if (busy) return; turn++; photo = null; shots = []; cur = -1; $('note').textContent = ''; $('err').textContent = ''; $('stage').removeAttribute('style'); draw(); $('snap').focus(); };
+
+// ---------- the picture ----------
+$('go').onclick = async () => {
+  const list = drawn(), mods = list.map((x) => x.o.key), key = keyOf(), from = photo;
+  if (busy || !from || !mods.length) return;
+  busy = true; $('err').textContent = ''; $('said').textContent = ''; draw(); wait('Fitting your mods. This takes 10 to 30 seconds.');
+  window.modTrack?.('build_started');
+  try {
+    const headers = await import('/auth.js').then((a) => a.authHeaders()).catch(() => ({}));
+    const r = await fetch('/api/preview', { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ image: from, angle: view, mods }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.image) throw Object.assign(new Error(j.error || 'The picture didn’t work this time. Try again.'), { code: j.code });
+    await image(j.image);
+    shots.push({ key, image: j.image, name: list.map(nameOf).join(', '), pick: Object.fromEntries(list.map((x) => [x.c.id, x.o.key])) }); cur = shots.length - 1;
+    $('cut').value = 50; $('stage').style.setProperty('--cut', '50%');
+  } catch (e) {
+    $('err').textContent = e.message || 'The picture didn’t work this time. Try again.';
+    if (e.code === 'login') {
+      const a = document.createElement('a'); a.href = '/login?next=%2Fgarage&mode=signup'; a.textContent = 'Create a free account';
+      a.onclick = (ev) => { ev.preventDefault(); saveDraft().then(() => location.assign(a.href)); };
+      $('err').append(' ', a);
+    }
+  } finally {
+    busy = false; wait(''); draw();
+    if (shots.length && !$('err').textContent) $('stage').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
-} catch {}
-const chosen = side => GROUPS.filter(g => g.side === side && pick[g.id]).map(g => pick[g.id]);
-const angleSide = id => ANGLES.find(a => a.id === id).side;
-const keyFor = id => chosen(angleSide(id)).join(',');
+};
 
-// ---------- render ----------
-$('build').addEventListener('click', async () => {
-  showErr('');
-  const todo = Object.keys(photos).filter(id => chosen(angleSide(id)).length && renders[id]?.key !== keyFor(id));
-  if (!todo.length) { showErr(nothingMsg()); return; }
-  stopWalk(); $('build').disabled = true;
-  let done = 0; busy(true, `Fitting your mods… 0 of ${todo.length} angles`);
-  const results = await Promise.all(todo.map(async id => {
-    try {
-      const r = await fetch('/api/preview', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ image: photos[id], angle: id, mods: chosen(angleSide(id)) }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.image) throw new Error(j.error || 'Preview failed.');
-      renders[id] = { image: j.image, key: keyFor(id) };
-      return null;
-    } catch (e) { return e.message; }
-    finally { done++; $('busyText').textContent = `Fitting your mods… ${done} of ${todo.length} angles`; }
-  }));
-  busy(false);
-  const errs = results.filter(Boolean); if (errs.length) showErr(errs[0]);
-  if (!renders[current]) current = todo.find(id => renders[id]) || current;
-  refresh();
-});
-
-function nothingMsg() {
-  const hasExt = Object.keys(photos).some(id => angleSide(id) === 'ext'), hasInt = !!photos.interior;
-  if (!chosen('ext').length && !chosen('int').length) return 'Pick at least one mod.';
-  if (chosen('int').length && !hasInt && !chosen('ext').length) return 'Lighting and screens need an interior photo.';
-  if (chosen('ext').length && !hasExt && !chosen('int').length) return 'Exterior mods need a front, side or rear photo.';
-  return 'Already up to date. Change your build to render again.';
+// ---------- leaving and coming back: the photo waits in this browser tab only, and is dropped once it is picked up ----------
+const small = async (src, most, q) => paintOn(await image(src), most).toDataURL('image/jpeg', q);
+async function saveDraft() {
+  const d = { photo, view, pick: { ...pick }, car: $('car').value, cur: 0, shots: [] };
+  try { const last = shots.slice(-3); d.shots = await Promise.all(last.map(async (s) => ({ ...s, image: await small(s.image, 1280, 0.85) }))); d.cur = Math.max(0, cur - (shots.length - last.length)); } catch { d.shots = []; }
+  if (keep(() => { sessionStorage.setItem(DRAFT, JSON.stringify(d)); return true; })) return;
+  keep(() => sessionStorage.setItem(DRAFT, JSON.stringify({ ...d, shots: [] })));      // too big for the tab's storage: keep the photo and the mods
 }
-
-// ---------- viewer ----------
-function show(id) {
-  if (!id || !photos[id]) return;
-  current = id;
-  const r = renders[id], fresh = r && r.key === keyFor(id);
-  $('empty').hidden = true;
-  $('before').src = photos[id]; $('before').alt = ANGLES.find(a => a.id === id).label + ', before';
-  const showAfter = !!r;
-  $('after').hidden = !showAfter; $('divider').hidden = !showAfter; $('cut').hidden = !showAfter;
-  $('tagL').hidden = !showAfter; $('tagR').hidden = !showAfter; $('caption').hidden = !showAfter;
-  $('dl').hidden = !showAfter;
-  if (showAfter) { $('after').src = r.image; $('after').alt = ANGLES.find(a => a.id === id).label + ', AI preview with mods'; $('dl').href = r.image; $('tagR').textContent = fresh ? 'AFTER' : 'AFTER · old build'; }
-  document.querySelectorAll('.ang').forEach(b => b.setAttribute('aria-current', b.dataset.id === id ? 'true' : 'false'));
-}
-function setCut(v) { $('stage').style.setProperty('--cut', v + '%'); $('cut').value = v; }
-$('cut').addEventListener('input', e => setCut(e.target.value));
-setCut(50);
-
-function refresh() {
-  const ids = ANGLES.map(a => a.id).filter(id => photos[id]);
-  // angle strip
-  $('angles').innerHTML = '';
-  ids.forEach(id => {
-    const a = ANGLES.find(x => x.id === id), r = renders[id];
-    const b = document.createElement('button'); b.className = 'ang'; b.dataset.id = id; b.setAttribute('role', 'tab');
-    b.innerHTML = `<img src="${r ? r.image : photos[id]}" alt="">${a.label}<div class="st">${r ? (r.key === keyFor(id) ? 'Modded' : 'Old build') : (chosen(a.side).length ? 'Not built' : 'No mods for this view')}</div>`;
-    b.addEventListener('click', () => { stopWalk(); show(id); });
-    $('angles').appendChild(b);
-  });
-  $('walk').hidden = ids.length < 2;
-  if (!ids.length) { $('empty').hidden = false; ['before','after'].forEach(i => $(i).removeAttribute('src')); ['after','divider','cut','tagL','tagR','caption','dl'].forEach(i => $(i).hidden = true); }
-  else show(ids.includes(current) ? current : ids[0]);
-  // build button
-  const pending = Object.keys(photos).filter(id => chosen(angleSide(id)).length && renders[id]?.key !== keyFor(id)).length;
-  const b = $('build');
-  if (!ids.length) { b.disabled = true; b.textContent = 'Add a photo to start'; }
-  else if (!chosen('ext').length && !chosen('int').length) { b.disabled = true; b.textContent = 'Pick your mods'; }
-  else { b.disabled = false; b.textContent = pending ? `Build it (${pending} ${pending === 1 ? 'angle' : 'angles'})` : 'Built ✓'; }
-  // summary + CTA
-  const all = [...chosen('ext'), ...chosen('int')];
-  const any = Object.keys(renders).length > 0;
-  $('summary').hidden = !(any && all.length);
-  if (all.length) {
-    const zones = GROUPS.filter(g => pick[g.id]).map(g => `<li>${LABEL[pick[g.id]]} <span class="zone ${g.zone[0]}">${g.zone[1]}</span></li>`).join('');
-    $('sumText').innerHTML = `<strong>Your build</strong><ul>${zones}</ul>`;
-    const text = 'Mod Garage build: ' + all.map(k => LABEL[k]).join('; ') + '. My car is: ';
-    $('cta').textContent = 'Check prices for all selected mods';
-    $('cta').href = buildUrl(handedCar, GROUPS.filter(g => pick[g.id]).map(g => ({ mod: LABEL[pick[g.id]] })));
+// enter the picture on show in "How hot is your car?" (/hot), which covers the plate and asks before anything is sent
+$('enter').onclick = async () => {
+  const s = shots[cur]; if (!s) return;
+  const entry = { car: $('car').value.trim(), picks: {}, custom: {}, image: await small(s.image, 1280, 0.88) };
+  for (const c of cats) {
+    const o = s.pick[c.id] && optionOf(c, s.pick[c.id]); if (!o) continue;
+    if (!o.category) entry.picks[c.id] = o.key; else if (c.any) { entry.picks[c.id] = 'custom'; entry.custom[c.id] = o.swatch; }
   }
+  if (keep(() => { sessionStorage.setItem('moddiy:entry', JSON.stringify(entry)); return true; })) location.assign('/hot#enter');
+  else $('err').textContent = 'This browser is out of space. Save the picture, then add it on the voting page.';
+};
+const take1 = (k) => { const v = keep(() => JSON.parse(sessionStorage.getItem(k) || 'null')); keep(() => sessionStorage.removeItem(k)); return v; };
+const draft = take1(DRAFT), from3d = take1('moddiy:garage');
+if (PHOTO_VIEWS[draft?.view]) view = draft.view;
+const valid = (c, key) => c.options.some((o) => o.key === key) || colourOption(key)?.category === c.id;
+for (const c of cats) {
+  const was = draft?.pick?.[c.id], key = from3d?.picks?.[c.id];
+  if (from3d) {                                                  // sent here by the 3D studio
+    if (key === 'custom') { const n = nearestColour(from3d.custom?.[c.id]), f = from3d.finish?.[c.id]; if (n) pick[c.id] = f === 'satin' || f === 'matte' ? `${c.id}:${f}-${n}` : colourKey(c.id, n); }
+    else if (key && valid(c, key)) pick[c.id] = key;
+  } else if (was && valid(c, was)) pick[c.id] = was;
 }
-
-// ---------- walk-around: drag, keys, auto ----------
-function step(dir) { const ids = ANGLES.map(a => a.id).filter(id => photos[id]); if (ids.length < 2) return; const i = ids.indexOf(current); show(ids[(i + dir + ids.length) % ids.length]); }
-let dragX = null, moved = false;
-$('stage').addEventListener('pointerdown', e => { dragX = e.clientX; moved = false; stopWalk(); });
-$('stage').addEventListener('pointermove', e => {
-  if (dragX === null) return;
-  const dx = e.clientX - dragX;
-  if (Math.abs(dx) > 70) { step(dx < 0 ? 1 : -1); dragX = e.clientX; moved = true; }
-});
-window.addEventListener('pointerup', e => {
-  if (dragX !== null && !moved && !$('after').hidden) { const r = $('stage').getBoundingClientRect(); setCut(Math.round(((e.clientX - r.left) / r.width) * 100)); }
-  dragX = null;
-});
-$('stage').addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
-$('walk').addEventListener('click', () => { if (walking) return stopWalk(); setCut(0); $('walk').textContent = '■ Stop'; walking = setInterval(() => step(1), 1600); });
-function stopWalk() { if (walking) { clearInterval(walking); walking = null; $('walk').textContent = '▶ Walk around'; } }
-
-function busy(on, t) { $('busy').classList.toggle('on', on); if (t) $('busyText').textContent = t; }
-function showErr(t) { $('err').textContent = t; }
-refresh();
+$('car').value = String(from3d?.car || draft?.car || keep(() => localStorage.getItem('moddiy.repairs.car')) || '').slice(0, 60);
+if (!draft) view = bestView(Object.keys(pick), view);
+draw();
+if (/^data:image\/jpeg;base64,/.test(draft?.photo || '')) {
+  await setPhoto(draft.photo).catch(() => {});
+  if (Array.isArray(draft.shots)) { shots = draft.shots.filter((s) => /^data:image\/jpeg;base64,/.test(s?.image || '')); cur = shots.length ? Math.min(shots.length - 1, draft.cur || 0) : -1; }
+  draw();
+}
+const asked = keep(() => sessionStorage.getItem('moddiy_ask')); keep(() => sessionStorage.removeItem('moddiy_ask'));   // typed on the home page
+if (asked) { $('ask').value = asked.slice(0, 200); hear(asked.slice(0, 200)); }
+// get the people check ready early: it is a large download
+import('/scan/detect.js').then((d) => d.loadDetector()).catch(() => {});
 </script>
 </body>
 </html>

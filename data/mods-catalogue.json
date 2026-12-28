@@ -574,6 +574,231 @@
       ]
     },
     {
+      "id": "boot",
+      "label": "Boot spoiler",
+      "zone": {
+        "class": "z-diy",
+        "label": "DIY"
+      },
+      "live": false,
+      "any": false,
+      "studio": false,
+      "options": [
+        {
+          "key": "ducktail",
+          "label": "Ducktail",
+          "note": "Photo preview only",
+          "swatch": "#777",
+          "finderPhrase": "ducktail boot spoiler",
+          "preview": {
+            "side": "ext",
+            "text": "Fit a ducktail spoiler that sweeps up smoothly from the rear edge of the boot lid or tailgate, painted in exactly the same colour as the body paint."
+          }
+        },
+        {
+          "key": "boot_lip",
+          "label": "Boot lip",
+          "note": "Photo preview only",
+          "swatch": "#111",
+          "finderPhrase": "boot lip spoiler",
+          "preview": {
+            "side": "ext",
+            "text": "Fit a slim gloss-black lip spoiler along the rear edge of the boot lid or tailgate."
+          }
+        }
+      ]
+    },
+    {
+      "id": "exhaust",
+      "label": "Exhaust tips",
+      "zone": {
+        "class": "z-amb",
+        "label": "Fitter"
+      },
+      "legal": "New tips are fine. An exhaust that is louder than the standard one can fail the MOT, and removing a catalyst or DPF is not road legal.",
+      "live": false,
+      "any": false,
+      "studio": false,
+      "options": [
+        {
+          "key": "exhaust_twin",
+          "label": "Twin tips",
+          "note": "Photo preview only",
+          "swatch": "#9aa0a6",
+          "finderPhrase": "twin exhaust tips",
+          "preview": {
+            "side": "ext",
+            "text": "Fit exactly two round polished exhaust tips at the back, one on each side under the rear bumper. Keep the rest of the bumper as it is."
+          }
+        },
+        {
+          "key": "exhaust_quad",
+          "label": "Quad tips",
+          "note": "Photo preview only",
+          "swatch": "#9aa0a6",
+          "finderPhrase": "quad exhaust tips",
+          "preview": {
+            "side": "ext",
+            "text": "Fit exactly four round polished exhaust tips at the back, two on each side under the rear bumper. Keep the rest of the bumper as it is."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stripes",
+      "label": "Stripes",
+      "zone": {
+        "class": "z-diy",
+        "label": "DIY"
+      },
+      "live": false,
+      "any": false,
+      "studio": false,
+      "options": [
+        {
+          "key": "stripes_black",
+          "label": "Black stripes",
+          "note": "Photo preview only",
+          "swatch": "#111",
+          "finderPhrase": "black racing stripes vinyl",
+          "preview": {
+            "side": "ext",
+            "text": "Add two matching gloss-black racing stripes running along the centre of the car over the bonnet, roof and tailgate. Keep the rest of the paint as it is."
+          }
+        },
+        {
+          "key": "stripes_white",
+          "label": "White stripes",
+          "note": "Photo preview only",
+          "swatch": "#f2f2f2",
+          "finderPhrase": "white racing stripes vinyl",
+          "preview": {
+            "side": "ext",
+            "text": "Add two matching white racing stripes running along the centre of the car over the bonnet, roof and tailgate. Keep the rest of the paint as it is."
+          }
+        }
+      ]
+    },
+    {
+      "id": "arches",
+      "label": "Wide arches",
+      "zone": {
+        "class": "z-amb",
+        "label": "Pro job"
+      },
+      "legal": "The tyres must stay covered by the bodywork, or the car can fail its MOT.",
+      "live": false,
+      "any": false,
+      "studio": false,
+      "options": [
+        {
+          "key": "arches_wide",
+          "label": "Wide arches",
+          "note": "Photo preview only",
+          "swatch": "#555",
+          "finderPhrase": "wide wheel arch extensions",
+          "preview": {
+            "side": "ext",
+            "text": "Fit wider wheel arch extensions to all visible arches, painted in exactly the same colour as the body, with the wheels sitting flush with the arches."
+          }
+        }
+      ]
+    },
+    {
+      "id": "grille",
+      "label": "Grille",
+      "zone": {
+        "class": "z-diy",
+        "label": "DIY"
+      },
+      "live": false,
+      "any": false,
+      "studio": false,
+      "options": [
+        {
+          "key": "grille_black",
+          "label": "Gloss black grille",
+          "note": "Photo preview only",
+          "swatch": "#111",
+          "finderPhrase": "gloss black front grille",
+          "preview": {
+            "side": "ext",
+            "text": "Change the front grille and its surround to gloss black. Keep the shape of the grille, the bumper and the headlights as they are."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mirrors",
+      "label": "Mirror caps",
+      "zone": {
+        "class": "z-diy",
+        "label": "DIY"
+      },
+      "live": false,
+      "any": false,
+      "studio": false,
+      "options": [
+        {
+          "key": "mirrors_black",
+          "label": "Gloss black",
+          "note": "Photo preview only",
+          "swatch": "#111",
+          "finderPhrase": "gloss black mirror caps",
+          "preview": {
+            "side": "ext",
+            "text": "Change only the covers of the door mirrors to gloss black. Keep the mirror shape and glass as they are."
+          }
+        },
+        {
+          "key": "mirrors_carbon",
+          "label": "Carbon look",
+          "note": "Photo preview only",
+          "swatch": "#2b2f33",
+          "finderPhrase": "carbon look mirror caps",
+          "preview": {
+            "side": "ext",
+            "text": "Change only the covers of the door mirrors to glossy carbon fibre. Keep the mirror shape and glass as they are."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rack",
+      "label": "Roof bars",
+      "zone": {
+        "class": "z-diy",
+        "label": "DIY"
+      },
+      "live": false,
+      "any": false,
+      "studio": false,
+      "options": [
+        {
+          "key": "roof_bars",
+          "label": "Roof bars",
+          "note": "Photo preview only",
+          "swatch": "#111",
+          "finderPhrase": "black roof bars",
+          "preview": {
+            "side": "ext",
+            "text": "Fit two low black roof bars across the roof of the car. Keep everything else as it is."
+          }
+        },
+        {
+          "key": "roof_box",
+          "label": "Roof box",
+          "note": "Photo preview only",
+          "swatch": "#111",
+          "finderPhrase": "black roof box",
+          "preview": {
+            "side": "ext",
+            "text": "Fit two low roof bars with a slim gloss-black roof box on top. Keep everything else as it is."
+          }
+        }
+      ]
+    },
+    {
       "id": "screen",
       "label": "Screen",
       "zone": {

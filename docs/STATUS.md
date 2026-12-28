@@ -10,6 +10,25 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## See a mod on your car, voting and a drag race (integration, 2026-12-28)
+- Why: the owner wants asking about a mod and seeing it on a photo to be the main thing, plus a community: "how hot is your car",
+  competitions people vote in, and a mini drag race.
+- Done: `/garage` is now "See a mod on your car". Ask in plain words, add a photo, get an AI picture, change it on the same photo. The home page
+  leads with it. See docs/PHOTO_PREVIEW.md.
+- Done: AI pictures now have a daily limit (3 without an account, 15 with one, 60 for the whole site). Before this there was none.
+- Done: `/hot`, "How hot is your car?", with a new competition each month, and `/race`, a drag race with a "dare a friend" link. See docs/HOT.md.
+  Both use the database as it is.
+- Left alone: the 3D models. The owner said they are bad and to leave them for now, so the photo page does not lead to 3D.
+Needs the owner:
+- OK and a limit for a few real AI pictures. Everything so far was tested with a stand-in, so how good the pictures look is not known.
+- First entries for `/hot`: real cars, from friends. It is empty at launch and we do not add made-up ones.
+- Check entries: log in with an account listed in `OWNER_EMAILS` (Vercel) and open `/hot`. Entries wait until that is done.
+Decisions made without the owner:
+- Real photos are allowed on `/hot` (before, only 3D pictures could be shared), because it is about people's own cars. The plate is covered before
+  sending and nothing shows until the owner has looked at it.
+- Votes need a free account to count, so it is one each. No prize, and no leaderboard for race times, because a browser can fake them.
+- "Mod check" gave up its place in the menu to "Hot cars". It is still in the footer and on the home page.
+
 ## Ready to show investors (integration, 2026-12-27)
 - Why: the owner wants the site good enough to show VCs.
 - Done: the MOT check has its own page (`/mot`) and the home page leads with the number plate. 270 car pages, 36 make pages and a ranking come
@@ -21,7 +40,7 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Fixed: /stats called checks of a mod "MOT checks opened". It now counts number plates, MOT reports and garage quotes separately, by page.
   Visitors are counted afresh each day, so it cannot show how many came back.
 - Changed: the parts finder no longer says it "checks the part fits"; it shows what each shop says about fit.
-- `node test/e2e.mjs --size=phone|desktop --part=pages|3d` runs a quarter of the browser test, so the parts can run side by side.
+- `node test/e2e.mjs --size=phone|desktop --part=pages|3d|build` runs a quarter of the browser test, so the parts can run side by side.
 - Fixed (2026-12-28): Vercel refused every build since c9c7d93, because `includeFiles` in vercel.json had grown past its 256 characters. The live
   site was never affected. It is shorter now and `test/deploy.test.mjs` checks the limit. After a push, check that the Vercel build passed too.
 - Fixed (2026-12-28): that shorter setting then took the live home page, car pages and plate lookup down for about a minute when #61 was merged, until

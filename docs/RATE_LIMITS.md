@@ -39,6 +39,7 @@ Supabase table `rate_limits` to confirm that rows appear.
 
 | Route | Limit |
 | --- | --- |
+| `POST /api/preview` (AI pictures) | 3 a day without an account, 15 with one, 60 for the whole site (`PREVIEW_DAILY_MAX`). See docs/PHOTO_PREVIEW.md |
 | `POST /api/loi` | 5 per hour per connection, 2 per day per email (plus a database trigger: 2 per day per email) |
 | `POST /api/car-requests` | 8 per hour per connection; one request per email per car |
 | `POST /api/data-requests` | 5 per hour per connection |

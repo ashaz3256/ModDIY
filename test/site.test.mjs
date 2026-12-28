@@ -253,7 +253,7 @@ test('status banner comes from env, browsers get HTML error pages and the landin
   assert.equal((await call('/api/nope', { headers: { accept: 'text/html' } })).headers.get('content-type').includes('json'), true);
 
   const home = await (await call('/')).text();
-  assert.match(home, /<h1>Will your car pass its MOT\?<\/h1>/); assert.match(home, /<form class="plate" id="plate" action="\/mot">/);
+  assert.match(home, /<h1>See a mod on your car before you buy it<\/h1>/); assert.match(home, /<form class="plate" id="plate" action="\/mot">/);
   assert.match(await (await call('/demo')).text(), /Product finder/);
   for (const p of ['/privacy', '/terms', '/credits', '/request-car', '/stats', '/login', '/loi', '/profile']) assert.equal((await call(p)).status, 200, p);
 

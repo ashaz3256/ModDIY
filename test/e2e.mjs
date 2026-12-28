@@ -5,9 +5,10 @@
 // CDN is replaced by a small stand-in. The scan uses the built-in demo photos (no vision call).
 // three.js is served from /vendor, so the studio needs no network either.
 import { createServer } from 'node:http';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { memoryCommunityStore } from '../lib/community.mjs';
 import { createApp } from '../server.mjs';
 import { readCatalogue } from '../lib/builds.mjs';
 import { mockLookup } from '../lib/scan/reg.mjs';
@@ -43,7 +44,11 @@ process.env.SUPABASE_URL = mockUrl;
 process.env.SUPABASE_ANON_KEY = 'e2e-anon';
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-const app = createApp(await readCatalogue(), { cacheDir: join(ROOT, '.pitlane-cache-e2e'), regLookup: mockLookup() });
+// three cars already up on /hot, so there is something to vote on
+const community = memoryCommunityStore(), PHOTO = 'data:image/jpeg;base64,' + readFileSync(join(ROOT, 'public/demo/golf-front.jpg')).toString('base64');
+for (const car of ['Ford Fiesta', 'Honda Civic', 'Mazda MX-5']) await community.insert('someone-else', { car, car_key: car.toLowerCase(), title: null, picks: { picks: {}, custom: {}, finish: {}, contest: { kind: 'real' } }, image: PHOTO });
+
+const app = createApp(await readCatalogue(), { communityStore: community, cacheDir: join(ROOT, '.pitlane-cache-e2e'), regLookup: mockLookup() });
 const base = await listen(app);
 
 // ---- stand-in for supabase-js (browser side) ----
@@ -73,10 +78,12 @@ const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] }
 
 const failures = [];
 const ONLY = process.argv.find((a) => a.startsWith('--size='))?.slice(7);
-// --part=pages (the MOT report, car pages and forms) or --part=3d (login, scan, studio, community) runs half the steps, so the
-// halves can run side by side. With no --part, everything runs.
-const PART = process.argv.find((a) => a.startsWith('--part='))?.slice(7), PAGES = /^(home|a car page|public request-car form|privacy)/;
-if (PART && !['pages', '3d'].includes(PART)) throw new Error('--part is pages or 3d');
+// --part=pages (the MOT report, car pages and forms), --part=3d (login, scan, studio, community) or --part=build (the photo
+// page and voting, then a studio build by number plate, its cost and sharing) runs a third of the steps, so they can run side by side.
+// With no --part, everything runs.
+const PART = process.argv.find((a) => a.startsWith('--part='))?.slice(7), PAGES = /^(home|a car page|public request-car form|privacy)/,
+  BUILD = /^(see a mod|how hot|drag race|studio: number plate|studio: build cost)/, partOf = (name) => (PAGES.test(name) ? 'pages' : BUILD.test(name) ? 'build' : '3d');
+if (PART && !['pages', '3d', 'build'].includes(PART)) throw new Error('--part is pages, 3d or build');
 const ran = [];
 const SIZES = { phone: { width: 390, height: 844, isMobile: true, hasTouch: true }, desktop: { width: 1280, height: 800 } };
 
@@ -100,7 +107,7 @@ const horizontalScroll = (page) => page.evaluate(() => document.documentElement.
 
 async function journey(size) {
   const page = await newPage(size), step = async (name, fn) => {
-    if (PART && (PART === 'pages') !== PAGES.test(name)) return;
+    if (PART && PART !== partOf(name)) return;
     const t = Date.now();
     try { await fn(); } catch (e) { failures.push(`[${size}] ${name}: ${e.message.split('\n')[0]}`); }
     ran.push(`${((Date.now() - t) / 1000).toFixed(1)}s ${size} ${name.slice(0, 60)}`);
@@ -274,6 +281,67 @@ async function journey(size) {
     await go(href);
     await page.waitForSelector('body');
     if (await horizontalScroll(page) > 1) throw new Error('finder scrolls sideways');
+  });
+  await step('see a mod on a photo: ask, picture, change it, go back for free', async () => {
+    // a stand-in for the paid picture; the people check's download is skipped
+    const fake = 'data:image/jpeg;base64,' + readFileSync(join(ROOT, 'public/demo/golf-right.jpg')).toString('base64'), sent = [];
+    await page.route('**/api/preview', (r) => { sent.push(r.request().postDataJSON()); return r.fulfill({ json: { image: fake } }); });
+    await page.route(/mediapipe/, (r) => r.abort());
+    try {
+      await go('/');
+      await page.fill('#want', 'bronze wheels and lowered'); await page.click('#modask button');
+      await page.waitForURL(/\/garage/); await page.waitForFunction(() => document.querySelectorAll('#picked .chip').length === 2);
+      if (/bronze/i.test(page.url())) throw new Error('what was asked is in the address');
+      await page.click('#demo'); await page.waitForSelector('#before:not([hidden])');
+      await page.click('#go'); await page.waitForSelector('#after:not([hidden])');
+      if (sent[0].mods.join() !== 'wheels_bronze,lowered') throw new Error('asked for ' + sent[0].mods);
+      await page.fill('#ask', 'make the wheels gold'); await page.press('#ask', 'Enter'); await page.click('#go');
+      await page.waitForFunction(() => document.querySelectorAll('#shots button').length === 2);
+      await page.click('#shots button >> nth=0');
+      if (sent.length !== 2) throw new Error('going back to an earlier picture was charged again');
+      await page.click('#shots button >> nth=1');
+      const nameless = await unnamed(page); if (nameless.length) throw new Error('unnamed controls: ' + nameless.join(' | '));
+      if (await horizontalScroll(page) > 1) throw new Error('the photo page scrolls sideways');
+    } finally { await page.unroute('**/api/preview'); await page.unroute(/mediapipe/); }
+  });
+  await step('how hot is your car: vote before logging in, then log in, cover the plate and enter', async () => {
+    const p = await newPage(size);
+    try {
+      await p.route(/mediapipe/, (r) => r.abort());
+      await p.goto(base + '/hot', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('.duel .car:nth-child(2)');
+      if (await horizontalScroll(p) > 1) throw new Error('/hot scrolls sideways');
+      await p.click('.duel .car >> nth=0'); await p.waitForSelector('#count:not([hidden])');
+      if (!/your 1 vote count/.test(await p.textContent('#count'))) throw new Error('says: ' + await p.textContent('#count'));
+      if (await p.isVisible('#form')) throw new Error('the entry form is open to someone with no account');
+      await p.evaluate(() => localStorage.setItem('e2e.session', JSON.stringify({ access_token: 'e2e-token', user: { id: 'u1', email: 'e2e@example.com', user_metadata: { name: 'E2E' } } })));
+      await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => /vote now counts/.test(document.querySelector('#say').textContent));
+      const nameless = await unnamed(p); if (nameless.length) throw new Error('unnamed controls on /hot: ' + nameless.join(' | '));
+      await p.fill('#car', 'VW Golf ' + size); await p.setInputFiles('#file', join(ROOT, 'public/demo/golf-front.jpg')); await p.waitForSelector('#editor:not([hidden])');
+      await p.check('#own'); await p.click('#send');
+      if (!/number plate/.test(await p.textContent('#formSay'))) throw new Error('it let a photo through with no plate check');
+      await p.locator('#pic').scrollIntoViewIfNeeded();
+      const b = await p.locator('#pic').boundingBox(), y = Math.max(b.y, 80) + 60;
+      await p.mouse.move(b.x + b.width * 0.3, y); await p.mouse.down(); await p.mouse.move(b.x + b.width * 0.7, y + 50, { steps: 4 }); await p.mouse.up();
+      await p.click('#send'); await p.waitForFunction(() => /^Sent/.test(document.querySelector('#formSay').textContent));
+      await p.waitForFunction(() => /Waiting for us to check it/.test(document.querySelector('#mineList').textContent));
+      if (p.errors.length) throw new Error(p.errors[0]);
+    } finally { await p.context().close(); }
+  });
+  await step('drag race: too soon, then a full run and a time to share', async () => {
+    const p = await newPage(size);
+    try {
+      await p.goto(base + '/race?t=60000&car=Ford%20Fiesta', { waitUntil: 'domcontentloaded' });
+      await p.waitForFunction(() => /Beat 60\.000/.test(document.querySelector('#head').textContent));
+      if (await horizontalScroll(p) > 1) throw new Error('/race scrolls sideways');
+      await p.focus('#hit'); await p.keyboard.press('Space'); await p.keyboard.press('Space');
+      await p.waitForFunction(() => /Too soon/.test(document.querySelector('#msg').textContent));
+      await p.keyboard.press('Space'); await p.waitForFunction(() => document.querySelector('#hit').textContent === 'GO', null, { timeout: 8000 }); await p.keyboard.press('Space');
+      // change up whenever the needle is in the green
+      await p.evaluate(() => new Promise((ok) => { const hit = document.querySelector('#hit'), t = setInterval(() => { if (!document.querySelector('#result').hidden) { clearInterval(t); ok(); } else if (parseFloat(document.querySelector('#needle').style.width) >= 85 && hit.textContent === 'Change gear') hit.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); }, 8); }));
+      const time = parseFloat(await p.textContent('#time')); if (!(time > 11.6 && time < 20)) throw new Error('time: ' + time);
+      if (!/You beat Ford Fiesta/.test(await p.textContent('#verdict'))) throw new Error(await p.textContent('#verdict'));
+      if (p.errors.length) throw new Error(p.errors[0]);
+    } finally { await p.context().close(); }
   });
   await step('community feed: the shared build, a like, and opening it in the studio', async () => {
     await go('/community');

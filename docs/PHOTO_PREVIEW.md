@@ -1,0 +1,36 @@
+# See a mod on your car (`/garage`)
+
+The main thing on the site: say which mod you want, add a photo, see an AI picture of it on your car, then change it.
+
+1. **Ask.** `public/mod-ask.js` turns plain words ("bronze wheels and lowered") into options from
+   `data/mods-catalogue.json`. No AI call and no cost. Colours that are not on the menu are keys like `wheels:gold`. The
+   names and the sentence the AI sees come from a fixed list, so nothing a visitor types reaches the prompt.
+2. **Photo.** Shrunk to 1,280 px and people blurred on the device (`/scan/detect.js`). It leaves the tab only when a
+   picture is asked for, and is not saved.
+3. **Picture.** `POST /api/preview` (`lib/studio/preview.js`). Before/after slider, earlier pictures kept as thumbnails.
+   Going back to a set of mods already made is free.
+4. **Edit.** On the same photo, by asking again ("make the wheels gold") or picking from the list. The 3D studio is left out
+   on purpose for now: the owner is not happy with the models (28 December 2026).
+5. **Enter it** in "How hot is your car?" (docs/HOT.md).
+
+Mods with `studio: false` (boot spoiler, exhaust tips, stripes, arches, grille, mirrors, roof bars) show on photos only.
+
+## What it costs
+About 4 US cents a photo picture and 7 cents a studio render (Vercel AI Gateway, December 2026).
+
+| Who | Pictures a day |
+|---|---|
+| No account | 3 |
+| Logged in | 15 |
+| Whole site | 60, or `PREVIEW_DAILY_MAX` (0 stops them) |
+
+Counted just before the paid call in `chargePreview` (`server.mjs`), in Supabase when it is set up. A picture that fails
+still counts.
+
+## Handed over in this browser tab (sessionStorage)
+| Key | From, to | Holds |
+|---|---|---|
+| `moddiy_ask` | home, garage | what was typed |
+| `moddiy:garage-draft` | garage, garage | photo, last three pictures and mods, for a login |
+| `moddiy:entry` | garage, hot | the picture, car and mods |
+| `moddiy:garage` | studio, garage | car, mods, colours, finishes |

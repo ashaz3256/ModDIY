@@ -28,6 +28,7 @@ export const SOURCES = {
   rvlr11: { name: 'Road Vehicles Lighting Regulations 1989, regulation 11 (colour of light)', url: 'https://www.legislation.gov.uk/uksi/1989/1796/regulation/11' },
   rvlr16: { name: 'Road Vehicles Lighting Regulations 1989, regulation 16 (blue warning lamps)', url: 'https://www.legislation.gov.uk/uksi/1989/1796/regulation/16' },
   cu54: { name: 'Road Vehicles (Construction and Use) Regulations 1986, regulation 54 (silencers)', url: 'https://www.legislation.gov.uk/uksi/1986/1078/regulation/54' },
+  hwy98: { name: 'The Highway Code, rule 98: vehicle towing and loading', url: 'https://www.gov.uk/guidance/the-highway-code/rules-for-drivers-and-motorcyclists-89-to-102' },
   fos: { name: 'Financial Ombudsman Service: car modifications can wreck insurance', url: 'https://www.financial-ombudsman.org.uk/news/car-modifications-can-wreck-insurance' },
 };
 
@@ -153,6 +154,43 @@ export const RULES = {
       law: 'Mount it away from airbag panels, and set routes before you drive.',
       insurer: 'ask', insurerNote: 'Infotainment upgrades are minor but add value; mention them.',
       sources: ['motVisibility', 'motOther'],
+    },
+    // photo previews only (/garage): not in the 3D studio
+    boot: { ...BODY_KIT, law: 'It must not cover the high-level brake light, and nothing should stick out with a sharp edge.', sources: ['motBody', 'motLamps', 'fos'] },
+    exhaust: {
+      level: 'law',
+      mot: 'The exhaust must be secure (6.1.2) with no major leak (8.2.1.1), and must not be clearly louder than a similar car with a standard silencer (8.1.1).',
+      law: 'Cosmetic tips are fine. Altering the exhaust to make it louder is illegal (Construction and Use regulation 54).',
+      insurer: 'yes', insurerNote: 'Upgraded exhausts are on the Financial Ombudsman\'s list of undeclared mods.',
+      sources: ['motBody', 'motNuisance', 'cu54', 'fos'],
+    },
+    stripes: {
+      level: 'ok',
+      mot: 'Not tested, as long as nothing covers lights, reflectors or the number plate.',
+      law: 'DVLA records one main colour. If the car now looks a different colour overall, update your V5C log book.',
+      insurer: 'ask', insurerNote: 'Usually minor. Check your policy, as some insurers ask about any change to the paint.',
+      sources: ['v5c', 'fos'],
+    },
+    arches: {
+      ...BODY_KIT,
+      mot: 'Arches must be secure with no sharp edges likely to injure someone (6.2.1), and a tyre must not foul the body (5.2.3).',
+      law: 'Keep the tyres covered by the arches, and the lights, reflectors and number plate clear.',
+      sources: ['motBody', 'motWheels', 'fos'],
+    },
+    grille: { ...BODY_KIT, mot: 'The grille must be secure with no sharp edges likely to injure someone (6.2.1).', law: 'Keep the number plate, parking sensors, radar and any front camera clear, or driver aids may stop working.' },
+    mirrors: {
+      level: 'care',
+      mot: 'Mirrors the car must have need to be secure, undamaged and give a proper view behind (3.3). A new cap colour is not tested.',
+      law: 'Change the caps, not the glass, and keep any indicator or blind-spot light uncovered.',
+      insurer: 'ask', insurerNote: 'Minor. Check your policy wording.',
+      sources: ['motVisibility', 'fos'],
+    },
+    rack: {
+      level: 'care',
+      mot: 'Roof bars are not tested by name, but anything fixed to the body must be secure (6.2.1).',
+      law: 'Loads must be secure and must not stick out dangerously (Highway Code rule 98). Stay under the roof load limit in your handbook, and remember the extra height.',
+      insurer: 'ask', insurerNote: 'Usually minor. Check whether the box and what is in it are covered.',
+      sources: ['motBody', 'hwy98'],
     },
   },
   mods: {

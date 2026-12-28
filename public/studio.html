@@ -1279,7 +1279,8 @@ $('render').onclick = async () => {
   const { sharp: shot, draft } = capture();
   $('busy').hidden = false; $('render').disabled = true;
   try {
-    const r = await fetch('/api/preview', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify(scan ? { image: shot, angle:'scan', car: carName, mods: chosen().map(x => x.k) } : { image: draft, view: viewOf(), angle:'studio', car: carName, mods: chosen().map(x => x.k) }) });
+    const { authHeaders } = await import('/auth.js');
+    const r = await fetch('/api/preview', { method:'POST', headers:{ 'content-type':'application/json', ...(await authHeaders()) }, body: JSON.stringify(scan ? { image: shot, angle:'scan', car: carName, mods: chosen().map(x => x.k) } : { image: draft, view: viewOf(), angle:'studio', car: carName, mods: chosen().map(x => x.k) }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.image) throw new Error(j.error || 'Render failed. Try again.');
     showResult(shot, j.image);

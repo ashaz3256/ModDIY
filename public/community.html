@@ -38,7 +38,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/garage">See a mod</a><a href="/hot">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
   <p class="mono">Built in the 3D studio</p>
@@ -51,11 +51,11 @@
   <p class="status" id="status" role="status" aria-live="polite">Loading builds…</p>
   <ul class="feed" id="feed"></ul>
   <button class="btn ghost" id="more" type="button" hidden>Show more</button>
-  <p class="help">Pictures are the 3D studio's car, not photos of real cars. Resale notes are general guidance from published surveys, not a valuation. See something that should not be here? Use the request form on the <a href="/privacy">privacy page</a>.</p>
+  <p class="help">Pictures are the 3D studio's car unless marked “Real car” or “AI picture”. Resale notes are general guidance from published surveys, not a valuation. See something that should not be here? Use the request form on the <a href="/privacy">privacy page</a>.</p>
 </main>
 <footer class="site-footer">
   <div class="in">
-    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
     <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
   </div>
 </footer>
@@ -74,11 +74,11 @@ async function card(p) {
   const r = await RESALE;
   const down = p.mods.filter((m) => resaleNote(r, m.category, m.key)?.effect === 'reduces').map((m) => m.label);
   const li = document.createElement('li'); li.className = 'post'; li.id = p.id;
-  li.innerHTML = (p.image ? `<img class="pic" src="${esc(p.image)}" alt="3D studio picture of this ${esc(p.car)} build" loading="lazy" width="960" height="600">` : '<div class="pic none">No picture</div>') +
-    `<div class="body"><h2>${esc(p.title || p.car)}</h2><p class="mono car">${esc(p.car)} · ${esc(day(p.createdAt))}</p>
+  li.innerHTML = (p.image ? `<img class="pic" src="${esc(p.image)}" alt="${p.kind === 'real' ? 'Photo of a' : p.kind === 'ai' ? 'AI picture of a' : '3D studio picture of a'} ${esc(p.car)}" loading="lazy" width="960" height="600">` : '<div class="pic none">No picture</div>') +
+    `<div class="body"><h2>${esc(p.title || p.car)}</h2><p class="mono car">${esc(p.car)} · ${esc(day(p.createdAt))}${p.kind === 'real' ? ' · Real car' : p.kind === 'ai' ? ' · AI picture' : ''}</p>
     <ul class="mods" aria-label="Mods">${p.mods.map((m) => `<li>${esc(m.categoryLabel)}: ${esc(m.label)}</li>`).join('')}</ul>
-    ${r ? `<p class="resale-line"><b>Resale:</b> ${down.length ? esc(down.join(', ')) + ' can reduce value; keep the original parts.' : 'nothing here is known to cut value much.'}</p>` : ''}
-    <div class="acts"><button class="btn ghost like" type="button" aria-pressed="${p.liked}" data-like="${p.id}">♥ <span>${p.likes}</span><span class="trap"> likes</span></button><a class="btn" href="${esc(studioLink(p))}">Try it on my car</a></div></div>`;
+    ${r && p.mods.length ? `<p class="resale-line"><b>Resale:</b> ${down.length ? esc(down.join(', ')) + ' can reduce value; keep the original parts.' : 'nothing here is known to cut value much.'}</p>` : ''}
+    <div class="acts"><button class="btn ghost like" type="button" aria-pressed="${p.liked}" data-like="${p.id}">♥ <span>${p.likes}</span><span class="trap"> likes</span></button>${p.kind === '3d' ? `<a class="btn" href="${esc(studioLink(p))}">Try it on my car</a>` : `<a class="btn" href="/hot?car=${esc(p.id)}">How hot is it?</a>`}</div></div>`;
   return li;
 }
 // posts whose owner keeps a public build diary for that car get a link to it (lib/diary.mjs)

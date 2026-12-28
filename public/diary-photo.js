@@ -72,12 +72,12 @@ export async function blurPeople(canvas, waitMs = 5000) {
 }
 
 // A JPEG data URL under the server's limit: lowers the quality, then the size, until it fits.
-export function toJpeg(canvas) {
+export function toJpeg(canvas, most = MAX_CHARS) {
   let c = canvas;
   for (let round = 0; round < 6; round++) {
     for (const q of [0.82, 0.72, 0.6]) {
       const url = c.toDataURL('image/jpeg', q);
-      if (url.length <= MAX_CHARS) return url;
+      if (url.length <= most) return url;
     }
     const s = fitSize(c.width, c.height, Math.round(Math.max(c.width, c.height) * 0.8));
     const next = document.createElement('canvas'); next.width = s.width; next.height = s.height;

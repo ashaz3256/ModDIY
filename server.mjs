@@ -19,6 +19,7 @@ import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 import { createSiteApi } from './lib/site/routes.mjs';
 import { createSupabase } from './lib/site/supabase.mjs';
 import { shopMeta } from './lib/site/shops.mjs';
+import { createNotifier } from './lib/site/notify.mjs';
 import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from './lib/community.mjs';
 import { createDiaryApi, diarySummary, memoryDiaryStore, publicDiary, supabaseDiaryStore } from './lib/diary.mjs';
 import { createReferralApi, memoryReferralStore, supabaseReferralStore } from './lib/referrals.mjs';
@@ -47,7 +48,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
+const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/hot': '/hot.html', '/race': '/race.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
 // Mod ideas pages (lib/ideas.mjs): static files in public/ideas/, served without the .html ending like Vercel's cleanUrls.
 const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/(?:ideas|guides)\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
 // '/' is the landing page; the product finder is /demo and /build.
@@ -75,6 +76,27 @@ async function requireSignedIn(req) {
     headers: { apikey: supabaseAnonKey, authorization: 'Bearer ' + token },
   }).catch(() => null);
   if (!r || !r.ok) fail(401, 'Your session has ended. Log in again to scan your car.');
+}
+// AI pictures cost a few pence each, so they are counted (in Supabase when it is set up, so the count holds across
+// servers): a few a day without an account, more with one, and a ceiling for the whole site. docs/PHOTO_PREVIEW.md
+const PREVIEWS = { guest: 3, member: 15, site: 60 };
+async function chargePreview(req, site) {
+  const day = 86400, { supabaseUrl, supabaseAnonKey } = supabaseConfig(), token = bearer(req);
+  let user = null;
+  if (token && supabaseUrl && supabaseAnonKey) {
+    const r = await fetch(new URL('/auth/v1/user', supabaseUrl), { headers: { apikey: supabaseAnonKey, authorization: 'Bearer ' + token } }).catch(() => null);
+    user = r?.ok ? (await r.json().catch(() => null))?.id || null : null;
+  }
+  const refuse = (message, code) => { throw Object.assign(new Error(message), { status: 429, code }); };
+  try { await (user ? site.limit(req, 'preview-user', PREVIEWS.member, day, user) : site.limit(req, 'preview-guest', PREVIEWS.guest, day)); }
+  catch (e) {
+    if (e.status !== 429) throw e;
+    if (user) refuse('You have used today’s ' + PREVIEWS.member + ' pictures. Come back tomorrow for more.', 'used');
+    refuse('That’s your ' + PREVIEWS.guest + ' free pictures for today. Create a free account to make more.', 'login');
+  }
+  const max = Number.parseInt(process.env.PREVIEW_DAILY_MAX || '', 10);
+  try { await site.limit(req, 'preview-site', Number.isFinite(max) && max >= 0 ? max : PREVIEWS.site, day, 'all'); }
+  catch (e) { if (e.status !== 429) throw e; refuse('We’ve made all the pictures we can today. Try again tomorrow.', 'busy'); }
 }
 async function studio(req, res, u, site) {
   const handler = (await studioApi[u.pathname]())[req.method];
@@ -104,6 +126,7 @@ async function studio(req, res, u, site) {
       headers,
       body: payload,
     }),
+    u.pathname === '/api/preview' ? { charge: () => chargePreview(req, site) } : undefined,
   );
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
@@ -210,6 +233,7 @@ export function createApp(catalogue, options = {}) {
     store: communityStore,
     supabase: sb, catalogue: readModsCatalogue, limit: site.limit, record: site.record,
     owners: () => (env.OWNER_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean),
+    notify: (m) => createNotifier(env, options.fetchImpl).send(m), now: options.now,
   });
   // Build diaries (lib/diary.mjs, docs/DIARY.md): the same store choice as the community feed.
   const diaryStore = options.diaryStore || (sb.hasService ? supabaseDiaryStore(sb) : memoryDiaryStore());
