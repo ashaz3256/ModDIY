@@ -22,6 +22,8 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   Visitors are counted afresh each day, so it cannot show how many came back.
 - Changed: the parts finder no longer says it "checks the part fits"; it shows what each shop says about fit.
 - `node test/e2e.mjs --size=phone|desktop --part=pages|3d` runs a quarter of the browser test, so the parts can run side by side.
+- Fixed (2026-12-28): Vercel refused every build since c9c7d93, because `includeFiles` in vercel.json had grown past its 256 characters. The live
+  site was never affected. It is shorter now and `test/deploy.test.mjs` checks the limit. After a push, check that the Vercel build passed too.
 - Checked (2026-12-28): the whole browser test passes on phone and desktop. The slowest step by far is adding a mod in the 3D studio (about
   5 minutes on desktop), because the test draws the 3D without a graphics card.
 - Checked: all 23 database tables the site needs exist on the live project (issue #3 can be closed once the owner agrees).
