@@ -78,7 +78,7 @@
         <label><input type="checkbox" name="areas" value="WN"> WN · Wigan</label>
         <label><input type="checkbox" name="areas" value="WA"> WA · Warrington, Leigh</label>
       </div>
-      <div class="field" style="margin-top:10px"><label class="mono" for="moreAreas">Only some districts? (optional)</label><input id="moreAreas" maxlength="200" placeholder="e.g. M14, M20, SK4"><div class="help">Postcode districts, separated by commas. Your own postcode area is always included.</div></div>
+      <div class="field" style="margin-top:10px"><label class="mono" for="moreAreas">Any other districts? (optional)</label><input id="moreAreas" maxlength="200" placeholder="e.g. M14, M20, SK4" aria-describedby="moreAreas_h"><div class="hint" id="moreAreas_h"></div><div class="help">First half of the postcode, separated by commas. You always get requests from your whole home area, for example all of M.</div></div>
     </fieldset>
     <div class="field"><label class="mono" for="notes">Anything else? (optional)</label><textarea id="notes" maxlength="1000" placeholder="e.g. we only do German cars, mobile fitting available"></textarea></div>
     <div class="trap" aria-hidden="true"><label>Website <input id="website" tabindex="-1" autocomplete="off"></label></div>
@@ -88,17 +88,17 @@
     <div class="status" id="status" role="status" aria-live="polite"></div>
   </form>
   <section class="card" aria-labelledby="howHead">
-    <p class="mono" id="howHead">How it works</p>
+    <h2 class="mono" id="howHead">How it works</h2>
     <ol class="how">
       <li>A driver picks mods on a 3D version of their car, like a satin black wrap, rear tint and lowered springs.</li>
       <li>They tap "Get this fitted near me" and give their postcode and contact details.</li>
       <li>We send the build to up to 3 shops near them that fit those mods. You get the car, the mods, the area, when they want it done and how to reach them.</li>
       <li>You contact the driver and quote them yourself. The job and the price are between you and them.</li>
     </ol>
-    <p class="help">Free while we're starting out. If we ever ask shops to pay for leads, we'll agree it with you first, and you can stop leads at any time by replying to any lead email.</p>
+    <p class="help">Free while we're starting out. If we ever ask shops to pay for leads, we'll agree it with you first, and you can stop leads at any time by emailing <a href="mailto:hello@moddiy.co.uk">hello@moddiy.co.uk</a>.</p>
     <p class="help">We check every shop before switching it on, so leads start after we've been in touch.</p>
-    <p class="mono" style="margin-top:18px">Your free shop page</p>
-    <p class="help">Once you're switched on you get a public page on <a href="/shops">ModDIY's fitter list</a> with what you fit, the guide prices you choose to show, photos of your finished builds and reviews from drivers. Edit it at <a href="/my-shop">/my-shop</a> by logging in with the email you sign up with.</p>
+    <h2 class="mono" style="margin-top:18px">Your free shop page</h2>
+    <p class="help">Once you're switched on you get a public page on <a href="/shops">ModDIY's fitter list</a> with what you fit, the guide prices you choose to show, photos of your finished builds and reviews from drivers. To edit it, <a href="/login?mode=signup&amp;next=%2Fmy-shop">make a free ModDIY account</a> with the same email, then go to <a href="/my-shop">your shop page</a>.</p>
   </section>
 </div>
 </main>
@@ -111,13 +111,15 @@
 <script type="module">
 // Shop sign-up for "Get this fitted near me" leads (docs/FITTERS.md). Posts to /api/fitters; the owner switches shops on.
 const $ = (id) => document.getElementById(id);
-const FIELDS = ['business_name', 'contact_name', 'postcode', 'email', 'phone', 'link', 'trades', 'agreed'];
+const FIELDS = ['business_name', 'contact_name', 'postcode', 'email', 'phone', 'link', 'trades', 'moreAreas', 'agreed'];
 const openedAt = Date.now();
 const ticked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
 function clear() { for (const f of FIELDS) { $(f)?.removeAttribute('aria-invalid'); $(f + '_h').textContent = ''; } $('status').textContent = ''; $('status').className = 'status'; }
 function flag(f, msg) { $(f)?.setAttribute('aria-invalid', 'true'); $(f + '_h').textContent = msg; }
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault(); clear();
+  const odd = $('moreAreas').value.split(/[\s,;]+/).filter((a) => a && !/^[A-Za-z]{1,2}(\d[A-Za-z\d]?)?$/.test(a));
+  if (odd.length) { flag('moreAreas', 'Use the first half of a postcode, like SK4. Not understood: ' + odd.join(', ')); $('moreAreas').focus(); return; }
   const body = {
     business_name: $('business_name').value, contact_name: $('contact_name').value, postcode: $('postcode').value,
     email: $('email').value, phone: $('phone').value, link: $('link').value, notes: $('notes').value,
@@ -128,12 +130,12 @@ $('form').addEventListener('submit', async (e) => {
   try {
     const r = await fetch('/api/fitters', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
-    if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) if (FIELDS.includes(k)) flag(k, m); (document.querySelector('[aria-invalid=true]') || $('trades').querySelector('input'))?.focus(); return; }
+    if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) if (FIELDS.includes(k)) flag(k, m); const bad = document.querySelector('[aria-invalid=true]'); if (bad?.id === 'trades') { bad.querySelector('input').focus(); $('trades_h').scrollIntoView({ block: 'end' }); } else bad?.focus(); return; }
     if (!r.ok) throw new Error(j.error || 'Could not save. Try again in a minute.');
     $('status').className = 'status ok';
     $('status').textContent = 'Thanks. We have ' + body.business_name.trim() + ' on the list and will be in touch at ' + body.email.trim() + ' before we switch leads on.';
     $('form').reset();
-  } catch (err) { $('status').className = 'status err'; $('status').textContent = err.message; }
+  } catch (err) { $('status').className = 'status err'; $('status').textContent = err instanceof TypeError ? 'No connection. Check your signal and try again.' : err.message; }
   finally { btn.disabled = false; btn.textContent = 'List my shop'; }
 });
 </script>

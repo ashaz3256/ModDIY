@@ -96,3 +96,8 @@ test('the page uses the checker, counts it and is linked from the site', () => {
   assert.match(read('public/index.html'), /href="\/mod-check"/);
   assert.match(read('server.mjs'), /'\/mod-check': '\/mod-check\.html'/);
 });
+
+test('search finds a mod by the plural people type', () => {
+  for (const [typed, id] of [['spacers', 'spacers'], ['tints', 'front-tint'], ['exhausts', 'louder-exhaust']]) assert.ok(searchMods(typed).includes(id), typed);
+  assert.deepEqual(searchMods('zzzz'), []);
+});

@@ -26,6 +26,7 @@ const mock = createServer((req, res) => {
   res.setHeader('content-type', 'application/json');
   if (req.url.startsWith('/auth/v1/user')) {
     if (/Bearer e2e-token/.test(req.headers.authorization || '')) return res.end(JSON.stringify({ id: 'u1', email: 'e2e@example.com' }));
+    if (/Bearer e2e-owner/.test(req.headers.authorization || '')) return res.end(JSON.stringify({ id: 'u0', email: 'owner@example.com', email_confirmed_at: '2026-01-01T00:00:00Z' }));
     res.statusCode = 401; return res.end('{}');
   }
   if (req.url.startsWith('/rest/v1/builds')) {
@@ -42,6 +43,7 @@ const mock = createServer((req, res) => {
 const mockUrl = await listen(mock);
 process.env.SUPABASE_URL = mockUrl;
 process.env.SUPABASE_ANON_KEY = 'e2e-anon';
+process.env.OWNER_EMAILS = 'owner@example.com';
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 // three cars already up on /hot, so there is something to vote on
@@ -308,7 +310,7 @@ async function journey(size) {
       const order = await page.$$eval('.step h3', (l) => l.map((h) => h.textContent.trim().replace(/\s+/g, ' ')).join('|'));
       if (order !== '1 Lowered suspension|2 Gold wheels') throw new Error('the plan says ' + order);
       if (/data:image|blob:/.test(await page.content())) throw new Error('the photo is in the plan');
-      await page.click('#save'); await page.selectOption('#xp', 'lots'); await page.waitForURL(/xp=lots/); await page.click('.step:nth-of-type(1) [data-fit]');
+      await page.click('#save'); await page.selectOption('#xp', 'lots'); await page.click('#setup button'); await page.waitForURL(/xp=lots/); await page.click('.step:nth-of-type(1) [data-fit]');
       if (await page.inputValue('#qCar') !== 'VW Golf Mk6' || await page.locator('[data-job]:checked').count() < 1) throw new Error('the fitter form does not know the car or the job');
       const plain = await unnamed(page); if (plain.length) throw new Error('unnamed controls on the plan: ' + plain.join(' | '));
       if (await horizontalScroll(page) > 1) throw new Error('the plan scrolls sideways');
@@ -356,6 +358,14 @@ async function journey(size) {
     } finally { await p.context().close(); }
   });
   await step('community feed: the shared build, a like, and opening it in the studio', async () => {
+    // a build with a picture waits until the site owner has looked at it, then it is in the feed
+    const api = async (path, token, body) => (await fetch(base + '/api/community' + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: body && JSON.stringify(body) })).json();
+    const title = 'E2E build ' + size;
+    if ((await api('')).posts.some((p) => p.title === title)) throw new Error('the build was public before the owner looked at it');
+    if ((await api('/waiting', 'e2e-token')).owner !== false) throw new Error('somebody else can see what is waiting');
+    const wait = (await api('/waiting', 'e2e-owner')).entries.find((e) => e.title === title);
+    if (!wait) throw new Error('the build is not in the owner’s list');
+    await api('/' + wait.id + '/hide', 'e2e-owner', { hidden: false });
     await go('/community');
     await page.waitForFunction((t) => [...document.querySelectorAll('.post h2')].some((h) => h.textContent === t), 'E2E build ' + size, { polling: 250, timeout: 10000 });
     if (await horizontalScroll(page) > 1) throw new Error('community scrolls sideways');
@@ -375,6 +385,7 @@ async function journey(size) {
     if (PART === 'build') { await go('/privacy'); await page.evaluate(() => localStorage.setItem('e2e.session', JSON.stringify({ access_token: 'e2e-token', user: { id: 'u1', email: 'e2e@example.com', user_metadata: { name: 'E2E' } } }))); }
     await go('/studio');
     await page.waitForFunction(() => window.__test?.ready, null, { polling: 250, timeout: 45000 });
+    if (await page.isVisible('#toolsBtn')) await page.click('#toolsBtn');      // on a phone the plate is behind "Views", so the car can be seen
     await page.waitForSelector('#regRow button', { state: 'visible', timeout: 15000 });
     await page.$eval('#regRow button', (b) => b.click());
     await page.waitForSelector('#regRow input[name=reg]', { state: 'visible', timeout: 15000 });

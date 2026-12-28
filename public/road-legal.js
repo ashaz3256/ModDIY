@@ -34,7 +34,7 @@ export const SOURCES = {
 
 export const LEVELS = {
   ok: { label: 'Cosmetic', css: 'z-diy', short: 'No MOT issue' },
-  care: { label: 'MOT checks this', css: 'z-amb', short: 'Fit it right' },
+  care: { label: 'Take care', css: 'z-amb', short: 'Fit it right' },
   law: { label: 'Legal limit', css: 'z-red', short: 'Legal limit' },
 };
 

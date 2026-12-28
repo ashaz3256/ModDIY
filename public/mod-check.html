@@ -12,7 +12,7 @@
 <meta property="og:title" content="Is my car mod legal? MOT and insurance checker">
 <meta property="og:description" content="Will it fail the MOT? Is it legal? Do you have to tell your insurer? Check your mods against the official UK rules.">
 <meta property="og:url" content="https://moddiy.co.uk/mod-check">
-<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-launch.jpg">
+<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/pitlane.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +54,7 @@
 </header>
 <main id="content" class="page" tabindex="-1">
 <h1>Is my mod legal?</h1>
-<p class="lede">Pick a mod. See if it passes the MOT, if it is legal on the road and if you need to tell your insurer. Every answer links to the official rule.</p>
+<p class="lede">Pick a mod. See if it passes the MOT, if it is legal on the road and if you need to tell your insurer. Every answer links to where it comes from.</p>
 
 <div class="field search">
   <label class="mono" for="q">Search mods</label>
@@ -62,11 +62,11 @@
 </div>
 <p class="key"><span><i class="dot no"></i>Illegal, fails the MOT or has a limit</span><span><i class="dot care"></i>Take care</span><span><i class="dot ok"></i>Fine</span></p>
 <div class="groups" id="groups"></div>
-<p class="empty" id="none" hidden>No mod matches that yet. Try a simpler word, or <a href="/request-car">tell us what to add</a>.</p>
+<p class="empty" id="none" hidden>No mod matches that. Try a simpler word, such as tint, exhaust or lights.</p>
 
 
 
-<section class="results" id="results" aria-live="polite"></section>
+<section class="results" id="results"></section>
 <section class="card insq" id="ins" hidden aria-label="Insurance that covers your mods"></section>
 
 <div class="bar" id="bar" hidden>
@@ -198,7 +198,7 @@ $('groups').addEventListener('click', (e) => {
 });
 $('results').addEventListener('click', (e) => {
   const b = e.target.closest('[data-remove]'); if (!b) return;
-  picked = picked.filter((x) => x !== b.dataset.remove); draw();
+  picked = picked.filter((x) => x !== b.dataset.remove); draw(); (document.querySelector('[data-remove]') || $('q')).focus({ preventScroll: true });
 });
 $('q').addEventListener('input', drawChips);
 $('clear').onclick = () => { picked = []; draw(); $('q').focus(); };
@@ -208,7 +208,7 @@ $('share').onclick = async () => {
   try {
     if (navigator.share) { await navigator.share({ title: 'Is my mod legal?', text, url: u.href }); return; }
     await navigator.clipboard.writeText(u.href);
-    $('toast').textContent = 'Link copied. Paste it anywhere.';
+    $('toast').textContent = 'Link copied. Paste it anywhere.'; $('share').textContent = 'Link copied'; setTimeout(() => { $('share').textContent = 'Share'; }, 2500);
   } catch (err) { if (err?.name !== 'AbortError') $('toast').textContent = 'Copy this link: ' + u.href; }
 };
 

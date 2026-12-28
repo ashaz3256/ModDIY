@@ -28,12 +28,12 @@ if (data) {
   drawSave();
   $('save').onclick = () => {
     if (isSaved()) { store.set(PLANS, plans().filter((p) => p.url !== data.url)); drawSave(); say('Taken out of your saved plans.'); return; }
-    const ok = store.set(PLANS, [{ url: data.url, car: data.car, mods: data.mods, at: Date.now() }, ...plans()].slice(0, KEEP)); drawSave();
+    const ok = store.set(PLANS, [{ url: data.url, car: data.car, mods: data.mods, at: Date.now() }, ...plans().filter((p) => p.car !== data.car || p.mods.join() !== data.mods.join())].slice(0, KEEP)); drawSave(); drawSaved();
     say(ok ? 'Saved on this phone or computer. Find it again at moddiy.co.uk/plan.' : 'This browser won’t let us save it. Use the share link to keep it.');
     if (ok) window.modTrack?.('build_saved');
   };
   $('share').onclick = async () => {
-    const title = 'Build plan' + (data.car ? ' for a ' + data.car : '');
+    const title = 'Build plan' + (data.car ? ': ' + data.car : '');
     try {
       if (navigator.share) { await navigator.share({ title, url: full }); window.modTrack?.('build_shared'); return; }
       await navigator.clipboard.writeText(full); say('Link copied. It shows the car and the mods, not your photo.'); window.modTrack?.('build_shared');
@@ -45,21 +45,21 @@ if (data) {
   addEventListener('beforeprint', () => { opened = [...document.querySelectorAll('.step details:not([open])')]; opened.forEach((d) => { d.open = true; }); });
   addEventListener('afterprint', () => { opened.forEach((d) => { d.open = false; }); opened = []; });
 
-  // the car and experience are remembered for the guides and repairs pages, and used here if the link had none
+  // the car and experience are remembered for the guides and repairs pages, and used here if the link had none. Only when
+  // somebody presses Update: the plan on show may be a friend's
   const params = new URLSearchParams(location.search);
-  if (data.car) { if (!store.text(CAR)) store.put(CAR, data.car); } else if (!$('car').value) $('car').value = store.text(CAR).slice(0, 60);
+  if (!data.car && !$('car').value) $('car').value = store.text(CAR).slice(0, 60);
   $('setup').addEventListener('submit', () => { store.put(CAR, $('car').value.trim()); store.put(XP, $('xp').value); });
-  $('xp').addEventListener('change', () => $('setup').requestSubmit());
   if (!params.has('xp') && ['some', 'lots'].includes(store.text(XP))) $('xp').value = store.text(XP), $('setup').querySelector('button').textContent = 'Update for your experience';
 
-  let at = Date.now(), opener = null;
+  const at = Date.now(); let opener = null;
   const have = new Set(store.get(TOOLS, []));
   document.querySelectorAll('[data-tool]').forEach((t) => { t.checked = have.has(t.dataset.tool); t.onchange = () => { t.checked ? have.add(t.dataset.tool) : have.delete(t.dataset.tool); store.set(TOOLS, [...have]); }; });
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-parts]')) window.modTrack?.('parts_opened');
     const fit = e.target.closest('[data-fit], #fitBtn'); if (!fit) return;
     e.preventDefault(); const job = fit.dataset.fit && document.querySelector(`[data-job="${CSS.escape(fit.dataset.fit)}"]`); if (job) job.checked = true;
-    if ($('quote').hidden) { at = Date.now(); window.modTrack?.('quote_opened'); }
+    if ($('quote').hidden) { window.modTrack?.('quote_opened'); }
     $('quote').hidden = false; $('qForm').hidden = false; $('qDone').hidden = true; opener = fit; if (!$('qCar').value) $('qCar').value = data.car || $('car').value;
     $('quote').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); (document.querySelector('[data-job]') || $('qCar')).focus({ preventScroll: true });
   });

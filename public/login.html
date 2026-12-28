@@ -18,7 +18,7 @@
   .auth h1 { font-size:44px; }
   .switch { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line2); border-radius:8px; margin-bottom:20px; }
   .switch button { padding:12px 10px; min-height:44px; background:transparent; border:0; color:var(--muted); font:600 16px Barlow, system-ui, sans-serif; cursor:pointer; }
-  .switch button[aria-selected=true] { background:var(--accent); color:#0b0b0b; }
+  .switch button[aria-pressed=true] { background:var(--accent); color:#0b0b0b; }
   .input { position:relative; }
   .peek { position:absolute; right:4px; top:50%; transform:translateY(-50%); min-height:44px; background:transparent; border:0; color:var(--muted); font:600 15px Barlow, system-ui, sans-serif; padding:6px 10px; cursor:pointer; }
   .peek:hover { color:var(--ink); }
@@ -41,7 +41,7 @@
 </header>
 
 <main id="content" class="page wrap-c" tabindex="-1">
-  <form class="card auth" id="form" novalidate>
+  <form class="card auth" id="form" method="post" novalidate onsubmit="return false">
     <div class="mono" id="kicker">Welcome back</div>
     <h1 id="title">Log <span>in</span></h1>
     <p class="lede" id="lede" style="font-size:16px">Pick up your scans and profile where you left off.</p>
@@ -109,6 +109,14 @@ const query = new URLSearchParams(location.search);
 const next = safeNext(query.get('next'));
 const actions = supabase ? createAccountActions(supabase, { origin: location.origin, next }) : null;
 let mode = 'login';
+// why somebody was sent here, when it was from a page that needs an account
+const WHY = {
+  '/diary': 'A build diary keeps each mod you do: what it cost, when, and a photo. It is saved in your free account.',
+  '/community': 'You need a free account to like a build, so it is one like each. Log in, then tap the heart again.',
+  '/studio': 'The 3D studio needs a free account. Log in or create one and we will take you straight there.',
+  '/scan': 'Scanning your car needs a free account. Log in or create one and we will take you straight there.',
+  '/hot': 'Your votes count once you log in, and you can enter your own car.',
+}[query.get('next') ? next.split(/[?#]/)[0] : ''];
 
 const COPY = {
   login:  { kicker: 'Welcome back', title: 'Log <span>in</span>', btn: 'Log in', lede: 'Pick up your scans and profile where you left off.' },
@@ -141,7 +149,7 @@ function setMode(m) {
   $('more').hidden = m === 'reset';
   $('legal').hidden = m !== 'signup';
   $('pwLabel').textContent = m === 'reset' ? 'New password' : 'Password';
-  $('kicker').textContent = c.kicker; $('title').innerHTML = c.title; $('lede').textContent = c.lede; $('submit').textContent = c.btn;
+  $('kicker').textContent = c.kicker; $('title').innerHTML = c.title; $('lede').textContent = (m !== 'reset' && WHY) || c.lede; $('submit').textContent = c.btn;
   fields.password.autocomplete = m === 'login' ? 'current-password' : 'new-password';
   document.title = (m === 'signup' ? 'Create account' : m === 'reset' ? 'New password' : 'Log in') + ' · ModDIY';
   clearErrors();
@@ -191,7 +199,7 @@ form.addEventListener('submit', async (e) => {
 
 // Start-up: pick the mode, and skip the form for anyone already signed in.
 const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
-if (query.get('mode') === 'signup') setMode('signup');
+if (query.get('mode') === 'signup') setMode('signup'); else if (WHY) $('lede').textContent = WHY;
 if (!isConfigured()) {
   status('Accounts are not switched on in this version of the site. You can still browse parts and use the studio.', 'err');
 } else if (hash.get('error')) {

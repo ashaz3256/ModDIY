@@ -49,6 +49,8 @@
   .bad { color:var(--stop); margin:8px 0 0; } .bad:empty { display:none; } .light main .bad a { color:var(--stop); font-weight:700; }
   .three { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:26px; } .three p { margin:0 0 12px; color:var(--muted); }
   .next input { display:block; width:100%; max-width:380px; min-height:50px; padding:10px 14px; margin:6px 0 14px; } .next .btn { width:auto; } .skip { margin:4px 0 0; } .light main .skip a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
+  html { scroll-padding-bottom:90px; }                /* the sticky button would cover the choice a keyboard is on */
+  @media (hover:hover) and (pointer:fine) { #snap, #snap + .btn { display:none; } #pick + .btn { background:var(--accent); border-color:transparent; } }   /* a computer has no camera to open */
   @media (min-width:900px) { .work { grid-template-columns:minmax(0, 1.45fr) minmax(320px, 1fr); gap:34px; } .stage.start { min-height:430px; } }
 </style>
 <script src="/site.js" defer></script>
@@ -163,14 +165,17 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-key]'); if (!b || busy) return;
   const id = b.dataset.cat; $('err').textContent = '';
   choose(id, pick[id] === b.dataset.key ? null : b.dataset.key);
-  if (b.closest('#said')) $('said').textContent = '';
+  const asked = b.closest('#said'); if (asked) $('said').textContent = '';
   if (!photo) view = bestView(Object.keys(pick), view);
   draw();
+  if (asked) (document.querySelector(`#picked [data-key="${CSS.escape(b.dataset.key)}"]`) || $('ask')).focus({ preventScroll: true });
 });
 document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { if (busy) return; view = b.dataset.view; draw(); }; });
 
 function chip(c, o, extra = '') { return `<button class="chip${extra}" type="button" data-cat="${c.id}" data-key="${esc(o.key)}" aria-pressed="${pick[c.id] === o.key}"><i style="background:${esc(o.swatch)}"></i>${esc(o.label)}</button>`; }
 function draw() {
+  // the lists are written again below, so somebody using a keyboard is put back on the choice they were on
+  const on = document.activeElement, box = on?.closest?.('#cats, #picked, #shots, #said')?.id, was = on?.dataset?.key, shot = on?.dataset?.shot;
   const all = chosen(), list = drawn(), key = keyOf(), hit = shots.findIndex((s) => s.key === key);
   if (hit >= 0) cur = hit;                                       // already made this one: show it again, free
   const made = shots[cur], fresh = Boolean(made && hit >= 0);
@@ -195,6 +200,7 @@ function draw() {
   else if (!lost.length && /won’t show in a photo/.test($('note').textContent)) $('note').textContent = '';
   $('three').hidden = !made || view === 'interior'; $('next').hidden = !made; $('skip').hidden = !!made || !all.length;
   if (all.length) drawNext(all); else $('next').hidden = true;
+  if (box && !on.isConnected) ((was && document.querySelector(`#${box} [data-key="${CSS.escape(was)}"]`)) || (was && document.querySelector(`#picked [data-key="${CSS.escape(was)}"]`)) || (shot && document.querySelector(`#shots [data-shot="${shot}"]`)) || $('ask')).focus({ preventScroll: true });
 }
 $('shots').addEventListener('click', (e) => {
   const b = e.target.closest('[data-shot]'); if (!b || busy) return;
@@ -205,11 +211,12 @@ $('shots').addEventListener('click', (e) => {
 // the plan has every mod picked, including any this photo cannot show. Only the car and the mods go in its address
 function drawNext(list) {
   const q = new URLSearchParams(), car = $('car').value.trim(); if (car) q.set('car', car); q.set('mods', list.map((x) => x.o.key).join(','));
+  const xp = keep(() => localStorage.getItem('moddiy.guides.xp')); if (xp === 'some' || xp === 'lots') q.set('xp', xp);
   $('planMods').textContent = list.length === 1 ? 'your mod' : `your ${list.length} mods`; $('plan').href = $('skipTo').href = '/plan?' + q;
 }
 $('car').addEventListener('input', () => drawNext(chosen()));
 for (const id of ['plan', 'skipTo']) $(id).addEventListener('click', async (e) => {   // keep the photo in this tab, for coming back to change something
-  keep(() => { const car = $('car').value.trim(); if (car) localStorage.setItem('moddiy.repairs.car', car); });
+  keep(() => { const car = $('car').value.trim(); if (car && car !== OUR_CAR) localStorage.setItem('moddiy.repairs.car', car); });
   if (!photo || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault(); await saveDraft(); location.assign($(id).href);
 });
@@ -249,28 +256,28 @@ async function setPhoto(dataUrl, note = '') {
 }
 async function take(blob, check = true) {
   const id = ++turn;
-  $('err').textContent = ''; $('note').textContent = ''; wait('Checking your photo…');
+  $('err').textContent = ''; $('note').textContent = ''; wait(check ? 'Checking for people to blur. This can take 10 seconds.' : 'Loading the photo…');
   try {
     const c = await shrink(blob), note = check ? await tidy(c) : '';
     if (id !== turn) return;
     await setPhoto(c.toDataURL('image/jpeg', 0.88), note);
-  } catch { $('err').textContent = 'We couldn’t open that photo. Try a JPEG or PNG.'; }
+  } catch { $('note').textContent = 'We couldn’t open that photo. Try another one, or take a new photo.'; }
   finally { if (id === turn) wait(''); }
 }
 for (const id of ['snap', 'pick']) $(id).onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) take(f); };
-const OURS = { front: 'golf-front', side: 'golf-left', rear: 'golf-rear' };
+const OUR_CAR = 'VW Golf Mk6', OURS = { front: 'golf-front', side: 'golf-left', rear: 'golf-rear' };
 $('demo').onclick = async () => {
   if (view === 'interior') view = 'side';
-  try { const r = await fetch('/demo/' + OURS[view] + '.jpg'); if (!r.ok) throw new Error(); if (!$('car').value) $('car').value = 'VW Golf Mk6'; await take(await r.blob(), false); }
+  try { const r = await fetch('/demo/' + OURS[view] + '.jpg'); if (!r.ok) throw new Error(); if (!$('car').value) $('car').value = OUR_CAR; await take(await r.blob(), false); }
   catch { $('err').textContent = 'Our photo did not load. Try again, or use your own.'; }
 };
-$('again').onclick = () => { if (busy) return; turn++; photo = null; shots = []; cur = -1; $('note').textContent = ''; $('err').textContent = ''; $('stage').removeAttribute('style'); draw(); $('snap').focus(); };
+$('again').onclick = () => { if (busy) return; turn++; photo = null; shots = []; cur = -1; $('note').textContent = ''; $('err').textContent = ''; $('stage').removeAttribute('style'); if ($('car').value === OUR_CAR) $('car').value = ''; draw(); (getComputedStyle($('snap')).display === 'none' ? $('pick') : $('snap')).focus(); };
 
 // ---------- the picture ----------
 $('go').onclick = async () => {
   const list = drawn(), mods = list.map((x) => x.o.key), key = keyOf(), from = photo;
   if (busy || !from || !mods.length) return;
-  busy = true; $('err').textContent = ''; $('said').textContent = ''; draw(); wait('Fitting your mods. This takes 10 to 30 seconds.');
+  busy = true; $('err').textContent = ''; $('note').textContent = ''; $('said').textContent = ''; draw(); wait('Fitting your mods. This takes 10 to 30 seconds.');
   window.modTrack?.('build_started');
   try {
     const headers = await import('/auth.js').then((a) => a.authHeaders()).catch(() => ({}));
@@ -283,13 +290,16 @@ $('go').onclick = async () => {
   } catch (e) {
     $('err').textContent = e.message || 'The picture didn’t work this time. Try again.';
     if (e.code === 'login') {
-      const a = document.createElement('a'); a.href = '/login?next=%2Fgarage&mode=signup'; a.textContent = 'Create a free account';
+      const a = document.createElement('a'); a.href = '/login?next=%2Fgarage&mode=signup'; a.textContent = 'Create a free account to make more';
       a.onclick = (ev) => { ev.preventDefault(); saveDraft().then(() => location.assign(a.href)); };
       $('err').append(' ', a);
     }
   } finally {
     busy = false; wait(''); draw();
-    if (shots.length && !$('err').textContent) $('stage').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (shots.length && !$('err').textContent) {
+      $('note').textContent = 'Your picture is ready. Slide across it to see before and after.'; $('cut').focus({ preventScroll: true });
+      $('stage').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
   }
 };
 
@@ -335,8 +345,9 @@ if (/^data:image\/jpeg;base64,/.test(draft?.photo || '')) {
 }
 const asked = keep(() => sessionStorage.getItem('moddiy_ask')); keep(() => sessionStorage.removeItem('moddiy_ask'));   // typed on the home page
 if (asked) { $('ask').value = asked.slice(0, 200); hear(asked.slice(0, 200)); }
-// get the people check ready early: it is a large download
-import('/scan/detect.js').then((d) => d.loadDetector()).catch(() => {});
+if (location.hash === '#golf' && !photo) $('demo').click();                    // "Try our Golf" on the home page
+// the people check is a large download, so it starts when somebody goes to add a photo, not for everybody who looks at the page
+for (const id of ['snap', 'pick']) $(id).addEventListener('click', () => { import('/scan/detect.js').then((d) => d.loadDetector()).catch(() => {}); }, { once: true });
 </script>
 </body>
 </html>

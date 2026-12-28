@@ -56,7 +56,7 @@
 </form>
 <div class="chips" role="group" aria-label="Ideas"><button class="chip" type="button">Black roof</button><button class="chip" type="button">Ducktail spoiler</button><button class="chip" type="button">Matte grey wrap</button></div>
 </div>
-<a class="ours" href="/garage"><img src="/demo/golf-left.jpg" alt="Our silver VW Golf" width="1280" height="960"><span>No photo? Try our Golf</span></a>
+<a class="ours" href="/garage#golf"><img src="/demo/golf-left.jpg" alt="Our silver VW Golf" width="1280" height="960"><span>No photo? Try our Golf</span></a>
 </section>
 
 <section class="hot" aria-labelledby="hotH">
@@ -68,7 +68,7 @@
 <div>
 <h2 id="motH">Will it pass its MOT?</h2>
 <form class="plate" id="plate" action="/mot">
-  <span class="np"><span class="uk" aria-hidden="true">UK</span><input id="reg" maxlength="10" placeholder="AB12 CDE" aria-label="Your number plate" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></span>
+  <span class="np"><span class="uk" aria-hidden="true">UK</span><input id="reg" required maxlength="10" placeholder="AB12 CDE" aria-label="Your number plate" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></span>
   <button class="btn dark" type="submit">Check my car</button>
 </form>
 <p class="free">We do not save your plate. <a href="/mot#pick">No plate?</a></p>
@@ -116,6 +116,7 @@ $('plate').addEventListener('submit', (e) => {
 const show = (text) => { try { sessionStorage.setItem('moddiy_ask', text); } catch { /* as above */ } };
 $('modask').addEventListener('submit', () => show($('want').value));
 document.querySelectorAll('.hero .chip').forEach((b) => b.addEventListener('click', () => { show(b.textContent); location.assign('/garage'); }));
+document.querySelector('.ours').addEventListener('click', () => { if ($('want').value.trim()) show($('want').value); });
 $('ask').addEventListener('submit', () => { try { sessionStorage.setItem('moddiy_quote', $('q').value); } catch { /* as above */ } });
 </script>
 </body>

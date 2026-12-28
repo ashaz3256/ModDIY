@@ -9,6 +9,7 @@ import { readCatalogue } from '../lib/builds.mjs';
 import { createSiteApi, EVENT_NAMES } from '../lib/site/routes.mjs';
 import { cleanAreas, fitterRow, leadEmail, matchFitters, outward, tradeFor, tradesFor, TRADES, TRADE_KEYS } from '../lib/site/fitters.mjs';
 import { createNotifier } from '../lib/site/notify.mjs';
+import { webLink } from '../lib/site/validate.mjs';
 import { fixture } from './finder-fixture.mjs';
 import { startSupabaseMock, ANON, SERVICE } from './supabase-mock.mjs';
 
@@ -236,4 +237,9 @@ test('the studio asks to share with fitters, and /fitters is served', () => {
   assert.match(studio, /pass my name, email, phone, car, mods and postcode to up to 3 local fitters/);
   assert.match(read('server.mjs'), /'\/fitters': '\/fitters\.html'/);
   assert.match(read('public/privacy.html'), /Fitting shops that sign up/);
+});
+
+test('a website typed without https:// is kept as a website, and an Instagram name as a name', () => {
+  assert.deepEqual(['www.north.co.uk', 'facebook.com/north', 'north-wraps.co.uk', '@north', 'north.wraps', 'https://north.com', ''].map(webLink),
+    ['https://www.north.co.uk', 'https://facebook.com/north', 'https://north-wraps.co.uk', '@north', 'north.wraps', 'https://north.com', '']);
 });

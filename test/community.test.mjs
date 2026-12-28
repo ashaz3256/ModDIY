@@ -111,6 +111,8 @@ test('the feed filters by car, and lists the cars that have posts', async (t) =>
   const fiesta = await call('/api/community?car=' + encodeURIComponent('Ford Fiesta ST'));
   assert.equal(fiesta.data.posts.length, 2);
   assert.ok(fiesta.data.posts.every((p) => /fiesta/i.test(p.car)));
+  assert.equal((await call('/api/community?car=fiesta')).data.posts.length, 2, 'part of the name is enough');
+  assert.equal((await call('/api/community?car=' + encodeURIComponent('%'))).data.posts.length, 3, 'signs that mean "anything" to a database are dropped');
   const cars = await call('/api/community/cars');
   assert.deepEqual(cars.data.cars.map((c) => [c.key, c.posts]), [['ford fiesta st', 2], ['vw golf mk6', 1]]);
 });

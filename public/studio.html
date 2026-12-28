@@ -47,7 +47,7 @@
   #myCar input::placeholder { color:#8a909c; }
 
   /* build sheet, right */
-  .sheet { position:fixed; top:74px; right:22px; width:300px; z-index:5; background:var(--panel); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:4px; padding:16px; }
+  .sheet { position:fixed; top:74px; right:22px; width:300px; z-index:5; background:var(--panel); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:4px; padding:16px; max-height:calc(100vh - 82px - var(--bar-h, 168px)); overflow-y:auto; }
   .sheet h2 { margin:0 0 10px; font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:22px; text-transform:uppercase; display:flex; justify-content:space-between; align-items:baseline; }
   .sheet ul { list-style:none; margin:0 0 14px; padding:0; }
   .sheet li { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid var(--line); font-size:13.5px; }
@@ -184,7 +184,8 @@
     /* credits on phones: a short link on the mod bar's MOT line, so the build sheet stays short and never covers the tabs */
     .mcredit:not([hidden]) { display:block; position:absolute; right:12px; bottom:12px; margin:0; font-size:12px; }
     .law { padding-right:96px; }
-    .title { bottom:auto; top:64px; left:16px; }
+    .title { bottom:auto; top:64px; left:16px; right:16px; }
+    #demoCars { flex-wrap:nowrap; overflow-x:auto; }
     .title p { display:none; }
     .hint { display:none; }
       .top nav .tab { padding:8px 9px; font-size:12px; }
@@ -193,7 +194,7 @@
     .brand i, .brand .mono, .acct-name { display:none; }
     .loi-tab { display:none; }
     /* the MOT line under the options: chip and link only, so the mod bar stays its usual height */
-    .law .lawtext { display:none; }
+    .law .lawtext { display:none; } .law .lawtext.keep { display:block; }
     .sheet #extraRow .btn { padding:8px; font-size:14px; }
   }
   /* phones: big enough to tap, one line each, and the camera buttons fold behind "Views" so the car is not hidden
@@ -214,6 +215,8 @@
     #toolsBtn[aria-expanded=true]::after { transform:translateY(2px) rotate(-135deg); }
     .title:not(.tools-open) #views, .title:not(.tools-open) #extraTools { display:none !important; }
     #toGarage { white-space:normal; flex:1 1 0; min-width:0; }
+    .title:not(.tools-open) #regRow { display:none !important; }
+    #toGarage.btn { font-size:15px; padding:10px 12px; min-height:44px; }
     .cat { min-height:44px; }
     .how { padding:12px 4px; margin:-12px 0 -12px 4px; }
     .mcredit:not([hidden]) { padding:12px 0 12px 12px; bottom:0; }
@@ -224,6 +227,12 @@
     #sheetMore::after { content:""; width:7px; height:7px; margin-left:4px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); }
     #sheetMore[aria-expanded=true]::after { transform:translateY(2px) rotate(-135deg); }
     .sheet:has(#cta:not([hidden])):not(.more-open) :is(.duo, #share, #emailBtn, #extraRow, #legalSum) { display:none !important; }
+    /* on a short screen the car has to stay in view once a mod is on it: the sheet is one row, and the car name, shapes and
+       number plate wait behind "Views" */
+    body:has(#cta:not([hidden])) .title:not(.tools-open) :is(#myCar, #demoCars, #regRow) { display:none !important; }
+    .sheet:has(#cta:not([hidden])):not(.more-open) { display:flex; gap:8px; padding:8px; }
+    .sheet:has(#cta:not([hidden])):not(.more-open) > :not(#cta, #sheetMore, #err) { display:none !important; }
+    .sheet:has(#cta:not([hidden])):not(.more-open) #sheetMore { margin-top:0; }
     .sheet #cta { padding:12px; }
     /* before any mod is picked the sheet only held a greyed-out "Pick a mod" button over the car: hide it */
     .sheet:has(#render:disabled):has(#cta[hidden]):has(#err:empty):not(:has(#shotRow:not([hidden]))) { display:none; }
@@ -276,6 +285,7 @@
 
 <div class="hint mono" id="hint">Drag to spin · Tap a part to explore it</div>
 <aside class="partcard" id="partCard" aria-label="About this part" aria-live="polite" hidden></aside>
+<p class="loadcard" id="boot" role="status">Loading the 3D studio…</p>
 <div class="loadcard" id="loading" role="status" aria-live="polite" hidden>
   <div id="loadingText">Loading the 3D model</div>
   <div class="loadbar" id="loadingBar" role="progressbar" aria-label="3D model loading" aria-valuemin="0" aria-valuemax="100"><i></i></div>
@@ -297,7 +307,7 @@
     <button class="tab" type="button" data-view="front34">Front</button><button class="tab" type="button" data-view="side">Side</button><button class="tab" type="button" data-view="rear34">Rear</button><button class="tab" type="button" data-view="wheel">Wheel</button>
   </div>
   <div class="scanrow" id="extraTools">
-    <label class="tab" for="scanFile">Use my scan</label><button class="tab" id="inside" type="button" aria-pressed="false" hidden>Sit inside</button>
+    <label class="tab" for="scanFile">Open a 3D file (.glb)</label><button class="tab" id="inside" type="button" aria-pressed="false" hidden>Sit inside</button>
     <button class="tab" id="seatPos" type="button" hidden>Back seat</button>
     <button class="tab" id="lamps" type="button" aria-pressed="false" hidden>Lights on</button>
     <input type="file" id="scanFile" accept=".glb,.gltf,model/gltf-binary">
@@ -310,7 +320,7 @@
   <ul id="list"></ul>
   <p class="cost" id="cost" hidden aria-live="polite"></p>
   <a class="btn" id="cta" href="/demo" hidden>Find all parts</a>
-  <button class="btn ghost" id="sheetMore" type="button" aria-expanded="false">Share, render and more</button>
+  <button class="btn ghost" id="sheetMore" type="button" aria-expanded="false">Share, picture and more</button>
   <div class="duo"><button class="btn ghost" id="shareBtn" type="button" hidden>Share my build</button>
   <button class="btn ghost" id="render" disabled>Pick a mod</button></div>
   <button class="btn ghost" id="share" type="button" style="margin-top:8px" hidden>Share to community</button>
@@ -474,7 +484,7 @@ if (q.get('showcase') !== '1' && q.get('shared') !== '1') {
   function say() {
     if (said || window.__test) return; said = true;
     var card = document.getElementById('loading'); if (!card) return;
-    card.className = 'loadcard bad'; card.hidden = false;
+    document.getElementById('boot').hidden = true; card.className = 'loadcard bad'; card.hidden = false;
     document.getElementById('loadingText').textContent = 'The studio could not start. Check your connection, then reload the page.';
     var b = document.getElementById('loadingRetry'); b.textContent = 'Reload'; b.hidden = false; b.onclick = function () { location.reload(); };
   }
@@ -529,7 +539,7 @@ let demoIndex = null;     // which of our 3D demo cars is showing, for the share
 // retry: what "Try again" does; set by whoever started the load
 const load = { timer: 0, retry: null, state: 'ready' };
 function showLoading(at) {
-  const card = $('loading'), bar = $('loadingBar');
+  const card = $('loading'), bar = $('loadingBar'); $('boot').hidden = true;
   load.state = at.state; clearTimeout(load.timer);
   if (at.state === 'ready') { card.hidden = true; return; }
   if (at.state === 'failed') {
@@ -626,7 +636,7 @@ function showStandIn(shape, given) {
   $('carMeta').textContent = 'Similar shape · not your exact car';
   $('lead').textContent = (spec.known === false ? `We do not have a 3D model of this car yet, so this is ${aLabel} you can change below.` : `${aLabel[0].toUpperCase() + aLabel.slice(1)} the size of your car. We do not have its exact 3D model yet.`) + ' Try mods here, then see them on photos of your real car.';
   // the realistic view of a car we have no model of is the AI preview on its own photos: make that the main button
-  $('toGarage').className = 'btn'; $('toGarage').textContent = 'See it on your real car (AI photo preview)';
+  $('toGarage').className = 'btn'; $('toGarage').textContent = 'See it on your own photo';
   $('credit').hidden = true; $('mCredit').hidden = true;
   const row = $('demoCars'); row.innerHTML = ''; row.hidden = false; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Body shape');
   SHAPES.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tab'; b.textContent = SHAPE_LABELS[t]; b.setAttribute('aria-pressed', t === spec.type); b.onclick = () => { showStandIn(t); }; row.appendChild(b); });
@@ -673,7 +683,7 @@ if (!SHOW) import('/reg-box.js').then(async ({ regLookupAvailable, mountRegBox }
 }).catch(() => {});
 // the AI preview on the customer's own photos: the garage picks up this build (and /scan's photos, if any)
 $('toGarage').hidden = false;
-// phones: the build sheet's extra buttons fold behind "Share, render and more"
+// phones: the build sheet's extra buttons fold behind "Share, picture and more"
 $('sheetMore').onclick = () => { const open = document.querySelector('.sheet').classList.toggle('more-open'); $('sheetMore').setAttribute('aria-expanded', open ? 'true' : 'false'); };
 // phones: "Views" shows or hides the camera and extra buttons (folded by default so the car can be seen)
 $('toolsBtn').onclick = () => { const open = $('title').classList.toggle('tools-open'); $('toolsBtn').setAttribute('aria-expanded', open ? 'true' : 'false'); };
@@ -772,6 +782,9 @@ $('partCard').addEventListener('click', e => {
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('partCard').hidden) closePart(); });
 const carReady = loadCar();
+// until the car is in, the menu does not know which mods it can have
+document.querySelector('.bar').inert = true;
+Promise.resolve(carReady).catch(() => {}).finally(() => { $('boot').hidden = true; document.querySelector('.bar').inert = false; });
 moves.startIntro(carReady);     // the camera sweeps in once the car is there
 // a build saved on /scan (?build=<id>): shown on the car, then checked against the customer's photos. The scan session
 // owns this (public/scan/studio-match.js); this page only lends it the engine and a line under the lead text.
@@ -813,7 +826,7 @@ function drawCats() {
 // a car can rename an option to match the part it really has (a boot spoiler, not a roof spoiler)
 const named = o => car && car.names && car.names[o[0]] ? [o[0], ...car.names[o[0]], o[3]] : o;
 function drawOpts() {
-  const c = CATS.find(x => x.id === cat);
+  const c = CATS.find(x => x.id === cat), at = [...$('opts').querySelectorAll('button')].indexOf(document.activeElement);   // at: the keyboard's place
   $('opts').innerHTML = '';
   const none = document.createElement('button'); none.className = 'chip off'; none.textContent = 'Stock';
   none.setAttribute('aria-pressed', !pick[c.id]); none.onclick = () => { pick[c.id] = null; update(); moves.glideTo(c.id, cat, car); };
@@ -855,7 +868,9 @@ function drawOpts() {
     $('opts').appendChild(row);
   }
   drawLaw(c);
+  if (c.id === 'wheels' && car?.wheels?.length) { const note = document.createElement('span'); note.className = 'lawtext keep'; note.textContent = 'Wheel shapes are just for looking. They are not saved in your build, your share link or the parts list.'; $('law').append(note); }
   if (pick[c.id]) { const b = document.createElement('button'); b.className = 'how'; b.type = 'button'; b.textContent = "How it's fitted"; b.onclick = () => openGuide(c.id); $('law').appendChild(b); }
+  if (at > -1) $('opts').querySelectorAll('button')[at]?.focus({ preventScroll: true });
 }
 
 // ---------- MOT and legal check (public/road-legal.js): one line under the options, and the whole build in a dialog ----------
@@ -879,8 +894,9 @@ function ruleHtml(label, r) {
     <p class="soft">Sources: ${srcLinks(r.sources)}</p></div>`;
 }
 let dlgOpener = null;
-const openDlg = (id, focus) => { dlgOpener = document.activeElement; $(id).hidden = false; $(focus).focus({ preventScroll: true }); $(id).querySelector('.card').scrollTop = 0; };
-const closeDlg = id => { if ($(id).hidden) return; $(id).hidden = true; dlgOpener?.focus?.(); dlgOpener = null; };
+// while a box is open, everything behind it is out of reach of the keyboard and of screen readers
+const openDlg = (id, focus) => { dlgOpener = document.activeElement; $(id).hidden = false; for (const e of document.body.children) e.inert = !e.contains($(id)); $(focus).focus({ preventScroll: true }); $(id).querySelector('.card').scrollTop = 0; };
+const closeDlg = id => { if ($(id).hidden) return; $(id).hidden = true; for (const e of document.body.children) e.inert = false; dlgOpener?.focus?.(); dlgOpener = null; };
 function openLegal(picks) {
   const whole = !picks;
   const check = checkBuild(picks || legalPicks());
@@ -919,7 +935,7 @@ $('quoteDlg').onclick = e => { if (e.target === $('quoteDlg')) closeDlg('quoteDl
 $('quoteForm').addEventListener('submit', async e => {
   e.preventDefault();
   const f = $('quoteForm'), v = n => f.elements[n].value;
-  f.querySelectorAll('.bad').forEach(p => { p.textContent = ''; });
+  f.querySelectorAll('.bad').forEach(p => { p.textContent = ''; }); f.querySelectorAll('[aria-invalid]').forEach(b => { b.removeAttribute('aria-invalid'); });
   $('qErr').textContent = ''; $('qSend').disabled = true;
   try {
     const { authHeaders } = await import('/auth.js');
@@ -927,7 +943,7 @@ $('quoteForm').addEventListener('submit', async e => {
       mods: chosen().map(({ c, k, o }) => ({ key: k === 'custom' ? c.id + '_custom' : k, label: c.label + ': ' + o[1] })), source: params.get('ref') || '', elapsed: Date.now() - quoteOpenedAt };
     const r = await fetch('/api/quotes', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders().catch(() => ({}))) }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
-    if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) { const p = f.querySelector(`.bad[data-for="${k}"]`); if (p) p.textContent = m; else $('qErr').textContent = m; } return; }
+    if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) { const p = f.querySelector(`.bad[data-for="${k}"]`); if (!p) { $('qErr').textContent = m; continue; } p.textContent = m; const box = f.elements[k] || p.parentElement.querySelector('input,select,textarea'); if (box?.setAttribute) { p.id = 'bad_' + k; box.setAttribute('aria-invalid', 'true'); box.setAttribute('aria-describedby', p.id); } } f.querySelector('[aria-invalid=true]')?.focus(); return; }
     if (!r.ok) throw new Error(j.error || 'Could not send. Try again.');
     const first = v('name').trim().split(' ')[0], pc = v('postcode').toUpperCase().trim();
     $('qDoneText').textContent = j.matched
@@ -984,7 +1000,7 @@ function update() {
   if (!ch.length) $('list').innerHTML = '<div class="none">Pick mods from the bar below.</div>';
   [...$('list').querySelectorAll('li')].forEach(li => { li.onclick = e => { if (!e.target.closest('a')) openGuide(li.dataset.cat); }; });
   $('render').disabled = !ch.length;
-  $('render').textContent = ch.length ? 'Render this angle' : 'Pick a mod';
+  $('render').textContent = ch.length ? 'Make an AI picture of this view' : 'Pick a mod';
   const text = 'Build Studio: ' + ch.map(({ c, o }) => c.label + ': ' + o[1]).join('; ') + '. My car is: ' + (carName ? carName + '. ' : '');
   $('cta').hidden = !FINDER || !ch.length;
   $('share').hidden = !ch.length || SHOW;
@@ -1104,8 +1120,7 @@ function modSelection(c, o) {
 }
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.target.closest('input,textarea,select,dialog') || !$('guide').hidden) return;
-  const picked = e.target.closest('.chip[aria-pressed="true"]');
-  if ((picked || e.target === document.body || e.target.tagName === 'CANVAS') && FINDER && chosen().length) {
+  if (e.target.tagName === 'CANVAS' && FINDER && chosen().length) {
     e.preventDefault(); location.assign($('cta').href);
   }
 });

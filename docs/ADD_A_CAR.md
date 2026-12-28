@@ -120,3 +120,8 @@ node test/studio-builds.mjs --car=bmw-3-series-g20
 - More than one wheel design chosen while the page is open (one design is fitted when the car loads).
 - If a car needs something the format cannot say, do not add code for that car: extend the format in
   `docs/ENGINE_MANIFEST.md` first and write the reason under its "Changes".
+
+## Last step
+
+Email everyone who asked for this car: /request-car promises it. The addresses are in the
+`car_requests` table in Supabase (look it up by make and model).

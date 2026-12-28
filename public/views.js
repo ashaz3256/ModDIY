@@ -28,10 +28,10 @@ const listingLink = (p, label, cls) => link(p.outboundUrl || p.url, label, cls, 
 const affiliateNote = (p) =>
   p.affiliate ? '<p class="small affiliate-note">Affiliate link: ModDIY may earn a commission if you buy, at no extra cost to you.</p>' : '';
 export function searchShell(car, mod, mods = null) {
-  return `<header class="page-heading finder-heading"><h1>Find parts for your car</h1><p class="finder-intro">Type your car and what you want to fit. We search UK shops and show what each one says about price and fit.</p></header>
+  return `<header class="page-heading finder-heading"><h1>Find parts for your car</h1><p class="finder-intro">Type your car and what you want to fit. We search eBay, AliExpress and UK parts shops, and show what each one says about price and fit.</p></header>
     <form id="search-form" class="search-form" data-build="${Boolean(mods)}" data-mods="${esc(JSON.stringify(mods || []))}">
       <label><span>Your car</span><span class="input-shell">${icon('car-profile')}<input name="car" id="car" required maxlength="180" value="${esc(car)}" placeholder="e.g. 2016 VW Golf GTI, five-door"></span></label>
-      <label><span>Your modifications</span><span class="input-shell">${icon('wrench')}${mods ? `<textarea name="mod" id="mod" aria-label="Modifications" required rows="${Math.min(5, Math.max(2, mods.length))}" maxlength="6000">${mods.map((m) => esc(m.mod)).join('\n')}</textarea>` : `<input name="mod" id="mod" aria-label="Modification" required maxlength="6000" value="${esc(mod)}" placeholder="Black spoiler, mirror caps, alloy wheels">`}</span><small>${mods ? 'Enter searches all mods · Shift+Enter adds a line' : 'Separate parts with commas, then press Enter'}</small></label>
+      <label><span>Your modifications</span><span class="input-shell">${icon('wrench')}${mods ? `<textarea name="mod" id="mod" aria-label="Modifications" required rows="${Math.min(5, Math.max(2, mods.length))}" maxlength="6000">${mods.map((m) => esc(m.mod)).join('\n')}</textarea>` : `<input name="mod" id="mod" aria-label="Modification" required maxlength="6000" value="${esc(mod)}" placeholder="Black spoiler, mirror caps, alloy wheels">`}</span><small>${mods ? 'One part on each line, or put a comma between them' : 'Put a comma between parts'}</small></label>
       <button class="btn primary find-btn" type="submit">${icon('magnifying-glass')}Find all parts</button>
     </form><div id="results" aria-live="polite"></div>`;
 }
@@ -50,21 +50,22 @@ export function loading(text, detail = '') {
 export function resultsView(products, kind, checked, notice, sources = [], view = {}) {
   const { source = 'all', sort = 'relevance', limit = 8, idPrefix = '', compact = false } = view;
   const groups = compareGroups(products, source, sort),
-    visible = groups.slice(0, limit);
+    visible = groups.slice(0, limit),
+    shown = groups.reduce((n, g) => n + g.offers.length, 0);
   const fallbacks = sources.filter(
     (s) => s.searchUrl && !s.usable && (source === 'all' || source === s.id),
   );
   const direct = fallbacks.length
-    ? `<aside class="marketplace-fallback"><h3>Keep looking on marketplaces</h3><p>These links open a search. The listings there have not been verified by ModDIY.</p><div class="marketplace-links">${fallbacks.map((s) => `<div>${link(s.searchUrl, 'Search on ' + s.label, 'btn secondary')}<small>${s.status === 'unavailable' ? 'Search is temporarily unavailable.' : s.exclusions?.['page blocked or unreadable'] ? 'Listing pages could not be read.' : 'No listings could be verified for this selection.'}</small></div>`).join('')}</div></aside>`
+    ? `<aside class="marketplace-fallback"><h3>Keep looking on marketplaces</h3><p>These links open a search. The listings there have not been verified by ModDIY.</p><div class="marketplace-links">${fallbacks.map((s) => `<div>${link(s.searchUrl, 'Search on ' + s.label, 'btn secondary')}<small>${s.status === 'unavailable' ? 'We could not search here just now. The button opens the shop’s own search.' : s.exclusions?.['page blocked or unreadable'] ? 'We could not read these listings. Open the search to see them.' : 'We found no clear match. Open the search to look yourself.'}</small></div>`).join('')}</div></aside>`
     : '';
   const diagnostics = sources.length
-    ? `<details class="search-coverage"><summary>Search coverage ${icon('caret-down')}</summary><ul>${sources
+    ? `<details class="search-coverage"><summary>Where we looked ${icon('caret-down')}</summary><ul>${sources
         .map(
           (s) =>
-            `<li><strong>${esc(s.label)}</strong><span>${s.candidates} candidates · ${s.usable} usable offers</span><small>${
+            `<li><strong>${esc(s.label)}</strong><span>${s.candidates} page${s.candidates === 1 ? '' : 's'} found · ${s.usable} shown</span><small>${
               Object.entries(s.exclusions || {})
                 .map(([reason, n]) => esc(reason) + ' (' + n + ')')
-                .join(' · ') || 'No candidates excluded.'
+                .join(' · ') || 'Nothing left out.'
             }${s.message ? ' ' + esc(s.message) : ''}</small></li>`,
         )
         .join('')}</ul></details>`
@@ -82,8 +83,8 @@ export function resultsView(products, kind, checked, notice, sources = [], view 
               checked +
               ' listing pages and couldn’t establish a match for this car and modification.'
           : 'No suitable product pages could be verified for this selection.',
-        'focus-mod',
-        'Edit modification',
+        interrupted ? 'retry-search' : 'focus-mod',
+        interrupted ? 'Try again' : 'Change the part',
       )
     : '';
   const controls =
@@ -97,9 +98,9 @@ export function resultsView(products, kind, checked, notice, sources = [], view 
           )
           .join(
             '',
-          )}</select></label><label>Sort by<select id="${idPrefix}result-sort" aria-label="Sort by"><option value="relevance">Recommended mix</option><option value="delivered" ${sort === 'delivered' ? 'selected' : ''}>Lowest delivered price</option></select></label><p>Delivered price includes the kit and known UK postage. Unknown delivery sorts after confirmed totals.</p></div>`
+          )}</select></label><label>Sort by<select id="${idPrefix}result-sort" aria-label="Sort by"><option value="relevance">Recommended mix</option><option value="delivered" ${sort === 'delivered' ? 'selected' : ''}>Lowest delivered price</option></select></label><p>Delivered price is the part plus UK postage. Parts with no postage shown come last.</p></div>`
       : '';
-  return `${compact ? '' : `<div class="results-heading"><h2>${kind === 'example' ? 'Saved Golf example' : 'Search results'}</h2><span>${groups.length} kit${groups.length === 1 ? '' : 's'} · ${groups.reduce((n, g) => n + g.offers.length, 0)} seller offer${products.length === 1 ? '' : 's'}${checked ? ' · ' + checked + ' pages checked' : ''}</span></div>`}
+  return `${compact ? '' : `<div class="results-heading"><h2>${kind === 'example' ? 'Saved Golf example' : 'Search results'}</h2><span>${groups.length} part${groups.length === 1 ? '' : 's'} · ${shown} listing${shown === 1 ? '' : 's'}${checked ? ' · ' + checked + ' pages checked' : ''}</span></div>`}
     ${notice ? `<p class="small" role="status">${esc(notice)}</p>` : ''}${controls}${empty}
     ${products.length && !groups.length ? '<p class="filter-empty">No verified offers from this source. Try its direct search below or choose All sources.</p>' : ''}
     <div id="${idPrefix}product-list" class="product-list">${visible
@@ -115,7 +116,7 @@ export function resultsView(products, kind, checked, notice, sources = [], view 
           }</section>`,
       )
       .join('')}</div>
-    ${groups.length > limit ? `<div class="show-more"><span>Showing ${visible.length} of ${groups.length} kits</span><button class="btn secondary" data-action="show-more">Show more ${icon('plus')}</button></div>` : ''}${direct}${diagnostics}`;
+    ${groups.length > limit ? `<div class="show-more"><span>Showing ${visible.length} of ${groups.length} parts</span><button class="btn secondary" data-action="show-more">Show more ${icon('plus')}</button></div>` : ''}${direct}${diagnostics}`;
 }
 // total: public/build-cost.js buildTotal(groups), the cheapest offer for each mod added up
 function buildCostView(total, done) {
@@ -180,11 +181,11 @@ export function wheelFitView(w) {
 function fitBlock(p) {
   const f = p.fit;
   return `<div class="fit-detail"><div class="car-line">${icon('car-profile')}<strong>${esc(p.car)}</strong></div><p>${esc(f.why)}</p>
-    ${f.status === 'incompatible' ? `<strong class="check-note">Supplier excludes this configuration</strong>` : ''}
+    ${f.status === 'incompatible' ? `<strong class="check-note">The seller says this will not fit your car</strong>` : ''}
     ${
       f.question
         ? `<div class="fit-question"><span>${esc(f.question)}</span><button class="inline" data-action="fit-toggle" aria-expanded="false">Check fitment ${icon('caret-down')}</button></div>
-    <form class="fit-form" hidden><label>Your fitment detail<input name="answer" class="input" required maxlength="500" placeholder="Enter the detail from your car"></label><button class="btn secondary">Check answer</button><p class="form-status" role="status"></p></form>`
+    <form class="fit-form" hidden><label>Your answer<input name="answer" class="input" required maxlength="500" placeholder="Type it here"></label><button class="btn secondary">Check answer</button><p class="form-status" role="status"></p></form>`
         : ''
     }</div>`;
 }
@@ -234,7 +235,7 @@ export function costsView(p, sheet, prefs) {
     )
     .join('');
   return `<div class="cost-content"><div class="cost-columns"><div><h4>In the box</h4>${sheet.contents.length ? `<ul class="included">${sheet.contents.map((c) => `<li>${icon('check')}${esc(c)}</li>`).join('')}</ul>` : '<p class="muted">Confirm the box contents with the retailer.</p>'}
-    <h4>Retailer evidence</h4>${p.priceEvidence ? `<p class="listed-price">Listed price · ${esc(p.priceEvidence)}</p>` : ''}<p class="evidence">${esc(p.fit.evidence || p.fit.why)}</p>${listingLink(p, 'Open product page')}${affiliateNote(p)}
+    <h4>What the seller says</h4>${p.priceEvidence ? `<p class="listed-price">Listed price · ${esc(p.priceEvidence)}</p>` : ''}<p class="evidence">${esc(p.fit.evidence || p.fit.why)}</p>${listingLink(p, 'Open product page')}${affiliateNote(p)}
     <p class="checked">Checked ${esc(stamp(sheet.checkedAt, p.saved))}</p></div>
     <div><h4>Shopping breakdown</h4><ul class="cost-lines">${rows}</ul>
     <div class="total"><span>${sheet.complete ? 'Estimated total' : 'Known subtotal'}</span><strong data-total>${sheet.knownTotal == null ? 'Pending' : money(sheet.knownTotal)}</strong></div>
@@ -294,7 +295,7 @@ export function helpView(s, history) {
     <div id="attachment"></div><p class="small">Your question and any attached photo are sent to the AI provider this site uses (Groq or Anthropic) with this guide section.</p><p class="form-status" role="status" id="help-status"></p></form></div>`;
 }
 export function completeView(g) {
-  return `<section class="manual-panel"><div class="section-icon">${icon('flag-checkered')}</div><h2>Guide complete.</h2><p>${esc(g.finalCheck || 'You’ve reached the end of the manufacturer’s fitting steps.')}</p><div class="actions"><button class="btn primary" data-action="back-results">Back to products</button><button class="btn secondary" data-action="restart-guide">Review steps</button></div></section>`;
+  return `<section class="manual-panel"><div class="section-icon">${icon('flag-checkered')}</div><h2 tabindex="-1" id="step-title">Guide complete.</h2><p>${esc(g.finalCheck || 'You’ve reached the end of the manufacturer’s fitting steps.')}</p><div class="actions"><button class="btn primary" data-action="back-results">Back to products</button><button class="btn secondary" data-action="restart-guide">Review steps</button></div></section>`;
 }
 export function imageDialog(title, url, alt, source) {
   return `<div class="dialog-head"><h2 id="dialog-title">${esc(title)}</h2><button class="icon-btn" aria-label="Close" data-action="close">${icon('x')}</button></div><img class="full-image" src="${esc(url)}" alt="${esc(alt)}"><div class="dialog-foot">${link(source, 'Original source')}</div>`;

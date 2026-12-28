@@ -7,11 +7,11 @@ function find() {
   const want = { text: $('q').value, make: $('make').value, type: $('type').value }; let n = 0;
   for (const li of items) { const ok = matches(li.dataset, want); li.hidden = !ok; if (ok) n++; }
   $('count').textContent = n + (n === 1 ? ' car' : ' cars'); $('none').hidden = n > 0; if (n) return;
-  const typed = $('q').value.trim(), name = typed || [$('make').value].filter(Boolean).join(' ');
-  $('noneHead').textContent = typed ? 'We don’t have “' + typed.slice(0, 60) + '” yet' : 'No cars match those filters';
+  const typed = $('q').value.trim(), filtered = !!typed && items.some((li) => matches(li.dataset, { text: typed })), name = typed || [$('make').value].filter(Boolean).join(' ');
+  $('noneHead').textContent = filtered ? 'No match with those filters' : typed ? 'We don’t have “' + typed.slice(0, 60) + '” yet' : 'No cars match those filters';
   const shape = SHAPE_LABELS[guessShape(name).shape].toLowerCase();
-  $('noneText').textContent = typed ? 'You can try mods on the closest body shape we have, ' + (shape === 'suv' ? 'an SUV' : /^[aeiou]/.test(shape) ? 'an ' + shape : 'a ' + shape) + '. It is an approximation, not your exact car.' : 'Try another make or type.';
-  $('noneShape').hidden = $('noneAsk').hidden = !typed; $('noneShape').href = '/cars/shape?car=' + encodeURIComponent(typed.slice(0, 60)); $('noneAsk').href = requestLink(typed);
+  $('noneText').textContent = filtered ? 'We do have that car. Set Make and Type back to All to see it.' : typed ? 'You can try paint colours on the closest body shape we have, ' + (shape === 'suv' ? 'an SUV' : /^[aeiou]/.test(shape) ? 'an ' + shape : 'a ' + shape) + '. It is an approximation, not your exact car.' : 'Try another make or type.';
+  $('noneShape').hidden = $('noneAsk').hidden = !typed || filtered; $('noneShape').href = '/cars/shape?car=' + encodeURIComponent(typed.slice(0, 60)); $('noneAsk').href = requestLink(typed);
 }
 if ($('q')) {
   for (const id of ['q', 'make', 'type']) $(id).addEventListener('input', find);

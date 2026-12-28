@@ -45,7 +45,7 @@
         "match": "The supplier lists the 2013–2017 Golf GTI.",
         "check": "Confirm equipment code 7Y0 (without lane-change assist) with your VW parts desk using your VIN. Cars with 7Y1 or 79H need a different kit.",
         "status": "vehicle-check-required",
-        "question": "Which lane-change assist equipment code is on your build record?",
+        "question": "Does your Golf have lane-change assist? A VW parts desk can look up the code from your VIN: 7Y0, 7Y1 or 79H.",
         "equipmentCodes": { "7Y0": true, "7Y1": false, "79H": false }
       },
       "contents": [

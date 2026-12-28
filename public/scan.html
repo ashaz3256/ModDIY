@@ -152,18 +152,18 @@
       <label class="mono" for="carName">Your car (make, model, year)</label>
       <input type="text" id="carName" maxlength="60" placeholder="e.g. 2016 Ford Fiesta ST or Nissan Qashqai" autocomplete="off">
       <p id="modelMatch" class="fine" role="status">Type your car details to set up the preview.</p>
-      <p class="fine" style="margin-top:4px"><button type="button" class="chip" id="reqOpen">Car not listed? Request it</button></p>
-      <div id="regBox" hidden>
+      <p class="fine" style="margin-top:4px"><button type="button" class="chip" id="reqOpen">Want an exact 3D model of your car? Ask for it</button></p>
+      <div id="regBox" style="margin-top:12px" hidden>
         <label class="mono">Or your number plate (optional)</label>
         <div id="regMount"></div>
       </div>
       <div class="setup"><label>Starting paint<input id="basePaint" type="color" value="#b4b8bd"></label><label>Starting wheels<input id="baseWheels" type="color" value="#303238"></label></div>
-      <p class="demo-note">Demo preview · Uses a prepared 3D model with your chosen colours. Photos are your visual reference; trim and geometry may differ.</p>
+      <p class="demo-note">Quick preview shows a ready-made 3D car in the colours you pick. It will not match your car exactly.</p>
       <button class="btn ghost" id="review" type="button" hidden style="margin-bottom:8px">Continue with my photos</button>
       <button class="btn" id="open" type="button">Open camera</button>
       <label class="btn ghost" for="pick" style="margin-top:8px">Use photos I already have</label>
       <button class="btn ghost" id="demo" type="button" style="margin-top:8px">See a demo with our car</button>
-      <p class="fine">Quick preview keeps your photos on this device. “Check my car” sends them to an AI service (Anthropic or Groq) to read the paint, wheels and ride height: anyone in a photo is blurred first, and we do not save the photos. Daylight works best. Keep people out of the shot.</p>
+      <p class="fine">Quick preview keeps your photos on this device. “Check my car” sends them to an AI service (Anthropic or Groq) to read the paint, wheels and ride height. We try to blur anyone in a photo first, and we do not save the photos. Daylight works best. Keep people out of the shot.</p>
     </div>
   </div>
 </div>
@@ -196,7 +196,7 @@
   <div class="card">
     <div class="mono">Request my car</div>
     <h1 id="rqTitle">Which car?</h1>
-    <p class="fine">We build new cars in the order people ask for them. You will be able to scan it once it is added.</p>
+    <p class="fine">Tell us which car you would like an exact 3D model of. Requests help us choose what to add. You can still scan any car now.</p>
     <div class="field"><div class="row2" style="flex-direction:column;align-items:stretch">
       <label class="mono" for="rqMake">Make</label><input type="text" id="rqMake" maxlength="40" placeholder="e.g. Ford" autocomplete="off">
       <label class="mono" for="rqModel">Model</label><input type="text" id="rqModel" maxlength="60" placeholder="e.g. Focus" autocomplete="off">
@@ -250,13 +250,13 @@ const $ = id => document.getElementById(id);
 const shots = new Array(STEPS.length).fill(null);
 const checks = new Array(STEPS.length).fill(null);
 window.moddiyScan = { STEPS, shots, checks };
-// start downloading the car detector now: it is large and the first photo should not wait for it
-(window.requestIdleCallback || setTimeout)(() => loadDetector());
+// the car and people finder is about 8 MB: fetch it once somebody shows they mean to scan, not for everyone who looks
+$('carName').addEventListener('focus', () => loadDetector(), { once: true });
 let step = 0, stream = null, demo = false;
 $('carName').oninput = () => {
   const model = demoModel($('carName').value);
   const name = $('carName').value.trim(), g = standIn(name);
-  $('modelMatch').textContent = model ? 'Exact 3D model ready for the ' + model.label + '.'
+  $('modelMatch').textContent = model ? 'Closest 3D model we have: ' + model.label + '. We will show your mods on that car.'
     : !name ? 'Type your car details to set up the preview.'
     : g.known ? `Any car works. We will show a ${SHAPE_LABELS[g.type].toLowerCase()} the size of your car, plus an AI preview on your own photos.`
     : 'Any car works. We will show a similar shape you can change, plus an AI preview on your own photos.';
@@ -280,9 +280,9 @@ function draw() {
   $('still').hidden = !!stream || !shots[step]; if (!stream && shots[step]) $('still').src = shots[step];
   $('review').hidden = taken < 1;
   $('build').disabled = taken < STEPS.length;
-  $('build').textContent = taken < STEPS.length ? `${STEPS.length - taken} more to go` : 'Quick preview';
+  $('build').textContent = 'Quick preview';
   $('analyse').disabled = taken < STEPS.length;
-  $('analyse').textContent = taken < STEPS.length ? `Take ${STEPS.length - taken} more photo${STEPS.length - taken === 1 ? '' : 's'}` : 'Check my car';
+  $('analyse').textContent = taken < STEPS.length ? `Check my car (${STEPS.length - taken} photo${STEPS.length - taken === 1 ? '' : 's'} to go)` : 'Check my car';
 }
 
 // shrink every photo to 1600 px on its long side: enough detail for paint and ride height, quick to upload
@@ -303,7 +303,7 @@ async function inspect(dataUrl, shot) {
   const result = checkPhoto(g.getImageData(0, 0, width, height), shot, shot === 'wheel' ? undefined : car);
   // boxes as shares of the frame, so they apply to the full-size photo
   const share = (b) => ({ x0: b.x / width, y0: b.y / height, x1: (b.x + b.width) / width, y1: (b.y + b.height) / height });
-  result.people = (people || []).map(share);
+  result.people = (people || []).map(share); result.peopleChecked = !!people;
   result.carShare = car ? share(car) : null;
   return result;
 }
@@ -354,6 +354,8 @@ async function add(dataUrl, trusted = false) {
   shots[at] = dataUrl; checks[at] = result;
   if (!trusted && shot !== 'wheel' && !result.metrics.framingChecked)
     $('note').textContent = "We couldn't check the framing on this device. Make sure the whole car is inside the outline.";
+  if (!trusted && checks.some(c => c && c.peopleChecked === false))
+    $('note').textContent = 'We could not check these photos for people. Make sure nobody is in them before you press Check my car.';
   const next = shots.findIndex(s => !s); step = next === -1 ? at : next;
   draw(); return true;
 }
@@ -601,6 +603,7 @@ import('/reg-box.js').then(async ({ regLookupAvailable, mountRegBox }) => {
     $('carName').dispatchEvent(new Event('input', { bubbles: true }));
     if (v.colourHex) $('basePaint').value = v.colourHex;
   } });
+  const plate = $('regMount').querySelector('input'); if (plate) plate.placeholder = 'AB12 CDE';     // the label above it says what it is
 }).catch(() => {});
 
 // ---- "Request my car" ----

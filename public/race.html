@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Drag race: beat my quarter mile | ModDIY</title>
-<meta name="description" content="A ten-second drag race. Go on green, change gear on time, then send your time to a friend and see if they can beat it. Free, no account.">
+<meta name="description" content="A quick drag race. Go on green, change gear on time, then send your time to a friend and see if they can beat it. Free, no account.">
 <link rel="canonical" href="https://moddiy.co.uk/race">
 <meta property="og:site_name" content="ModDIY">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Drag race: beat my quarter mile">
-<meta property="og:description" content="A ten-second drag race. Go on green, change gear on time, then send your time to a friend and see if they can beat it. Free, no account.">
+<meta property="og:description" content="A quick drag race. Go on green, change gear on time, then send your time to a friend and see if they can beat it. Free, no account.">
 <meta property="og:url" content="https://moddiy.co.uk/race">
 <meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,6 +24,7 @@
   .track { position:relative; border-radius:14px; overflow:hidden; background:#cfe0ea; border:1px solid var(--line2); } .track canvas { display:block; width:100%; height:auto; aspect-ratio:16/10; }
   .msg { position:absolute; left:0; right:0; top:26%; text-align:center; font-weight:800; font-size:clamp(30px, 9vw, 60px); line-height:1.05; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.55); pointer-events:none; }
   .lamps { position:absolute; top:12px; left:50%; transform:translateX(-50%); display:flex; gap:7px; padding:8px 11px; border-radius:10px; background:#15191e; } .lamps i { width:22px; height:22px; border-radius:50%; background:#3a424b; } .lamps i.on { background:#ffb000; box-shadow:0 0 10px #ffb000; } .lamps i.go { background:#25d366; box-shadow:0 0 12px #25d366; } .lamps i.red { background:#ff3b30; box-shadow:0 0 12px #ff3b30; }
+  @media (max-width:600px) { .lamps { top:6px; padding:5px 8px; } .lamps i { width:14px; height:14px; } }
   .revs { position:relative; height:34px; margin-top:12px; border-radius:8px; background:#dfe5ea; overflow:hidden; border:1px solid var(--line2); } .revs b { position:absolute; inset:0 auto 0 0; width:0; background:var(--ink); } .revs u { position:absolute; top:0; bottom:0; background:#35b36b; } .revs s { position:absolute; top:0; bottom:0; right:0; background:#d9473c; } .revs b { z-index:1; border-right:4px solid #fff; background:rgba(21,25,30,.62); }
   .read { display:flex; justify-content:space-between; margin:8px 2px 12px; font-weight:700; font-variant-numeric:tabular-nums; } .read span { color:var(--muted); font-weight:400; }
   #hit { width:100%; min-height:84px; font-size:26px; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
@@ -80,8 +81,8 @@ $('zone').style.left = at(SWEET[0]); $('zone').style.width = `calc(${at(SWEET[1]
 
 function choices() {
   $('vs').innerHTML = ''; $('cols').innerHTML = '';
-  for (const r of rivals) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = r.name + ' ' + seconds(r.ms) + 's'; b.setAttribute('aria-pressed', r === rival); b.onclick = () => { if (mode === 'ready' || mode === 'over') { rival = r; choices(); draw(); } }; $('vs').append(b); }
-  for (const [name, hex] of Object.entries(PAINT)) { const b = document.createElement('button'), i = document.createElement('i'); b.type = 'button'; b.className = 'chip'; i.style.background = hex; b.append(i, name); b.setAttribute('aria-pressed', name === colour); b.onclick = () => { colour = name; save(); choices(); draw(); }; $('cols').append(b); }
+  for (const r of rivals) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = r.name + ' ' + seconds(r.ms) + 's'; b.setAttribute('aria-pressed', r === rival); b.onclick = () => { if (mode === 'ready' || mode === 'over') { rival = r; choices(); draw(); $('vs').querySelector('[aria-pressed=true]')?.focus(); } }; $('vs').append(b); }
+  for (const [name, hex] of Object.entries(PAINT)) { const b = document.createElement('button'), i = document.createElement('i'); b.type = 'button'; b.className = 'chip'; i.style.background = hex; b.append(i, name); b.setAttribute('aria-pressed', name === colour); b.onclick = () => { colour = name; save(); choices(); draw(); $('cols').querySelector('[aria-pressed=true]')?.focus(); }; $('cols').append(b); }
 }
 $('car').onchange = save;
 
@@ -115,7 +116,7 @@ function draw(now = performance.now()) {
   const rx = px(theirs); if (rx > -160 && rx < W + 160) car(rx, 404, rival.friend ? '#f28c28' : '#8b949d', theirs * 3.4, 0.86);
   car(300, 560, PAINT[colour], mine * 3, 1.08);
   // how far along both cars are
-  g.fillStyle = 'rgba(21,25,30,.75)'; g.fillRect(40, 70, W - 80, 8); for (const [m, c, y] of [[theirs, rival.friend ? '#f28c28' : '#8b949d', 74], [mine, PAINT[colour], 74]]) { g.fillStyle = c; g.strokeStyle = '#15191e'; g.lineWidth = 3; g.beginPath(); g.arc(40 + (W - 80) * m / QUARTER, y, 11, 0, 7); g.fill(); g.stroke(); }
+  g.fillStyle = 'rgba(21,25,30,.75)'; g.fillRect(40, 110, W - 80, 8); for (const [m, c, y] of [[theirs, rival.friend ? '#f28c28' : '#8b949d', 114], [mine, PAINT[colour], 114]]) { g.fillStyle = c; g.strokeStyle = '#15191e'; g.lineWidth = 3; g.beginPath(); g.arc(40 + (W - 80) * m / QUARTER, y, 11, 0, 7); g.fill(); g.stroke(); }
   const r = mode === 'race' && left ? revs(run) : mode === 'lights' ? 0.4 : 0.12; $('needle').style.width = at(r);
   $('gear').textContent = run.gear + 1; $('mph').textContent = Math.round(run.v * 2.237); $('clock').textContent = t.toFixed(3);
   $('msg').textContent = now < noteTill ? note : '';
@@ -154,7 +155,7 @@ function finish() {
   $('verdict').textContent = (won ? 'You beat ' : 'You lost to ') + (rival.friend ? rival.name : 'the ' + rival.name.toLowerCase()) + ' by ' + seconds(Math.abs(rival.ms - ms)) + 's.' + (record ? ' That’s your best yet.' : ' Your best is ' + seconds(best) + 's.');
   $('time').textContent = seconds(ms) + 's'; const good = run.shifts.filter((s) => s === 'perfect').length;
   $('parts').textContent = 'Reaction ' + seconds(react) + 's, ' + good + ' of ' + (GEARS - 1) + ' perfect gear changes, ' + Math.round(run.v * 2.237) + ' mph at the line.';
-  $('result').hidden = false; $('dare').textContent = 'Dare a friend to beat it';
+  $('result').hidden = false; $('result').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('dare').textContent = 'Dare a friend to beat it';
 }
 $('hit').addEventListener('pointerdown', (e) => { e.preventDefault(); $('hit').focus({ preventScroll: true }); tap(e.timeStamp); });
 $('hit').addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (!e.repeat) tap(e.timeStamp); });

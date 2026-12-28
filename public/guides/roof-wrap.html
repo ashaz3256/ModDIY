@@ -97,7 +97,7 @@
       <rect x="20" y="36" width="130" height="60" fill="#1a1d23" stroke="#9aa0ab"/>
       <line x1="85" y1="36" x2="85" y2="96" stroke="#ffcf33" stroke-width="3"/>
       <text x="90" y="112" fill="#ffcf33" font-family="Inter, sans-serif" font-size="11" font-weight="500" text-anchor="middle">tape on the cut line</text>
-      <text x="170" y="26" fill="#f2f3f5" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="start">2. Film over, pull the thread</text>
+      <text x="170" y="26" fill="#f2f3f5" font-family="Inter, sans-serif" font-size="12" font-weight="600" text-anchor="start">2. Film on, pull thread</text>
       <rect x="170" y="36" width="130" height="60" fill="#1a1d23" stroke="#9aa0ab"/>
       <rect x="170" y="36" width="130" height="60" fill="#f2f3f5" opacity=".18"/>
       <path d="M235 96 L235 50 L262 30" stroke="#ffcf33" stroke-width="2.5" fill="none" marker-end="url(#ka)"/>
@@ -136,7 +136,7 @@
     <h2 id="ask">Ask about this guide</h2>
     <form class="card ask" id="askForm" style="padding:14px">
       <div class="field"><label class="mono" for="askStep">About</label><select id="askStep"><option value="">The whole job</option><option value="0">Step 1</option><option value="1">Step 2</option><option value="2">Step 3</option><option value="3">Step 4</option><option value="4">Step 5</option></select></div>
-      <div class="field"><label class="mono" for="askQ">Your question</label><textarea id="askQ" maxlength="600" placeholder="e.g. My badge has pins through the boot lid. What now?"></textarea></div>
+      <div class="field"><label class="mono" for="askQ">Your question</label><textarea id="askQ" maxlength="600" placeholder="e.g. My part does not line up. What should I check?"></textarea></div>
       <div class="row"><button class="btn" id="askBtn" type="submit">Ask</button></div>
       <p class="answer" id="askA" hidden aria-live="polite"></p>
       <p class="help">Answers come from this guide and the notes we hold for your car, written by AI. They can be wrong: follow your part's instructions, and ask a fitter if anything looks different.</p>
@@ -146,7 +146,7 @@
     <div class="card" id="parts">
       <span class="mono">Parts you need</span>
       <div class="parts" id="gParts"><a href="/build?car=&amp;mod=gloss+black+roof+wrap+vinyl+1.5m&amp;ref=guides" data-part="0" data-parts>Gloss black roof wrap<span>Live prices</span></a><a href="/build?car=&amp;mod=knifeless+tape&amp;ref=guides" data-part="1" data-parts>Knifeless tape<span>Live prices</span></a></div>
-      <p class="src">Live prices from UK sellers through our parts finder. We may earn a small commission if you buy, at no cost to you.</p>
+      <p class="src">Type your car at the top first, then tap a part to see live prices from UK sellers. We may earn a small commission if you buy, at no cost to you.</p>
     </div>
     <div class="card law" id="rules">
       <span class="mono">MOT, law and insurance</span>
@@ -157,7 +157,7 @@
     </div>
     <div class="card" id="fitCard">
       <span class="mono">Rather not DIY?</span>
-      <p>We'll pass the job to up to 3 specialist shops near you. Free for you, and nothing is booked.</p>
+      <p>Tell us where you are and we'll look for a shop near you. Up to 3 may contact you. It's free, and nothing is booked.</p>
       <div class="actions"><button class="btn ghost" id="fitBtn" type="button">Get this fitted near me</button><a class="btn ghost" id="studioBtn" href="/studio">Try it in 3D first</a></div>
     </div>
     <div class="card">
@@ -169,8 +169,8 @@
 <section class="card quote" id="quote" hidden aria-labelledby="qTitle" style="padding:16px;margin-top:14px">
   <div id="qForm">
     <h3 id="qTitle">Get this fitted near me</h3>
-    <p>Tell us where you are and we'll pass this job to up to 3 specialist shops near you that fit it. They get in touch with you directly.</p>
-    <p class="help">It's free for you and you don't have to book anything. We're new and only have a few partner shops so far, in Greater Manchester. If none near you fits this job, a person at ModDIY looks for one by hand.</p>
+    <p>Tell us where you are and we'll look for up to 3 shops near you that fit it. They get in touch with you directly.</p>
+    <p class="help">It's free for you and you don't have to book anything. We're new and still adding shops, starting in Greater Manchester. If none near you fits this job, a person at ModDIY looks for one by hand.</p>
     <form id="quoteForm" novalidate>
       <div class="field"><label class="mono" for="qCar">Your car</label><input id="qCar" name="car" maxlength="80" autocomplete="off" placeholder="e.g. VW Golf Mk6 2011"><p class="hint" data-for="car"></p></div>
       <div class="two">

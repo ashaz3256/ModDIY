@@ -6,7 +6,7 @@ import test from 'node:test';
 import { readCatalogue } from '../lib/builds.mjs';
 import { createApp } from '../server.mjs';
 import { mockLookup, dvlaLookup } from '../lib/scan/reg.mjs';
-import { matchItem, parseQuote } from '../public/quote-match.js';
+import { matchItem, parseQuote, quotedTotal, splitOut } from '../public/quote-match.js';
 import { SOURCES as REPAIR_SOURCES, jobByKey } from '../public/repairs.js';
 import { COMMON, ITEMS, MARK_INFO, MOT_MAX_FEE, SOURCES, daysLeft, garageMessage, itemByKey, priceIndex, rangeFor, rangeText, reminderIcs, renewFrom, totals, verdict } from '../public/quote-check.js';
 import { CHECKS, MANUAL, reasonInfo } from '../public/mot-checks.js';
@@ -22,6 +22,23 @@ test('a typed garage quote becomes one line per job, with its price', () => {
   assert.equal(parseQuote('rear pads 140 + vat')[0].price, 168, 'VAT is added');
   assert.deepEqual(keys('MOT £54.85'), ['mot_test']);
   assert.deepEqual(parseQuote(''), []);
+});
+
+test('a price each, two jobs on one line, and a garage name are read the way a person would', () => {
+  const read1 = (t) => parseQuote(t).map((l) => [l.key, l.price, l.shared ?? null]);
+  assert.deepEqual(read1('2 tyres £85 each'), [['tyre', 170, null]], 'each means for one');
+  assert.deepEqual(read1('2 tyres £85 each £170'), [['tyre', 170, null]], 'a total already on the line is not doubled');
+  assert.deepEqual(read1('Front pads and 2 tyres £300'), [['front_pads', null, 300], ['tyre', null, 300]], 'one price for two jobs is not given to either');
+  assert.deepEqual(read1('front pads and discs, 2 tyres £520'), [['front_pads_discs', null, 520], ['tyre', null, 520]], 'the same with a comma and the price at the end');
+  assert.deepEqual(read1('front pads £150, 2 tyres £180'), [['front_pads', 150, null], ['tyre', 180, null]], 'a price each stays with its job');
+  assert.deepEqual(read1('Front brake discs and pads £380'), [['front_pads_discs', 380, null]], 'discs and pads stay one job');
+  assert.deepEqual(keys('Hi Sam, quote from Best Tyres Ltd\nBattery £130'), ['battery'], 'a garage name is not a job');
+});
+
+test('labour, parts and VAT on their own lines are noticed, and so is the total', () => {
+  const quote = 'Front pads £60\nLabour £120\nTotal £216';
+  assert.equal(splitOut(quote), true); assert.equal(quotedTotal(quote), 216);
+  assert.equal(splitOut('Front pads £60'), false); assert.equal(quotedTotal('Front pads £60'), null);
 });
 
 test('an MOT result keeps one line per fault and how it was marked', () => {

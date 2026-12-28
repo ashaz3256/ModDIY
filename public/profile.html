@@ -16,13 +16,13 @@
   .field p { margin:0; overflow-wrap:anywhere; }
   .mono { margin:0 0 6px; }
   ul.scans { list-style:none; margin:0 0 16px; padding:0; }
-  ul.scans li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+  ul.scans li { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px 12px; padding:12px 0; border-bottom:1px solid var(--line); }
   li b { font-weight:600; overflow-wrap:anywhere; } li small { display:block; color:var(--muted); font-size:15px; }
   .tag { flex:none; font:500 15px Barlow, system-ui, sans-serif; padding:3px 7px; border:1px solid var(--line2); border-radius:6px; color:var(--muted); }
   .tag.ready { color:var(--go); border-color:var(--go); } .tag.failed { color:var(--stop); border-color:var(--stop); }
   .empty { color:var(--muted); margin:0 0 16px; }
   .danger { margin-top:20px; border-color:#5a2a26; }
-  li .acts { display:flex; gap:6px; flex:none; }
+  ul.scans li > div:first-child { flex:1 1 180px; min-width:0; } li .acts { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
   li .acts button { min-height:36px; padding:6px 10px; background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:8px; font:600 15px Barlow, system-ui, sans-serif; cursor:pointer; }
   .tag.drop { color:var(--go); border-color:var(--go); }
   .btn.warn { background:transparent; color:var(--stop); border:1px solid var(--stop); }
@@ -48,7 +48,7 @@
 
   <div id="on" hidden class="grid">
     <section class="card" aria-labelledby="detailsHead">
-      <p class="mono" id="detailsHead">Your details</p>
+      <p class="mono" id="detailsHead" role="heading" aria-level="2">Your details</p>
       <form id="nameForm" novalidate>
         <div class="field"><label class="mono" for="name">Name</label><input id="name" maxlength="60" autocomplete="name"></div>
         <div class="field"><p class="mono">Email</p><p id="email"></p></div>
@@ -58,44 +58,44 @@
       </form>
     </section>
     <section class="card" aria-labelledby="inviteHead">
-      <p class="mono" id="inviteHead">Invite friends</p>
-      <p class="empty">Send your link to mates who are into their cars. Anyone who makes an account from it within a week counts as yours. Your build share links carry it too.</p>
+      <p class="mono" id="inviteHead" role="heading" aria-level="2">Invite friends</p>
+      <p class="empty">Send your link to mates who are into their cars. We show here how many made an account through it.</p>
       <div class="field"><label class="mono" for="inviteLink">Your invite link</label><input id="inviteLink" readonly value="Loading…"></div>
       <div class="row"><button class="btn" id="inviteShare" type="button" disabled>Share my link</button><button class="btn ghost" id="inviteCopy" type="button" disabled>Copy</button></div>
       <p class="status" id="inviteStatus" role="status" aria-live="polite"></p>
     </section>
     <section class="card" aria-labelledby="carsHead">
-      <p class="mono" id="carsHead">Your cars</p>
+      <p class="mono" id="carsHead" role="heading" aria-level="2">Your cars</p>
       <p class="empty" id="scanNote">Loading your scans…</p>
       <ul id="scans" class="scans"></ul>
       <div class="row"><a class="btn" href="/scan">Scan my car</a><a class="btn ghost" href="/studio">Open the 3D studio</a></div>
     </section>
     <section class="card" aria-labelledby="watchHead">
-      <p class="mono" id="watchHead">Price alerts</p>
+      <p class="mono" id="watchHead" role="heading" aria-level="2">Price alerts</p>
       <p class="empty" id="watchNote">Loading your saved parts…</p>
       <ul id="watches" class="scans"></ul>
       <div class="row"><a class="btn ghost" href="/demo">Find parts to watch</a></div>
     </section>
     <section class="card" aria-labelledby="diaryHead">
-      <p class="mono" id="diaryHead">Build diaries</p>
+      <p class="mono" id="diaryHead" role="heading" aria-level="2">Build diaries</p>
       <p class="empty">Log each mod you do to your car with photos, dates and costs. Keep it private or share it with one link.</p>
       <div class="row"><a class="btn ghost" href="/diary">Open my build diaries</a></div>
     </section>
     <section class="card" aria-labelledby="postsHead">
-      <p class="mono" id="postsHead">Your shared builds</p>
+      <p class="mono" id="postsHead" role="heading" aria-level="2">Your shared builds</p>
       <p class="empty" id="postsNote">Loading your shared builds…</p>
       <ul id="posts" class="scans"></ul>
       <div class="row"><a class="btn ghost" href="/community">See the community feed</a></div>
     </section>
     <section class="card" aria-labelledby="pwHead">
-      <p class="mono" id="pwHead">Password</p>
+      <p class="mono" id="pwHead" role="heading" aria-level="2">Password</p>
       <p class="empty">We will email you a link to choose a new password.</p>
       <button class="btn ghost" id="pwReset" type="button">Email me a reset link</button>
       <p class="status" id="pwStatus" role="status" aria-live="polite"></p>
     </section>
     <section class="card danger" aria-labelledby="delHead">
-      <p class="mono" id="delHead">Delete my account</p>
-      <p class="empty">This removes your login, your scans, your price alerts and shared builds, and any letters of intent or car requests made with your email. It cannot be undone. See the <a href="/privacy">privacy notice</a>.</p>
+      <p class="mono" id="delHead" role="heading" aria-level="2">Delete my account</p>
+      <p class="empty">This removes your login, scans, build diaries, shared cars, votes, price alerts and reviews, and any letters, car requests, fitting requests and build emails made with your email. If you run a shop here, its page, photos and reviews go too. It cannot be undone. See the <a href="/privacy">privacy notice</a>.</p>
       <div class="field"><label class="mono" for="delConfirm">Type DELETE to confirm</label><input id="delConfirm" autocomplete="off" autocapitalize="characters"></div>
       <button class="btn warn" id="delGo" type="button" disabled>Delete my account</button>
       <p class="status" id="delStatus" role="status" aria-live="polite"></p>
@@ -114,7 +114,7 @@ import { createAccountActions, friendlyError, deleteAccount } from '/auth-forms.
 
 const $ = (id) => document.getElementById(id);
 const day = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-const STATUS = { uploaded: ['Photos uploaded', ''], model_ready: ['3D car ready', 'ready'], sample_shown: ['Sample car shown', ''], failed: ['Scan failed', 'failed'] };
+const STATUS = { uploaded: ['Photos uploaded', ''], model_ready: ['3D car ready', 'ready'], sample_shown: ['Sample car shown', ''], failed: ['Scan failed', 'failed'], analysed: ['Photos read', ''], build_saved: ['Build saved', 'ready'] };
 
 if (!isConfigured()) {
   // No Supabase keys on this server: there are no accounts, so there is nothing true to show.
@@ -149,7 +149,7 @@ if (!isConfigured()) {
     try { await actions.requestReset(user.email); p.className = 'status ok'; p.textContent = 'Check your inbox for the reset link.'; }
     catch (err) { p.className = 'status err'; p.textContent = friendlyError(err); }
   };
-  $('delConfirm').addEventListener('input', () => { $('delGo').disabled = $('delConfirm').value.trim() !== 'DELETE'; });
+  $('delConfirm').addEventListener('input', () => { $('delGo').disabled = $('delConfirm').value.trim().toUpperCase() !== 'DELETE'; });
   $('delGo').onclick = async () => {
     const d = $('delStatus'); $('delGo').disabled = true; d.className = 'status'; d.textContent = 'Deleting…';
     try { await deleteAccount(fetch, await authHeaders()); await supabase.auth.signOut().catch(() => {}); location.assign('/?deleted=1'); }
@@ -168,7 +168,7 @@ if (!isConfigured()) {
       $('inviteShare').hidden = !navigator.share;
       st.textContent = j.joined ? j.joined + (j.joined === 1 ? ' friend has' : ' friends have') + ' joined through your link.' : 'No friends have joined through your link yet.';
       $('inviteCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); st.className = 'status ok'; st.textContent = 'Link copied.'; } catch { $('inviteLink').select(); } };
-      $('inviteShare').onclick = async () => { try { await navigator.share({ title: 'ModDIY', text: 'Plan your car mods in 3D and find the parts cheapest on ModDIY:', url: link }); } catch { /* closed */ } };
+      $('inviteShare').onclick = async () => { try { await navigator.share({ title: 'ModDIY', text: 'See mods on your car and compare part prices on ModDIY:', url: link }); } catch { /* closed */ } };
     } catch (err) { $('inviteLink').value = ''; st.className = 'status err'; st.textContent = err.message; }
   })();
 
@@ -206,14 +206,14 @@ if (!isConfigured()) {
     note.hidden = true;
     for (const p of posts) {
       const tag = () => (p.waiting ? 'Waiting for us to check the picture' : p.hidden ? (p.hiddenBy === 'moderator' ? 'Hidden by ModDIY' : 'Hidden') : p.likes + (p.likes === 1 ? ' like' : ' likes'));
-      const li = row(p.title || p.car, p.car + ' · ' + day(p.createdAt) + ' · ' + p.mods.length + ' mods', tag(), '', [
+      const li = row(p.title || p.car, p.car + ' · ' + day(p.createdAt) + ' · ' + p.mods.length + (p.mods.length === 1 ? ' mod' : ' mods'), tag(), '', [
         ...(p.waiting ? [] : [[p.hidden ? 'Show' : 'Hide', async (btn) => {
           btn.disabled = true;
           try { const j = await call('/api/community/' + p.id + '/hide', { method: 'POST', body: JSON.stringify({ hidden: !p.hidden }) }); p.hidden = j.hidden; p.hiddenBy = j.hidden ? 'owner' : null; btn.textContent = p.hidden ? 'Show' : 'Hide'; li.querySelector('.tag').textContent = tag(); }
           catch (e) { $('postsNote').hidden = false; $('postsNote').textContent = e.message; }
           btn.disabled = false;
         }]]),
-        ['Delete', async (btn) => { btn.disabled = true; try { await call('/api/community/' + p.id, { method: 'DELETE' }); li.remove(); } catch (e) { btn.disabled = false; $('postsNote').hidden = false; $('postsNote').textContent = e.message; } }],
+        ['Delete', async (btn) => { if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Tap again to delete'; setTimeout(() => { delete btn.dataset.sure; btn.textContent = 'Delete'; }, 4000); return; } btn.disabled = true; try { await call('/api/community/' + p.id, { method: 'DELETE' }); li.remove(); } catch (e) { btn.disabled = false; $('postsNote').hidden = false; $('postsNote').textContent = e.message; } }],
       ]);
       $('posts').append(li);
     }
@@ -224,7 +224,7 @@ if (!isConfigured()) {
     .select('scan_id, car_name, photo_count, status, created_at').order('created_at', { ascending: false }).limit(20);
   const note = $('scanNote');
   if (error) note.textContent = 'Your scans could not be loaded. Refresh the page to try again.';
-  else if (!rows.length) note.textContent = 'No cars yet. Upload a few photos of your car to see it in 3D.';
+  else if (!rows.length) note.textContent = 'No cars yet. Take four photos and we read your car’s paint, wheels and ride height.';
   else {
     note.hidden = true;
     for (const r of rows) {

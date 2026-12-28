@@ -29,7 +29,7 @@ async function newPage(o = {}) {
   p.on('pageerror', (e) => errors.push(e.message)); p.on('response', (r) => { if (r.status() >= 400 && !p.expect404) errors.push(r.status() + ' ' + new URL(r.url()).pathname); });
   await p.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort()); return p;
 }
-const shown = (p, slug) => p.waitForFunction((s) => window.shownCar === s, slug), held = (p) => p.evaluate(() => window.library.held()), looks = async (p) => sharp(await p.locator('#view').screenshot()).removeAlpha().raw().toBuffer();
+const shown = (p, slug) => p.waitForFunction((s) => window.shownCar === s, slug), held = (p) => p.evaluate(() => window.library.held()), looks = async (p) => { await p.evaluate(() => scrollTo(0, 0)); return shot(p); }, shot = async (p) => sharp(await p.locator('#view').screenshot()).removeAlpha().raw().toBuffer();
 // share of dots that changed between two pictures, in 100, and how much greener the changed ones are
 const differ = (a, b) => { let c = 0, green = 0; for (let i = 0; i < a.length; i += 3) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 40) { c++; green += (b[i + 1] - b[i]) - (a[i + 1] - a[i]); } return { share: c / (a.length / 3) * 100, green: green / Math.max(1, c) }; };
 
@@ -71,6 +71,7 @@ try {
     await p.goto(site + '/cars/' + hatch.slug); await shown(p, hatch.slug); const level = name === 'phone' ? 'mobile' : 'high'; assert.deepEqual(files.filter((f) => /hatch/.test(f)), [`/api/cars/${hatch.slug}/files/${level}.glb`], 'only the ' + level + ' version');
     await p.locator('[data-view=side]').click(); await p.waitForTimeout(400); const stock = await looks(p); await p.locator('.swatches button[aria-label*=green i]').click(); await p.waitForTimeout(400); const green = differ(stock, await looks(p)); assert.ok(green.share > 3 && green.green > 15, 'paint: ' + JSON.stringify(green));
     await p.click('#reset'); await p.waitForTimeout(400); assert.ok(differ(stock, await looks(p)).share < 0.5, 'and back again');
+    await p.locator('.swatches button').nth(2).click(); await p.click('#reset'); assert.ok(await p.evaluate(() => { const e = document.activeElement, b = e.getBoundingClientRect(), at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return e.matches('#paints button') && e.contains(at); }), 'the keyboard is put back on the paint, where it can be seen');
     await p.locator('#wheelList button').nth(3).click(); await p.waitForTimeout(400); const wheels = differ(stock, await looks(p)).share; assert.ok(wheels > 0.3, 'wheels: ' + wheels); await p.click('#reset');
     await p.locator('#rideBar').fill(await p.getAttribute('#rideBar', 'min')); assert.match(await p.locator('#rideSays').textContent(), /^\d+ mm lower$/); await p.waitForTimeout(400); const ride = differ(stock, await looks(p)).share; assert.ok(ride > 0.2, 'ride height: ' + ride); await p.click('#reset');
     assert.match(await p.locator('#credit').innerText(), /by Nobody, licensed under CC BY 4\.0.*Modified by ModDIY.*Report a model/s); if (shots) await p.screenshot({ path: join(shots, name + '-car.png'), fullPage: true }); ok(name + `: paint, wheels and ride height all change the picture (${level} version)`);

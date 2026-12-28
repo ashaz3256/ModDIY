@@ -53,7 +53,7 @@ document.addEventListener('click', (e) => {
   f.title = b.getAttribute('aria-label') || 'Video';
   f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
   f.referrerPolicy = 'strict-origin-when-cross-origin';
-  b.replaceWith(f);
+  b.replaceWith(f); f.focus();
 });
 
 // ---------------- one guide ----------------
@@ -77,7 +77,7 @@ if (guide) {
     const c = knownCar(), box = $('carBox');
     if (!c) {
       box.hidden = !car();
-      box.innerHTML = car() ? `<span class="mono">Your car</span><p>We don't hold notes for this car yet, so follow the instructions that come with your part. Part links now search for parts that fit a ${esc(car())}.</p>` : '';
+      box.innerHTML = car() ? `<span class="mono">Your car</span><p>We can't match this to a car we have notes for. If you know the version, add it, such as Ford Fiesta Mk7. If not, follow the instructions that come with your part. Part links now search for parts that fit a ${esc(car())}.</p>` : '';
       return;
     }
     const src = (list) => `<span class="src">(${list.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('; ')})</span>`;
@@ -88,7 +88,7 @@ if (guide) {
       ${c.wheels ? `<p class="spec">${esc(c.wheels.line)}</p><p>Anything that goes between the hub and the wheel must match these. ${src(c.wheels.src)}</p>` : ''}
       ${c.body ? `<p>Came as: ${esc(c.body)}. Kits differ between body styles, so buy one for yours.</p>` : ''}
       ${hits.length ? `<ul>${hits.map(li).join('')}</ul>` : ''}
-      ${rest.length ? `<details><summary>${hits.length ? 'Other' : ''} things worth knowing about the ${esc(c.short)}</summary><ul>${rest.map(li).join('')}</ul></details>` : ''}
+      ${rest.length ? `<details><summary>${hits.length ? 'Other things' : 'Things'} worth knowing about the ${esc(c.short)}</summary><ul>${rest.map(li).join('')}</ul></details>` : ''}
       <p class="src">Part links now search for parts that fit a ${esc(c.short)}.</p>`;
   }
 
@@ -128,8 +128,8 @@ if (guide) {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || 'The helper is not available right now. Try again in a minute.');
       a.textContent = j.answer + (j.mode === 'guide' ? '\n\n(The AI helper is offline, so this is from the guide itself.)' : '');
-    } catch (err) { a.textContent = err.message; }
-    finally { $('askBtn').disabled = false; }
+    } catch (err) { a.textContent = err instanceof TypeError ? 'No connection. Check your signal and try again.' : err.message; }
+    finally { $('askBtn').disabled = false; $('askBtn').focus({ preventScroll: true }); }
   });
 
   xpSelect.addEventListener('change', () => { store.set(XP_KEY, xpSelect.value); renderVerdict(); });

@@ -21,6 +21,7 @@
   /* the letter itself, updating live */
   .paper { position:sticky; top:18px; background:#f6f3ea; color:#1b1c1f; border-radius:8px; padding:34px 34px 30px; box-shadow:0 20px 60px rgba(0,0,0,.45); font:16px/1.6 Georgia, "Times New Roman", serif; }
   .paper .head { display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid #1b1c1f; padding-bottom:10px; margin-bottom:18px; }
+  .paper { min-width:0; overflow-wrap:anywhere; } .paper .sig > div { min-width:0; }
   .paper .logo { font:800 24px Barlow, system-ui, sans-serif; }
   .paper .logo span { color:#8a6600; }
   .paper .date { font:500 15px Barlow, system-ui, sans-serif; color:#555; }
@@ -55,10 +56,10 @@
     <div class="intro">
       <div class="mono">Back ModDIY</div>
       <h1>Letter of <span>intent</span></h1>
-      <p class="lede">Tell us you'd use or buy ModDIY when it launches. It takes a minute, it isn't binding, and it helps us show there's real demand.</p>
+      <p class="lede">Tell us you'd use or pay for ModDIY. It takes a minute, it isn't binding, and it helps us show there's real demand.</p>
     </div>
 
-    <form id="form" novalidate>
+    <form id="form" novalidate onsubmit="return false">
       <div class="two">
         <div class="field"><label class="mono" for="full_name">Full name</label><input id="full_name" autocomplete="name" required><div class="hint"></div></div>
         <div class="field"><label class="mono" for="role">Role</label><input id="role" placeholder="e.g. Owner, Mechanic, Car enthusiast" required><div class="hint"></div></div>
@@ -92,7 +93,7 @@
       </div>
       <div class="field"><label class="mono" for="notes">What would you use it for? (optional)</label><textarea id="notes" maxlength="1000" placeholder="e.g. Seeing wheels and a wrap on my car before I buy, quoting customers with a 3D preview…"></textarea><div class="hint"></div></div>
       <div class="field"><label class="mono" for="signature">Sign by typing your full name</label><input id="signature" required autocomplete="off"><div class="hint"></div></div>
-      <label class="check"><input type="checkbox" id="agreed"> I confirm these details are true and I agree ModDIY can show this letter (name, role and organisation) as proof of demand, including to investors. My email and phone are only used to contact me about it. I have read the <a href="/privacy">privacy notice</a>.</label>
+      <label class="check"><input type="checkbox" id="agreed"> <span>I confirm these details are true and I agree ModDIY can show this letter (name, role and organisation) as proof of demand, including to investors. My email and phone are only used to contact me about it. I have read the <a href="/privacy">privacy notice</a>.</span></label>
       <div class="trap" aria-hidden="true"><label>Website <input id="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn" type="submit" id="submit">Sign letter</button>
       <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -114,7 +115,7 @@
     <div class="head"><div class="logo">Mod<span>DIY</span></div><div class="date" id="lDate"></div></div>
     <h2>Letter of intent</h2>
     <p>To the ModDIY team,</p>
-    <p>I, <b id="lName">your name</b>, <b id="lRole">your role</b><span id="lOrgWrap"> at <b id="lOrg"></b></span>, confirm that I intend to <b id="lIntent">use ModDIY</b> once it is available.</p>
+    <p>I, <b id="lName">your name</b>, <b id="lRole">your role</b><span id="lOrgWrap"> at <b id="lOrg"></b></span>, confirm that I intend to <b id="lIntent">use ModDIY</b>.</p>
     <p id="lPriceWrap">I would expect to pay around <b id="lPrice"></b>.</p>
     <p id="lNotesWrap">I would use it for: <b id="lNotes"></b></p>
     <p>This letter shows genuine interest. It is not a contract and does not commit me to buy.</p>
@@ -160,7 +161,7 @@ function paint() {
 F.forEach((id) => $(id).addEventListener('input', paint)); F.forEach((id) => $(id).addEventListener('change', paint));
 paint();
 
-function flag(id, msg) { $(id).setAttribute('aria-invalid', 'true'); $(id).parentElement.querySelector('.hint').textContent = msg; return false; }
+function flag(id, msg) { const h = $(id).parentElement.querySelector('.hint'); h.id = id + '_h'; h.textContent = msg; $(id).setAttribute('aria-invalid', 'true'); $(id).setAttribute('aria-describedby', h.id); return false; }
 function clearFlags() { F.forEach((id) => { $(id).removeAttribute('aria-invalid'); const h = $(id).parentElement.querySelector('.hint'); if (h) h.textContent = ''; }); $('agreed').removeAttribute('aria-invalid'); }
 const say = (msg, kind = 'err') => { $('status').textContent = msg; $('status').className = 'status' + (kind ? ' ' + kind : ''); };
 function validate() {
@@ -204,7 +205,7 @@ $('form').addEventListener('submit', async (e) => {
 });
 $('print').onclick = () => print();
 $('share').onclick = async () => {
-  const data = { title: 'ModDIY', text: 'See mods on your own car in 3D before you buy them.', url: location.origin + '/login?mode=signup' };
+  const data = { title: 'ModDIY', text: 'See a mod on a photo of your car before you buy it.', url: location.origin + '/garage' };
   try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); $('share').textContent = 'Link copied'; } } catch {}
 };
 </script>

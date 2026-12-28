@@ -59,7 +59,7 @@ def test_saved(page, base):
     action(card, "Update estimate").click()
     expect(card.locator("[data-total]")).to_have_text("£206.94")
     action(card, "Check fitment").click()
-    card.get_by_label("Your fitment detail").fill("7Y0")
+    card.get_by_label("Your answer").fill("7Y0")
     action(card, "Check answer").click()
     expect(card).to_contain_text("Your stated 7Y0")
     page.goto(base + LEGACY + "#install/prepare")
@@ -94,7 +94,7 @@ def test_finder(page, base):
     expect(shell.locator("[data-total]")).to_have_text("Pending")
     expect(shell.locator(".cost-slot")).to_contain_text("At checkout")
     action(cover, "Check fitment").click()
-    cover.get_by_label("Your fitment detail").fill("round")
+    cover.get_by_label("Your answer").fill("round")
     action(cover, "Check answer").click()
     expect(cover).to_contain_text("The answer matches the listed round mirror base.")
     assert sum(url.endswith("/api/search") for url in calls) == 1

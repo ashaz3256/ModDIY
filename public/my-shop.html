@@ -24,7 +24,8 @@
 <style>
   .ptable td { padding:6px 6px 6px 0; vertical-align:top; } .ptable input { min-height:40px; padding:8px 10px; }
   .ptable td:first-child { width:38%; padding-top:14px; font-size:16px; }
-  .mybuild { position:relative; } .mybuild button { position:absolute; top:8px; right:8px; min-height:0; padding:6px 10px; font-size:16px; }
+  @media (max-width:520px) { .ptable, .ptable tbody { display:block; } .ptable tr { display:grid; grid-template-columns:1fr; padding-bottom:10px; } .ptable td { padding:0 0 6px; } .ptable td:first-child { width:auto; } }
+  .mybuild { position:relative; } .mybuild button { width:auto; position:absolute; top:8px; right:8px; min-height:0; padding:6px 10px; font-size:16px; }
   label.tick { display:flex; gap:8px; align-items:flex-start; font-size:16px; margin:0 0 10px; } label.tick input { width:auto; min-height:0; margin-top:3px; }
 </style>
 <script src="/site.js" defer></script>
@@ -39,7 +40,6 @@
 <p class="mono">For fitters</p>
 <h1>Your <span>shop page</span></h1>
 <p class="lede" id="lede">Loading…</p>
-<div class="status" id="status" role="status" aria-live="polite"></div>
 <div id="out" hidden>
 <div class="notice" id="live"></div>
 <form class="card" id="profile" novalidate style="margin-top:18px">
@@ -53,6 +53,7 @@
   <p class="help">Only what you're happy to show, as "from" prices. Leave a price empty to show "Ask". Drivers are told you quote each car yourself.</p>
   <table class="ptable" style="width:100%"><tbody id="prices"></tbody></table>
   <button class="btn" type="submit" id="save" style="margin-top:12px">Save</button>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
 </form>
 <section aria-labelledby="bHead">
   <h2 id="bHead">Finished builds <span class="mono" id="bCount"></span></h2>
@@ -94,8 +95,13 @@ async function call(path, { method = 'GET', body } = {}) {
   if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Try again in a minute.'), { fields: j.fields, status: r.status });
   return j;
 }
-function flag(fields) { for (const [k, m] of Object.entries(fields || {})) { const h = $(k + '_h'); if (h) h.textContent = m; } }
-function clearFlags(form) { for (const h of form.querySelectorAll('.hint')) h.textContent = ''; }
+const fieldFor = (k) => document.querySelector('[aria-describedby="' + k + '_h"]') || $(k.replace('price_', 'from_'));
+function flag(fields) {
+  let first = null;
+  for (const [k, m] of Object.entries(fields || {})) { const h = $(k + '_h'), f = fieldFor(k); if (h) h.textContent = m; if (f) { f.setAttribute('aria-invalid', 'true'); first ||= f; } }
+  first?.focus();
+}
+function clearFlags(form) { for (const h of form.querySelectorAll('.hint')) h.textContent = ''; for (const f of form.querySelectorAll('[aria-invalid]')) f.removeAttribute('aria-invalid'); }
 
 let S = null;
 async function load() {
@@ -127,7 +133,7 @@ async function load() {
 function confirmDelete(btn) { if (btn.dataset.sure) return true; btn.dataset.sure = '1'; btn.textContent = 'Tap again to delete'; setTimeout(() => { delete btn.dataset.sure; btn.textContent = 'Delete'; }, 4000); return false; }
 function reviewBox(x) {
   const ta = el('textarea', { maxLength: 600, rows: 2, value: x.reply || '', placeholder: 'Your public reply (optional)', ariaLabel: 'Reply to ' + x.name });
-  const st = el('div', { className: 'status' });
+  const st = el('div', { className: 'status', role: 'status' });
   const go = el('button', { type: 'button', className: 'btn ghost', textContent: 'Save reply', style: 'margin-top:6px' });
   go.onclick = async () => { go.disabled = true; try { await call('/api/my-shop/reviews/' + x.id + '/reply', { method: 'POST', body: { reply: ta.value } }); st.className = 'status ok'; st.textContent = 'Saved.'; } catch (e) { st.className = 'status err'; st.textContent = e.fields?.reply || e.message; } finally { go.disabled = false; } };
   return el('div', { className: 'review' },

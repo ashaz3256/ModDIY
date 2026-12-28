@@ -12,7 +12,7 @@ const plain = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\
 // every word typed has to be in the car's name: "a3 21" finds "Audi A3 2021"
 export function matches(car, { text = '', make = '', type = '' } = {}) {
   if ((make && car.make !== make) || (type && car.type !== type)) return false;
-  const name = plain(car.name); return plain(text).split(' ').every((w) => name.includes(w));
+  const name = plain(car.name), tight = name.replace(/ /g, ''); return plain(text).split(' ').every((w) => name.includes(w) || tight.includes(w));   // tight: "rx7" finds "RX-7"
 }
 // "Ford Fiesta ST" -> { make: 'Ford', model: 'Fiesta ST' }, to start the request form off. known: makes with two words
 const TWO = /^(land rover|alfa romeo|aston martin|rolls royce)\b/i;

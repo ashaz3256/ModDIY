@@ -94,7 +94,7 @@ async function chargePreview(req, site) {
   catch (e) {
     if (e.status !== 429) throw e;
     if (user) refuse('You have used today’s ' + PREVIEWS.member + ' pictures. Come back tomorrow for more.', 'used');
-    refuse('That’s your ' + PREVIEWS.guest + ' free pictures for today. Create a free account to make more.', 'login');
+    refuse('That’s your ' + PREVIEWS.guest + ' free pictures for today.', 'login');
   }
   const max = Number.parseInt(process.env.PREVIEW_DAILY_MAX || '', 10);
   try { await site.limit(req, 'preview-site', Number.isFinite(max) && max >= 0 ? max : PREVIEWS.site, day, 'all'); }
@@ -321,7 +321,7 @@ export function createApp(catalogue, options = {}) {
         await site.limit(req, 'quote-check-car', 60, 3600);
         await site.limit(req, 'quote-check-car', 1500, 3600, 'everyone');
         const found = await regLookup.lookupMot((await body(req, 2000)).reg);
-        if (!found) fail(404, 'No car found for that number plate. Type your car instead.');
+        if (!found) fail(404, 'No car found for that number plate. Check it, or choose your car below.');
         return json(res, 200, found);
       }
       if (req.method === 'GET') {

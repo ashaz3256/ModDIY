@@ -20,7 +20,7 @@ export function friendlyError(err) {
   const m = String((err && (err.message || err.error_description || err.code)) || '');
   const code = String((err && err.code) || '');
   if (/invalid login credentials/i.test(m)) return 'That email and password do not match.';
-  if (/email not confirmed/i.test(m)) return 'Confirm your email first. Check your inbox for the link.';
+  if (/email not confirmed/i.test(m)) return 'Confirm your email first. Look for our link in your inbox and your junk folder. No email? Write to hello@moddiy.co.uk.';
   if (/already registered|already exists/i.test(m)) return 'There is already an account with that email. Log in instead.';
   if (/rate limit|too many|over_.*_rate_limit/i.test(m + code)) return 'Too many tries. Wait a minute and try again.';
   if (/session missing|expired|otp_expired|invalid.*(token|jwt)/i.test(m + code)) return 'This link has expired or was already used. Ask for a new reset link.';

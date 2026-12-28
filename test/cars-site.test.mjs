@@ -98,6 +98,7 @@ test('a car we do not have: the closest shape, called an approximation, and noth
 
 test('the picker: every word has to match, filters add up, and short names work', () => {
   const car = { name: 'Volkswagen Golf Mk2 1988', make: 'Volkswagen', type: 'Hatchback' }; for (const text of ['', 'golf', 'GOLF mk2', '88 golf', 'vw golf', 'volks']) assert.ok(matches(car, { text }), text); for (const text of ['polo', 'golf mk3']) assert.ok(!matches(car, { text }), text);
+  for (const text of ['rx7', 'rx-7', 'mazda rx7']) assert.ok(matches({ name: 'Mazda RX-7' }, { text }), text);
   assert.ok(matches(car, { text: 'golf', make: 'Volkswagen', type: 'Hatchback' })); assert.ok(!matches(car, { text: 'golf', make: 'BMW' })); assert.ok(!matches(car, { type: 'SUV' })); assert.equal(rideText(-15), '15 mm lower'); assert.equal(rideText(0), 'Standard');
 });
 

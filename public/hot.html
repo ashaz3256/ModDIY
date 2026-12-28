@@ -35,7 +35,8 @@
   .check { display:flex; gap:10px; align-items:flex-start; min-height:44px; } .check input { width:22px; height:22px; margin:1px 0 0; flex:none; }
   .say { margin:12px 0 0; font-weight:600; } .say:empty { display:none; } .say.bad { color:var(--stop); } .soft { color:var(--muted); font-size:15px; }
   .mine { display:grid; gap:12px; } .mine article, .queue article { display:grid; gap:12px; padding:14px; background:#fff; border:1px solid var(--line); border-radius:12px; } .mine img, .queue img { width:100%; max-width:420px; border-radius:8px; display:block; } .rowb { display:flex; flex-wrap:wrap; gap:10px; } .rowb .btn { min-height:46px; padding:9px 16px; font-size:16px; }
-  @media (min-width:700px) { .duel { grid-template-columns:1fr 1fr; } .duel.one { grid-template-columns:1fr; } .mine article { grid-template-columns:200px 1fr; align-items:center; } }
+  .duel:empty { min-height:650px; } .car b, .car small, .top a, .top span { overflow-wrap:anywhere; }
+  @media (min-width:700px) { .duel:empty { min-height:420px; } .duel { grid-template-columns:1fr 1fr; } .duel.one { grid-template-columns:1fr; } .mine article { grid-template-columns:200px 1fr; align-items:center; } }
 </style>
 <script src="/site.js" defer></script>
 </head>
@@ -47,7 +48,7 @@
 </header>
 <main id="content" class="page" tabindex="-1">
 <h1>How hot is your car?</h1>
-<p class="lede">Tap the hotter car. Most votes by the end of the month wins. No prize, just bragging rights.</p>
+<p class="lede" id="lede">Tap the hotter car. Most votes wins. No prize, just bragging rights.</p>
 <div class="bar"><div class="seg" role="group" aria-label="Which cars"><button type="button" data-board="real" aria-pressed="true">Real cars</button><button type="button" data-board="dream" aria-pressed="false">Dream builds</button></div><p id="when"></p></div>
 <div class="duel" id="duel" aria-live="polite"></div>
 <p class="count" id="count" hidden></p>
@@ -62,10 +63,10 @@
 <div class="panel">
   <div id="needLogin" hidden><p style="margin-bottom:14px">You need a free account, so it’s one vote each and you can take your car down later.</p><div class="rowb"><a class="btn" href="/login?next=%2Fhot%23enter&mode=signup">Create a free account</a><a class="btn ghost" href="/login?next=%2Fhot%23enter">Log in</a></div></div>
   <form id="form" hidden>
-    <div><label for="car">Your car</label><input type="text" id="car" maxlength="60" autocomplete="off" placeholder="e.g. Ford Fiesta ST" required></div>
-    <div><label for="title">Say something about it (optional)</label><input type="text" id="title" maxlength="60" autocomplete="off" placeholder="e.g. First car, all my own work"></div>
+    <div><label for="car">Your car</label><input type="text" id="car" maxlength="60" autocomplete="off" placeholder="e.g. Ford Fiesta ST" aria-describedby="formSay" required></div>
+    <div><label for="title">Say something about it (optional)</label><input type="text" id="title" maxlength="60" autocomplete="off" placeholder="e.g. First car, all my own work" aria-describedby="formSay"></div>
     <div><label for="file">Photo</label><p class="soft" id="aiSays" hidden>Using your AI picture. It goes in Dream builds, marked as an AI picture.</p><input type="file" id="file" accept="image/*" style="display:block;width:100%;margin-top:6px;padding:12px">
-      <div id="editor" hidden><p style="margin-top:12px"><b>Cover the number plate.</b> Drag a box over it. Cover any faces the same way.</p>
+      <div id="editor" hidden><p style="margin-top:12px"><b>Cover the number plate.</b> Drag a box over it. Cover any faces the same way. Can’t drag? Cover the plate in your phone’s photo editor first, then tick the box below.</p>
         <canvas id="pic" aria-label="Your photo. Drag over a number plate to cover it."></canvas>
         <div class="tools"><button type="button" id="undo">Undo</button><button type="button" id="redo">Start again</button></div>
         <p class="soft" id="people"></p>
@@ -113,27 +114,33 @@ const card = (p, button) => `<button type="button" class="car" data-id="${esc(p.
 // ---------- voting ----------
 function next() {
   busy = false;
-  const box = $('duel'), pair = queue[0];
+  const box = $('duel'), pair = queue[0], had = box.contains(document.activeElement);       // had: voting with a keyboard, so stay in the box
   box.className = 'duel' + (pair ? '' : ' one');
-  if (pair) { box.innerHTML = pair.map((p) => card(p, 'Hotter')).join(''); $('when').textContent = `${total - queue.length + 1} of ${total}`; const after = queue[1]; if (after) after.forEach((p) => { new Image().src = p.image; }); return; }
+  if (pair) { box.innerHTML = pair.map((p) => card(p, 'Hotter')).join(''); $('when').textContent = `${total - queue.length + 1} of ${total}`; const after = queue[1]; if (after) Promise.allSettled([...box.querySelectorAll('img')].map((i) => i.decode())).then(() => after.forEach((p) => { new Image().src = p.image; })); if (had) box.querySelector('button').focus({ preventScroll: true }); return; }
   $('when').textContent = data ? data.contest.name + ' · ' + daysLeft(data.contest) + ' days left' : '';
   const others = data.entries.filter((e) => !e.mine).length;
   box.innerHTML = '<div class="empty">' + (total || (others > 1 && (mem.seen.length || user)) ? '<h2>That’s all of them for now</h2><p>New cars go up as people send them in.</p>'
     : others ? '<h2>We need one more car</h2><p>There has to be two before anyone can vote.</p>' : `<h2>No ${board === 'real' ? 'cars' : 'dream builds'} yet</h2><p>${board === 'real' ? 'Yours could be the first.' : 'See a mod on your car, then enter the picture.'}</p>`)
     + (board === 'dream' ? '<a class="btn ghost" href="/garage">See a mod on your car</a>' : '<a class="btn ghost" href="/race">Have a drag race</a>') + '</div>';
+  if (had) box.querySelector('a')?.focus({ preventScroll: true });
 }
 function showCount() {
   const n = mem.picks.length; $('count').hidden = !n || Boolean(user);
   $('count').innerHTML = n ? `<a href="/login?next=%2Fhot&mode=signup">Create a free account</a> to make your ${esc(votes(n))} count.` : '';
 }
 async function vote(id) {
-  if (user) { try { await call('/' + id + '/like', { like: true }); } catch (e) { $('say').className = 'say bad'; $('say').textContent = e.message; } }
+  if (user) { try { await call('/' + id + '/like', { like: true }); } catch (e) { $('say').className = 'say bad'; $('say').textContent = e instanceof TypeError ? 'No connection, so that vote did not count. Check your signal and try again.' : e.message; return false; } }
   else { if (!mem.picks.includes(id)) mem.picks.push(id); remember(); showCount(); }
+  return true;
 }
 $('duel').addEventListener('click', async (e) => {
   const b = e.target.closest('.car'); if (!b || busy) return;
   busy = true; $('say').textContent = '';
-  if (b.dataset.one) { await vote(b.dataset.id); $('say').className = 'say'; $('say').textContent = user ? 'Vote counted. Here are some more.' : 'Nice pick. Here are some more.'; mem.seen.push(b.dataset.id); remember(); await load(); return; }
+  if (b.dataset.one) {
+    if (!(await vote(b.dataset.id))) { busy = false; return; }
+    mem.seen.push(b.dataset.id); remember(); await load();
+    $('say').className = 'say'; $('say').textContent = (user ? 'Vote counted.' : 'Nice pick.') + (queue.length ? ' Here are some more.' : ''); return;
+  }
   for (const c of $('duel').querySelectorAll('.car')) c.classList.add(c === b ? 'won' : 'lost');
   const wait = new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 450));
   mem.seen.push(...queue[0].map((p) => p.id)); remember();
@@ -143,6 +150,7 @@ $('duel').addEventListener('click', async (e) => {
 async function load() {
   try { data = await call('/contest?board=' + board); }
   catch (e) { $('duel').className = 'duel one'; $('duel').innerHTML = `<div class="empty"><h2>The cars didn’t load</h2><p>${esc(e.message)}</p></div>`; return; }
+  $('lede').textContent = 'Tap the hotter car. Most votes by ' + new Date(Date.parse(data.contest.to) - 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' wins. No prize, just bragging rights.';
   document.querySelectorAll('[data-board]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.board === board)));
   queue = pairs(data.entries, new Set(mem.seen)); total = queue.length; next();
   const top = data.entries.filter((e) => e.likes > 0).slice(0, 10);
@@ -186,14 +194,15 @@ $('queueList').addEventListener('click', async (e) => {
 
 // ---------- entering ----------
 const photo = { canvas: null, undo: [], kind: 'real', picks: null }, view = $('pic'), g = view.getContext('2d');
-const tell = (text, bad) => { $('formSay').className = 'say' + (bad ? ' bad' : ''); $('formSay').textContent = text; };
+const tell = (text, bad) => { $('formSay').className = 'say' + (bad ? ' bad' : ''); $('formSay').textContent = text; if (bad) $('formSay').scrollIntoView({ block: 'nearest' }); };
 const show = () => g.drawImage(photo.canvas, 0, 0);
 async function open(blob) {
   tell('Getting your photo ready…'); $('sent').hidden = true;
   try {
     photo.canvas = await loadPhoto(blob); photo.undo = []; view.width = photo.canvas.width; view.height = photo.canvas.height; show();
     $('editor').hidden = false; $('noPlate').checked = false; $('people').textContent = 'Looking for people to blur…'; tell('');
-    const canvas = photo.canvas, n = await blurPeople(canvas); if (canvas !== photo.canvas) return; show();
+    const canvas = photo.canvas, n = await (photo.ready = blurPeople(canvas)); if (canvas !== photo.canvas) return; show();
+    if (n) { const now = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height); photo.undo = photo.undo.map(() => now); }      // Undo must never bring back the picture from before the blur
     $('people').textContent = n === null ? 'We couldn’t check for people. Cover any faces yourself.' : n ? 'We blurred ' + n + (n === 1 ? ' person.' : ' people.') : '';
   } catch (e) { photo.canvas = null; $('editor').hidden = true; tell(e.message, true); }
 }
@@ -216,11 +225,13 @@ $('form').onsubmit = async (e) => {
   if (!photo.undo.length && !$('noPlate').checked) return tell('Drag a box over the number plate, or tick that there isn’t one.', true);
   $('send').disabled = true; tell('Sending…');
   try {
+    await photo.ready; if (!photo.canvas) throw new Error('Add your photo again.');      // never send it before people are blurred
     const { post } = await call('', { kind: photo.kind, car: $('car').value, title: $('title').value, ...(photo.picks || {}), image: toJpeg(photo.canvas, 295000), photoChecked: true });
     $('form').reset(); $('form').hidden = true; photo.canvas = null; $('editor').hidden = true; keep(() => sessionStorage.removeItem('moddiy:entry'));
     tell('Sent. It goes up once we’ve checked the photo. Then share it from “Your cars” to get votes.');
-    $('sent').hidden = false; $('sent').innerHTML = '<a class="btn ghost" href="/race">Have a drag race while you wait</a>'; mine(); waiting(); void post;
-  } catch (x) { tell(x.message, true); }
+    $('sent').hidden = false; $('sent').innerHTML = '<a class="btn ghost" href="/race">Have a drag race while you wait</a><button class="btn ghost" type="button" id="again">Enter another car</button>';
+    $('again').onclick = () => { $('sent').hidden = true; tell(''); $('form').hidden = false; $('car').focus(); }; mine(); waiting(); void post;
+  } catch (x) { tell(x instanceof TypeError ? 'No connection. Check your signal and try again.' : x.message, true); (/car name/.test(x.message) ? $('car') : /title/.test(x.message) ? $('title') : null)?.focus({ preventScroll: true }); }
   $('send').disabled = false;
 };
 $('needLogin').hidden = Boolean(user); $('form').hidden = !user;
