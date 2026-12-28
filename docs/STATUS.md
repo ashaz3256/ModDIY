@@ -33,12 +33,12 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Checked (2026-12-28): the whole browser test passes on phone and desktop. The slowest step by far is adding a mod in the 3D studio (about
   5 minutes on desktop), because the test draws the 3D without a graphics card.
 - Checked: all 23 database tables the site needs exist on the live project (issue #3 can be closed once the owner agrees).
+- Done (2026-12-28): hello@moddiy.co.uk works (Cloudflare Email Routing, receive only; a test email was forwarded). The privacy page names who is
+  responsible for data, at the owner's request, and gives this address. On `integration`, not live yet.
 - Decisions made without the owner: number plate first on the home page, quote box second; the menu is five links (MOT check, Check a quote, Repairs, Mod
   check, Account), with Find parts and 3D Studio in the footer; letters of intent signed from now on say they may be shown to investors (it
   said the A:ME judges before).
 - Needs the owner:
-  - A test email to hello@moddiy.co.uk from another account. The address was set up on 2026-12-28 (Cloudflare Email Routing, receive only). The
-    privacy page now names the owner, at their request, and gives this address, so do not put that page live until a test email has arrived.
   - A lawyer to read the privacy notice and terms, and to confirm how long quote requests (one year), letters and car requests (two years)
     are kept. Nothing deletes old rows automatically yet.
   - Someone who works on cars to read the ten-minute checks in `public/mot-checks.js`.
