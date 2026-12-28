@@ -114,13 +114,14 @@ export function createCar(root, M, loadPart = null) {
   let wheelLocal = null;                              // the front left wheel's box in the model's own space, for the wheel photo
   if (W.layout === 'hubs') ['FL', 'FR', 'RL', 'RR'].forEach(k => { const h = root.getObjectByName(W.hubs[k]); if (h) { h.userData.r0 = h.rotation.x; hubs.push(h); } else warn('no wheel hub "' + W.hubs[k] + '"'); });
   if (W.layout === 'merged') {
-    const tyre = (find(W.merged.tyres)[0] || {}).o;
-    if (!tyre) warn('wheels.merged.tyres matches nothing');
+    // one tyre piece for all four wheels, or several (one per wheel, or one per side): all of them together
+    const tyres = find(W.merged.tyres).map(i => i.o);
+    if (!tyres.length) warn('wheels.merged.tyres matches nothing');
     else {
       const P = (o, i) => new THREE.Vector3().fromBufferAttribute(o.geometry.attributes.position, i).applyMatrix4(o.matrixWorld);
-      tyreBox = new THREE.Box3().setFromObject(tyre);
+      tyreBox = new THREE.Box3(); tyres.forEach(t => tyreBox.expandByObject(t));
       const mid = tyreBox.getCenter(new THREE.Vector3()).dot(forward), quad = p => (p.dot(left) > 0 ? 0 : 1) + (p.dot(forward) > mid ? 0 : 2);
-      const boxes = [0, 1, 2, 3].map(() => new THREE.Box3()); for (let i = 0; i < tyre.geometry.attributes.position.count; i++) { const p = P(tyre, i); boxes[quad(p)].expandByPoint(p); }
+      const boxes = [0, 1, 2, 3].map(() => new THREE.Box3()); tyres.forEach(tyre => { for (let i = 0; i < tyre.geometry.attributes.position.count; i++) { const p = P(tyre, i); boxes[quad(p)].expandByPoint(p); } });
       const centres = boxes.map(b => b.getCenter(new THREE.Vector3())), spin = W.merged.spin.map(matcher);
       tyreQuads = boxes;
       wheelLocal = boxes[0].clone().applyMatrix4(root.matrixWorld.clone().invert());
@@ -149,7 +150,8 @@ export function createCar(root, M, loadPart = null) {
     const world = new THREE.Matrix4().makeBasis(out, up, new THREE.Vector3().crossVectors(out, up)).setPosition(box.getCenter(new THREE.Vector3()));
     sites.push({ parent, own: own.map(o => ({ o, shown: o.visible })), radius: size.y / 2, width: size.dot(across), local: parent.matrixWorld.clone().invert().multiply(world) });
   };
-  if (W.layout === 'hubs' && hubs.length === 4) hubs.forEach((h, k) => site(h, new THREE.Box3().setFromObject(h), k % 2 === 0, [...h.children]));
+  // precise: a wheel piece turned inside its hub (the Civic's are) would otherwise give a box up to 1.4 times too big
+  if (W.layout === 'hubs' && hubs.length === 4) hubs.forEach((h, k) => site(h, new THREE.Box3().setFromObject(h, true), k % 2 === 0, [...h.children]));
   if (W.layout === 'merged' && tyreQuads) for (let q = 0; q < 4; q++) { const mine = pivots.filter(v => v.userData.q === q); if (mine.length && !tyreQuads[q].isEmpty()) site(mine[0], tyreQuads[q], q % 2 === 0, mine.map(v => v.userData.own)); }
   const fitted = W.default || 'stock', fittedLabel = ((W.options || []).find(o => o.id === fitted) || {}).label || 'As fitted';
   const drawn = new Map();                             // design id -> its four wheels, made the first time it is asked for

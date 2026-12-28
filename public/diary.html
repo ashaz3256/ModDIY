@@ -28,8 +28,6 @@
   .links .btn { padding:10px 16px; font-size:17px; }
   details.card { margin:0 0 22px; padding:0; }
   details.card > summary { cursor:pointer; padding:16px 20px; list-style:none; font:800 20px Barlow, system-ui, sans-serif; }
-  details.card > summary::after { content:'+'; float:right; color:var(--muted); }
-  details.card[open] > summary::after { content:'–'; }
   details.card > div { padding:0 20px 20px; }
   .share-box { display:flex; gap:8px; flex-wrap:wrap; }
   .share-box input { flex:1 1 240px; font:500 16px Barlow, system-ui, sans-serif; }
@@ -60,7 +58,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/garage">See a mod</a><a href="/hot">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
   <p class="status" id="status" role="status" aria-live="polite">Loading…</p>
@@ -71,6 +69,7 @@
     <h1>Build <span>diary</span></h1>
     <p class="lede">Log each mod as you do it: what you fitted, when, what it cost and a photo. Keep it to yourself, or make it public and share the whole build with one link.</p>
     <ul class="diaries" id="diaries"></ul>
+    <p class="empty" id="noDiaries" hidden>No diaries yet. Start one for your car here.</p>
     <form class="card" id="startForm" novalidate>
       <p class="mono">Start a diary</p>
       <div class="grid2">
@@ -94,6 +93,7 @@
       <summary>Share and settings</summary>
       <div>
         <label class="check"><input type="checkbox" id="pub"> <span><b>Public diary.</b> Anyone with the link can see the entries and photos. Your name and email are never shown.</span></label>
+        <p class="status" id="shareStatus" role="status"></p>
         <div id="shareWrap" hidden>
           <p class="mono">Share link</p>
           <div class="share-box"><input id="shareUrl" readonly aria-label="Share link"><button class="btn" type="button" id="shareGo">Share</button><button class="btn ghost" type="button" id="copyGo">Copy</button></div>
@@ -129,7 +129,7 @@
         <input id="ePhoto" type="file" accept="image/*">
         <p class="help" id="keepPhoto" hidden><label class="check" style="margin:6px 0 0"><input type="checkbox" id="dropPhoto"> <span>Remove the current photo</span></label></p>
         <div id="editor" hidden>
-          <p class="check-note"><b>Cover your number plate.</b> Drag a box over each plate in the photo (front and back). It is filled in on your phone before anything is uploaded. People are blurred for you, and the photo's location data is removed.</p>
+          <p class="check-note"><b>Cover your number plate.</b> Drag a box over each plate in the photo (front and back). It is filled in on your phone before anything is uploaded. We try to blur people for you, so check the photo and cover any faces we missed. The photo's location data is removed. Can't drag? Cover the plate in your phone's photo editor first, then tick the box below.</p>
           <canvas id="pic" aria-label="Your photo. Drag over a number plate to cover it."></canvas>
           <div class="tools"><button type="button" id="undoBox">Undo last box</button><button type="button" id="resetBox">Start again</button></div>
           <p class="covered" id="coveredNote" hidden></p>
@@ -140,12 +140,12 @@
       <div class="row" style="margin-top:4px"><button class="btn" type="submit" id="eGo">Add to diary</button><button class="btn ghost" type="button" id="eCancel" hidden>Cancel</button></div>
       <p class="status" id="eStatus" role="status" aria-live="polite"></p>
     </form>
-    <p class="help" id="publicHelp">Costs are what the owner says they paid. Photos are the owner's own; plates are covered before upload. See something that should not be here? Use the request form on the <a href="/privacy">privacy page</a>.</p>
+    <p class="help" id="publicHelp">Costs are what the owner says they paid. Photos are the owner's own. We ask owners to cover number plates. See something that should not be here? Use the request form on the <a href="/privacy">privacy page</a>.</p>
   </section>
 </main>
 <footer class="site-footer">
   <div class="in">
-    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
     <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
   </div>
 </footer>
@@ -159,7 +159,7 @@ const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000
 const say = (el, text, cls = '') => { el.className = 'status' + (cls ? ' ' + cls : ''); el.textContent = text; };
 const params = new URLSearchParams(location.search);
 const diaryId = params.get('id');
-let authMod = null, diary = null, editing = null, categories = [];
+let authMod = null, diary = null, editing = null, categories = [], canTakeDown = false;
 
 const auth = async () => (authMod ||= await import('/auth.js').catch(() => null));
 const headers = async () => { const a = await auth(); return a ? a.authHeaders() : {}; };
@@ -182,7 +182,7 @@ async function showList() {
   try {
     const { diaries } = await call('/api/diary/mine');
     $('diaries').innerHTML = diaries.map((d) => `<li><a href="/diary?id=${esc(d.id)}"><span><b>${esc(d.title || d.car)}</b><small>${esc(d.car)} · ${d.entryCount} ${d.entryCount === 1 ? 'mod' : 'mods'}${d.totalPence ? ' · ' + money(d.totalPence) : ''}</small></span><span class="tag ${d.public ? 'on' : ''}">${d.public ? 'Public' : 'Private'}</span></a></li>`).join('');
-    say($('status'), diaries.length ? '' : 'No diaries yet. Start one for your car below.');
+    say($('status'), ''); $('noDiaries').hidden = Boolean(diaries.length);
   } catch (e) { say($('status'), e.message, 'err'); }
   $('newCar').value ||= params.get('car') || '';
   $('startForm').onsubmit = async (ev) => {
@@ -214,7 +214,8 @@ async function render() {
     (first ? `<div><b>${esc(new Date(first + 'T12:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }))}</b><span>first mod</span></div>` : '');
   $('dLinks').innerHTML = (d.plan ? `<a class="btn" href="${esc(d.plan)}">See the finished look in 3D</a>` : '') +
     (d.community ? `<a class="btn ghost" href="${esc(d.community)}">On the community feed</a>` : '') +
-    (!d.mine ? `<a class="btn ghost" href="/diary">Start your own diary</a>` : '');
+    (!d.mine ? `<a class="btn ghost" href="/diary">Start your own diary</a>` : '') +
+    (canTakeDown ? '<button class="btn ghost" id="takeDown" type="button">Take this diary off the site</button>' : '');
   const list = $('entries'); list.innerHTML = '';
   for (const e of [...d.entries].reverse()) {
     const li = document.createElement('li'); li.className = 'entry'; li.id = 'e-' + e.id;
@@ -238,12 +239,16 @@ async function render() {
 async function showDiary() {
   $('diaryView').hidden = false;
   try {
-    const [{ diary: d }, cat] = await Promise.all([call('/api/diary/' + encodeURIComponent(diaryId)), fetch('/api/mods-catalogue').then((r) => r.json()).catch(() => ({ categories: [] }))]);
-    diary = d; categories = cat.categories || [];
+    const [{ diary: d, canTakeDown: down }, cat] = await Promise.all([call('/api/diary/' + encodeURIComponent(diaryId)), fetch('/api/mods-catalogue').then((r) => r.json()).catch(() => ({ categories: [] }))]);
+    diary = d; categories = cat.categories || []; canTakeDown = down === true;
     $('eCat').innerHTML = '<option value="">Other</option>' + categories.map((c) => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('');
     say($('status'), '');
     await render();
     if (d.mine) ownerSetup(); else $('publicHelp').hidden = false;
+    if (canTakeDown) $('takeDown').onclick = async () => {
+      if ($('takeDown').dataset.sure !== '1') { $('takeDown').dataset.sure = '1'; $('takeDown').textContent = 'Press again to take it off the site'; return; }
+      try { await call('/api/diary/' + d.id, { method: 'PATCH', body: JSON.stringify({ public: false }) }); $('diaryView').hidden = true; say($('status'), 'That diary is private now. Only the person who wrote it can see it.', 'ok'); } catch (e) { say($('status'), e.message, 'err'); }
+    };
   } catch (e) { $('diaryView').hidden = true; say($('status'), e.message, 'err'); }
 }
 
@@ -258,11 +263,11 @@ function ownerSetup() {
     diary = d; await render(); return d;
   };
   $('pub').onchange = async () => {
-    const s = $('sStatus'); say(s, 'Saving…');
+    const s = $('shareStatus'); say(s, 'Saving…');
     try { await patch({ public: $('pub').checked }); say(s, diary.public ? 'Your diary is public. Share the link below.' : 'Your diary is private again. The old link no longer works.', 'ok'); }
     catch (e) { $('pub').checked = !$('pub').checked; say(s, e.message, 'err'); }
   };
-  $('copyGo').onclick = async () => { try { await navigator.clipboard.writeText($('shareUrl').value); say($('sStatus'), 'Link copied.', 'ok'); window.modTrack?.('build_shared'); } catch { $('shareUrl').select(); } };
+  $('copyGo').onclick = async () => { try { await navigator.clipboard.writeText($('shareUrl').value); say($('shareStatus'), 'Link copied.', 'ok'); window.modTrack?.('build_shared'); } catch { $('shareUrl').select(); } };
   $('shareGo').onclick = async () => {
     const url = $('shareUrl').value;
     if (navigator.share) { try { await navigator.share({ title: (diary.title || diary.car) + ' · build diary', url }); window.modTrack?.('build_shared'); } catch { /* closed */ } }
@@ -323,8 +328,10 @@ function photoEditor() {
       view.width = photo.canvas.width; view.height = photo.canvas.height; g.drawImage(photo.canvas, 0, 0);
       $('editor').hidden = false; $('noPlate').checked = false; paintBoxes();
       $('peopleNote').textContent = 'Looking for people to blur…';
-      const n = await blurPeople(photo.canvas);
-      g.drawImage(photo.canvas, 0, 0);
+      const canvas = photo.canvas, n = await (photo.ready = blurPeople(canvas));
+      if (canvas !== photo.canvas) return;
+      g.drawImage(canvas, 0, 0);
+      if (n) { const now = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height); photo.history = photo.history.map(() => now); }      // Undo must never bring back the picture from before the blur
       $('peopleNote').textContent = n === null ? 'People could not be checked automatically. Cover any faces the same way as a plate.' : n ? n + (n === 1 ? ' person' : ' people') + ' blurred.' : '';
       say($('eStatus'), '');
     } catch (e) { clearPhoto(); say($('eStatus'), e.message, 'err'); }
@@ -365,13 +372,14 @@ async function saveEntry(ev) {
     const body = { title: $('eTitle').value, category: $('eCat').value || null, doneOn: $('eDate').value || today(), costPence: costPence(), note: $('eNote').value };
     if (photo.canvas) {
       if (!photo.boxes && !$('noPlate').checked) throw new Error('Cover the number plate (drag a box over it), or tick that there is no readable plate in the photo.');
+      $('eGo').disabled = true; say(s, 'Saving…'); await photo.ready; if (!photo.canvas) throw new Error('Add your photo again.');      // never send it before people are blurred
       body.photo = toJpeg(photo.canvas); body.photoChecked = true;
     } else if (editing && $('dropPhoto').checked) body.photo = null;
     $('eGo').disabled = true; say(s, 'Saving…');
     const url = '/api/diary/' + diary.id + '/entries' + (editing ? '/' + editing.id : '');
     await call(url, { method: editing ? 'PATCH' : 'POST', body: JSON.stringify(body) });
     diary = (await call('/api/diary/' + diary.id)).diary;
-    await render(); resetForm(); say(s, 'Saved to your diary.', 'ok');
+    await render(); resetForm(); say(s, 'Saved to your diary.', 'ok'); s.scrollIntoView({ block: 'center' });
   } catch (e) { say(s, e.message, 'err'); }
   $('eGo').disabled = false;
 }

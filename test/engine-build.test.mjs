@@ -33,12 +33,12 @@ test('a build for another car, another schema or no build at all is refused outr
   assert.throws(() => planBuild(null, m), /not an object/);
   assert.throws(() => planBuild([], m), /not an object/);
   assert.throws(() => planBuild({ schema: 2, car: 'vw-golf-mk6' }, m), /schema must be 1/);
-  assert.throws(() => planBuild({ schema: 1, car: 'bmw-m5-f90' }, m), /is for "bmw-m5-f90" but the car loaded is "vw-golf-mk6"/);
+  assert.throws(() => planBuild({ schema: 1, car: 'bmw-1-series-f20' }, m), /is for "bmw-1-series-f20" but the car loaded is "vw-golf-mk6"/);
   assert.throws(() => planBuild({ schema: 1, car: null }, m), /car loaded is/);
 });
 
 test('the build is not changed, and the same build always reads the same', () => {
-  const m = manifest('bmw-m5-f90'), b = builds['bmw-m5-f90'][3].build, before = JSON.stringify(b);
+  const m = manifest('bmw-1-series-f20'), b = builds['bmw-1-series-f20'][3].build, before = JSON.stringify(b);
   const one = planBuild(b, m), two = planBuild(b, m);
   assert.equal(JSON.stringify(b), before);
   assert.deepEqual(one, two);
@@ -84,7 +84,7 @@ test('the wheel catalogue: plain ids, no two the same, and a build can name any 
     assert.equal(plan.base.wheelStyle, id); assert.deepEqual(plan.skipped, []);
   }
   const m = manifest('vw-golf-mk6'); assert.ok(!ids.includes('stock') && !ids.some(id => m.wheels.options.some(o => o.id === id)), 'catalogue ids do not clash with a car\'s own wheel ids');
-  const none = manifest('bmw-m5-f90'); delete none.wheels;
+  const none = manifest('bmw-1-series-f20'); delete none.wheels;
   assert.deepEqual(planBuild({ schema: 1, car: none.id, wheels: { style: 'mesh' } }, none).skipped.map(s => s.field), ['wheels.style']);
 });
 

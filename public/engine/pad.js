@@ -8,10 +8,10 @@ export function placeOnPad(obj, turns = 0) {
   const s0 = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
   // lay the long side along the car's length, then apply any quarter turns the user asked for
   obj.rotation.y = (s0.z > s0.x ? Math.PI / 2 : 0) + turns * Math.PI / 2; obj.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
-  const k = LENGTH / Math.max(size.x, size.z); obj.scale.setScalar(k); obj.updateMatrixWorld(true);
-  const b2 = new THREE.Box3().setFromObject(obj), c = b2.getCenter(new THREE.Vector3());
-  obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= b2.min.y;
-  obj.updateMatrixWorld(true);
-  return new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+  // measured point by point (the `true`): the quick way boxes each part before turning it, and a wheel that is stored turned
+  // then seems to reach 13 cm lower than it does, which left the car hanging in the air
+  const box = new THREE.Box3().setFromObject(obj, true), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const k = LENGTH / Math.max(size.x, size.z); obj.scale.setScalar(k);
+  obj.position.set(-c.x * k, -box.min.y * k, -c.z * k); obj.updateMatrixWorld(true);
+  return size.multiplyScalar(k);
 }

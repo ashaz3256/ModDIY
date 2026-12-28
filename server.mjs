@@ -19,13 +19,16 @@ import { buildRoute, createBuildStore } from './lib/scan/builds.mjs';
 import { createSiteApi } from './lib/site/routes.mjs';
 import { createSupabase } from './lib/site/supabase.mjs';
 import { shopMeta } from './lib/site/shops.mjs';
+import { createNotifier } from './lib/site/notify.mjs';
 import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from './lib/community.mjs';
 import { createDiaryApi, diarySummary, memoryDiaryStore, publicDiary, supabaseDiaryStore } from './lib/diary.mjs';
 import { createReferralApi, memoryReferralStore, supabaseReferralStore } from './lib/referrals.mjs';
 import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
 import { shareSummary } from './public/share.js';
 import { insuranceOptions } from './lib/insurance.mjs';
+import { renderPlan } from './lib/build-plan-page.mjs';
 import { motPage } from './lib/mot-pages.mjs';
+import { createCarsApi, fileCarFlags, memoryCarFlags, supabaseCarFlags } from './lib/cars.mjs';
 
 const publicRoot = fileURLToPath(new URL('./public/', import.meta.url));
 const types = {
@@ -47,7 +50,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
+const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/hot': '/hot.html', '/race': '/race.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
 // Mod ideas pages (lib/ideas.mjs): static files in public/ideas/, served without the .html ending like Vercel's cleanUrls.
 const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/(?:ideas|guides)\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
 // '/' is the landing page; the product finder is /demo and /build.
@@ -76,7 +79,32 @@ async function requireSignedIn(req) {
   }).catch(() => null);
   if (!r || !r.ok) fail(401, 'Your session has ended. Log in again to scan your car.');
 }
-async function studio(req, res, u, site) {
+// AI pictures cost a few pence each, so they are counted (in Supabase when it is set up, so the count holds across
+// servers): a few a day without an account, more with one, and a ceiling for the whole site. docs/PHOTO_PREVIEW.md
+const PREVIEWS = { guest: 3, member: 15, site: 60 };
+async function chargePreview(req, site) {
+  const day = 86400, { supabaseUrl, supabaseAnonKey } = supabaseConfig(), token = bearer(req);
+  let user = null;
+  if (token && supabaseUrl && supabaseAnonKey) {
+    const r = await fetch(new URL('/auth/v1/user', supabaseUrl), { headers: { apikey: supabaseAnonKey, authorization: 'Bearer ' + token } }).catch(() => null);
+    user = r?.ok ? (await r.json().catch(() => null))?.id || null : null;
+  }
+  const refuse = (message, code) => { throw Object.assign(new Error(message), { status: 429, code }); };
+  try { await (user ? site.limit(req, 'preview-user', PREVIEWS.member, day, user) : site.limit(req, 'preview-guest', PREVIEWS.guest, day)); }
+  catch (e) {
+    if (e.status !== 429) throw e;
+    if (user) refuse('You have used today’s ' + PREVIEWS.member + ' pictures. Come back tomorrow for more.', 'used');
+    refuse('That’s your ' + PREVIEWS.guest + ' free pictures for today.', 'login');
+  }
+  await chargeSite(req, site, refuse);
+}
+// the ceiling for the whole site. A second try at a picture that came back unchanged counts here too, but not against the visitor
+async function chargeSite(req, site, refuse = (message, code) => { throw Object.assign(new Error(message), { status: 429, code }); }) {
+  const max = Number.parseInt(process.env.PREVIEW_DAILY_MAX || '', 10);
+  try { await site.limit(req, 'preview-site', Number.isFinite(max) && max >= 0 ? max : PREVIEWS.site, 86400, 'all'); }
+  catch (e) { if (e.status !== 429) throw e; refuse('We’ve made all the pictures we can today. Try again tomorrow.', 'busy'); }
+}
+async function studio(req, res, u, site, makePicture) {
   const handler = (await studioApi[u.pathname]())[req.method];
   if (!handler) fail(405, 'Method unavailable.');
   // Photo scans cost money per call: when accounts are switched on, only signed-in users can start one.
@@ -104,6 +132,7 @@ async function studio(req, res, u, site) {
       headers,
       body: payload,
     }),
+    u.pathname === '/api/preview' ? { charge: () => chargePreview(req, site), again: () => chargeSite(req, site), ...(makePicture ? { make: makePicture } : {}) } : undefined,
   );
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));
@@ -130,7 +159,7 @@ export async function sharedStudio(html, searchParams) {
   const meta = `<title>${attr(s.title)}</title>
 <meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">
 <meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">`;
-  return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, meta));
+  return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, () => meta));
 }
 // A public diary's link preview. Anything wrong (unknown id, private diary, database down) leaves the page as it is.
 export async function sharedDiary(html, id, { store, host, record = () => {} }) {
@@ -147,7 +176,7 @@ export async function sharedDiary(html, id, { store, host, record = () => {} }) 
     const meta = `<title>${attr(s.title)}</title>
 <meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">
 <meta property="og:image" content="${attr(image)}"><meta name="twitter:card" content="summary_large_image">`;
-    return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, meta));
+    return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, () => meta));
   } catch { return html; }
 }
 function json(res, status, data) {
@@ -210,10 +239,18 @@ export function createApp(catalogue, options = {}) {
     store: communityStore,
     supabase: sb, catalogue: readModsCatalogue, limit: site.limit, record: site.record,
     owners: () => (env.OWNER_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean),
+    notify: (m) => createNotifier(env, options.fetchImpl).send(m), now: options.now,
   });
   // Build diaries (lib/diary.mjs, docs/DIARY.md): the same store choice as the community feed.
   const diaryStore = options.diaryStore || (sb.hasService ? supabaseDiaryStore(sb) : memoryDiaryStore());
-  const diary = createDiaryApi({ store: diaryStore, supabase: sb, catalogue: readModsCatalogue, limit: site.limit, record: site.record, communityStore });
+  const diary = createDiaryApi({ store: diaryStore, supabase: sb, catalogue: readModsCatalogue, limit: site.limit, record: site.record, communityStore,
+    owners: () => (env.OWNER_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean) });
+  // The car library (lib/cars.mjs, docs/CAR_LIBRARY.md). privateCars is only given by "npm run local:cars", below
+  const carsDir = options.carsDir || resolve(process.env.CARS_DIR || '.cars');
+  const cars = createCarsApi({
+    root: options.carsRoot || fileURLToPath(new URL('./', import.meta.url)), carsDir, privateCars: options.privateCars || null, supabase: sb, limit: site.limit, owners: () => (env.OWNER_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean),
+    flags: options.carFlags || (sb.hasService ? supabaseCarFlags(sb) : process.env.VERCEL ? memoryCarFlags() : fileCarFlags(resolve(carsDir, 'flags.json'))),
+  });
   // Refer a friend (lib/referrals.mjs, docs/REFERRALS.md): invite links and who brought each new account in
   const invites = createReferralApi({
     store: options.referralStore || (sb.hasService ? supabaseReferralStore(sb) : memoryReferralStore()),
@@ -229,6 +266,8 @@ export function createApp(catalogue, options = {}) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     try {
+      // with the cars that are for this computer only, answer to this computer's own name and no other
+      if (options.privateCars && !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '')) fail(403, 'Open this page as localhost.');
       const u = new URL(req.url, 'http://localhost'),
         path = u.pathname,
         params = Object.fromEntries(u.searchParams);
@@ -244,14 +283,16 @@ export function createApp(catalogue, options = {}) {
       if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body, signedInCarRequest }))) return;
       if (path.startsWith('/api/') && (await community(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await diary(req, res, u, { json, readBody: body }))) return;
+      if (path.startsWith('/api/') && (await cars.api(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await invites(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await priceWatch(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await guideHelp(req, res, u, { json, readBody: body }))) return;
-      if (studioApi[path]) return await studio(req, res, u, site);
+      if (studioApi[path]) return await studio(req, res, u, site, options.makePicture);
       // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
       if (path === '/api/builds' || path.startsWith('/api/builds/')) {
         const token = bearer(req);
         const data = req.method === 'POST' ? await body(req, 64000) : null;
+        if (data) await site.limit(req, 'builds', 60, 3600);
         const out = await buildRoute({ method: req.method, path, body: data, token, store: buildStore });
         return json(res, out.status, out.data);
       }
@@ -267,6 +308,9 @@ export function createApp(catalogue, options = {}) {
         if (req.method !== 'POST') fail(405, 'Method unavailable.');
         if (!regLookup) fail(404, 'Number plate lookup is not switched on.');
         await requireSignedIn(req);
+        // the same limits, and the same count, as the quote checker's box below
+        await site.limit(req, 'quote-check-car', 60, 3600);
+        await site.limit(req, 'quote-check-car', 1500, 3600, 'everyone');
         const data = await body(req, 2000);
         const vehicle = await regLookup.lookup(data.reg);
         if (!vehicle) fail(404, 'No car found for that number plate. Type your car instead.');
@@ -281,7 +325,7 @@ export function createApp(catalogue, options = {}) {
         await site.limit(req, 'quote-check-car', 60, 3600);
         await site.limit(req, 'quote-check-car', 1500, 3600, 'everyone');
         const found = await regLookup.lookupMot((await body(req, 2000)).reg);
-        if (!found) fail(404, 'No car found for that number plate. Type your car instead.');
+        if (!found) fail(404, 'No car found for that number plate. Check it, or choose your car below.');
         return json(res, 200, found);
       }
       if (req.method === 'GET') {
@@ -368,6 +412,7 @@ export function createApp(catalogue, options = {}) {
           const token = bearer(req);
           const auth = { token, ...supabaseConfig(), fetchImpl: options.fetchImpl || fetch };
           await useScan(auth);
+          await site.limit(req, 'scan-site', Number(process.env.SCAN_SITE_DAILY_MAX) || 100, 86400, 'all');
           await site.record(req, 'scan_started', '/scan');
           const result = await analyseScan(data, { providers });
           await logUnsupported(result.details, auth);
@@ -384,7 +429,11 @@ export function createApp(catalogue, options = {}) {
           const stop = () => clearInterval(heartbeat);
           res.once('close', stop);
           try {
-            const result = await finder.search(data.car, data.mod);
+            const result = await finder.search(data.car, data.mod, async () => {
+              await site.limit(req, 'search', 40, 3600);
+              await site.limit(req, 'search-day', 80, 86400);
+              await site.limit(req, 'search-site', Number(process.env.SEARCH_DAILY_MAX) || 200, 86400, 'all');
+            });
             if (!res.destroyed) {
               if (res.headersSent) res.end(JSON.stringify(result));
               else json(res, 200, result);
@@ -394,6 +443,11 @@ export function createApp(catalogue, options = {}) {
             if (!res.destroyed) res.end(JSON.stringify({ error: publicMessage(error, 'Search could not finish. Please retry.', SEARCH_MESSAGES), code: error.code }));
           } finally { stop(); res.off('close', stop); }
           return;
+        }
+        if (['/api/fitment', '/api/guide', '/api/help'].includes(path)) {
+          await site.limit(req, 'finder-ai', 30, 3600);
+          await site.limit(req, 'finder-ai-day', 100, 86400);
+          await site.limit(req, 'finder-ai-site', Number(process.env.FINDER_AI_DAILY_MAX) || 500, 86400, 'all');
         }
         const p = await finder.product(data.productId);
         if (path === '/api/costs')
@@ -440,6 +494,17 @@ export function createApp(catalogue, options = {}) {
         res.writeHead(200, { 'Content-Type': types['.html'], 'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800' });
         return res.end(req.method === 'HEAD' ? undefined : html);
       }
+      // /plan is someone's build plan (docs/BUILD_PLAN.md). The car and mods are in the address, so there is nothing to keep
+      if (path === '/plan') {
+        res.writeHead(200, { 'Content-Type': types['.html'], 'Cache-Control': 'private, no-cache' });
+        return res.end(req.method === 'HEAD' ? undefined : renderPlan(u.searchParams));
+      }
+      // /cars is the 3D car library and /cars/<car> one car. Never kept by a cache: a car the owner takes down must go at once
+      if (path === '/cars' || path.startsWith('/cars/')) {
+        const html = await cars.page(path, u.searchParams); if (!html) fail(404, 'No such car.');
+        res.writeHead(200, { 'Content-Type': types['.html'], 'Cache-Control': 'private, no-cache' });
+        return res.end(req.method === 'HEAD' ? undefined : html);
+      }
       // /shops/<slug> is a fitter's public page (docs/SHOP_PAGES.md): public/shop.html with the shop's name in its title
       const shopPage = /^\/shops\/[a-z0-9-]{1,60}$/.test(path) ? path.slice(7) : '';
       const file = resolve(
@@ -479,9 +544,11 @@ export function createApp(catalogue, options = {}) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const port = Number(process.env.PORT || 3000);
+  // --private-cars (npm run local:cars) adds the prototype cars, and then only this computer can open the site, not the whole network
+  const own = process.argv.includes('--private-cars'), from = './scripts/cars/private.mjs';
   createApp(await readCatalogue(), {
-    cacheDir: process.env.PITLANE_CACHE_DIR || resolve('.pitlane-cache'),
-  }).listen(port, '0.0.0.0', () => console.log('ModDIY is running on port ' + port));
+    cacheDir: process.env.PITLANE_CACHE_DIR || resolve('.pitlane-cache'), ...(own ? { privateCars: (await import(from)).privateCars } : {}),
+  }).listen(port, own ? '127.0.0.1' : '0.0.0.0', () => console.log('ModDIY is running on port ' + port + (own ? ', with the prototype cars, for this computer only' : '')));
 }
 // On Vercel the platform imports this file and serves its default export; public/ is also served as static files.
 export default process.env.VERCEL

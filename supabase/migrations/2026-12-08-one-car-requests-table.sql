@@ -57,13 +57,16 @@ begin
   end if;
 end $$;
 
--- 4. Who may do what. Anyone may add a request with no account or with their own; a signed-in user may read theirs.
+-- 4. Who may do what. A signed-in user may add and read their own requests; the public form is saved by the site's
+--    server, with the service key.
 alter table public.car_requests enable row level security;
-grant insert on public.car_requests to anon, authenticated;
-grant select on public.car_requests to authenticated;
+revoke insert on public.car_requests from anon;
+grant insert, select on public.car_requests to authenticated;
 drop policy if exists "anyone can request a car" on public.car_requests;
-create policy "anyone can request a car" on public.car_requests for insert to anon, authenticated
-  with check (user_id is null or user_id = auth.uid());
+drop policy if exists "own car requests: insert" on public.car_requests;
+create policy "own car requests: insert" on public.car_requests for insert to authenticated
+  with check (user_id = auth.uid() and email is null and source in ('request', 'scan')
+    and car_key = lower(make || '|' || model || '|' || coalesce(year::text, '')));
 drop policy if exists "own car requests: read" on public.car_requests;
 create policy "own car requests: read" on public.car_requests for select to authenticated using (user_id = auth.uid());
 

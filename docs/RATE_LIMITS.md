@@ -39,10 +39,18 @@ Supabase table `rate_limits` to confirm that rows appear.
 
 | Route | Limit |
 | --- | --- |
+| `POST /api/preview` (AI pictures) | 3 a day without an account, 15 with one, 60 for the whole site (`PREVIEW_DAILY_MAX`). See docs/PHOTO_PREVIEW.md |
+| `POST /api/search` (live part searches) | 40 an hour and 80 a day per connection, 200 a day for the whole site (`SEARCH_DAILY_MAX`). A saved answer is not counted |
+| `POST /api/fitment`, `/api/guide`, `/api/help` | counted together: 30 an hour and 100 a day per connection, 500 a day for the whole site (`FINDER_AI_DAILY_MAX`) |
+| `POST /api/guide-help` | 20 an hour per connection, 500 a day for the whole site |
+| `POST /api/scan/analyse` | 10 a day per account (`SCAN_DAILY_LIMIT`), 100 a day for the whole site (`SCAN_SITE_DAILY_MAX`) |
+| `POST /api/quote-check/car`, `/api/scan/reg` (number plates) | counted together: 60 an hour per connection, 1,500 an hour for the whole site |
+| `POST /api/builds` | 60 an hour per connection, and 200 saved builds per account (a database trigger; also 500 scans and 100 car requests) |
+| `POST /api/build-emails` | 6 an hour per connection, 4 a day per address, 200 a day for the whole site |
 | `POST /api/loi` | 5 per hour per connection, 2 per day per email (plus a database trigger: 2 per day per email) |
 | `POST /api/car-requests` | 8 per hour per connection; one request per email per car |
 | `POST /api/data-requests` | 5 per hour per connection |
 | `POST /api/account/delete` | 5 per hour per connection |
 | `POST /api/events` | 120 per minute per connection |
 
-Old rows are cleared automatically (about 1 call in 50 deletes windows older than two days).
+Old rows are cleared automatically (about 1 call in 50 deletes windows older than two days; a report on a shop review counts once a month, so its row is kept for 31 days).

@@ -12,7 +12,7 @@
 <meta property="og:title" content="Car repairs: see the fix, then DIY or garage">
 <meta property="og:description" content="See where the part is on a 3D car, how hard the job is, and what a garage usually charges. Built for new drivers.">
 <meta property="og:url" content="https://moddiy.co.uk/repairs">
-<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-launch.jpg">
+<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png">
 <link rel="icon" href="/assets/pitlane.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -22,17 +22,17 @@
   main.page { max-width:960px; }
   .given { margin:0 0 24px; }
   .setup { display:grid; grid-template-columns:2fr 1fr; gap:12px; max-width:720px; }
-  .groups h3 { margin:22px 0 10px; font-size:18px; }
+  .light main .groups h2 { margin:22px 0 10px; font-size:18px; }
   .chip .lv { color:var(--muted); font-size:15px; } .chip[aria-pressed=true] .lv { color:#d5dbe1; }
   .job { display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); gap:24px; margin-top:34px; scroll-margin-top:16px; }
   /* the 3D car stays on a dark panel: the lit part is hard to see on white */
-  .view { position:relative; height:clamp(260px, 42vw, 440px); border-radius:12px; background:radial-gradient(500px 300px at 50% 30%, #262b32, transparent 70%), #14171b; overflow:hidden; touch-action:none; }
+  .view { position:relative; height:clamp(260px, 42vw, 440px); border-radius:12px; background:radial-gradient(500px 300px at 50% 30%, #262b32, transparent 70%), #14171b; overflow:hidden; }
   .view canvas { display:block; width:100%; height:100%; }
   .view .cap { position:absolute; left:14px; right:14px; bottom:10px; margin:0; font-size:14px; line-height:1.35; color:#c3cad2; pointer-events:none; }
   .view .where { position:absolute; left:12px; top:12px; margin:0; background:var(--accent); color:#15191e; border-radius:6px; padding:4px 10px; font-size:15px; font-weight:600; }
   .view .no3d { position:absolute; inset:0; display:grid; place-items:center; padding:20px; text-align:center; color:#c3cad2; }
   .job h2 { font-size:28px; }
-  .job .facts { margin:0 0 12px; color:var(--muted); } .facts b { color:var(--ink); font-weight:600; }
+  .job .facts { display:block; margin:0 0 12px; color:var(--muted); } .facts b { color:var(--ink); font-weight:600; }
   .verdict { padding:14px 16px; margin:0 0 18px; } .verdict b { display:block; font-size:20px; }
   .job h4 { margin:18px 0 2px; font:600 17px Barlow, system-ui, sans-serif; } .job p { margin:2px 0; } .job ul, .job ol { margin:2px 0; padding-left:1.25em; }
   .warn { margin-top:18px !important; padding:12px 14px; border-radius:8px; background:#fbe9e7; color:#7d1610; }
@@ -53,7 +53,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs" aria-current="page">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/garage">See a mod</a><a href="/hot">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs" aria-current="page">Repairs</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
 <h1>Fix it yourself, or use a garage?</h1>
@@ -67,14 +67,14 @@
 
 <div class="groups" id="groups" aria-label="Repair jobs"></div>
 
-<section class="job" id="job" hidden aria-live="polite">
+<section class="job" id="job" hidden>
   <div>
     <div class="view" id="view"><p class="where" id="where"></p><p class="cap">Similar shape to your car, not an exact model. Shows roughly where this part sits on most front-engined cars. Drag to turn.</p></div>
   </div>
   <div>
     <h2 id="jName"></h2>
     <p class="facts" id="jFacts"></p>
-    <div class="verdict tone" id="verdict"><b id="vCall"></b><span id="vWhy"></span></div>
+    <div class="verdict tone" id="verdict" aria-live="polite"><b id="vCall"></b><span id="vWhy"></span></div>
     <h4>Signs you need it</h4><p id="jSigns"></p>
     <h4>Tools</h4><ul id="jTools"></ul>
     <div id="jStepsWrap"><h4>The job in short</h4><ol id="jSteps"></ol><p class="help" id="jGuide"></p></div>
@@ -131,13 +131,14 @@
 </main>
 <footer class="site-footer">
   <div class="in">
-    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
     <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
   </div>
 </footer>
 
 <script type="module">
 import { JOBS, LEVELS, SOURCES, EXPERIENCE, CHECKED, SPOTS, jobByKey, priceText, advise } from '/repairs.js';
+import { clearErrors, sendError, showErrors, showThanks } from '/quote-form.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const srcLink = (id) => SOURCES[id] ? `<a href="${esc(SOURCES[id].url)}" target="_blank" rel="noopener">${esc(SOURCES[id].name)}</a>` : '';
@@ -150,15 +151,17 @@ if (EXPERIENCE[params.get('xp')]) $('xp').value = params.get('xp');
 
 // the job buttons, grouped
 const groups = [...new Set(JOBS.map((j) => j.group))];
-$('groups').innerHTML = groups.map((g) => `<h3>${esc(g)}</h3><div class="chips">${JOBS.filter((j) => j.group === g).map((j) =>
+$('groups').innerHTML = groups.map((g) => `<h2>${esc(g)}</h2><div class="chips">${JOBS.filter((j) => j.group === g).map((j) =>
   `<button class="chip" type="button" data-job="${j.key}" aria-pressed="false">${esc(j.name)} <span class="lv">${esc(LEVELS[j.level].label)}</span></button>`).join('')}</div>`).join('');
 
 let view = null, current = null;
 async function show3d(job) {
   if (!view) {
+    $('where').textContent = 'Loading the 3D car…';
     try { const { createRepairView } = await import('/repairs-view.js'); view = createRepairView($('view'), { calm: CALM }); }
     catch (e) { view = false; $('view').insertAdjacentHTML('beforeend', '<div class="no3d">This browser could not start 3D graphics. Everything else on this page still works.</div>'); }
   }
+  $('where').textContent = SPOTS[job.spot]?.label || '';
   if (view) view.show($('car').value || 'hatchback', job.spot);
 }
 
@@ -167,8 +170,7 @@ function render() {
   document.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.job === job.key)));
   $('job').hidden = false; $('compare').hidden = false;
   $('jName').textContent = job.name;
-  $('where').textContent = SPOTS[job.spot]?.label || '';
-  $('jFacts').innerHTML = `<b>${esc(LEVELS[job.level].label)}</b>, ${esc(job.time)}${job.safety ? ', <b>safety-critical</b>' : ''}`;
+  $('jFacts').innerHTML = `<b>${esc(LEVELS[job.level].label)}</b>, ${esc(job.time)}${job.safety ? ', <b>can hurt someone if it goes wrong</b>' : ''}`;
   const v = advise(job, $('xp').value);
   $('verdict').className = 'verdict tone ' + { diy: 'ok', maybe: 'care', garage: 'stop' }[v.call];
   $('vCall').textContent = { diy: 'Do it yourself', maybe: 'You could, with care', garage: 'Use a garage' }[v.call];
@@ -183,7 +185,7 @@ function render() {
   // DIY side: a sourced parts price where there is one, otherwise live prices from the finder
   const car = $('car').value.trim();
   $('diyPrice').textContent = job.level === 'garage' ? 'Not a DIY job' : job.parts ? 'Parts ' + priceText(job.parts) : 'Parts: live prices';
-  $('diySrc').innerHTML = job.parts ? 'Source: ' + srcLink(job.parts.source) + ', read ' + CHECKED + '. Plus any tools you don’t have.' : 'We search UK sellers for parts that fit your car. Plus any tools you don’t have.';
+  $('diySrc').innerHTML = (car ? '' : 'Type your car above first. ') + (job.parts ? 'Source: ' + srcLink(job.parts.source) + ', read ' + CHECKED + '. Plus any tools you don’t have.' : 'We search UK sellers for parts that fit your car. Plus any tools you don’t have.');
   $('diyBtn').href = '/build?' + new URLSearchParams({ car: car || '', mod: job.finder });
   $('diyBtn').textContent = job.level === 'garage' ? 'See part prices anyway' : 'See live part prices';
   // garage side
@@ -203,7 +205,7 @@ $('xp').addEventListener('change', render);
 let typing = 0;
 $('car').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => { localStorage.setItem('moddiy.repairs.car', $('car').value.trim()); render(); }, 400); });
 $('diyBtn').addEventListener('click', () => window.modTrack?.('repair_parts_opened'));
-if (jobByKey(params.get('job'))) pick(params.get('job'), false);
+if (jobByKey(params.get('job'))) { pick(params.get('job'), false); $('job').scrollIntoView({ block: 'start' }); }
 
 // ---------- garage price request: same /api/quotes route as the studio (docs/QUOTES.md), done by hand ----------
 let openedAt = 0;
@@ -220,20 +222,19 @@ $('garBtn').addEventListener('click', () => {
 $('qClose').addEventListener('click', () => { $('quote').hidden = true; $('garBtn').focus(); });
 $('quoteForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f = $('quoteForm'), v = (id) => $(id).value;
-  f.querySelectorAll('.hint').forEach((p) => { p.textContent = ''; });
-  $('qErr').textContent = ''; $('qSend').disabled = true;
+  const v = (id) => $(id).value;
+  clearErrors(); $('qSend').disabled = true;
   try {
     const { authHeaders } = await import('/auth.js');
     const body = { car: v('qCar'), postcode: v('qPostcode'), timing: v('qTiming'), name: v('qName'), email: v('qEmail'), phone: v('qPhone'), notes: v('qNotes'), website: v('qWebsite'), contact_ok: $('qOk').checked,
       mods: [{ key: 'repair_' + current.key, label: 'Repair: ' + current.name }], source: 'repairs' + (params.get('ref') ? '.' + params.get('ref') : ''), elapsed: Date.now() - openedAt };
     const r = await fetch('/api/quotes', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders().catch(() => ({}))) }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
-    if (r.status === 422 && j.fields) { for (const [k, m] of Object.entries(j.fields)) { const p = f.querySelector(`.hint[data-for="${k}"]`); if (p) p.textContent = m; else $('qErr').textContent = m; } return; }
+    if (r.status === 422 && j.fields) { showErrors(j.fields); return; }
     if (!r.ok) throw new Error(j.error || 'Could not send. Try again.');
     $('qDoneText').textContent = `Thanks, ${v('qName').trim().split(' ')[0]}. We'll ask garages near ${v('qPostcode').toUpperCase().trim()} what they'd charge for ${current.name.toLowerCase()} and email ${v('qEmail').trim()} with what they say. Nothing is booked until you choose.`;
-    $('qForm').hidden = true; $('qDone').hidden = false;
-  } catch (err) { $('qErr').textContent = err.message; }
+    showThanks();
+  } catch (err) { $('qErr').textContent = sendError(err); }
   finally { $('qSend').disabled = false; }
 });
 </script>

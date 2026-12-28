@@ -1,0 +1,19 @@
+{
+ "about": "Every 3D file that is meant to be in this repo and on the site, by its SHA-256. scripts/check-release.mjs stops a build with any other 3D file in it, so a car cannot slip in under another name. After changing or adding one, put its new fingerprint here: sha256sum <file>. Cars from the car library never go here: they are not kept in the repo. sources: the Sketchfab ids these were made from, as named on the credits page.",
+ "files": {
+  "public/models/bmw.glb": "4836e566352a677e9d7fc3bf787d55c7b2375b5c5c65a51c93b0ac3dcb3c1aa9",
+  "public/models/golf-wheel.glb": "0598cfcb09a22dbae11324ed730e5e613592143a11fb01b6bc39c732a1887906",
+  "public/models/golf.glb": "709b59d7249f016a9568ffa7ab9c119fe6e65241ba16ce46570157ece00d98a3",
+  "public/models/parts/ducktail-spoiler.glb": "2f6a42d1dd239c821f8e9569b99c72adcc4fd0f269b40a56ed22482008ce7289",
+  "public/models/parts/exhaust-tip.glb": "3f65590c3c5c6ddcd81c8d654905430dd17ea541e788c48d02eb7df70546b50a",
+  "public/models/parts/front-splitter.glb": "9cf196c6ad67c5296c3af9d10274d2d2210f306dff4524ee1d0f35376ed35ba2",
+  "public/models/parts/roof-box.glb": "3b533d174ffd158da91b7b8cf36f5ad2e1c9a4f0e863d4286f55d54e3576b182",
+  "public/models/parts/wheel-deep-dish.glb": "ea8c7b9db26c796c35f5eb38931f2cb0393d9101178fdc58df5988115673a988",
+  "public/models/parts/wheel-five-spoke.glb": "702ffd27280efcd258625859455b0b2d91453a20233e7c4ff0c7eaa0090c7403",
+  "public/models/parts/wheel-mesh.glb": "0380db0fd90f1f0fedb6a06f57d57791487df0d1aace551a5d06e4ba2db75503",
+  "public/models/parts/wheel-multi-spoke.glb": "4a6453059119823a444b1fa0eb92de6b1bbd45c8079aee2ddfa4efc6a3969f72",
+  "public/models/parts/wheel-split-five.glb": "f7095f2579027fc9429907219b17f0def281dff3546d8dc2803af0445b7534bb",
+  "public/models/parts/wing-spoiler.glb": "a43e47c14415d56e43b23fccced6f03b44247d7cd900341429cf98271ca5c256"
+ },
+ "sources": ["24f09cc46773424fb2a3922427f1c37d", "463c9e0a7f1b49b3819c8dc454614345", "72ff1ac5981e4b77a0aa2c22437eca82"]
+}

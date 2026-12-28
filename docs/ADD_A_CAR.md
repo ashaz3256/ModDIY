@@ -1,5 +1,7 @@
 # Add a car
 
+This is for a car in the 3D studio, set up by hand. For the cars in `data/moddiy-cars.csv`, shown at `/cars`, see `docs/CAR_LIBRARY.md`: that is one command.
+
 A car in the studio is two files: a 3D model (`.glb`) and a manifest (`.json`) that tells the engine which part of the
 model is the paint, the wheels, the glass and so on. No code. This guide takes a new model to a working car in the
 studio. The manifest format is described field by field in `docs/ENGINE_MANIFEST.md`.
@@ -18,7 +20,8 @@ You need Node 20 or newer and the repo set up (`npm install`). Commands are run 
 The id is `make-model-code` in lower case, for example `bmw-3-series-g20`. It is the id the scan and build records
 use (`docs/BUILD_SCHEMA.md`), so it must not change later.
 
-Copy the model to `public/models/`, with a short file name, for example `public/models/g20.glb`.
+Copy the model to `public/models/`, with a short file name, for example `public/models/g20.glb`. When it is finished, add its fingerprint
+(`sha256sum public/models/g20.glb`) to `data/our-models.json`, or the build stops: any 3D file that is not on that list is treated as a private car.
 
 ## 2. Make the file smaller
 ```
@@ -117,3 +120,8 @@ node test/studio-builds.mjs --car=bmw-3-series-g20
 - More than one wheel design chosen while the page is open (one design is fitted when the car loads).
 - If a car needs something the format cannot say, do not add code for that car: extend the format in
   `docs/ENGINE_MANIFEST.md` first and write the reason under its "Changes".
+
+## Last step
+
+Email everyone who asked for this car: /request-car promises it. The addresses are in the
+`car_requests` table in Supabase (look it up by make and model).

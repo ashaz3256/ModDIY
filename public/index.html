@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>ModDIY: will your car pass its MOT, and is that quote fair?</title>
-<meta name="description" content="Enter your number plate. See what cars like yours fail their MOT on, what to check first and what repairs should cost. Free, no account.">
+<title>ModDIY: see a mod on your car before you buy it</title>
+<meta name="description" content="Say which mod you want and see it on a photo of your car. Then check it is legal, what your MOT needs and what repairs should cost. Free.">
 <link rel="canonical" href="https://moddiy.co.uk">
 <meta property="og:site_name" content="ModDIY">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Will your car pass its MOT?">
-<meta property="og:description" content="Enter your number plate. See what cars like yours fail their MOT on, what to check first and what repairs should cost. Free, no account.">
+<meta property="og:title" content="See a mod on your car before you buy it">
+<meta property="og:description" content="Say which mod you want and see it on a photo of your car. Then check it is legal, what your MOT needs and what repairs should cost. Free.">
 <meta property="og:url" content="https://moddiy.co.uk">
 <meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -22,7 +22,11 @@
 <style>
   main.page { max-width:1040px; }
   .hero { display:grid; gap:34px; align-items:center; padding:6px 0 0; } .hero h1 { font-size:clamp(38px, 10.4vw, 64px); line-height:1.02; letter-spacing:-.03em; margin-bottom:14px; text-wrap:balance; } .hero .lede { font-size:19px; max-width:28em; }
-  .free { margin:12px 0 0; color:var(--muted); } .alt { display:flex; flex-wrap:wrap; gap:0 22px; margin:2px 0 0; } .light main .alt a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
+  .free { margin:12px 0 0; color:var(--muted); }
+  .modask { display:grid; gap:10px; } .modask input { min-height:58px; padding:12px 16px; font-size:19px; } .modask .btn { min-height:58px; font-size:19px; } .hero .chips { margin-top:14px; }
+  .light main a.ours { position:relative; display:block; border-radius:14px; overflow:hidden; } .ours img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; } .ours span { position:absolute; left:12px; bottom:12px; padding:9px 14px; border-radius:8px; background:rgba(21,25,30,.86); color:#fff; font-weight:600; }
+  .hot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 24px; margin-top:48px; padding:22px 20px; background:#fff; border:1px solid var(--line); border-radius:14px; } .hot h2 { margin:0; font-size:28px; } .rowb { display:flex; flex-wrap:wrap; gap:10px; }
+  .mot { align-items:center; } @media (min-width:600px) { .modask { grid-template-columns:minmax(0, 1fr) auto; } }
   figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px 20px; } figure .dots { max-width:none; } figcaption { margin-top:16px; font-size:17px; } figcaption b { display:block; font-size:22px; line-height:1.25; letter-spacing:-.01em; }
   .two { display:grid; gap:40px; margin-top:56px; } .two h2 { font-size:28px; } .two p { margin:0 0 16px; color:var(--muted); }
   .more ul { list-style:none; margin:0; padding:0; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; } .more li + li { border-top:1px solid var(--line); }
@@ -37,20 +41,37 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/garage">See a mod</a><a href="/hot">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
 <p class="notice" id="deleted" role="status" hidden><strong>Your account has been deleted.</strong> Your login, scans and any letters or car requests made with your email are gone.</p>
 <section class="hero">
 <div>
-<h1>Will your car pass its MOT?</h1>
-<p class="lede">Enter your number plate. See what to check first and what repairs should cost.</p>
+<h1>See a mod on your car before you buy it</h1>
+<p class="lede">Add a photo and see how it could look.</p>
+<form class="modask" id="modask" action="/garage">
+  <label class="trap" for="want">What do you want to see?</label>
+  <input id="want" maxlength="200" autocomplete="off" enterkeyhint="go" placeholder="e.g. gold wheels, black roof">
+  <button class="btn" type="submit">Show me</button>
+</form>
+<div class="chips" role="group" aria-label="Ideas"><button class="chip" type="button">Black roof</button><button class="chip" type="button">Ducktail spoiler</button><button class="chip" type="button">Matte grey wrap</button></div>
+</div>
+<a class="ours" href="/garage#golf"><img src="/demo/golf-left.jpg" alt="Our silver VW Golf" width="1280" height="960"><span>No photo? Try our Golf</span></a>
+</section>
+
+<section class="hot" aria-labelledby="hotH">
+<h2 id="hotH">How hot is your car?</h2>
+<div class="rowb"><a class="btn dark" href="/hot">Vote now</a><a class="btn ghost" href="/hot#enter">Enter yours</a><a class="btn ghost" href="/race">Drag race</a></div>
+</section>
+
+<section class="two mot" aria-labelledby="motH">
+<div>
+<h2 id="motH">Will it pass its MOT?</h2>
 <form class="plate" id="plate" action="/mot">
-  <span class="np"><span class="uk" aria-hidden="true">UK</span><input id="reg" maxlength="10" placeholder="AB12 CDE" aria-label="Your number plate" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></span>
+  <span class="np"><span class="uk" aria-hidden="true">UK</span><input id="reg" required maxlength="10" placeholder="AB12 CDE" aria-label="Your number plate" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></span>
   <button class="btn dark" type="submit">Check my car</button>
 </form>
-<p class="free">Free, no account. We do not save your plate.</p>
-<p class="alt"><a href="/mot#pick">No plate to hand?</a><a href="/mot#example">See an example</a></p>
+<p class="free">We do not save your plate. <a href="/mot#pick">No plate?</a></p>
 </div>
 <figure>
 <div class="dots" role="img" aria-label="Of 100 cars, 28 failed and 72 passed"><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -60,26 +81,25 @@
 
 <div class="two">
 <section aria-labelledby="quoteH">
-<h2 id="quoteH">Been given a garage quote?</h2>
-<p>See if it is fair before you pay.</p>
+<h2 id="quoteH">Is your garage quote fair?</h2>
 <form class="ask" id="ask" action="/quote-check">
   <label for="q">Your quote or MOT result</label>
   <textarea id="q" rows="4" maxlength="6000" autocomplete="off" placeholder="Front brake discs and pads £380&#10;Broken front spring £210&#10;2 tyres £180"></textarea>
-  <div class="row"><button class="btn" type="submit">Check it</button><a class="btn ghost" href="/quote-check#example">See an example</a></div>
+  <div class="row"><button class="btn" type="submit">Check it</button><a class="btn ghost" href="/quote-check#example">Example</a></div>
 </form>
 </section>
 <section class="more" aria-label="More">
   <ul>
+    <li><a href="/mod-check"><div><b>Is my mod legal?</b></div></a></li>
+    <li><a href="/repairs"><div><b>Fix it yourself</b></div></a></li>
     <li><a href="/mot/ranking"><div><b>Which cars fail most?</b><span>270 models ranked</span></div></a></li>
-    <li><a href="/repairs"><div><b>Fix it yourself</b><span>Tools, time and difficulty</span></div></a></li>
-    <li><a href="/mod-check"><div><b>Is my mod legal?</b><span>MOT, road law and insurance</span></div></a></li>
   </ul>
 </section>
 </div>
 </main>
 <footer class="site-footer">
   <div class="in">
-    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
     <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
   </div>
 </footer>
@@ -92,6 +112,11 @@ $('plate').addEventListener('submit', (e) => {
   if (!$('reg').value.trim()) { e.preventDefault(); $('reg').focus(); return; }
   try { sessionStorage.setItem('moddiy_reg', $('reg').value); } catch { /* private mode: they can type it again */ }
 });
+// what they want to see goes the same way, to the photo page
+const show = (text) => { try { sessionStorage.setItem('moddiy_ask', text); } catch { /* as above */ } };
+$('modask').addEventListener('submit', () => show($('want').value));
+document.querySelectorAll('.hero .chip').forEach((b) => b.addEventListener('click', () => { show(b.textContent); location.assign('/garage'); }));
+document.querySelector('.ours').addEventListener('click', () => { if ($('want').value.trim()) show($('want').value); });
 $('ask').addEventListener('submit', () => { try { sessionStorage.setItem('moddiy_quote', $('q').value); } catch { /* as above */ } });
 </script>
 </body>

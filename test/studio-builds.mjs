@@ -2,7 +2,7 @@
 // Shows every build in test/fixtures/builds.json on its car and checks what was skipped, what the car then looks like,
 // and that the four snapshot views come back as plain-background PNGs of the size asked for. No paid calls.
 //   node test/studio-builds.mjs            all cars
-//   node test/studio-builds.mjs --car=bmw-m5-f90
+//   node test/studio-builds.mjs --car=bmw-1-series-f20
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';

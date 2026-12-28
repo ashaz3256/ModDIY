@@ -83,7 +83,7 @@ test('parts too small to see are found by where the camera is, and come back whe
 });
 
 test('"without" hides only what was showing, and puts it back even when drawing throws', async () => {
-  const { root } = await openCar('bmw-m5-f90'), parts = measureParts(root), some = parts.slice(0, 10).map(p => p.mesh);
+  const { root } = await openCar('bmw-1-series-f20'), parts = measureParts(root), some = parts.slice(0, 10).map(p => p.mesh);
   some[0].visible = false;                            // already hidden by the car: must stay hidden afterwards
   let seen = null;
   assert.equal(without(some, () => { seen = some.map(m => m.visible); return 7; }), 7);

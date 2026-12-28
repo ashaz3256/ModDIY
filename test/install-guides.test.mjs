@@ -244,7 +244,7 @@ test('the AI helper route checks input, rate-limits and falls back when the AI i
   assert.deepEqual(r.data, { answer: 'Use a hairdryer, not a heat gun.', mode: 'ai' });
   assert.equal(calls[0].rules, HELP_RULES);
   assert.equal(calls[0].opts.tokens, 400);
-  assert.deepEqual(limits.at(-1), ['guide-help', 20, 3600]);
+  assert.deepEqual(limits.slice(-2), [['guide-help', 20, 3600], ['guide-help-site', 500, 86400]]);
   const down = mk(async () => { throw Object.assign(new Error('rate limited'), { provider: 'groq' }); });
   const f = await run(down, 'POST', { guide: 'debadge', step: 0, question: 'How hot is too hot?' });
   assert.equal(f.status, 200);

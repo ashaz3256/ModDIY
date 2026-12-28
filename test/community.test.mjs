@@ -65,12 +65,28 @@ test('the public view never carries the user id, and labels each mod', () => {
   assert.equal(carKey('  VW  Golf-Mk6 '), 'vw golfmk6');
 });
 
-test('publish needs a login, then the post is in the feed with its picture', async (t) => {
+// puts a post up the way the site owner does on /hot, after looking at its picture
+const putUp = async (call, made) => { assert.equal((await call('/api/community/' + made.data.post.id + '/hide', { method: 'POST', body: { hidden: false }, token: 'tok-owner' })).status, 200); return made; };
+
+test('publish needs a login, then the picture is looked at, then the post is in the feed with it', async (t) => {
   const { call } = await setup(t);
   assert.equal((await call('/api/community', { method: 'POST', body: build() })).status, 401);
   const made = await call('/api/community', { method: 'POST', body: build(), token: 'tok-a' });
   assert.equal(made.status, 201);
   assert.equal(made.data.post.mine, true);
+  // nobody but its poster and the site owner sees it yet, and the poster cannot put it up
+  assert.equal(made.data.post.waiting, true);
+  assert.equal((await call('/api/community')).data.posts.length, 0);
+  for (const path of ['', '/image']) for (const token of [undefined, 'tok-b']) assert.equal((await call('/api/community/' + made.data.post.id + path, { token })).status, 404);
+  assert.equal((await call('/api/community/' + made.data.post.id + '/hide', { method: 'POST', body: { hidden: false }, token: 'tok-a' })).status, 403);
+  assert.deepEqual((await call('/api/community/waiting', { token: 'tok-b' })).data, { owner: false, entries: [] });
+  const queue = (await call('/api/community/waiting', { token: 'tok-owner' })).data.entries;
+  assert.deepEqual(queue.map((q) => [q.id, q.kind]), [[made.data.post.id, '3d']]);
+  // without a picture there is nothing to look at, so a build goes straight up
+  const plain = await call('/api/community', { method: 'POST', body: build({ image: null, title: 'No picture' }), token: 'tok-b' });
+  assert.equal(plain.data.post.hidden, false);
+  assert.equal((await call('/api/community/' + plain.data.post.id, { method: 'DELETE', token: 'tok-b' })).status, 200);
+  await putUp(call, made);
   const feed = await call('/api/community');
   assert.equal(feed.status, 200);
   assert.equal(feed.data.posts.length, 1);
@@ -88,20 +104,22 @@ test('publish needs a login, then the post is in the feed with its picture', asy
 
 test('the feed filters by car, and lists the cars that have posts', async (t) => {
   const { call } = await setup(t);
-  await call('/api/community', { method: 'POST', body: build(), token: 'tok-a' });
-  await call('/api/community', { method: 'POST', body: build({ car: 'Ford Fiesta ST', title: '' }), token: 'tok-b' });
-  await call('/api/community', { method: 'POST', body: build({ car: 'ford  fiesta st', title: 'Two' }), token: 'tok-a' });
+  await putUp(call, await call('/api/community', { method: 'POST', body: build(), token: 'tok-a' }));
+  await putUp(call, await call('/api/community', { method: 'POST', body: build({ car: 'Ford Fiesta ST', title: '' }), token: 'tok-b' }));
+  await putUp(call, await call('/api/community', { method: 'POST', body: build({ car: 'ford  fiesta st', title: 'Two' }), token: 'tok-a' }));
   assert.equal((await call('/api/community')).data.posts.length, 3);
   const fiesta = await call('/api/community?car=' + encodeURIComponent('Ford Fiesta ST'));
   assert.equal(fiesta.data.posts.length, 2);
   assert.ok(fiesta.data.posts.every((p) => /fiesta/i.test(p.car)));
+  assert.equal((await call('/api/community?car=fiesta')).data.posts.length, 2, 'part of the name is enough');
+  assert.equal((await call('/api/community?car=' + encodeURIComponent('%'))).data.posts.length, 3, 'signs that mean "anything" to a database are dropped');
   const cars = await call('/api/community/cars');
   assert.deepEqual(cars.data.cars.map((c) => [c.key, c.posts]), [['ford fiesta st', 2], ['vw golf mk6', 1]]);
 });
 
 test('likes: one per person, can be taken back, and need a login', async (t) => {
   const { call } = await setup(t);
-  const { post } = (await call('/api/community', { method: 'POST', body: build(), token: 'tok-a' })).data;
+  const { post } = (await putUp(call, await call('/api/community', { method: 'POST', body: build(), token: 'tok-a' }))).data;
   assert.equal((await call('/api/community/' + post.id + '/like', { method: 'POST', body: { like: true } })).status, 401);
   assert.equal((await call('/api/community/' + post.id + '/like', { method: 'POST', body: { like: true }, token: 'tok-b' })).data.likes, 1);
   assert.equal((await call('/api/community/' + post.id + '/like', { method: 'POST', body: { like: true }, token: 'tok-b' })).data.likes, 1);
@@ -114,7 +132,7 @@ test('likes: one per person, can be taken back, and need a login', async (t) => 
 
 test('the poster hides, shows and deletes their post; nobody else can', async (t) => {
   const { call } = await setup(t);
-  const { post } = (await call('/api/community', { method: 'POST', body: build(), token: 'tok-a' })).data;
+  const { post } = (await putUp(call, await call('/api/community', { method: 'POST', body: build(), token: 'tok-a' }))).data;
   const hide = (token, hidden) => call('/api/community/' + post.id + '/hide', { method: 'POST', body: { hidden }, token });
   assert.equal((await hide('tok-b', true)).status, 403);
   assert.equal((await hide('tok-a', true)).status, 200);
@@ -132,7 +150,7 @@ test('the poster hides, shows and deletes their post; nobody else can', async (t
 
 test('the site owner can hide any post, and the poster cannot show it again', async (t) => {
   const { call } = await setup(t);
-  const { post } = (await call('/api/community', { method: 'POST', body: build(), token: 'tok-a' })).data;
+  const { post } = (await putUp(call, await call('/api/community', { method: 'POST', body: build(), token: 'tok-a' }))).data;
   assert.equal((await call('/api/community/' + post.id + '/hide', { method: 'POST', body: { hidden: true }, token: 'tok-owner' })).status, 200);
   assert.equal((await call('/api/community')).data.posts.length, 0);
   const back = await call('/api/community/' + post.id + '/hide', { method: 'POST', body: { hidden: false }, token: 'tok-a' });

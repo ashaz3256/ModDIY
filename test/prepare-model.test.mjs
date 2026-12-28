@@ -37,7 +37,7 @@ test('the draft id must be a plain make-model-code', () => {
 test('--check passes every real manifest and fails one whose selector finds nothing', async () => {
   for (const car of cars) { const out = run('--check', 'public/models/' + car.manifest); assert.equal(out.status, 0, car.id + ': ' + out.stdout); assert.match(out.stdout, /Every selector finds something/); }
   const { writeFileSync, rmSync } = await import('node:fs');
-  const bad = real(cars[2]); bad.roles.calipers = [{ material: '^NoSuchMaterial$' }];
+  const bad = real(cars.at(-1)); bad.roles.calipers = [{ material: '^NoSuchMaterial$' }];
   const path = new URL('../public/models/manifests/_test-bad.json', import.meta.url);
   writeFileSync(path, JSON.stringify(bad));
   try { const out = run('--check', 'public/models/manifests/_test-bad.json'); assert.equal(out.status, 1); assert.match(out.stdout, /EMPTY roles\.calipers\[0\]/); }

@@ -6,9 +6,9 @@ import { once } from 'node:events';
 import test from 'node:test';
 import { createApp } from '../server.mjs';
 import { readCatalogue } from '../lib/builds.mjs';
-import { createSiteApi } from '../lib/site/routes.mjs';
+import { createSiteApi, EVENT_NAMES, SERVER_EVENTS } from '../lib/site/routes.mjs';
 import { createRateLimiter, clientId } from '../lib/site/ratelimit.mjs';
-import { csvCell, loiRow } from '../lib/site/validate.mjs';
+import { csvCell, loiRow, topCars } from '../lib/site/validate.mjs';
 import { fixture } from './finder-fixture.mjs';
 import { startSupabaseMock, ANON, SERVICE } from './supabase-mock.mjs';
 
@@ -147,6 +147,11 @@ test('car requests are saved once per person per car and the public list shows c
   assert.ok(sb.db.site_events.some((e) => e.name === 'car_requested'));
 });
 
+test('the public list shows only cars we know, by our own names for them', () => {
+  const typed = [['Visit', 'evil.example', 90], ['Ford', 'any rude words', 80], ['vw', 'golf!! evil.example', 3], ['Volkswagen', 'Golf', 4], ['VW', 'Golf GTI evil.example', 2], ['Citroën', 'c3', 1]].map(([make, model, requests]) => ({ make, model, year: 2015, requests }));
+  assert.deepEqual(topCars(typed), [{ make: 'Volkswagen', model: 'Golf', year: 2015, count: 7 }, { make: 'Volkswagen', model: 'Golf GTI', year: 2015, count: 2 }, { make: 'Citroen', model: 'C3', year: 2015, count: 1 }]);
+});
+
 test('the public form and signed-in requests share one table and one top list (docs/CAR_REQUESTS.md)', async (t) => {
   const { sb, call } = await setup(t);
   // the signed-in path reads the Supabase settings from the environment, as server.mjs does
@@ -194,6 +199,16 @@ test('anyone can ask for their data to be deleted; signed-in users can delete th
   assert.deepEqual(sb.deletedUsers, [me.id]);
 });
 
+test('deleting an account takes that address’s rows only, not those of one that looks like it', async (t) => {
+  const { sb, call } = await setup(t); sb.db.build_emails = [];
+  for (const [token, email] of [['one', 'john_smith@example.com'], ['two', 'a%b*c@example.com']]) {
+    sb.addUser(token, { email }); const others = ['john.smith@example.com', 'johnxsmith@example.com', 'aXbYc@example.com', 'a@example.com'];
+    for (const table of ['letters_of_intent', 'car_requests', 'quote_requests', 'fitters', 'build_emails']) sb.db[table] = [...others, email.toUpperCase(), email].map((e) => ({ email: e }));
+    assert.equal((await call('/api/account/delete', { method: 'POST', token, body: { confirm: 'DELETE' } })).status, 200);
+    for (const table of ['letters_of_intent', 'car_requests', 'quote_requests', 'fitters', 'build_emails']) assert.deepEqual(sb.db[table].map((r) => r.email), others, table);
+  }
+});
+
 test('if part of a deletion fails, the login is kept so the user can retry', async (t) => {
   const { sb, call } = await setup(t);
   sb.addUser('sam', {});
@@ -211,6 +226,10 @@ test('events are counted without cookies or IPs, unknown names are ignored, and 
     assert.equal(r.headers.get('set-cookie'), null);
   }
   assert.equal(sb.db.site_events.length, 3);
+  // what the server counts itself is not taken from a page
+  for (const name of SERVER_EVENTS) assert.equal((await call('/api/events', { method: 'POST', body: { name } })).status, 204);
+  assert.equal(sb.db.site_events.length, 3);
+  assert.ok(SERVER_EVENTS.every((n) => EVENT_NAMES.includes(n)) && !SERVER_EVENTS.includes('build_shared'));
   assert.equal(sb.db.site_events[0].path, '/studio');
   assert.equal(sb.db.site_events[0].ref, 'tiktokscript');
   assert.equal(new Set(sb.db.site_events.map((e) => e.visitor)).size, 1);
@@ -253,7 +272,7 @@ test('status banner comes from env, browsers get HTML error pages and the landin
   assert.equal((await call('/api/nope', { headers: { accept: 'text/html' } })).headers.get('content-type').includes('json'), true);
 
   const home = await (await call('/')).text();
-  assert.match(home, /<h1>Will your car pass its MOT\?<\/h1>/); assert.match(home, /<form class="plate" id="plate" action="\/mot">/);
+  assert.match(home, /<h1>See a mod on your car before you buy it<\/h1>/); assert.match(home, /<form class="plate" id="plate" action="\/mot">/);
   assert.match(await (await call('/demo')).text(), /Product finder/);
   for (const p of ['/privacy', '/terms', '/credits', '/request-car', '/stats', '/login', '/loi', '/profile']) assert.equal((await call(p)).status, 200, p);
 

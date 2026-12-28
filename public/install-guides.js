@@ -37,7 +37,7 @@ export const GUIDE_SOURCES = {
   adhesion3m: { name: '3M: Automotive Adhesion Promoter 06396 data sheet', url: 'https://multimedia.3m.com/mws/media/10361O/3m-tm-automotive-adhesion-promoter-06396.pdf' },
   haynesUnder: { name: 'Haynes: 5 things you must do when working under a car', url: 'https://haynes.com/en-gb/tips-tutorials/5-things-you-must-do-when-working-under-car' },
   racBulb: { name: 'RAC: how to change a car headlight bulb', url: 'https://www.rac.co.uk/drive/advice/car-maintenance/how-to-change-a-car-headlight-bulb' },
-  philipsCanbus: { name: 'Philips: LED CANbus adapter for interior and signal LEDs', url: 'https://acc.philips.co.uk/c-p/12956X2/led-signalling-and-interior-lighting' },
+  philipsCanbus: { name: 'Philips: LED CANbus adapter for interior and signal LEDs', url: 'https://www.philips.co.uk/c-p/12956X2/led-signalling-and-interior-lighting' },
   halfordsDashcam: { name: 'Halfords: how to fit a dash cam', url: 'https://help.halfords.com/wss/motoring-products/In-car-technology/fitting-dash-cam' },
   tintfit: { name: 'TintFit: how to fit window film', url: 'https://www.tintfit.com/fitting-guide-how-to-fit-window-film/' },
   kwikfitCaliper: { name: 'Kwik Fit: how to paint your brake calipers', url: 'https://www.kwik-fit.com/blog/how-to-paint-brake-calipers' },
@@ -229,7 +229,7 @@ export const GUIDES = [
     parts: [{ label: 'Front lip for your car', finder: 'front splitter lip' }, { label: '3M double-sided trim tape', finder: '3M automotive double sided tape' }, { label: 'Adhesion promoter', finder: '3M adhesion promoter' }],
     steps: [
       STANDS,
-      { t: 'Offer the lip up with masking tape to check the fit and the gap to the ground. Mark where it sits.', part: 0 },
+      { t: 'Hold the lip in place with masking tape to check the fit and the gap to the ground. Mark where it sits.', part: 0 },
       CLEAN,
       { ...PROMOTER, part: 2 },
       { t: 'Peel the tape backing a little at a time and press the lip on from the middle outwards, pressing hard along the whole length.', part: 1 },
@@ -250,7 +250,7 @@ export const GUIDES = [
       { t: 'Hold each blade in place with masking tape and check it lines up with the arches on both sides.', part: 0 },
       CLEAN,
       { ...PROMOTER, part: 2 },
-      { t: 'Tape it on from the middle out, then fix each end with a screw into the plastic sill trim, never into the metal sill (a hole there can rust).', fig: 'tape', part: 1 },
+      { t: 'Tape it on from the middle out, then fix each end with a screw into the plastic sill trim, never into the metal sill (a hole there can rust).', part: 1 },
       'Check the doors still open fully and nothing rubs.',
     ],
     trade: 'bodykit',
@@ -266,7 +266,7 @@ export const GUIDES = [
       { t: 'Dry-fit it and mark the line with masking tape. It must not cover the high-level brake light or the rear camera.', part: 0 },
       CLEAN,
       { ...PROMOTER, part: 1 },
-      { t: 'Peel the tape backing from the middle, press it on, then work outwards. Press hard along the whole length.', fig: 'tape' },
+      'Peel the tape backing from the middle, press it on, then work outwards. Press hard along the whole length.',
       'Leave it 24 hours before washing it or driving fast.',
     ],
     tips: ['Bigger wings that bolt through the boot lid are a body shop job.'],
@@ -305,7 +305,7 @@ export const GUIDES = [
     parts: [{ label: 'Mirror caps for your car', finder: 'wing mirror covers' }],
     steps: [
       'Check which type you have bought. Stick-on covers go over the old caps with tape. Replacement caps clip on in place of the old ones, which usually means taking the mirror glass out first.',
-      'Stick-on: clean the old caps with IPA, dry-fit, then peel the tape and press the cover on firmly. Fold the mirror in and out to check it does not catch.',
+      'Stick-on: clean the old caps with IPA, check the cover fits, then peel the tape and press the cover on firmly. Fold the mirror in and out to check it does not catch.',
       'Clip-on: tilt the mirror glass fully in, then ease the outer edge out with a plastic tool and a towel behind it. Unplug the heater wires if it has them.',
       { t: 'Unclip the old cap (it is held by clips round the back), push the new one on until every clip clicks, then refit the glass and its wires.', part: 0 },
     ],
@@ -430,7 +430,7 @@ export const GUIDES = [
     parts: [{ label: 'Front and rear dash cam', finder: 'dash cam front and rear' }, { label: 'Hardwire kit', finder: 'dash cam hardwire kit' }, { label: 'Fuse taps', finder: 'add a fuse tap mini' }],
     steps: [
       { t: 'Mount the camera on the passenger side of the rear-view mirror, high up and inside the area the wipers clear, so it records in the rain and stays out of your view.', fig: 'dashcam', part: 0 },
-      'Run the cable along the top of the windscreen, under the headlining edge, then down the passenger side A-pillar and under the dash. Keep it clear of airbags, the pedals and the steering column.',
+      'Run the cable along the top of the windscreen, under the headlining edge, then down the passenger side A-pillar (the post beside the windscreen) and under the dash. Keep it clear of airbags, the pedals and the steering column.',
       'Plug-in: connect it to the 12 V socket and check it starts with the engine. Set the date and time.',
       { t: 'Hardwired: using the fuse box diagram in your handbook, pick a fuse that is only live with the ignition on (such as the cigarette lighter). Fit the fuse tap there, earth the kit to a bare metal bolt, and check with the multimeter.', part: 1 },
       'Rear camera: mount it at the top centre of the rear screen, and route its cable along the passenger side, following the car\'s own wiring. Do not push it into the roof lining if your car has curtain airbags.',
@@ -465,8 +465,9 @@ export const GUIDES = [
     tools: ['Trolley jack, axle stands, wheel brace', 'Torque wrench', 'Brake cleaner, wire brush, small brush', 'Caliper paint kit, masking tape, plastic bags'],
     parts: [{ label: 'Caliper paint kit', finder: 'brake caliper paint kit' }, { label: 'Brake cleaner', finder: 'brake cleaner spray' }, { label: 'Torque wrench', finder: 'torque wrench 1/2 inch' }],
     steps: [
+      'With the car still on the ground, loosen the wheel bolts slightly. Do not take them out yet.',
       STANDS,
-      { t: 'Loosen the wheel bolts slightly, lift the car, then take the wheels off one axle. Clean each caliper with the wire brush and brake cleaner and let it dry. Paint will not stick to dirt or rust.', part: 1 },
+      { t: 'Take the wheels off one axle. Clean each caliper with the wire brush and brake cleaner and let it dry. Paint will not stick to dirt or rust.', part: 1 },
       { t: 'Mask it: tape over the bleed nipple and brake hose fitting, and cover the brake disc fully with plastic, taped tight with no gaps. Paint must never get on the disc or pads.', fig: 'caliperMask' },
       { t: 'Brush or spray thin coats, letting each one dry for about 10 minutes. Thick coats drip.', part: 0 },
       { t: 'Let it dry as long as the tin says before refitting the wheels. Tighten the bolts to your car\'s torque figure with a torque wrench, in a star pattern. Pump the brake pedal before moving, and wait 24 hours before driving.', fig: 'star', part: 2 },
@@ -593,7 +594,7 @@ export function advise(guide, experience = 'none') {
   if (guide.safety && xp === 'none') return { call: 'fitter', why: 'This means taking wheels off and working near the brakes. For a first time, use a shop or do it alongside someone experienced.' };
   if (guide.level === 'easy') return { call: 'diy', why: 'A good first mod. You save the fitting charge and learn your car.' };
   if (guide.level === 'medium') return xp === 'none'
-    ? { call: 'maybe', why: 'Fine as a first proper job if you take your time and dry-fit everything before you commit.' }
+    ? { call: 'maybe', why: 'Fine as a first proper job if you take your time and test the fit before you stick or screw anything.' }
     : { call: 'diy', why: 'Well within reach. Take your time on the prep: that is what makes it look factory.' };
   // hard
   if (xp === 'lots') return { call: 'diy', why: 'You have the experience. Follow the kit\'s instructions for your car.' };

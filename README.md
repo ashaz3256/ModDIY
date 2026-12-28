@@ -21,7 +21,7 @@ npm run local               # loads .env, restarts on file changes
 
 Open <http://localhost:3000/>. With nothing set in `.env` you get the full site without any accounts or paid calls:
 
-- `/` home, `/studio` the 3D studio (Golf, BMW M5 and 1 Series models are in the repo), `/scan` with
+- `/` home, `/studio` the 3D studio (Golf and 1 Series models are in the repo), `/scan` with
   **Use demo photos** (worked out in advance, no model call), `/demo` the product finder's saved Golf example,
   `/request-car`, `/privacy`.
 - Login is off, so `/scan` and `/studio` open without one. Saved builds and car requests live in memory until you
@@ -86,7 +86,7 @@ The viewer now lives in this app. Open [the studio](http://localhost:3000/studio
 - Pages: `/studio` (3D editor), `/scan` (photos to 3D) and `/garage` (mods on a photo). Add `?showcase=1` to `/studio` for the looping demo reel, which uses a saved render and makes no paid calls.
 - Files: `public/studio.html` (the page), `public/engine/` (everything drawn in 3D), `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
 - AI render (`POST /api/preview`) and photo scan (`/api/scan`) are in `lib/studio/` and load on first use, so the finder and its tests run without them. Renders need `AI_GATEWAY_API_KEY` (Vercel AI Gateway) or `PREVIEW_PROVIDER=google` with `GOOGLE_GENERATIVE_AI_API_KEY`. The old photo-to-3D route needs `FAL_KEY`. Both cost money per call. `SCAN_MODE` picks the scan: `configure` (the default) turns four photos into a build record for a shared base car (`POST /api/scan/analyse`, see `docs/BUILD_SCHEMA.md`); `reconstruct` switches the old fal photo-to-3D route at `/api/scan` back on, which otherwise answers 404. The analysis makes one vision call through `lib/providers.mjs` (Claude with structured output when `ANTHROPIC_API_KEY` is set, otherwise Groq) and then measures paint colour and ride height from the photo pixels (`lib/scan/`). They need Node.js 22 or later.
-- Demo car models are labelled "Demo car" with a credit line. The Golf and M5 models are for the demo only and should be replaced before any public launch.
+- Demo car models are labelled "Demo car" with a credit line. The Golf and 1 Series models are for the demo only and should be replaced before any public launch.
 
 ## Viewer handoff
 
@@ -156,6 +156,8 @@ The viewer engine, model decoders and Studio/upload fonts are served locally for
 `node test/studio-smoke.mjs` is the quick companion (about two minutes): it clicks through tabs, options, seats, lights, the showcase reel and a scan file with animation on, and fails on any page error.
 
 `node test/studio-builds.mjs` (about a minute) checks the build interface from `docs/BUILD_SCHEMA.md` on the real models: it loads each car with `loadCar`, shows the builds in `test/fixtures/builds.json` with `applyBuild`, checks what was skipped and what the car then looks like, and takes the four `snapshot` views. The same builds are checked without a browser by `npm test` (`test/engine-build.test.mjs`).
+
+The car library at `/cars` is filled by a pipeline that runs on the owner's computer (`npm run cars`, then `npm run cars:review`). See `docs/CAR_LIBRARY.md`. `npm run test:cars` checks all of it in a browser (about 75 seconds).
 
 To add a car to the studio, follow `docs/ADD_A_CAR.md`: `node scripts/prepare-model.mjs` lists what is in a model, drafts its manifest (`--draft`) and checks a manifest against its model (`--check`).
 

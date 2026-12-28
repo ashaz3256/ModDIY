@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>How hot is your car? | ModDIY</title>
+<meta name="description" content="Two cars, tap the hotter one. Put your own car up and see how many votes it gets this month. Free.">
+<link rel="canonical" href="https://moddiy.co.uk/hot">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How hot is your car?">
+<meta property="og:description" content="Two cars, tap the hotter one. Put your own car up and see how many votes it gets this month. Free.">
+<meta property="og:url" content="https://moddiy.co.uk/hot">
+<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
+<style>
+  main.page { max-width:1000px; }
+  .seg { display:inline-flex; border:1px solid var(--line2); border-radius:8px; overflow:hidden; background:#fff; } .seg button { min-height:46px; padding:0 18px; border:0; background:none; color:var(--ink); font:600 16px Barlow, sans-serif; cursor:pointer; } .seg button[aria-pressed=true] { background:var(--ink); color:#fff; } .seg button:focus-visible { outline-offset:-3px; }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 18px; margin-bottom:14px; } .bar p { margin:0; color:var(--muted); }
+  .duel { display:grid; gap:12px; } .duel.one { max-width:620px; }
+  .car { position:relative; display:block; width:100%; padding:0; border:2px solid var(--line2); border-radius:14px; overflow:hidden; background:#fff; color:var(--ink); font:inherit; text-align:left; cursor:pointer; } .car:hover { border-color:var(--ink); } .car.won { border-color:var(--ink); box-shadow:0 0 0 3px var(--accent); } .car.lost { opacity:.55; }
+  .car img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; background:#dfe5ea; } .car > span { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 14px; } .car b { font-size:18px; line-height:1.25; } .car small { display:block; color:var(--muted); font-size:15px; font-weight:400; } .car em { flex:none; font-style:normal; font-weight:700; padding:7px 13px; border-radius:7px; background:var(--accent); }
+  .empty { padding:26px 20px; border:2px dashed var(--line2); border-radius:14px; background:#fff; text-align:center; } .empty h2 { margin-bottom:6px; } .empty p { margin:0 0 14px; color:var(--muted); }
+  .count { margin:14px 0 0; padding:12px 16px; border-radius:10px; background:#fff; border:1px solid var(--line); } .count a { font-weight:700; }
+  .blk { margin-top:44px; } .blk > p { margin:0 0 14px; color:var(--muted); }
+  .top { list-style:none; margin:0; padding:0; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; } .top li { display:grid; grid-template-columns:26px 84px minmax(0, 1fr) auto; gap:12px; align-items:center; padding:10px 14px; border-top:1px solid var(--line); } .top li:first-child { border-top:0; } .top i { font-style:normal; font-weight:700; text-align:center; } .top img { width:84px; height:63px; object-fit:cover; border-radius:6px; display:block; } .top span { color:var(--muted); font-size:15px; display:block; } .top a { font-weight:700; } .top strong { white-space:nowrap; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; } .panel form { display:grid; gap:16px; max-width:620px; } .panel input[type=text] { width:100%; min-height:50px; padding:10px 14px; margin-top:6px; } .panel p { margin:0; } .panel .btn { justify-self:start; }
+  #pic { display:block; width:100%; height:auto; border-radius:10px; margin:10px 0; touch-action:none; cursor:crosshair; } .tools { display:flex; gap:8px; margin-bottom:10px; } .tools button { min-height:44px; padding:0 14px; border:1px solid var(--line2); border-radius:8px; background:#fff; color:var(--ink); font:500 16px Barlow, sans-serif; cursor:pointer; }
+  .check { display:flex; gap:10px; align-items:flex-start; min-height:44px; } .check input { width:22px; height:22px; margin:1px 0 0; flex:none; }
+  .say { margin:12px 0 0; font-weight:600; } .say:empty { display:none; } .say.bad { color:var(--stop); } .soft { color:var(--muted); font-size:15px; }
+  .mine { display:grid; gap:12px; } .mine article, .queue article { display:grid; gap:12px; padding:14px; background:#fff; border:1px solid var(--line); border-radius:12px; } .mine img, .queue img { width:100%; max-width:420px; border-radius:8px; display:block; } .rowb { display:flex; flex-wrap:wrap; gap:10px; } .rowb .btn { min-height:46px; padding:9px 16px; font-size:16px; }
+  .duel:empty { min-height:650px; } .car b, .car small, .top a, .top span { overflow-wrap:anywhere; }
+  @media (min-width:700px) { .duel:empty { min-height:420px; } .duel { grid-template-columns:1fr 1fr; } .duel.one { grid-template-columns:1fr; } .mine article { grid-template-columns:200px 1fr; align-items:center; } }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body class="light">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/garage">See a mod</a><a href="/hot" aria-current="page">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<h1>How hot is your car?</h1>
+<p class="lede" id="lede">Tap the hotter car. Most votes wins. No prize, just bragging rights.</p>
+<div class="bar"><div class="seg" role="group" aria-label="Which cars"><button type="button" data-board="real" aria-pressed="true">Real cars</button><button type="button" data-board="dream" aria-pressed="false">Dream builds</button></div><p id="when"></p></div>
+<div class="duel" id="duel" aria-live="polite"></div>
+<p class="count" id="count" hidden></p>
+<p class="say" id="say" role="status"></p>
+<p style="margin:18px 0 0"><a class="btn" href="#enter" id="enterBtn">Enter my car</a></p>
+
+<section class="blk queue" id="queue" aria-labelledby="queueH" hidden><h2 id="queueH">Waiting for you to check</h2><p>Look for a readable plate, faces, or anything that isn’t a car. Only you can see these.</p><div id="queueList"></div></section>
+<section class="blk mine" id="mine" aria-labelledby="mineH" hidden><h2 id="mineH">Your cars</h2><div id="mineList" class="mine"></div></section>
+<section class="blk" id="board" aria-labelledby="boardH" hidden><h2 id="boardH">Top cars</h2><p id="lastWin" hidden></p><ol class="top" id="top"></ol></section>
+
+<section class="blk" id="enter" aria-labelledby="enterH"><h2 id="enterH">Enter your car</h2>
+<div class="panel">
+  <div id="needLogin" hidden><p style="margin-bottom:14px">You need a free account, so it’s one vote each and you can take your car down later.</p><div class="rowb"><a class="btn" href="/login?next=%2Fhot%23enter&mode=signup">Create a free account</a><a class="btn ghost" href="/login?next=%2Fhot%23enter">Log in</a></div></div>
+  <form id="form" hidden>
+    <div><label for="car">Your car</label><input type="text" id="car" maxlength="60" autocomplete="off" placeholder="e.g. Ford Fiesta ST" aria-describedby="formSay" required></div>
+    <div><label for="title">Say something about it (optional)</label><input type="text" id="title" maxlength="60" autocomplete="off" placeholder="e.g. First car, all my own work" aria-describedby="formSay"></div>
+    <div><label for="file">Photo</label><p class="soft" id="aiSays" hidden>Using your AI picture. It goes in Dream builds, marked as an AI picture.</p><input type="file" id="file" accept="image/*" style="display:block;width:100%;margin-top:6px;padding:12px">
+      <div id="editor" hidden><p style="margin-top:12px"><b>Cover the number plate.</b> Drag a box over it. Cover any faces the same way. Can’t drag? Cover the plate in your phone’s photo editor first, then tick the box below.</p>
+        <canvas id="pic" aria-label="Your photo. Drag over a number plate to cover it."></canvas>
+        <div class="tools"><button type="button" id="undo">Undo</button><button type="button" id="redo">Start again</button></div>
+        <p class="soft" id="people"></p>
+        <label class="check"><input type="checkbox" id="noPlate"> <span>There is no readable number plate in this photo.</span></label></div></div>
+    <label class="check"><input type="checkbox" id="own" required> <span>It’s my car and my photo, and I’m happy for anyone to see it.</span></label>
+    <button class="btn" type="submit" id="send">Send it in</button>
+    <p class="soft">We check each photo before it goes up. Your name and email are never shown.</p>
+  </form>
+  <p class="say" id="formSay" role="status"></p>
+  <div class="rowb" id="sent" style="margin-top:12px" hidden></div>
+</div></section>
+<p class="soft" style="margin-top:28px">Seen something that shouldn’t be here? <a href="mailto:hello@moddiy.co.uk?subject=How%20hot%20is%20your%20car">Tell us</a>. <a href="/privacy">Privacy</a></p>
+</main>
+<footer class="site-footer">
+  <div class="in">
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
+  </div>
+</footer>
+<script type="module">
+import { authHeaders, getUser, isConfigured } from '/auth.js';
+import { BOARDS, daysLeft, KINDS, pairs } from '/contest.js';
+import { blurPeople, coverPlate, dragBox, loadPhoto, toJpeg } from '/diary-photo.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const keep = (f) => { try { return f(); } catch { return null; } };
+const votes = (n) => n + (n === 1 ? ' vote' : ' votes');
+const params = new URLSearchParams(location.search);
+const user = isConfigured() ? await getUser().catch(() => null) : { id: 'local' };      // no accounts set up: local work and tests
+// votes made before logging in wait here, and count once there is an account
+const VOTES = 'moddiy:votes', mem = { seen: [], picks: [], ...(keep(() => JSON.parse(localStorage.getItem(VOTES) || '{}')) || {}) };
+const remember = () => keep(() => localStorage.setItem(VOTES, JSON.stringify({ seen: mem.seen.slice(-500), picks: mem.picks.slice(-60) })));
+let board = params.get('board') === 'dream' ? 'dream' : 'real', data = null, queue = [], total = 0, busy = false;
+
+async function call(path, body, method = body ? 'POST' : 'GET') {
+  const r = await fetch('/api/community' + path, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(await authHeaders().catch(() => ({}))) }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'That didn’t work. Try again.'), { status: r.status });
+  return j;
+}
+const tag = (p) => (p.kind === 'real' ? '' : KINDS[p.kind]);
+const card = (p, button) => `<button type="button" class="car" data-id="${esc(p.id)}"><img src="${esc(p.image)}" alt="${esc(p.car)}${tag(p) ? ', ' + esc(tag(p).toLowerCase()) : ''}" width="800" height="600"><span><span><b>${esc(p.car)}</b><small>${esc([p.title, tag(p)].filter(Boolean).join(' · ') || ' ')}</small></span><em>${button}</em></span></button>`;
+
+// ---------- voting ----------
+function next() {
+  busy = false;
+  const box = $('duel'), pair = queue[0], had = box.contains(document.activeElement);       // had: voting with a keyboard, so stay in the box
+  box.className = 'duel' + (pair ? '' : ' one');
+  if (pair) { box.innerHTML = pair.map((p) => card(p, 'Hotter')).join(''); $('when').textContent = `${total - queue.length + 1} of ${total}`; const after = queue[1]; if (after) Promise.allSettled([...box.querySelectorAll('img')].map((i) => i.decode())).then(() => after.forEach((p) => { new Image().src = p.image; })); if (had) box.querySelector('button').focus({ preventScroll: true }); return; }
+  $('when').textContent = data ? data.contest.name + ' · ' + daysLeft(data.contest) + ' days left' : '';
+  const others = data.entries.filter((e) => !e.mine).length;
+  box.innerHTML = '<div class="empty">' + (total || (others > 1 && (mem.seen.length || user)) ? '<h2>That’s all of them for now</h2><p>New cars go up as people send them in.</p>'
+    : others ? '<h2>We need one more car</h2><p>There has to be two before anyone can vote.</p>' : `<h2>No ${board === 'real' ? 'cars' : 'dream builds'} yet</h2><p>${board === 'real' ? 'Yours could be the first.' : 'See a mod on your car, then enter the picture.'}</p>`)
+    + (board === 'dream' ? '<a class="btn ghost" href="/garage">See a mod on your car</a>' : '<a class="btn ghost" href="/race">Have a drag race</a>') + '</div>';
+  if (had) box.querySelector('a')?.focus({ preventScroll: true });
+}
+function showCount() {
+  const n = mem.picks.length; $('count').hidden = !n || Boolean(user);
+  $('count').innerHTML = n ? `<a href="/login?next=%2Fhot&mode=signup">Create a free account</a> to make your ${esc(votes(n))} count.` : '';
+}
+async function vote(id) {
+  if (user) { try { await call('/' + id + '/like', { like: true }); } catch (e) { $('say').className = 'say bad'; $('say').textContent = e instanceof TypeError ? 'No connection, so that vote did not count. Check your signal and try again.' : e.message; return false; } }
+  else { if (!mem.picks.includes(id)) mem.picks.push(id); remember(); showCount(); }
+  return true;
+}
+$('duel').addEventListener('click', async (e) => {
+  const b = e.target.closest('.car'); if (!b || busy) return;
+  busy = true; $('say').textContent = '';
+  if (b.dataset.one) {
+    if (!(await vote(b.dataset.id))) { busy = false; return; }
+    mem.seen.push(b.dataset.id); remember(); await load();
+    $('say').className = 'say'; $('say').textContent = (user ? 'Vote counted.' : 'Nice pick.') + (queue.length ? ' Here are some more.' : ''); return;
+  }
+  for (const c of $('duel').querySelectorAll('.car')) c.classList.add(c === b ? 'won' : 'lost');
+  const wait = new Promise((ok) => setTimeout(ok, matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 450));
+  mem.seen.push(...queue[0].map((p) => p.id)); remember();
+  await Promise.all([vote(b.dataset.id), wait]);
+  queue.shift(); next();
+});
+async function load() {
+  try { data = await call('/contest?board=' + board); }
+  catch (e) { $('duel').className = 'duel one'; $('duel').innerHTML = `<div class="empty"><h2>The cars didn’t load</h2><p>${esc(e.message)}</p></div>`; return; }
+  $('lede').textContent = 'Tap the hotter car. Most votes by ' + new Date(Date.parse(data.contest.to) - 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' wins. No prize, just bragging rights.';
+  document.querySelectorAll('[data-board]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.board === board)));
+  queue = pairs(data.entries, new Set(mem.seen)); total = queue.length; next();
+  const top = data.entries.filter((e) => e.likes > 0).slice(0, 10);
+  $('board').hidden = !top.length && !data.last; $('boardH').textContent = 'Top cars, ' + data.contest.name;
+  $('top').hidden = !top.length;
+  $('top').innerHTML = top.map((p, i) => `<li><i>${i + 1}</i><img src="${esc(p.image)}" alt="" loading="lazy"><div><a href="/hot?car=${esc(p.id)}">${esc(p.car)}</a><span>${esc([p.title, tag(p)].filter(Boolean).join(' · '))}</span></div><strong>${esc(votes(p.likes))}</strong></li>`).join('');
+  $('lastWin').hidden = !data.last; if (data.last) $('lastWin').innerHTML = `${esc(data.last.name)}’s hottest: <a href="/hot?car=${esc(data.last.winner.id)}">${esc(data.last.winner.car)}</a>, ${esc(votes(data.last.winner.likes))}.`;
+  showCount();
+}
+document.querySelectorAll('[data-board]').forEach((b) => { b.onclick = () => { if (busy) return; board = b.dataset.board; $('say').textContent = ''; load(); }; });
+
+// ---------- your own cars ----------
+async function share(id, car, btn) {
+  const url = 'https://moddiy.co.uk/hot?car=' + id, text = 'How hot is my ' + car + '? Vote here:';
+  if (navigator.share) { try { await navigator.share({ title: 'How hot is my car?', text, url }); } catch { /* closed */ } return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); btn.textContent = 'Link copied'; } catch { btn.textContent = url; }
+}
+async function mine() {
+  if (!user) return;
+  const { posts } = await call('/mine').catch(() => ({ posts: [] })), list = posts.filter((p) => p.kind !== '3d');
+  $('mine').hidden = !list.length;
+  $('mineList').innerHTML = list.map((p) => `<article data-id="${esc(p.id)}" data-car="${esc(p.car)}">${p.hidden ? '' : `<img src="${esc(p.image)}" alt="${esc(p.car)}">`}<div><b>${esc(p.car)}</b><p class="soft" style="margin:2px 0 12px">${p.waiting ? 'Waiting for us to check it.' : p.hidden ? 'Not on show.' : esc(votes(p.likes)) + '. Share it to get more.'}</p><div class="rowb">${p.hidden ? '' : '<button class="btn" type="button" data-do="share">Ask for votes</button>'}<button class="btn ghost" type="button" data-do="drop">Take it down</button></div></div></article>`).join('');
+}
+$('mineList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-do]'), a = e.target.closest('article'); if (!b) return;
+  if (b.dataset.do === 'share') return share(a.dataset.id, a.dataset.car, b);
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to delete it'; return; }
+  b.disabled = true; try { await call('/' + a.dataset.id, null, 'DELETE'); await Promise.all([mine(), load()]); } catch (x) { b.disabled = false; b.textContent = x.message; }
+});
+
+// ---------- the site owner's check ----------
+async function waiting() {
+  if (!user) return;
+  const { owner, entries } = await call('/waiting').catch(() => ({})); $('queue').hidden = !owner || !entries.length;
+  $('queueList').innerHTML = (entries || []).map((p) => `<article data-id="${esc(p.id)}" style="margin-bottom:12px"><img src="${esc(p.picture)}" alt="${esc(p.car)}"><div><b>${esc(p.car)}</b><p class="soft" style="margin:2px 0 12px">${esc([p.title, KINDS[p.kind] || 'Built in the 3D studio, for the community page'].filter(Boolean).join(' · '))}</p><div class="rowb"><button class="btn" type="button" data-ok="1">Put it up</button><button class="btn ghost" type="button" data-ok="0">Refuse</button></div></div></article>`).join('');
+}
+$('queueList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-ok]'); if (!b) return; b.disabled = true;
+  try { await call('/' + b.closest('article').dataset.id + '/hide', { hidden: b.dataset.ok !== '1' }); await Promise.all([waiting(), load(), mine()]); } catch (x) { b.disabled = false; b.textContent = x.message; }
+});
+
+// ---------- entering ----------
+const photo = { canvas: null, undo: [], kind: 'real', picks: null }, view = $('pic'), g = view.getContext('2d');
+const tell = (text, bad) => { $('formSay').className = 'say' + (bad ? ' bad' : ''); $('formSay').textContent = text; if (bad) $('formSay').scrollIntoView({ block: 'nearest' }); };
+const show = () => g.drawImage(photo.canvas, 0, 0);
+async function open(blob) {
+  tell('Getting your photo ready…'); $('sent').hidden = true;
+  try {
+    photo.canvas = await loadPhoto(blob); photo.undo = []; view.width = photo.canvas.width; view.height = photo.canvas.height; show();
+    $('editor').hidden = false; $('noPlate').checked = false; $('people').textContent = 'Looking for people to blur…'; tell('');
+    const canvas = photo.canvas, n = await (photo.ready = blurPeople(canvas)); if (canvas !== photo.canvas) return; show();
+    if (n) { const now = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height); photo.undo = photo.undo.map(() => now); }      // Undo must never bring back the picture from before the blur
+    $('people').textContent = n === null ? 'We couldn’t check for people. Cover any faces yourself.' : n ? 'We blurred ' + n + (n === 1 ? ' person.' : ' people.') : '';
+  } catch (e) { photo.canvas = null; $('editor').hidden = true; tell(e.message, true); }
+}
+$('file').onchange = () => { const f = $('file').files[0]; if (!f) return; photo.kind = 'real'; photo.picks = null; $('aiSays').hidden = true; open(f); };
+const at = (e) => { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * view.width / r.width, y: (e.clientY - r.top) * view.height / r.height }; };
+let from = null;
+view.onpointerdown = (e) => { if (photo.canvas) { from = at(e); view.setPointerCapture(e.pointerId); } };
+view.onpointermove = (e) => { if (!from) return; const p = at(e); show(); g.strokeStyle = '#ffd21f'; g.lineWidth = Math.max(3, view.width / 250); g.strokeRect(from.x, from.y, p.x - from.x, p.y - from.y); };
+view.onpointerup = (e) => {
+  if (!from) return; const box = dragBox(from, at(e), view.width, view.height); from = null;
+  if (box) { const c = photo.canvas.getContext('2d'), im = c.getImageData(0, 0, view.width, view.height); photo.undo.push(c.getImageData(0, 0, view.width, view.height)); coverPlate(im, box); c.putImageData(im, 0, 0); }
+  show();
+};
+view.onpointercancel = () => { from = null; show(); };
+$('undo').onclick = () => { const was = photo.undo.pop(); if (was) { photo.canvas.getContext('2d').putImageData(was, 0, 0); show(); } };
+$('redo').onclick = () => { const first = photo.undo[0]; if (first) { photo.canvas.getContext('2d').putImageData(first, 0, 0); photo.undo = []; show(); } };
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  if (!photo.canvas) return tell('Add a photo of your car first.', true);
+  if (!photo.undo.length && !$('noPlate').checked) return tell('Drag a box over the number plate, or tick that there isn’t one.', true);
+  $('send').disabled = true; tell('Sending…');
+  try {
+    await photo.ready; if (!photo.canvas) throw new Error('Add your photo again.');      // never send it before people are blurred
+    const { post } = await call('', { kind: photo.kind, car: $('car').value, title: $('title').value, ...(photo.picks || {}), image: toJpeg(photo.canvas, 295000), photoChecked: true });
+    $('form').reset(); $('form').hidden = true; photo.canvas = null; $('editor').hidden = true; keep(() => sessionStorage.removeItem('moddiy:entry'));
+    tell('Sent. It goes up once we’ve checked the photo. Then share it from “Your cars” to get votes.');
+    $('sent').hidden = false; $('sent').innerHTML = '<a class="btn ghost" href="/race">Have a drag race while you wait</a><button class="btn ghost" type="button" id="again">Enter another car</button>';
+    $('again').onclick = () => { $('sent').hidden = true; tell(''); $('form').hidden = false; $('car').focus(); }; mine(); waiting(); void post;
+  } catch (x) { tell(x instanceof TypeError ? 'No connection. Check your signal and try again.' : x.message, true); (/car name/.test(x.message) ? $('car') : /title/.test(x.message) ? $('title') : null)?.focus({ preventScroll: true }); }
+  $('send').disabled = false;
+};
+$('needLogin').hidden = Boolean(user); $('form').hidden = !user;
+
+// ---------- start ----------
+if (user && mem.picks.length) {
+  const list = mem.picks.splice(0), done = await Promise.allSettled(list.map((id) => call('/' + id + '/like', { like: true })));
+  remember(); const n = done.filter((d) => d.status === 'fulfilled').length; if (n) $('say').textContent = `Your ${votes(n)} now ${n === 1 ? 'counts' : 'count'}.`;
+}
+const one = /^[0-9a-f-]{36}$/i.test(params.get('car') || '') ? await call('/' + params.get('car')).then((j) => j.post).catch(() => null) : null;
+await load();
+if (params.get('car') && !one) { $('say').textContent = 'That car isn’t up right now. It may still be waiting to be checked.'; }
+if (one) {
+  if (!BOARDS[board].includes(one.kind)) { board = 'dream'; await load(); }
+  $('duel').className = 'duel one'; $('when').textContent = votes(one.likes);
+  $('duel').innerHTML = one.mine || one.liked ? card(one, votes(one.likes)).replace('type="button"', 'type="button" disabled') + '<p style="margin:0"><button class="btn ghost" type="button" id="rest">See the other cars</button></p>' : card(one, 'Vote for it');
+  if ($('rest')) $('rest').onclick = () => next(); else $('duel').querySelector('.car').dataset.one = '1';
+}
+mine(); waiting();
+// an AI picture brought over from /garage
+const entry = keep(() => JSON.parse(sessionStorage.getItem('moddiy:entry') || 'null'));
+if (user && /^data:image\//.test(entry?.image || '')) {
+  photo.kind = 'ai'; photo.picks = { picks: entry.picks || {}, custom: entry.custom || {} }; $('aiSays').hidden = false; $('car').value = String(entry.car || '').slice(0, 60);
+  await open(await (await fetch(entry.image)).blob());
+}
+if (location.hash === '#enter' || entry) $('enter').scrollIntoView();
+</script>
+</body>
+</html>

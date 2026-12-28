@@ -32,29 +32,6 @@
     "changes": "Modified by ModDIY: recoloured, cut into parts, some logos hidden and compressed."
   },
   {
-    "id": "bmw-m5-f90",
-    "name": "BMW M5 F90",
-    "file": "m5.glb",
-    "label": "Demo car",
-    "live": true,
-    "turn": 0,
-    "credit": "3D model: 2018 BMW M5 F90 by Res1n on Sketchfab, CC BY 4.0. Modified by ModDIY: recoloured, cut into parts, some logos hidden and compressed.",
-    "hidden": true,
-    "manifest": "manifests/bmw-m5-f90.json",
-    "sources": [
-      {
-        "title": "2018 Bmw M5 F90",
-        "url": "https://sketchfab.com/3d-models/2018-bmw-m5-f90-5478e978bd634337adc8e3dc413fbfa3",
-        "author": "Res1n",
-        "authorUrl": "https://sketchfab.com/Res1n",
-        "file": "m5.glb",
-        "licence": "CC BY 4.0",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
-      }
-    ],
-    "changes": "Modified by ModDIY: recoloured, cut into parts, some logos hidden and compressed."
-  },
-  {
     "id": "bmw-1-series-f20",
     "name": "BMW 1 Series (F20)",
     "file": "bmw.glb",

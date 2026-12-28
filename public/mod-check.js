@@ -226,7 +226,7 @@ export const MODS = [
     sources: ['plates', 'motPlates'] },
   { id: 'novelty-horn', name: 'Musical, two-tone or loud horn', group: 'plates', also: ['horn', 'la cucaracha', 'air horn', 'siren', 'train horn'],
     level: 'no',
-    mot: 'The law below applies on the road, whatever the MOT says.',
+    mot: 'The law below applies on the road, whatever the MOT says.', motShort: 'See the law below',
     law: 'A horn must give a continuous, uniform sound that is not strident, and no car may be fitted with a bell, gong, siren or two-tone horn (Construction and Use regulation 37). An alarm siren is the only exception.',
     insurer: 'ask', insurerNote: 'Not usually an insurance question.',
     sources: ['cu37'] },
@@ -240,13 +240,13 @@ export function modRule(id) {
   const m = byId.get(id);
   if (!m) return null;
   const base = m.studio ? ruleFor(m.studio[0], m.studio[1] || null) : null;
-  const own = Object.fromEntries(['level', 'mot', 'law', 'insurer', 'insurerNote', 'dvla', 'sources'].filter((k) => k in m).map((k) => [k, m[k]]));
+  const own = Object.fromEntries(['level', 'mot', 'motShort', 'law', 'insurer', 'insurerNote', 'dvla', 'sources'].filter((k) => k in m).map((k) => [k, m[k]]));
   const r = { ...(base || {}), ...own };
   const ids = (r.sources || []).map((s) => (typeof s === 'string' ? s : s.id));
   return {
     id: m.id, name: m.name, group: m.group, tint: !!m.tint,
     studio: m.studio ? { cat: m.studio[0], key: m.studio[1] || null } : null,
-    level: r.level, mot: r.mot, law: r.law, insurer: r.insurer || 'ask', insurerNote: r.insurerNote || '',
+    level: r.level, mot: r.mot, motShort: r.motShort || null, law: r.law, insurer: r.insurer || 'ask', insurerNote: r.insurerNote || '',
     dvla: r.dvla === 'engine' ? 'engine' : r.dvla ? 'colour' : false,
     sources: ids.map((sid) => ({ id: sid, ...SOURCES[sid] })),
   };
@@ -256,8 +256,8 @@ export function modRule(id) {
 export function answers(r) {
   return {
     insurer: r.insurer === 'yes' ? 'Tell your insurer' : 'Check your policy',
-    mot: { no: 'Fails the MOT', law: 'Can fail the MOT', care: 'MOT checks the fitting', ok: 'No MOT issue' }[r.level],
-    road: { no: 'Not road legal', law: 'Legal limit applies', care: 'Legal if fitted right', ok: 'Legal' }[r.level],
+    mot: r.motShort || { no: 'Fails the MOT', law: 'Can fail the MOT', care: 'Can pass, see below', ok: 'No MOT issue' }[r.level],
+    road: { no: 'Not road legal', law: 'Legal limit applies', care: 'Legal, with care', ok: 'Legal' }[r.level],
   };
 }
 
@@ -267,7 +267,7 @@ export function searchMods(q) {
   if (!words.length) return MODS.map((m) => m.id);
   return MODS.filter((m) => {
     const hay = [m.name, ...(m.also || [])].join(' ').toLowerCase();
-    return words.every((w) => hay.includes(w));
+    return words.every((w) => hay.includes(w) || (w.length > 3 && hay.includes(w.replace(/(?:ed|s)$/, ''))));       // "tints", "tinted", "exhausts"
   }).map((m) => m.id);
 }
 

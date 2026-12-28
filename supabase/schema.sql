@@ -27,6 +27,7 @@ alter table public.scans enable row level security;
 -- Let signed-in users reach the table through the API (row-level security below still limits them to their own rows).
 grant usage on schema public to authenticated;
 grant select, insert, update on public.scans to authenticated;
+revoke insert on public.scans from anon;
 
 -- Each signed-in user can only see and change their own scans.
 drop policy if exists "own scans: read"   on public.scans;
@@ -64,9 +65,9 @@ create table if not exists public.letters_of_intent (
   source         text check (length(source) <= 60)
 );
 alter table public.letters_of_intent enable row level security;
-grant insert on public.letters_of_intent to anon, authenticated;
+-- letters are saved by the site's server only (POST /api/loi), with the service key
+revoke insert on public.letters_of_intent from anon, authenticated;
 drop policy if exists "anyone can sign" on public.letters_of_intent;
-create policy "anyone can sign" on public.letters_of_intent for insert to anon, authenticated with check (agreed and (user_id is null or user_id = auth.uid()));
 
 -- ---- Builds (docs/BUILD_SCHEMA.md): a base car plus a small JSON record, never a new 3D file ----
 -- Safe to run again: it only creates what is missing.
@@ -102,6 +103,7 @@ create table if not exists public.builds (
 create index if not exists builds_user_idx on public.builds (user_id, created_at desc);
 alter table public.builds enable row level security;
 grant select, insert, update, delete on public.builds to authenticated;
+revoke insert on public.builds from anon;
 drop policy if exists "own builds: read"   on public.builds;
 drop policy if exists "own builds: insert" on public.builds;
 drop policy if exists "own builds: update" on public.builds;
@@ -176,16 +178,16 @@ begin
   insert into public.rate_limits as r (key, window_start, hits) values (p_key, w, 1)
     on conflict (key, window_start) do update set hits = r.hits + 1
     returning r.hits into h;
-  if random() < 0.02 then delete from public.rate_limits where window_start < now() - interval '2 days'; end if;
+  if random() < 0.02 then delete from public.rate_limits
+    where window_start < now() - case when key like 'report:%' then interval '31 days' else interval '2 days' end; end if;
   return query select h <= p_limit, h,
     greatest(1, ceil(extract(epoch from (w + make_interval(secs => p_window_seconds) - now())))::int);
 end $$;
 revoke all on function public.rate_limit_hit(text, int, int) from public, anon, authenticated;
 grant execute on function public.rate_limit_hit(text, int, int) to service_role;
 
--- ---- Letters of intent: database-side spam brake for anyone who calls the API directly ----
--- (The website posts through /api/loi, which also rate-limits by IP. Once SUPABASE_SERVICE_ROLE_KEY is set you can
---  close the direct door completely:  revoke insert on public.letters_of_intent from anon, authenticated; )
+-- ---- Letters of intent: a second brake, in the database ----
+-- (The website posts through /api/loi, which also rate-limits by connection.)
 create or replace function public.loi_brake() returns trigger language plpgsql security definer set search_path = public as $$
 begin
   if (select count(*) from public.letters_of_intent where lower(email) = lower(new.email) and created_at > now() - interval '1 day') >= 2 then
@@ -250,13 +252,16 @@ begin
   end if;
 end $$;
 
--- 4. Who may do what. Anyone may add a request with no account or with their own; a signed-in user may read theirs.
+-- 4. Who may do what. A signed-in user may add and read their own requests; the public form is saved by the site's
+--    server, with the service key.
 alter table public.car_requests enable row level security;
-grant insert on public.car_requests to anon, authenticated;
-grant select on public.car_requests to authenticated;
+revoke insert on public.car_requests from anon;
+grant insert, select on public.car_requests to authenticated;
 drop policy if exists "anyone can request a car" on public.car_requests;
-create policy "anyone can request a car" on public.car_requests for insert to anon, authenticated
-  with check (user_id is null or user_id = auth.uid());
+drop policy if exists "own car requests: insert" on public.car_requests;
+create policy "own car requests: insert" on public.car_requests for insert to authenticated
+  with check (user_id = auth.uid() and email is null and source in ('request', 'scan')
+    and car_key = lower(make || '|' || model || '|' || coalesce(year::text, '')));
 drop policy if exists "own car requests: read" on public.car_requests;
 create policy "own car requests: read" on public.car_requests for select to authenticated using (user_id = auth.uid());
 
@@ -294,9 +299,40 @@ create table if not exists public.data_requests (
   status      text not null default 'open' check (status in ('open', 'done'))
 );
 alter table public.data_requests enable row level security;
-grant insert on public.data_requests to anon, authenticated;
+-- saved by the site's server only (POST /api/data-requests), with the service key
+revoke insert on public.data_requests from anon, authenticated;
 drop policy if exists "anyone can ask about their data" on public.data_requests;
-create policy "anyone can ask about their data" on public.data_requests for insert to anon, authenticated with check (status = 'open');
+
+-- ---- Limits on what one account can keep ----
+-- How much one person can keep. The rows are their own; this stops one account from filling the database. Works on the
+-- pages' own writes too, so the numbers are far above real use. The server (no user of its own) is not limited.
+create or replace function public.own_rows_cap() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare n bigint;
+begin
+  if auth.uid() is null then return new; end if;
+  new.created_at := now();
+  execute format('select count(*) from public.%I where user_id = $1', tg_table_name) into n using auth.uid();
+  if n >= tg_argv[0]::int then
+    raise exception 'You have reached the limit of % saved here. Delete one you no longer need first.', tg_argv[0] using errcode = 'P0001';
+  end if;
+  return new;
+end $$;
+revoke all on function public.own_rows_cap() from public, anon, authenticated;
+drop trigger if exists own_rows_cap on public.scans;
+create trigger own_rows_cap before insert on public.scans for each row execute function public.own_rows_cap(500);
+drop trigger if exists own_rows_cap on public.builds;
+create trigger own_rows_cap before insert on public.builds for each row execute function public.own_rows_cap(200);
+drop trigger if exists own_rows_cap on public.car_requests;
+create trigger own_rows_cap before insert on public.car_requests for each row execute function public.own_rows_cap(100);
+
+-- "not valid": checked for every new or changed row, without failing on an old one
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'scans_short_text' and conrelid = 'public.scans'::regclass) then
+    alter table public.scans add constraint scans_short_text check (length(scan_id) <= 80 and length(car_name) <= 80) not valid;
+  end if;
+end $$;
 
 -- ---- Privacy-friendly event counts (no cookies, no IP stored, visitor id is a daily salted hash) ----
 create table if not exists public.site_events (
@@ -442,10 +478,9 @@ create table if not exists public.quote_requests (
 );
 create index if not exists quote_requests_created_idx on public.quote_requests (created_at desc);
 alter table public.quote_requests enable row level security;
-grant insert on public.quote_requests to anon, authenticated;
+-- saved by the site's server only (POST /api/quotes), with the service key
+revoke insert on public.quote_requests from anon, authenticated;
 drop policy if exists "anyone can ask for quotes" on public.quote_requests;
-create policy "anyone can ask for quotes" on public.quote_requests for insert to anon, authenticated
-  with check (contact_ok and status = 'new' and owner_note is null and (user_id is null or user_id = auth.uid()));
 
 -- ---- Mod fitters and the leads passed to them ("Get this fitted near me", docs/FITTERS.md) ----
 -- Shops sign up on /fitters and start as 'pending'; the owner checks them and switches them on at /stats. Leads link a
@@ -652,6 +687,17 @@ create table if not exists public.finder_cache (
 alter table public.finder_cache enable row level security;
 create index if not exists finder_cache_expires_idx on public.finder_cache (expires_at);
 
+-- =====================================================================================================
+-- Car library off switch (lib/cars.mjs, docs/CAR_LIBRARY.md): a car the owner has taken down has a row with enabled = false.
+-- No row means the car is on. Server only: row-level security is on with no policies.
+create table if not exists public.car_flags (
+  slug        text        primary key check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and length(slug) <= 80),
+  enabled     boolean     not null default true,
+  updated_at  timestamptz not null default now()
+);
+alter table public.car_flags enable row level security;
+grant select, insert, update, delete on public.car_flags to service_role;
+
 -- Rights for the server's service role key (supabase/migrations/2026-12-14-service-role-grants.sql). Keep this last.
 -- =====================================================================================================
 grant usage on schema public to service_role;
@@ -661,3 +707,35 @@ grant execute on all functions in schema public to service_role;
 alter default privileges in schema public grant select, insert, update, delete on tables to service_role;
 alter default privileges in schema public grant usage, select on sequences to service_role;
 alter default privileges in schema public grant execute on functions to service_role;
+
+-- ---- Old data goes when the privacy page says it does (docs/OLD_DATA.md) ----
+-- This only adds the function. The nightly job is turned on by supabase/migrations/2026-12-28-old-data-2-daily.sql.
+-- delete_old_data()      counts only
+-- delete_old_data(true)  deletes for good. A quote request takes its rows in fitter_leads with it.
+-- A table this database does not have yet is left out of the answer.
+create or replace function public.delete_old_data(p_really boolean default false)
+returns table (what text, older_than timestamptz, kept bigint, too_old bigint, deleted bigint)
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  r record;
+begin
+  for r in select * from (values
+    ('quote_requests',    interval '1 year'),
+    ('letters_of_intent', interval '2 years'),
+    ('car_requests',      interval '2 years'),
+    ('build_emails',      interval '1 year')
+  ) as rules (tbl, keep) loop
+    continue when to_regclass('public.' || r.tbl) is null;
+    what := r.tbl; older_than := now() - r.keep; deleted := 0;
+    execute format('select count(*) filter (where created_at >= $1), count(*) filter (where created_at < $1) from public.%I', r.tbl)
+      into kept, too_old using older_than;
+    if p_really is true and too_old > 0 then
+      execute format('delete from public.%I where created_at < $1', r.tbl) using older_than;
+      get diagnostics deleted = row_count;
+    end if;
+    return next;
+  end loop;
+end $$;
+revoke all on function public.delete_old_data(boolean) from public, anon, authenticated;
+grant execute on function public.delete_old_data(boolean) to service_role;
+

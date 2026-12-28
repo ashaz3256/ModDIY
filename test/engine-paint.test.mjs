@@ -67,7 +67,7 @@ for (const entry of cars) {
 }
 
 test('the paint shader: flake tilts the base coat only, fades when a flake is smaller than a pixel, and keeps the colour wipe', async () => {
-  const { root } = await openCar('bmw-m5-f90'), m = paintOf(root)[0];
+  const { root } = await openCar('bmw-1-series-f20'), m = paintOf(root)[0];
   const sh = { uniforms: {}, vertexShader: THREE.ShaderLib.physical.vertexShader, fragmentShader: THREE.ShaderLib.physical.fragmentShader };
   m.onBeforeCompile(sh);
   assert.ok(sh.uniforms.flake && sh.uniforms.wipeEdge && sh.uniforms.wipeOld);

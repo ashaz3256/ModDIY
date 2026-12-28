@@ -49,9 +49,8 @@ create table if not exists public.quote_requests (
 );
 create index if not exists quote_requests_created_idx on public.quote_requests (created_at desc);
 alter table public.quote_requests enable row level security;
-grant insert on public.quote_requests to anon, authenticated;
+-- saved by the site's server only (POST /api/quotes), with the service key
+revoke insert on public.quote_requests from anon, authenticated;
 drop policy if exists "anyone can ask for quotes" on public.quote_requests;
-create policy "anyone can ask for quotes" on public.quote_requests for insert to anon, authenticated
-  with check (contact_ok and status = 'new' and owner_note is null and (user_id is null or user_id = auth.uid()));
 
 commit;

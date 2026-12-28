@@ -22,6 +22,7 @@ html:has(body.light) { background:#f3f5f7; }
 .light input, .light select, .light textarea { background:#fff; color:var(--ink); border:1px solid #8c98a4; border-radius:8px; font:400 17px/1.45 Barlow, system-ui, sans-serif; }
 .light input::placeholder, .light textarea::placeholder { color:#6d7884; }
 .light input:focus-visible, .light select:focus-visible, .light textarea:focus-visible { border-color:var(--focus); }
+.light [aria-invalid=true] { border-color:var(--stop); }
 .light label { font-weight:600; }
 .light .card { border-radius:12px; border-color:var(--line); }
 .light .help { color:var(--muted); font-size:15px; }

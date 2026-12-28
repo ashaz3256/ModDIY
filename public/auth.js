@@ -19,7 +19,7 @@ let client = null, configured = false;
 try {
   const cfg = await fetch('/api/config').then((r) => (r.ok ? r.json() : {}));
   if (cfg.supabaseUrl && cfg.supabaseAnonKey) {
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    const { createClient } = await import('/vendor/supabase/supabase.js');
     client = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
       auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     });
@@ -105,7 +105,7 @@ export async function signOut() {
 export async function recordScan({ scanId, carName, photoCount, status = 'uploaded' }) {
   if (!client) return;
   const { error } = await client.from('scans').upsert(
-    { scan_id: scanId, car_name: carName || null, photo_count: photoCount, status },
+    { scan_id: scanId, car_name: String(carName || '').slice(0, 80) || null, photo_count: photoCount, status },
     { onConflict: 'user_id,scan_id' },
   );
   if (error) console.warn('[auth] could not record the scan:', error.message);

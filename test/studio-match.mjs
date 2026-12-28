@@ -68,8 +68,8 @@ r = await open({ id: 'tall', build, photos: tall });
 check(r.result?.match?.poor === true && r.note.includes("shape doesn't match"), 'a much taller body is flagged: ' + JSON.stringify(r.note));
 
 // the build is for another car than the prepared preview: the hook loads that car before applying
-r = await open({ id: 'm5', build: { ...build, car: 'bmw-m5-f90' }, photos: null });
-check(r.result?.build?.car === 'bmw-m5-f90' && r.result.match === null && r.note === '', 'a build for the M5 loads the M5; no photos, no verdict');
+r = await open({ id: 'other', build: { ...build, car: 'bmw-1-series-f20' }, photos: null });
+check(r.result?.build?.car === 'bmw-1-series-f20' && r.result.match === null && r.note === '', 'a build for the 1 Series loads the 1 Series; no photos, no verdict');
 
 await browser.close();
 server.close();

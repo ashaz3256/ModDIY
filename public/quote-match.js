@@ -2,9 +2,10 @@
 // Pure text matching: no network, no AI, nothing leaves the page. scripts/build-mot-stats.mjs uses the same matchItem()
 // to group the DVSA's MOT failure reasons, so the site has one list of what counts as "brake pads".
 //
-// parseQuote(text) -> [{ raw, key, mark, price, vat, qty, axle, assumedAxle }]
+// parseQuote(text) -> [{ raw, key, mark, price, vat, qty, axle, assumedAxle, shared }]
 //   key: a repair in public/quote-check.js, or null when we do not know the line
 //   mark: 'dangerous' | 'major' | 'minor' | 'advisory' | null, from the headings on an MOT result
+//   shared: the one price that was written for several jobs on this line; price is then null for each of them
 
 export const MARKS = ['dangerous', 'major', 'minor', 'advisory'];
 
@@ -160,12 +161,23 @@ function pieces(text) {
       if (parts.length && !matchItem(words(part)) && (!priceIn(part) || !words(part).match(/[a-z]{3}/i))) parts[parts.length - 1] += ', ' + part;
       else parts.push(part);
     }
-    out.push(...parts);
+    // "front pads and discs, 2 tyres £520": one price at the end is for all of them
+    const shared = parts.length > 1 && priceIn(parts.at(-1)) && parts.filter((p) => priceIn(p)).length === 1 && parts.every((p) => matchItem(words(p)));
+    out.push(...(shared ? [parts.join(' and ')] : parts));
   }
   return out;
 }
 
-const NOISE = /^(?:total|sub-?total|vat|labour|parts|deposit|discount|date|mileage|registration|tel|invoice|quote|estimate|hi|hello|thanks|test (?:date|result)|expiry|location)\b/i;
+const NOISE = /^(?:total|sub-?total|vat|labour|parts|deposit|discount|date|mileage|registration|tel|invoice|quote|estimate|hi|hello|thanks|test (?:date|result)|expiry|location|vehicle|car|reg|customer|address|phone|email|thank you|(?:kind |best )?regards)\b/i;
+
+// The jobs named on one line: "front pads and 2 tyres" is two, "front pads and discs" is one. [] when it is a single job.
+function jobsIn(line) {
+  const axle = axleOf(line), parts = words(line).split(/\s+(?:and|also|plus)\s+|&|\+|\//i).map((s) => s.trim()).filter(Boolean);
+  const found = new Map();
+  for (const p of parts) { const text = axle && !axleOf(p) ? axle + ' ' + p : p, key = matchItem(p) && matchItem(text); if (key && !found.has(key)) found.set(key, [text, p]); }
+  for (const key of [...found.keys()]) if (/_pads$/.test(key) && found.has(key + '_discs')) found.delete(key);
+  return found.size > 1 ? [...found].map(([key, [text, part]]) => [key, text, part]) : [];
+}
 
 export function parseQuote(text) {
   const out = []; let mark = null;
@@ -173,16 +185,25 @@ export function parseQuote(text) {
     const h = heading(raw), key = matchItem(words(raw));
     if (h && !(key && !/defects?|faults?|advisor|immediately|do not drive/i.test(raw))) { mark = h; continue; }
     if (!key && (NOISE.test(raw) || !/[a-z]{3}/i.test(raw))) continue;
-    const money = priceIn(raw), axle = axleOf(raw);
-    out.push({
-      raw: raw.slice(0, 160), key, mark: inlineMark(raw) || mark, price: money?.price ?? null, vat: money?.vat || false, qty: quantity(raw),
-      axle, assumedAxle: !axle && /^(?:front|rear)_pads/.test(key || ''),
-    });
+    if (/^(?:quote|quotation|estimate|invoice)\s+(?:from|by)\b/i.test(raw) && !priceIn(raw)) continue;           // "Quote from Best Tyres Ltd"
+    const money = priceIn(raw), marked = inlineMark(raw) || mark, several = marked || /\(\d+\.\d/.test(raw) ? [] : jobsIn(raw);
+    for (const [k, text, part] of several.length ? several : [[key, raw, raw]]) {
+      const axle = axleOf(text), n = quantity(part);
+      // "2 tyres £85 each" is £170. With two prices on the line, the last one is already the total
+      const each = n > 1 && /\b(?:each|ea|apiece|per (?:tyre|wheel|side|corner))\b/i.test(raw) && (raw.match(/£/g) || []).length < 2;
+      out.push({
+        raw: raw.slice(0, 160), key: k, mark: marked, price: several.length || !money ? null : each ? Math.round(money.price * n * 100) / 100 : money.price, vat: !several.length && (money?.vat || false), qty: n,
+        axle, assumedAxle: !axle && /^(?:front|rear)_pads/.test(k || ''), ...(several.length && money ? { shared: money.price } : {}),
+      });
+    }
     if (out.length >= 20) break;
   }
-  return out;
+  // next to a job we know, a line with no price and no MOT mark is the garage's name, the car or a greeting
+  return out.some((l) => l.key) ? out.filter((l) => l.key || l.price || l.mark) : out;
 }
 
+// Labour, parts or VAT written on a line of its own, with a price. They belong to the jobs, so the job prices alone look too low.
+export const splitOut = (text) => pieces(text).some((l) => /^(?:labour|parts|vat)\b/i.test(l) && priceIn(l));
 // The "total" a garage wrote on the quote, if there is one line for it.
 export function quotedTotal(text) {
   const line = pieces(text).find((l) => /^total\b/i.test(l));

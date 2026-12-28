@@ -52,8 +52,9 @@ test('the AI render reads its prompts from the catalogue and holds none of its o
     assert.doesNotMatch(previewText, new RegExp('\\b' + key + ':\\s*\\{'), key + ': no entry of its own');
     assert.ok(['ext', 'int'].includes(p.side) && p.text.length >= 20, key);
   }
-  // the keys the endpoint could render before the move: saved links and the scan rely on every one of them
-  assert.deepEqual(Object.keys(prompts).sort(), ['ambient_blue', 'ambient_purple', 'ambient_white', 'bumper_gti_style', 'bumper_r_style', 'calipers_blue', 'calipers_red', 'calipers_yellow', 'carplay_screen', 'chrome_delete', 'diffuser', 'front_lip', 'front_splitter', 'led_headlights', 'lowered', 'roof_black', 'side_blades', 'spoiler', 'tint_rear', 'wheels_bronze', 'wheels_gloss_black', 'wheels_silver', 'wing', 'wrap_british_green', 'wrap_deep_blue', 'wrap_nardo_grey', 'wrap_red', 'wrap_satin_black', 'wrap_white']);
+  // the keys the endpoint could render before the move: saved links and the scan rely on every one of them.
+  // Added 2026-12-28 for photo previews only (studio: false): boot spoilers, exhaust tips, stripes, arches, grille, mirrors, roof bars
+  assert.deepEqual(Object.keys(prompts).sort(), ['ambient_blue', 'ambient_purple', 'ambient_white', 'arches_wide', 'boot_lip', 'bumper_gti_style', 'bumper_r_style', 'calipers_blue', 'calipers_red', 'calipers_yellow', 'carplay_screen', 'chrome_delete', 'diffuser', 'ducktail', 'exhaust_quad', 'exhaust_twin', 'front_lip', 'front_splitter', 'grille_black', 'led_headlights', 'lowered', 'mirrors_black', 'mirrors_carbon', 'roof_bars', 'roof_black', 'roof_box', 'side_blades', 'spoiler', 'stripes_black', 'stripes_white', 'tint_rear', 'wheels_bronze', 'wheels_gloss_black', 'wheels_silver', 'wing', 'wrap_british_green', 'wrap_deep_blue', 'wrap_nardo_grey', 'wrap_red', 'wrap_satin_black', 'wrap_white']);
   assert.equal(prompts.carplay_screen.side, 'int'); assert.equal(prompts.wrap_red.side, 'ext');
   assert.match(prompts.tint_rear.text, /^Add dark tint to the rear side windows and rear windscreen only\./);
 });

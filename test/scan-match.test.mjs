@@ -110,8 +110,8 @@ test('studio hook: build from the tab hand-off or the account; no match without 
   store.set('moddiy:build', JSON.stringify({ id: 'b1', build }));
   assert.deepEqual(await fetchBuild('b1'), build);
   const calls = [];
-  globalThis.fetch = async (url, init) => { calls.push([url, init?.headers]); return url.endsWith('/nope') ? { ok: false, status: 404 } : { ok: true, json: async () => ({ id: 'b2', build: { ...build, car: 'bmw-m5-f90' } }) }; };
-  assert.equal((await fetchBuild('b2', { authorization: 'Bearer t' })).car, 'bmw-m5-f90');
+  globalThis.fetch = async (url, init) => { calls.push([url, init?.headers]); return url.endsWith('/nope') ? { ok: false, status: 404 } : { ok: true, json: async () => ({ id: 'b2', build: { ...build, car: 'bmw-1-series-f20' } }) }; };
+  assert.equal((await fetchBuild('b2', { authorization: 'Bearer t' })).car, 'bmw-1-series-f20');
   assert.deepEqual(calls[0], ['/api/builds/b2', { authorization: 'Bearer t' }]);
   await assert.rejects(fetchBuild('nope'), /not found/);
 
@@ -123,7 +123,13 @@ test('studio hook: build from the tab hand-off or the account; no match without 
   // another car on show: load the build's car first. Signatures from an older scan are ignored
   store.set('moddiy:match', JSON.stringify({ id: 'older', photos: {} }));
   r = await openBuild({ id: 'b2', loaded: 'vw-golf-mk6', ...hook });
-  assert.deepEqual([loaded, r.match, said], [['bmw-m5-f90'], null, []]);
+  assert.deepEqual([loaded, r.match, said], [['bmw-1-series-f20'], null, []]);
+  // a build for a car we no longer show: said plainly, nothing breaks, and the build is still handed back
+  store.set('moddiy:build', JSON.stringify({ id: 'gone', build: { ...build, car: 'a-car-we-took-off' } })); said.length = 0; loaded.length = 0; applied.length = 0;
+  r = await openBuild({ id: 'gone', loaded: 'vw-golf-mk6', ...hook, load: async (id) => { throw new Error('loadCar: there is no car "' + id + '"'); } });
+  assert.equal(r.build.car, 'a-car-we-took-off'); assert.deepEqual([applied, r.skipped, r.match], [[], [], null]); assert.match(said[0][0], /no longer have the 3D model/); assert.equal(said[0][1], true); said.length = 0;
+  // any other reason a car will not load is not dressed up as that
+  await assert.rejects(openBuild({ id: 'gone', loaded: 'vw-golf-mk6', ...hook, load: async () => { throw new Error('offline'); } }), /offline/);
   // a build with no car: said plainly, nothing loaded
   store.set('moddiy:build', JSON.stringify({ id: 'b3', build: { ...build, car: null } }));
   r = await openBuild({ id: 'b3', loaded: 'vw-golf-mk6', ...hook });

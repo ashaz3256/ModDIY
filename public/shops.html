@@ -26,7 +26,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/garage">See a mod</a><a href="/hot">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
 <p class="mono">Greater Manchester</p>
@@ -34,7 +34,7 @@
 <p class="lede">Shops that fit wraps, tint, wheels, suspension, body kits and more. See their finished builds, the prices they choose to show, and what drivers say about them.</p>
 <form class="filters" id="filters">
   <div><label class="mono" for="trade">What do you need fitted?</label><select id="trade"><option value="">Anything</option></select></div>
-  <div><label class="mono" for="near">Your postcode or area</label><input id="near" maxlength="8" placeholder="e.g. M14 or SK4 2AB" autocomplete="postal-code"></div>
+  <div><label class="mono" for="near">Your postcode, or just the first part</label><input id="near" maxlength="20" placeholder="e.g. M14 or SK4 2AB" autocomplete="postal-code"></div>
   <button class="btn" type="submit">Search</button>
 </form>
 <p class="help" id="count" role="status" aria-live="polite"></p>
@@ -44,7 +44,7 @@
 </main>
 <footer class="site-footer">
   <div class="in">
-    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
     <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
   </div>
 </footer>
@@ -56,6 +56,8 @@ const stars = (r) => { const s = el('span', { className: 'stars' }); if (!r.coun
 const q = new URLSearchParams(location.search);
 $('near').value = q.get('near') || '';
 async function load() {
+  const near = $('near').value.trim();
+  if (near && !/^[A-Z]{1,2}(\d[A-Z\d]?)?( ?\d[A-Z]{2})?$/i.test(near)) { $('list').replaceChildren(); $('count').textContent = 'Type a postcode, like M14 or SK4 2AB. Town names do not work here yet.'; return; }
   const p = new URLSearchParams(); if ($('trade').value) p.set('trade', $('trade').value); if ($('near').value.trim()) p.set('near', $('near').value.trim());
   history.replaceState(null, '', p.toString() ? '?' + p : location.pathname);
   $('count').textContent = 'Loading…';
@@ -67,8 +69,8 @@ async function load() {
     for (const s of j.shops) {
       const from = s.trades.filter((t) => t.from).map((t) => t.from);
       list.append(el('a', { className: 'card shop-card', href: '/shops/' + s.slug },
-        el('h3', { textContent: s.name }),
-        el('span', { className: 'mono', textContent: (s.district ? s.district + ' · ' : '') + 'covers ' + s.areas.join(', ') }),
+        el('h2', { textContent: s.name }),
+        el('span', { className: 'mono', textContent: (s.district ? s.district + ' · ' : '') + 'covers postcodes starting ' + s.areas.join(', ') }),
         stars(s.rating),
         el('ul', { className: 'chips' }, ...s.trades.map((t) => el('li', { textContent: t.label }))),
         ...(s.about ? [el('span', { className: 'help', textContent: s.about + (s.about.length >= 160 ? '…' : '') })] : []),

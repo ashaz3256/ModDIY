@@ -1,0 +1,23 @@
+/* The car library: the picker (/cars) and one car (/cars/<car>). On top of site.css and light.css. */
+.find { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; margin:0 0 14px; } .find label { display:block; margin-bottom:6px; font-size:16px; } .find input, .find select { width:100%; min-height:50px; }
+@media (max-width:640px) { .find { grid-template-columns:1fr 1fr; } .find > :first-child { grid-column:1 / -1; } }
+.soft { color:var(--muted); font-size:16px; }
+.cars { list-style:none; margin:0 0 26px; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; }
+.cars li { min-width:0; } .light main .cars a { display:block; height:100%; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; text-decoration:none; padding-bottom:12px; } .light main .cars a:hover { border-color:var(--ink); }
+.cars img { display:block; width:100%; height:auto; aspect-ratio:8 / 5; object-fit:cover; background:#e9ebee; } .cars b, .cars span, .cars em { display:block; padding:0 14px; } .cars b { font-size:18px; margin-top:10px; line-height:1.25; } .cars span { color:var(--muted); font-size:15px; } .cars em { color:var(--care); font-size:14px; font-style:normal; font-weight:600; }
+.cars.small { grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); } .cars.small b { font-size:16px; }
+.none { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:20px; } .none p:last-child { margin-bottom:0; }
+.row { display:flex; flex-wrap:wrap; gap:10px; }
+.back { margin:0 0 6px; font-size:16px; } .light h1#name { font-size:clamp(28px, 6vw, 42px); }
+.near { background:#fff4d6; border-radius:8px; padding:12px 16px; margin:0 0 14px; }
+.stage { position:relative; background:#101215; border-radius:12px; overflow:hidden; } #view { height:clamp(250px, 56vw, min(58vh, 560px)); } #view canvas { display:block; touch-action:pan-y; cursor:grab; }
+#wait { position:absolute; inset:auto 0 0 0; margin:0; padding:12px 16px; color:#fff; background:rgba(10,12,15,.72); font-size:16px; } #wait[hidden] { display:none; }
+/* phones: the car stays in view beside its own controls (.try), and whatever has the keyboard's place is never under it */
+@media (max-width:600px) { .stage { position:sticky; top:0; z-index:2; } #view { height:clamp(200px, 56vw, 38vh); } html:has(.try) { scroll-padding-top:calc(clamp(200px, 56vw, 38vh) + 16px); } }
+.views { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:10px 0 20px; } .views button { min-height:44px; border:1px solid var(--line2); border-radius:8px; background:#fff; color:var(--ink); font:500 16px Barlow, system-ui, sans-serif; cursor:pointer; } .views button:hover { background:#eef1f4; }
+.mods fieldset { border:0; margin:0 0 20px; padding:0; min-width:0; } .mods legend { font-weight:700; font-size:18px; padding:0; margin-bottom:10px; } .mods legend output { font-weight:400; color:var(--muted); margin-left:8px; }
+.swatches { display:flex; flex-wrap:wrap; gap:8px; } .swatches button, .swatches label { width:46px; height:46px; min-height:0; padding:0; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px var(--line2); cursor:pointer; } .swatches button[aria-pressed=true], .swatches label.on { box-shadow:0 0 0 3px var(--ink); }
+.swatches label { position:relative; background:conic-gradient(#e33, #ee3, #3c3, #3cc, #33e, #c3c, #e33); } .swatches input { position:absolute; inset:0; width:100%; height:100%; opacity:0; min-height:0; cursor:pointer; } .swatches label:focus-within { outline:3px solid var(--focus); outline-offset:3px; }
+#rideBar { width:100%; min-height:44px; padding:0; border:0; background:none; accent-color:var(--ink); }
+.credit { margin-top:26px; padding-top:20px; border-top:1px solid var(--line); } .credit p { margin:0 0 8px; overflow-wrap:anywhere; } .credit a { margin-right:16px; display:inline-block; padding:8px 0; } #creditLine a { margin:0; padding:0; display:inline; }
+.owner { margin-top:34px; padding-top:20px; border-top:1px solid var(--line); } #switches { list-style:none; margin:0 0 10px; padding:0; } #switches li { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); } #switches li.off span { color:var(--muted); text-decoration:line-through; }

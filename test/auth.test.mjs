@@ -117,5 +117,6 @@ test('error text never leaks raw provider messages, and redirects stay on this s
   assert.equal(friendlyError({ message: 'duplicate key value violates unique constraint "users_pkey"' }), 'Something went wrong. Try again in a moment.');
   assert.equal(friendlyError(null), 'Something went wrong. Try again in a moment.');
   assert.equal(safeNext('/profile'), '/profile');
-  for (const bad of ['//evil.example', 'https://evil.example', '/\\evil.example', null, 'javascript:alert(1)']) assert.equal(safeNext(bad), '/scan', String(bad));
+  assert.equal(safeNext('/hot?car=1#enter'), '/hot?car=1#enter');
+  for (const bad of ['//evil.example', 'https://evil.example', '/\\evil.example', '/\t/evil.example', '/\n/evil.example', '/\r\\evil.example', '/ok\\..\\evil', null, 'javascript:alert(1)']) assert.equal(safeNext(bad), '/scan', String(bad));
 });

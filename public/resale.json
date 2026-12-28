@@ -24,6 +24,13 @@
     "stance": { "effect": "reduces", "why": "Lowering is one of the least liked mods: 64% of people in carwow's survey would not buy a lowered car. Motorway warns that changes which make a car drive differently from factory can affect how easily it sells. Keep the original springs so you can put it back.", "sources": ["carwow", "motorway"] },
     "trim": { "effect": "neutral", "why": "A chrome delete is usually a wrap and can be removed. Gloss-black trim is offered on many cars from the factory.", "sources": [] },
     "tint": { "effect": "neutral", "why": "Rear window tint within the law is common and many cars have privacy glass from the factory. Front windows tinted beyond the legal limit make the car illegal to drive and put buyers off.", "sources": ["motorway"] },
+    "boot": { "effect": "depends", "why": "A small lip is easy to live with. Buyers who want a standard car may pass on a bigger add-on spoiler, and drilled or glued parts are hard to undo.", "sources": ["motorway"] },
+    "exhaust": { "effect": "depends", "why": "A quiet, neat exhaust suits some buyers. A loud one puts others off and can cause MOT trouble, so keep the original to refit before you sell.", "sources": [] },
+    "stripes": { "effect": "neutral", "why": "Vinyl stripes peel off before a sale. Paint may have faded around them, so check the panel once they are gone.", "sources": [] },
+    "arches": { "effect": "reduces", "why": "Wide arches usually mean cutting or drilling the body, which cannot be undone cheaply, and they suit few buyers.", "sources": [] },
+    "grille": { "effect": "neutral", "why": "A grille swaps back in a short job if you keep the original, so it is unlikely to change value much.", "sources": [] },
+    "mirrors": { "effect": "neutral", "why": "Mirror caps clip on and off, so keep the originals and swap them back before you sell.", "sources": [] },
+    "rack": { "effect": "neutral", "why": "Roof bars come off before a sale, and a set that fits the car can be sold with it or on its own.", "sources": [] },
     "screen": { "effect": "adds", "why": "Motorway lists updated touchscreens and audio as popular added features that can increase value, as long as the fitting is neat and everything works.", "sources": ["motorway"] }
   },
   "mods": {

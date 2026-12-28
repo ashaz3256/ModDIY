@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Drag race: beat my quarter mile | ModDIY</title>
+<meta name="description" content="A quick drag race. Go on green, change gear on time, then send your time to a friend and see if they can beat it. Free, no account.">
+<link rel="canonical" href="https://moddiy.co.uk/race">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Drag race: beat my quarter mile">
+<meta property="og:description" content="A quick drag race. Go on green, change gear on time, then send your time to a friend and see if they can beat it. Free, no account.">
+<meta property="og:url" content="https://moddiy.co.uk/race">
+<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
+<style>
+  main.page { max-width:900px; }
+  .track { position:relative; border-radius:14px; overflow:hidden; background:#cfe0ea; border:1px solid var(--line2); } .track canvas { display:block; width:100%; height:auto; aspect-ratio:16/10; }
+  .msg { position:absolute; left:0; right:0; top:26%; text-align:center; font-weight:800; font-size:clamp(30px, 9vw, 60px); line-height:1.05; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.55); pointer-events:none; }
+  .lamps { position:absolute; top:12px; left:50%; transform:translateX(-50%); display:flex; gap:7px; padding:8px 11px; border-radius:10px; background:#15191e; } .lamps i { width:22px; height:22px; border-radius:50%; background:#3a424b; } .lamps i.on { background:#ffb000; box-shadow:0 0 10px #ffb000; } .lamps i.go { background:#25d366; box-shadow:0 0 12px #25d366; } .lamps i.red { background:#ff3b30; box-shadow:0 0 12px #ff3b30; }
+  @media (max-width:600px) { .lamps { top:6px; padding:5px 8px; } .lamps i { width:14px; height:14px; } }
+  .revs { position:relative; height:34px; margin-top:12px; border-radius:8px; background:#dfe5ea; overflow:hidden; border:1px solid var(--line2); } .revs b { position:absolute; inset:0 auto 0 0; width:0; background:var(--ink); } .revs u { position:absolute; top:0; bottom:0; background:#35b36b; } .revs s { position:absolute; top:0; bottom:0; right:0; background:#d9473c; } .revs b { z-index:1; border-right:4px solid #fff; background:rgba(21,25,30,.62); }
+  .read { display:flex; justify-content:space-between; margin:8px 2px 12px; font-weight:700; font-variant-numeric:tabular-nums; } .read span { color:var(--muted); font-weight:400; }
+  #hit { width:100%; min-height:84px; font-size:26px; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  .set { display:grid; gap:16px; margin-top:26px; } .set h2 { font-size:19px; margin:0 0 8px; } .set input { display:block; width:100%; max-width:340px; min-height:50px; padding:10px 14px; margin-top:6px; } .chip i { width:18px; height:18px; border-radius:50%; border:1px solid rgba(0,0,0,.3); }
+  .result { margin-top:16px; padding:20px; background:#fff; border:1px solid var(--line); border-radius:14px; } .result strong { display:block; font-size:44px; line-height:1.1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; } .result p { margin:4px 0 0; } .result .rowb { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  .soft { color:var(--muted); }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body class="light">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/garage">See a mod</a><a href="/hot">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+<h1 id="head">Drag race</h1>
+<p class="lede" id="lede">Go on green, change gear in the green. Every car is the same, so it’s all you.</p>
+<div class="track"><canvas id="c" width="960" height="600" role="img" aria-label="Two cars on a drag strip"></canvas>
+  <div class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="msg" id="msg" role="status"></div></div>
+<div class="revs" aria-hidden="true"><u id="zone"></u><s id="red"></s><b id="needle"></b></div>
+<div class="read"><div><span>Gear</span> <b id="gear">1</b></div><div><b id="mph">0</b> <span>mph</span></div><div><b id="clock">0.000</b> <span>s</span></div></div>
+<button class="btn" type="button" id="hit">Start</button>
+<section class="result" id="result" aria-live="polite" hidden><p id="verdict"></p><strong id="time"></strong><p class="soft" id="parts"></p>
+  <div class="rowb"><button class="btn" type="button" id="dare">Dare a friend to beat it</button><a class="btn ghost" href="/hot">How hot is your car?</a></div></section>
+<div class="set" id="set">
+  <div><h2 id="vsH">Race against</h2><div class="chips" id="vs" role="group" aria-labelledby="vsH"></div></div>
+  <div><h2 id="colH">Your colour</h2><div class="chips" id="cols" role="group" aria-labelledby="colH"></div></div>
+  <div><label for="car">Your car, for the bragging (optional)</label><input id="car" maxlength="30" autocomplete="off" placeholder="e.g. Ford Fiesta"></div>
+</div>
+<p class="soft" style="margin-top:26px">A game on a closed track. Keep it off the road.</p>
+</main>
+<footer class="site-footer">
+  <div class="in">
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
+  </div>
+</footer>
+<script type="module">
+import { challenge, challengeLink, cleanName, GEARS, ghostAt, newRun, QUARTER, revs, RIVALS, seconds, shift, step, STEP, SWEET } from '/race-sim.js';
+
+const $ = (id) => document.getElementById(id), keep = (f) => { try { return f(); } catch { return null; } };
+const PAINT = { Silver: '#b9bec4', Black: '#23272c', White: '#f4f5f6', Red: '#c4161c', Blue: '#1f5fbf', Green: '#1f7a4d', Yellow: '#f2b705', Purple: '#6a3fb0' };
+const saved = keep(() => JSON.parse(localStorage.getItem('moddiy:race') || '{}')) || {};
+const friend = challenge(location.search), rivals = friend ? [friend, ...RIVALS] : RIVALS;
+let rival = friend || RIVALS[1], colour = PAINT[saved.colour] ? saved.colour : 'Blue', best = Number(saved.best) || 0;
+let mode = 'ready', run = newRun(), greenAt = 0, left = 0, react = 0, last = 0, timers = [], note = '', noteTill = 0, lastTime = 0;
+$('car').value = cleanName(saved.car || keep(() => localStorage.getItem('moddiy.repairs.car')) || '');
+const save = () => keep(() => localStorage.setItem('moddiy:race', JSON.stringify({ colour, best, car: cleanName($('car').value) })));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (friend) { $('head').textContent = 'Beat ' + seconds(friend.ms) + ' seconds'; $('lede').textContent = friend.name + ' did the quarter mile in ' + seconds(friend.ms) + 's. Go on green, change gear in the green.'; }
+const at = (r) => Math.min(100, r / 1.04 * 100) + '%';
+$('zone').style.left = at(SWEET[0]); $('zone').style.width = `calc(${at(SWEET[1])} - ${at(SWEET[0])})`; $('red').style.left = at(SWEET[1]);
+
+function choices() {
+  $('vs').innerHTML = ''; $('cols').innerHTML = '';
+  for (const r of rivals) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = r.name + ' ' + seconds(r.ms) + 's'; b.setAttribute('aria-pressed', r === rival); b.onclick = () => { if (mode === 'ready' || mode === 'over') { rival = r; choices(); draw(); $('vs').querySelector('[aria-pressed=true]')?.focus(); } }; $('vs').append(b); }
+  for (const [name, hex] of Object.entries(PAINT)) { const b = document.createElement('button'), i = document.createElement('i'); b.type = 'button'; b.className = 'chip'; i.style.background = hex; b.append(i, name); b.setAttribute('aria-pressed', name === colour); b.onclick = () => { colour = name; save(); choices(); draw(); $('cols').querySelector('[aria-pressed=true]')?.focus(); }; $('cols').append(b); }
+}
+$('car').onchange = save;
+
+// ---------- drawing: a side view that follows your car ----------
+const g = $('c').getContext('2d'), W = 960, H = 600, SCALE = 26;     // 26 pixels to a metre
+function car(x, y, paint, spin, k = 1) {
+  g.save(); g.translate(x, y); g.scale(k, k);
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(0, 3, 128, 9, 0, 0, 7); g.fill();
+  g.fillStyle = paint; g.beginPath(); g.moveTo(-122, -22); g.lineTo(-124, -50); g.quadraticCurveTo(-120, -64, -104, -68); g.lineTo(-84, -98); g.quadraticCurveTo(-76, -108, -56, -109); g.lineTo(2, -108); g.quadraticCurveTo(20, -106, 32, -94); g.lineTo(62, -67); g.quadraticCurveTo(108, -61, 119, -46); g.quadraticCurveTo(126, -36, 123, -20); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#1b2836'; g.beginPath(); g.moveTo(-88, -69); g.lineTo(-72, -95); g.quadraticCurveTo(-68, -100, -58, -100); g.lineTo(-26, -100); g.lineTo(-26, -68); g.closePath(); g.fill(); g.beginPath(); g.moveTo(-18, -68); g.lineTo(-18, -100); g.lineTo(0, -100); g.quadraticCurveTo(14, -98, 24, -89); g.lineTo(47, -67); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.moveTo(-22, -66); g.lineTo(-24, -24); g.moveTo(44, -64); g.lineTo(38, -24); g.stroke();
+  g.fillStyle = '#ffe9a8'; g.fillRect(108, -51, 13, 9); g.fillStyle = '#c4161c'; g.fillRect(-124, -55, 8, 12); g.fillStyle = '#23272c'; g.fillRect(-121, -26, 244, 8);
+  for (const wx of [-76, 76]) {
+    g.fillStyle = '#15191e'; g.beginPath(); g.arc(wx, -23, 27, 0, 7); g.fill(); g.fillStyle = '#c9ced4'; g.beginPath(); g.arc(wx, -23, 16, 0, 7); g.fill();
+    g.strokeStyle = '#4c545d'; g.lineWidth = 4; for (let i = 0; i < 5; i++) { const a = spin + i * 1.2566; g.beginPath(); g.moveTo(wx, -23); g.lineTo(wx + 15 * Math.cos(a), -23 + 15 * Math.sin(a)); g.stroke(); }
+  }
+  g.restore();
+}
+function draw(now = performance.now()) {
+  const t = mode === 'race' ? (now - greenAt) / 1000 : mode === 'over' && lastTime ? lastTime : 0;
+  const mine = run.x, theirs = mode === 'race' || mode === 'over' ? ghostAt(t, rival.ms / 1000) : 0, cam = mine - 9;
+  g.fillStyle = '#bcd6e6'; g.fillRect(0, 0, W, 250); g.fillStyle = '#e9f1f5'; g.fillRect(0, 170, W, 80);
+  // the stand and its crowd, moving slower than the track
+  const slow = calm ? 0 : (cam * 7) % 240; g.fillStyle = '#7e8d9a'; for (let x = -slow - 240; x < W; x += 240) g.fillRect(x, 150, 200, 100);
+  g.fillStyle = '#5c6a76'; for (let x = -slow - 240; x < W; x += 240) for (let r = 0; r < 4; r++) for (let i = 0; i < 12; i++) g.fillRect(x + 10 + i * 16 + (r % 2) * 6, 160 + r * 21, 8, 10);
+  g.fillStyle = '#3f7d4f'; g.fillRect(0, 250, W, 34); g.fillStyle = '#4b5259'; g.fillRect(0, 284, W, H - 284); g.fillStyle = '#f4f5f6'; g.fillRect(0, 284, W, 5); g.fillRect(0, 588, W, 6);
+  const px = (m) => 300 + (m - mine) * SCALE;
+  for (let m = Math.floor(cam / 6) * 6 - 6; px(m) < W; m += 6) { g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(px(m), 432, 70, 6); }
+  for (const [m, label] of [[0, 'START'], [QUARTER, 'FINISH']]) { const x = px(m) + 124; if (x > -80 && x < W + 80) { for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#15191e' : '#fff'; g.fillRect(x, 289 + i * 25, 12, 25); g.fillStyle = i % 2 ? '#fff' : '#15191e'; g.fillRect(x + 12, 289 + i * 25, 12, 25); } g.fillStyle = '#15191e'; g.font = '700 26px Barlow, sans-serif'; g.fillText(label, x - 20, 276); } }
+  const rx = px(theirs); if (rx > -160 && rx < W + 160) car(rx, 404, rival.friend ? '#f28c28' : '#8b949d', theirs * 3.4, 0.86);
+  car(300, 560, PAINT[colour], mine * 3, 1.08);
+  // how far along both cars are
+  g.fillStyle = 'rgba(21,25,30,.75)'; g.fillRect(40, 110, W - 80, 8); for (const [m, c, y] of [[theirs, rival.friend ? '#f28c28' : '#8b949d', 114], [mine, PAINT[colour], 114]]) { g.fillStyle = c; g.strokeStyle = '#15191e'; g.lineWidth = 3; g.beginPath(); g.arc(40 + (W - 80) * m / QUARTER, y, 11, 0, 7); g.fill(); g.stroke(); }
+  const r = mode === 'race' && left ? revs(run) : mode === 'lights' ? 0.4 : 0.12; $('needle').style.width = at(r);
+  $('gear').textContent = run.gear + 1; $('mph').textContent = Math.round(run.v * 2.237); $('clock').textContent = t.toFixed(3);
+  $('msg').textContent = now < noteTill ? note : '';
+}
+const say = (text, ms) => { note = text; noteTill = performance.now() + ms; };
+const lamps = [...document.querySelectorAll('.lamps i')], lamp = (n, cls) => lamps.forEach((l, i) => { l.className = i < n ? cls : ''; });
+
+// ---------- the race ----------
+function start() {
+  timers.forEach(clearTimeout); timers = []; run = newRun(); left = react = lastTime = 0; mode = 'lights'; note = ''; noteTill = 0; $('result').hidden = true; $('hit').textContent = 'Wait for green'; lamp(0);
+  window.modTrack?.('build_started');
+  const wait = 700 + Math.random() * 1300;
+  for (let i = 0; i < 3; i++) timers.push(setTimeout(() => lamp(i + 1, 'on'), wait + i * 500));
+  timers.push(setTimeout(() => { lamp(0); lamps[3].className = 'go'; greenAt = last = performance.now(); mode = 'race'; $('hit').textContent = 'GO'; requestAnimationFrame(frame); }, wait + 1500));
+  draw();
+}
+function stop(text) { timers.forEach(clearTimeout); mode = 'over'; say(text, 2500); $('hit').textContent = 'Race again'; draw(); setTimeout(draw, 2550); }
+function tap(when) {
+  if (mode === 'ready' || mode === 'over') return start();
+  if (mode === 'lights') { lamp(4, 'red'); stop('Too soon!'); return; }
+  if (!left) { left = Math.max(greenAt, Math.min(when, performance.now())); react = left - greenAt; last = left; $('hit').textContent = 'Change gear'; say(react < 250 ? 'Great start' : react < 450 ? 'Good start' : 'Away late', 700); return; }
+  const how = shift(run); if (!how) return;
+  say({ perfect: 'Perfect', early: 'Too early', late: 'Too late' }[how], 550); if (how === 'perfect') navigator.vibrate?.(25);
+  if (run.gear === GEARS - 1) $('hit').textContent = 'Hold on!';
+}
+function frame(now) {
+  if (mode !== 'race') return;
+  if (left) { let n = Math.min(240, Math.floor((now - last) / 1000 / STEP)); last += n * STEP * 1000; while (n-- > 0 && !run.done) step(run); }
+  if (run.done) return finish();
+  if (now - greenAt > 45000) return stop('Out of time');
+  draw(now); requestAnimationFrame(frame);
+}
+function finish() {
+  const ms = Math.round(react + run.t * 1000), won = ms < rival.ms, record = !best || ms < best;
+  mode = 'over'; lastTime = ms / 1000; if (record) best = ms; save(); say(won ? 'You win!' : 'Beaten', 1800); $('hit').textContent = 'Race again'; draw(); setTimeout(draw, 1850);
+  $('verdict').textContent = (won ? 'You beat ' : 'You lost to ') + (rival.friend ? rival.name : 'the ' + rival.name.toLowerCase()) + ' by ' + seconds(Math.abs(rival.ms - ms)) + 's.' + (record ? ' That’s your best yet.' : ' Your best is ' + seconds(best) + 's.');
+  $('time').textContent = seconds(ms) + 's'; const good = run.shifts.filter((s) => s === 'perfect').length;
+  $('parts').textContent = 'Reaction ' + seconds(react) + 's, ' + good + ' of ' + (GEARS - 1) + ' perfect gear changes, ' + Math.round(run.v * 2.237) + ' mph at the line.';
+  $('result').hidden = false; $('result').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('dare').textContent = 'Dare a friend to beat it';
+}
+$('hit').addEventListener('pointerdown', (e) => { e.preventDefault(); $('hit').focus({ preventScroll: true }); tap(e.timeStamp); });
+$('hit').addEventListener('keydown', (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (!e.repeat) tap(e.timeStamp); });
+$('hit').addEventListener('click', (e) => { if (e.detail === 0 && !e.pointerType) tap(performance.now()); });    // a screen reader's press
+document.addEventListener('visibilitychange', () => { if (document.hidden && (mode === 'race' || mode === 'lights')) stop('Paused'); });
+$('dare').onclick = async () => {
+  save(); const name = cleanName($('car').value), url = challengeLink(Math.round(lastTime * 1000), name), text = 'I did the quarter mile in ' + seconds(Math.round(lastTime * 1000)) + 's' + (name ? ' in my ' + name : '') + '. Beat me:';
+  window.modTrack?.('build_shared');
+  if (navigator.share) { try { await navigator.share({ title: 'Beat my quarter mile', text, url }); } catch { /* closed */ } return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); $('dare').textContent = 'Link copied'; } catch { $('dare').textContent = url; }
+};
+choices(); draw(); document.fonts?.ready.then(() => draw());
+</script>
+</body>
+</html>

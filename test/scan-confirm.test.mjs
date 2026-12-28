@@ -15,7 +15,7 @@ const scanned = () => ({
 test('the browser car list matches the server catalogue', () => {
   assert.deepEqual(CARS.map((c) => c.id), readCars().map((c) => c.id));
   for (const c of CARS) assert.deepEqual(c.bumpers, BUMPERS[c.id] || ['standard'], c.id);
-  for (const c of CARS) assert.equal(c.file, readCars().find((x) => x.id === c.id) && { 'vw-golf-mk6': 'golf.glb', 'bmw-m5-f90': 'm5.glb', 'bmw-1-series-f20': 'bmw.glb' }[c.id]);
+  for (const c of CARS) assert.equal(c.file, readCars().find((x) => x.id === c.id) && { 'vw-golf-mk6': 'golf.glb', 'bmw-1-series-f20': 'm5.glb', 'bmw-1-series-f20': 'bmw.glb' }[c.id]);
 });
 
 test('fields under 0.6 must be confirmed before saving; 0.6 itself is enough', () => {
@@ -42,7 +42,7 @@ test('a missing paint colour or car always needs the user, whatever the confiden
 });
 
 test('changing the car drops a bumper variant the new car does not have', () => {
-  const b = editField({ ...scanned(), variants: { frontBumper: 'gti' } }, 'car', 'bmw-m5-f90');
+  const b = editField({ ...scanned(), variants: { frontBumper: 'gti' } }, 'car', 'bmw-1-series-f20');
   assert.deepEqual(b.variants, { frontBumper: 'standard' });
   assert.ok(b.confirmedByUser.includes('car'));
   assert.deepEqual(editField(scanned(), 'variants', { frontBumper: 'r' }).variants, { frontBumper: 'r' });

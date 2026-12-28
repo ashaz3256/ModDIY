@@ -5,6 +5,9 @@ import { once } from 'node:events';
 
 export const ANON = 'anon-key', SERVICE = 'service-key';
 
+// a pattern as Postgres and PostgREST read it: % and * are any text, _ is any one character, a backslash makes the next one plain
+const ilike = (want) => new RegExp('^' + want.replace(/\\(.)|([%*])|(_)|([\s\S])/g, (_, plain, any, one, c) => (any ? '[\\s\\S]*' : one ? '[\\s\\S]' : (plain || c).replace(/[^a-z0-9]/i, '\\$&'))) + '$', 'i');
+
 export async function startSupabaseMock() {
   const db = { letters_of_intent: [], car_requests: [], data_requests: [], quote_requests: [], fitters: [], fitter_leads: [], fitter_builds: [], fitter_reviews: [], scans: [], site_events: [], rate_limits: new Map() };
   const users = new Map(); // token -> user
@@ -17,7 +20,7 @@ export async function startSupabaseMock() {
     const [op, ...rest] = v.split('.'); const want = rest.join('.');
     if (op === 'eq') return String(r[k]) === want;
     if (op === 'in') return want.slice(1, -1).split(',').includes(String(r[k]));
-    if (op === 'ilike') return String(r[k]).toLowerCase() === want.toLowerCase();
+    if (op === 'ilike') return ilike(want).test(String(r[k]));
     return true;
   }));
   const server = createServer(async (req, res) => {
@@ -75,7 +78,7 @@ export async function startSupabaseMock() {
     const table = u.pathname.match(/^\/rest\/v1\/(\w+)$/)?.[1];
     if (!table || !Array.isArray(db[table])) return send(404, { message: 'no table' });
     if (failTable === table) return send(500, { message: 'boom' });
-    // anon may only insert into the public sign-up tables, as in schema.sql
+    // anon may only insert into the sign-up tables, as on a database where 2026-12-28-server-saves-forms.sql has not been run yet
     if (key === ANON && !(req.method === 'POST' && ['letters_of_intent', 'car_requests', 'data_requests', 'quote_requests'].includes(table))) return send(401, { message: 'permission denied' });
     if (req.method === 'POST') {
       const conflict = u.searchParams.get('on_conflict');

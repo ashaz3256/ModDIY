@@ -25,9 +25,9 @@ async function setup(t, { env = {}, db = true, mail = true } = {}) {
   t.after(async () => { await new Promise((r) => { server.close(r); server.closeAllConnections(); }); await sb.close(); });
   const origin = 'http://127.0.0.1:' + server.address().port;
   let ip = 1;
-  const call = (path, { method = 'GET', body, token, from } = {}) => fetch(origin + path, {
+  const call = (path, { method = 'GET', body, token, from, headers = {} } = {}) => fetch(origin + path, {
     method,
-    headers: { 'x-forwarded-for': from || '10.1.0.' + ip++, ...(body ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: 'Bearer ' + token } : {}) },
+    headers: { ...headers, 'x-forwarded-for': from || '10.1.0.' + ip++, ...(body ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: 'Bearer ' + token } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   return { sb, call, sent };
@@ -174,4 +174,21 @@ test('the notifier stays quiet without a key and posts to Resend with one', asyn
   assert.equal(calls[0].init.headers.authorization, 'Bearer re_test');
   const broken = createNotifier({ RESEND_API_KEY: 'k', OWNER_EMAILS: 'a@example.com' }, async () => { throw new Error('down'); });
   assert.equal(await broken.send({ subject: 's', text: 't' }), false);
+});
+
+test('the owner is told when somebody asks for their data', async (t) => {
+  const { sb, call, sent } = await setup(t);
+  assert.equal((await call('/api/data-requests', { method: 'POST', body: { email: 'sam@example.com', kind: 'delete', details: 'Signed a letter' } })).status, 201);
+  assert.equal(sb.db.data_requests.length, 1);
+  assert.equal(sent.length, 1); assert.match(sent[0].subject, /^Data request: delete/); assert.match(sent[0].text, /sam@example\.com/); assert.equal(sent[0].replyTo, 'sam@example.com');
+});
+
+test('a browser that asks not to be tracked is not counted, by the page or by the server', async (t) => {
+  const { sb, call } = await setup(t);
+  const from = '10.9.0.1';
+  await call('/api/quotes', { method: 'POST', body: request(), from, headers: { 'sec-gpc': '1' } });
+  await call('/api/quotes', { method: 'POST', body: request(), from, headers: { dnt: '1' } });
+  assert.equal(sb.db.quote_requests.length, 2); assert.equal(sb.db.site_events.length, 0);
+  await call('/api/quotes', { method: 'POST', body: request(), from });
+  assert.ok(sb.db.site_events.length > 0, 'and without the signal it is');
 });

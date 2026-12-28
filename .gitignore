@@ -30,3 +30,9 @@ test/studio-baseline/images/
 test/studio-baseline/_out/
 training-images/
 .pitlane-cache-e2e/
+
+# the car library (docs/CAR_LIBRARY.md): downloaded models and everything made from them, and the owner's list, which names the
+# prototype cars. This repo is public. What the live site needs is in data/cars-public.json
+.cars/
+car-downloads/
+data/moddiy-cars.csv

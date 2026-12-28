@@ -185,6 +185,7 @@ summary::-webkit-details-marker { display: none }
 .manual-panel .section-icon { margin-bottom: 10px }
 .manual-panel form { margin-top: 18px }
 .manual-row { margin: 6px 0 }
+@media(max-width:600px) { .manual-row { flex-wrap: wrap } }
 .manual-row button { flex: none }
 .file-row { flex-wrap: wrap; margin: 8px 0 12px }
 .manual-panel .file-button { display: inline-flex }
@@ -411,7 +412,7 @@ dialog::backdrop { background: #000000b0 }
 /* build cost (public/build-cost.js): the cheapest offer for each mod, added up */
 .build-total { border:1px solid var(--accent, #ffcf33); border-radius:6px; padding:16px 18px; margin:0 0 18px; }
 .build-total h2 { font:700 26px/1.15 var(--display); margin:4px 0 6px; }
-.build-total h2 strong { color:var(--accent, #ffcf33); font-size:1.3em; }
+.build-total h2 strong { color:var(--ink); font-size:1.3em; }
 .build-total-lines { list-style:none; margin:10px 0 0; padding:0; }
 .build-total-lines li { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-top:1px solid var(--line, #dbe1e7); font-size:16px; }
 .build-total-lines li span:last-child { text-align:right; color:var(--muted, #56616d); }
@@ -421,7 +422,7 @@ dialog::backdrop { background: #000000b0 }
 @media(max-width:500px) { .see-3d { margin-left:46px; } }
 
 /* where the shared look and the finder's own parts meet */
-.light main.wrap { padding-block:26px 60px; } .light .wrap { max-width:1040px; }
+.light main.wrap { padding-block:26px 60px; min-height:100svh; } .light .wrap { max-width:1040px; }
 .light main.wrap h1 { font-size:clamp(33px, 8.4vw, 52px); } .light .wrap h2 { margin-top:0; }
 .light .btn { font-size:17px; } .light .btn.secondary { background:#fff; border:1px solid var(--line2); } .light .btn.secondary:hover { background:#eef1f4; }
 .light main .inline, .light main .text-link, .light main .back-nav button { text-decoration:underline; text-underline-offset:3px; }

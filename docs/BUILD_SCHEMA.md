@@ -22,7 +22,7 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
 ## Fields
 - `schema`: integer version. Bump it for any breaking change.
 - `car`: id of a base car. The engine session adds an `id` to each entry in `public/models/cars.json`
-  (`vw-golf-mk6`, `bmw-m5-f90`, `bmw-1-series-f20`). The scan must only return ids that exist there, or `null` when
+  (`vw-golf-mk6`, `bmw-1-series-f20`). The scan must only return ids that exist there, or `null` when
   the car is not supported.
 - `source`: `"scan"` or `"studio"`.
 - `paint.hex`: sRGB hex of the body colour. `paint.finish`: `"gloss" | "metallic" | "satin" | "matte"`.
@@ -56,7 +56,7 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
 - `paint`, `wheels.hex`, `rideOffsetMm` and `tint.rear` describe the car as it stands, so in the studio they become
   what "Stock" means for that customer. `mods` are shown as picked options on top.
 - `rideOffsetMm` is held inside the car's own limits, `ride.minMm` and `ride.maxMm` in its manifest (today: Golf -20
-  to +40, M5 -15 to +40, 1 Series -30 to +40). The lower limit is measured on the model: it is the lowest the body
+  to +40, 1 Series -30 to +40). The lower limit is measured on the model: it is the lowest the body
   goes before a tyre cuts into an arch. Past a limit the car is shown at the limit and `rideOffsetMm` is listed as
   skipped with the limit used and the reason. If the build also lists `lowered`, the car sits at whichever is lower,
   the offset or the car's lowered height; they do not add up. The record itself is not changed: it keeps the
@@ -85,3 +85,6 @@ shared base model. A user's car is never a new 3D file: it is a base car plus th
   modelled version (`model` in `WHEEL_DESIGNS`) that replaces the code-drawn wheel once its file has loaded. Reason:
   the owner asked for higher quality parts on the Golf. Nothing in the record changed: `wheels.style` already takes
   any id from that list, and a scan that never returns `deep-dish` is still correct.
+- 2026-12-28 (car library): `bmw-m5-f90` is no longer a car id. Reason: the owner took the BMW M5 off the public site. The
+  record and the three calls are unchanged. A build saved with it still opens: the studio says that the car is gone and
+  shows the demo car. Its row stays in the `cars` table, because saved builds point at it.

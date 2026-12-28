@@ -43,6 +43,7 @@ finder's search words.
 
 - `zone` is the fitting-complexity chip (`Fitter`, `Pro job`, `Advanced`, `DIY`) and its CSS class.
 - `legal` is optional and is the note the studio already shows (`law` in `CATS`).
+- `studio: false` keeps a category out of the 3D studio. Those with a `preview` still show on photos (docs/PHOTO_PREVIEW.md).
 - `live` and `any` carry the studio's existing flags (live 3D model tabs, "any car" tabs).
 - `finderPhrase` is new: at least two words, the plain description the finder is given for this option.
 - `preview` is optional (some options have no render prompt). Prompts describe the type of mod, never a brand, and the

@@ -16,6 +16,7 @@ import { capture, viewOf } from './capture.js';
 import { planBuild } from './build.js';
 import { snap, shownBox } from './snapshot.js';
 import { placeOnPad } from './pad.js';
+import { freeModel } from './free.js';
 
 // view: the element the canvas goes in. calm: reduced motion. show: the showcase reel. prepared: colours from a /scan photo session.
 // onMove: called when the camera stops its slow orbit because a person or a move took over
@@ -24,7 +25,8 @@ import { placeOnPad } from './pad.js';
 //   { state: 'loading', share, bytes }   share 0..1, or null when the server gave no size; bytes received so far
 //   { state: 'ready' }
 //   { state: 'failed', reason, message, retry }   message is for the customer; retry: trying again may help
-export function createEngine(view, { calm = false, show = false, prepared = null, onMove = () => {}, tier = null, onLoading = () => {} } = {}) {
+// inPage: the picture fills `view` inside a normal page, instead of the whole window
+export function createEngine(view, { calm = false, show = false, prepared = null, onMove = () => {}, tier = null, onLoading = () => {}, inPage = false } = {}) {
   session.calm = calm; session.prepared = prepared;
   const quality = TIERS[tier] || pickTier({ width: innerWidth, height: innerHeight, coarse: matchMedia('(pointer: coarse)').matches });
   const stage = createStage(view, quality), { renderer, scene, camera, controls, contact, shadow } = stage;
@@ -61,10 +63,16 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     if (frame++ % 20 === 0) tiny = parts.length ? tinyParts(parts, camera, renderer.domElement.height, TINY * renderer.getPixelRatio()).map(p => p.mesh) : [];
   }
   let turns = 0, shown = null;                      // quarter turns asked for, and the model on the pad
+  // Takes the old car off the pad for good and gives its memory back: three.js keeps a model's shapes and pictures on the
+  // graphics card until it is told to let go, and a phone runs out after a few cars
+  function clearPad(next) {
+    const old = carGroup.children.filter(o => o !== next && !o.userData.ghost);
+    carGroup.clear(); old.forEach(freeModel);
+  }
   function place(obj) {
     const fin = placeOnPad(obj, turns);
     obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    carGroup.clear(); carGroup.add(obj); reshaped();
+    clearPad(obj); carGroup.add(obj); reshaped();
     stage.lightUp();                                  // the studio lighting file, now that the car is not waiting behind it
     contact.scale.set(fin.x * 1.35, fin.z * 1.5, 1);
   }
@@ -98,13 +106,14 @@ export function createEngine(view, { calm = false, show = false, prepared = null
       drop.forEach(o => o.removeFromParent());
       ghost.userData.ghost = true;
     }
-    carGroup.clear(); carGroup.add(ghost);
+    clearPad(ghost); carGroup.add(ghost);
   }
   // a parts-based model the mods work on. beforeSwap runs once the file is in, just before the old car is replaced
-  // entry: the car's line in /models/cars.json ({ manifest, turn })
+  // entry: the car's line in /models/cars.json ({ manifest, turn }), or one from the car library, which also says where its
+  // files are ({ manifest, from, file }, see loadModel)
   async function showModel(entry, beforeSwap = () => {}) {
     return loading(async tell => {
-    const { root, manifest, built } = await loadModel(entry.manifest, tell);
+    const { root, manifest, built } = await loadModel(entry.manifest, tell, { from: entry.from, file: entry.file });
     beforeSwap();
     shown = root; turns = entry.turn || 0;
     car = createCar(root, manifest, file => loader.loadAsync('/models/' + file).then(g => g.scene)); car.onShape = reshaped;
@@ -148,7 +157,7 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     car = buildCar(spec); car.apply(pick);
     // the hand-built car cannot say when its shape changes, so every apply counts
     const apply = car.apply; car.apply = (...a) => { const r = apply(...a); reshaped(); return r; };
-    carGroup.clear(); carGroup.add(car.group); reshaped(); stage.lightUp();
+    clearPad(car.group); carGroup.add(car.group); reshaped(); stage.lightUp();
     contact.scale.set(car.length * 1.3, car.width * 1.45, 1);
     return car;
   }
@@ -158,11 +167,12 @@ export function createEngine(view, { calm = false, show = false, prepared = null
   // keep the whole car in view on tall phone screens: widen the lens as the screen narrows, and lift the car clear of the controls
   const HALF = 0.36;
   function fit() {
-    const a = innerWidth / innerHeight; camera.aspect = a;
+    const W = inPage ? Math.max(1, view.clientWidth) : innerWidth, H = inPage ? Math.max(1, view.clientHeight) : innerHeight;
+    const a = W / H; camera.aspect = a;
     camera.fov = moves.seated ? 72 : a < 1.25 ? THREE.MathUtils.radToDeg(2 * Math.atan(HALF / a)) : 32;
-    if (a < 1) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.06, innerWidth, innerHeight); else camera.clearViewOffset();
+    if (a < 1 && !inPage) camera.setViewOffset(W, H, 0, H * 0.06, W, H); else camera.clearViewOffset();
     stage.ceiling.forEach(o => { o.visible = a >= 1; });
-    camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); lamps.resize(innerWidth, innerHeight);
+    camera.updateProjectionMatrix(); renderer.setSize(W, H); lamps.resize(W, H);
   }
   addEventListener('resize', fit); fit();
 
@@ -259,6 +269,8 @@ export function createEngine(view, { calm = false, show = false, prepared = null
     loadCar, applyBuild, snapshot,
     // the box round the car as it is on show now: give two of these, joined, to snapshot({ box }) to frame stock and modded alike
     shownBox: () => (car ? shownBox(carGroup) : null),
+    // how many shapes and pictures are on the graphics card, to check that changing car gives the old one's back
+    held: () => ({ ...renderer.info.memory }),
     // put another wheel design on the car: an id from car.wheels
     // Move the camera to a named view: front34, side, rear34, wheel (the snapshot angles) or interior (the driver's seat).
     // Returns false when the car on show does not have that view. views() lists the ones it has

@@ -2,7 +2,7 @@
 // No three.js in here, so it can be unit tested in Node.
 import { CATS } from './mods.js';
 
-const TOP = ['schema', 'id', 'name', 'file', 'credit', 'frame', 'cleanup', 'look', 'palette', 'materials', 'fallback', 'roles', 'wheels', 'ride', 'attach', 'variants', 'lights', 'cameras', 'mods', 'tuning', 'notes'];
+const TOP = ['schema', 'id', 'name', 'file', 'credit', 'frame', 'cleanup', 'look', 'palette', 'materials', 'fallback', 'roles', 'wheels', 'ride', 'attach', 'variants', 'lights', 'cameras', 'mods', 'viewOnly', 'tuning', 'notes'];
 const SELECTOR = ['material', 'mesh', 'name', 'parent', 'node', 'not', 'where', 'dropRest', 'palette', 'like', 'set', 'original'];
 const WHERE = ['minX', 'maxX', 'minY', 'maxY', 'minZ', 'maxZ', 'maxAbsX', 'centreX', 'centreY', 'centreZ', 'normalUp', 'islands'];
 export const FORWARD = ['+z', '-z', '+x', '-x'];
@@ -56,7 +56,7 @@ export function checkManifest(m) {
     if (Number.isFinite(r.minMm) && Number.isFinite(r.loweredMm) && r.loweredMm < r.minMm) bad('ride.loweredMm (' + r.loweredMm + ') is lower than ride.minMm (' + r.minMm + '), the lowest this car goes without its tyres cutting the arches');
   }
   const mods = m.mods || {};
-  if (!Array.isArray(mods.outside) || !mods.outside.length) bad('mods.outside must list at least one category');
+  if (!Array.isArray(mods.outside) || (!mods.outside.length && m.viewOnly !== true)) bad('mods.outside must list at least one category');
   // every mod on offer must be one the menu has, and the car must have the part that mod works on
   for (const id of [...mods.outside, ...(mods.inside || [])]) {
     const cat = CATS.find(c => c.id === id); if (!cat) bad('mods: "' + id + '" is not a category in the mod menu');

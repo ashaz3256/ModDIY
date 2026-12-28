@@ -32,7 +32,7 @@
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/garage">See a mod</a><a href="/hot">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page" tabindex="-1">
 <p class="mono">Owner only</p>
@@ -72,7 +72,7 @@
 </main>
 <footer class="site-footer">
   <div class="in">
-    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
     <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
   </div>
 </footer>
@@ -137,7 +137,7 @@ async function loadQuotes() {
       const tr = body.insertRow();
       tr.insertCell().textContent = new Date(q.created_at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + (WHEN[q.timing] || q.timing);
       tr.insertCell().textContent = q.car + ', ' + q.postcode;
-      tr.insertCell().textContent = (q.mods || []).map((m) => m.label).join('; ') + (q.notes ? ' · Notes: ' + q.notes : '');
+      tr.insertCell().textContent = (q.mods || []).map((m) => m?.label).filter(Boolean).join('; ') + (q.notes ? ' · Notes: ' + q.notes : '');
       const who = tr.insertCell(); const a = document.createElement('a'); a.href = 'mailto:' + q.email + '?subject=' + encodeURIComponent('Your ModDIY fitting quote: ' + q.car); a.textContent = q.name + ' <' + q.email + '>'; who.append(a, document.createTextNode(q.phone ? ' · ' + q.phone : ''));
       const to = tr.insertCell(); to.dataset.quote = q.id; to.textContent = q.share_ok ? '…' : 'Not shared (find by hand)';
       const sel = document.createElement('select'); sel.style.width = 'auto'; sel.setAttribute('aria-label', 'Status for ' + q.name);
@@ -158,7 +158,7 @@ async function patch(path, body) {
 }
 function leadMail(f, q, l) {
   const lines = ['Hi ' + f.contact_name.split(' ')[0] + ',', '', 'A driver near you designed this build on ModDIY and asked to get it fitted.', '',
-    'Car: ' + q.car, 'Area: ' + q.postcode, 'When: ' + (WHEN[q.timing] || q.timing), '', 'What they want fitted:', ...(q.mods || []).map((m) => '- ' + m.label),
+    'Car: ' + q.car, 'Area: ' + q.postcode, 'When: ' + (WHEN[q.timing] || q.timing), '', 'What they want fitted:', ...(q.mods || []).filter((m) => m?.label).map((m) => '- ' + m.label),
     ...(q.notes ? ['', 'Their note: ' + q.notes] : []), '', 'Name: ' + q.name, 'Email: ' + q.email, 'Phone: ' + (q.phone || '(not given)'), '', 'Please contact them directly.'];
   return 'mailto:' + f.email + '?subject=' + encodeURIComponent('ModDIY lead: ' + q.car + ', ' + q.postcode.split(' ')[0]) + '&body=' + encodeURIComponent(lines.join('\n'));
 }

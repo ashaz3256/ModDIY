@@ -177,12 +177,13 @@ async function runSearch(car, mod, { navigate = true, useCache = false } = {}) {
     go(basePath);
   }
   shell(car, mod);
+  if (navigate) { results().tabIndex = -1; results().focus({ preventScroll: true }); }
   if (!car.trim() || !mod.trim()) {
     results().innerHTML = stateBox(
-      'Complete your search',
-      'Enter both the car and the modification to look up products.',
-      'focus-mod',
-      'Edit search',
+      car.trim() ? 'What do you want to fit?' : 'Which car is it for?',
+      car.trim() ? 'Type the part above, then tap Find all parts.' : 'Type your car above, then tap Find all parts.',
+      car.trim() ? 'focus-mod' : 'focus-car',
+      car.trim() ? 'Add the part' : 'Add your car',
     );
     return;
   }
@@ -296,8 +297,8 @@ async function example(query = '', legacyStep = '') {
   try {
     const p = await api('example' + query);
     if (version !== epoch) return;
-    shell(p.car, p.mod);
-    paint({ products: [p], kind: 'example', car: p.car, mod: p.mod });
+    shell();                                                 // empty boxes: the example is not the visitor's car
+    paint({ products: [p], kind: 'example', car: '', mod: '' });
     if (legacyStep) openInstall(p, { legacyStep });
   } catch (e) {
     if (version === epoch)
@@ -434,6 +435,7 @@ async function openInstall(
     }
     saveProgress();
     paintStep();
+    document.querySelector('#step-title')?.focus({ preventScroll: true });
   } catch (e) {
     if (v === epoch) body.innerHTML = manualForm(e.message, p);
   }
@@ -487,7 +489,9 @@ async function renderCosts(card, p, save) {
         owned: current.owned,
         prices: current.prices,
       });
+    const ticked = document.activeElement?.dataset?.owned;
     slot.innerHTML = costsView(p, data, current);
+    if (ticked) slot.querySelector('[data-owned="' + CSS.escape(ticked) + '"]')?.focus({ preventScroll: true });   // stay on the tool just ticked
   } catch (e) {
     if (v === epoch && n === costRequests.get(p.id))
       slot.innerHTML = stateBox(
@@ -511,7 +515,8 @@ async function resolveFit(form) {
     if (v !== epoch || n !== fitRequests.get(p.id)) return;
     p.fit = fit;
     savePrefs(p.id, { ...prefs(p.id), fit });
-    card.querySelector('.fit-slot').innerHTML = fitBlock(p);
+    const slot = card.querySelector('.fit-slot');
+    slot.innerHTML = fitBlock(p); slot.tabIndex = -1; slot.focus({ preventScroll: true });
   } catch (e) {
     if (v === epoch && n === fitRequests.get(p.id))
       form.querySelector('.form-status').textContent = e.message;
@@ -606,7 +611,8 @@ async function ask(form) {
     if (s.id === guide.steps[step].id && helpOpen) {
       photo = null;
       paintStep();
-      document.querySelector('.exchange:last-child')?.scrollIntoView({ block: 'nearest' });
+      const said = [...document.querySelectorAll('.exchange')].at(-1);
+      if (said) { said.tabIndex = -1; said.focus({ preventScroll: true }); said.scrollIntoView({ block: 'nearest' }); }
     }
   } catch (e) {
     if (v === epoch && form.isConnected) form.querySelector('#help-status').textContent = e.message;
@@ -668,7 +674,7 @@ document.addEventListener('submit', (e) => {
         return;
       }
     }
-    return renderCosts(c, p, { ...current, prices });
+    return renderCosts(c, p, { ...current, prices }).then(() => c.querySelector('.prices-form button')?.closest('details')?.querySelector('summary')?.focus({ preventScroll: true }));
   }
 });
 document.addEventListener('change', async (e) => {
@@ -738,7 +744,8 @@ document.addEventListener('click', (e) => {
       renderResults();
       const scope =
         index == null ? document : document.querySelector('[data-mod-index="' + index + '"]');
-      scope.querySelectorAll('.kit-group')[previous]?.scrollIntoView({ block: 'start' });
+      const first = scope.querySelectorAll('.kit-group')[previous];
+      if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); first.scrollIntoView({ block: 'start' }); }
       return;
     }
     case 'example':
@@ -770,6 +777,7 @@ document.addEventListener('click', (e) => {
       step = 0;
       saveProgress();
       paintStep();
+      document.querySelector('#step-title')?.focus({ preventScroll: true });
       return;
     case 'help':
       helpOpen = !helpOpen;
@@ -802,6 +810,7 @@ document.addEventListener('click', (e) => {
       const i = Number(b.dataset.index);
       photoIndices.set(p.id, i);
       card.querySelector('.gallery').outerHTML = gallery(p, i);
+      card.querySelector('.thumb[aria-pressed=true]')?.focus({ preventScroll: true });
       return;
     }
     case 'zoom': {

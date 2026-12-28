@@ -9,7 +9,6 @@ export const LABELS = { car: 'Car', paint: 'Paint', wheels: 'Wheels', rideOffset
 // Must match lib/scan/catalogue.mjs (checked by test/scan-confirm.test.mjs).
 export const CARS = [
   { id: 'vw-golf-mk6', name: 'VW Golf Mk6', file: 'golf.glb', bumpers: ['standard', 'gti', 'r'] },
-  { id: 'bmw-m5-f90', name: 'BMW M5 F90', file: 'm5.glb', bumpers: ['standard'] },
   { id: 'bmw-1-series-f20', name: 'BMW 1 Series (F20)', file: 'bmw.glb', bumpers: ['standard'] },
 ];
 export const BUMPER_NAMES = { standard: 'Standard', gti: 'GTI style', r: 'R style' };

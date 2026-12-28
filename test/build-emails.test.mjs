@@ -34,7 +34,7 @@ async function setup(t, { db = true, sending = true, env = {} } = {}) {
 }
 const request = (over = {}) => ({
   email: 'Sam@Example.com', car: 'Ford Fiesta 2017', mods: ['Wheels: Gloss black', 'Stance: Lowered'],
-  share: 'shared=1&car=Ford+Fiesta+2017&generic=hatchback&mods=wheels_black,lowered&cost=64000',
+  share: 'shared=1&car=Ford+Fiesta+2017&generic=hatchback&mods=wheels_gloss_black,lowered&cost=64000',
   parts: '/build?car=Ford+Fiesta+2017&mods=%5B%7B%22mod%22%3A%22gloss+black+alloy+wheels%22%7D%5D',
   costPence: 64000, marketing_ok: false, source: 'tiktok', elapsed: 5000, ...over,
 });
@@ -43,8 +43,8 @@ test('links are rebuilt from known keys only', () => {
   assert.equal(cleanQuery('https://evil.example/b?shared=1&car=Golf&next=https://evil', ['shared', 'car']), 'shared=1&car=Golf');
   assert.equal(cleanQuery(42, ['car']), '');
   const { row, errors } = buildEmailRow(request({ share: 'car=Golf' }));
-  assert.deepEqual(errors, {});
-  assert.equal(row.share_query, null, 'a share link must be a /b?shared=1 link');
+  assert.deepEqual(Object.keys(errors), ['mods'], 'a share link must be a /b?shared=1 link');
+  assert.equal(row.share_query, null);
   const mail = buildEmail({ ...buildEmailRow(request()).row, token: 't' }, 'https://moddiy.example');
   for (const url of mail.text.match(/https?:\/\/\S+/g)) assert.ok(url.startsWith('https://moddiy.example/'), url);
   assert.match(mail.text, /£640/);
@@ -53,7 +53,7 @@ test('links are rebuilt from known keys only', () => {
 
 test('a build email is checked, saved and sent to the visitor', async (t) => {
   const { sb, call, sent } = await setup(t);
-  const bad = await call('/api/build-emails', { method: 'POST', body: request({ email: 'nope', mods: [] }) });
+  const bad = await call('/api/build-emails', { method: 'POST', body: request({ email: 'nope', mods: [], share: '' }) });
   assert.equal(bad.status, 422);
   assert.deepEqual(Object.keys((await bad.json()).fields).sort(), ['email', 'mods']);
 
@@ -74,6 +74,22 @@ test('a build email is checked, saved and sent to the visitor', async (t) => {
   const trap = await call('/api/build-emails', { method: 'POST', body: request({ website: 'x' }) });
   assert.equal(trap.status, 200);
   assert.equal(sb.db.build_emails.length, 1);
+});
+
+test('the email says only what is on our own menu, whatever the browser sends', async (t) => {
+  const { sb, call, sent } = await setup(t), evil = 'Your parcel is held, pay at https://evil.example';
+  const odd = request({ car: 'Win at evil.example', mods: [evil, evil], parts: '/build?car=x&mods=' + encodeURIComponent(JSON.stringify([{ mod: evil }])), share: 'shared=1&car=www.evil.example&mods=lowered,made_up&custom=wrap:c8141b,' + encodeURIComponent(evil) + '&generic=' + encodeURIComponent(evil) });
+  assert.equal((await call('/api/build-emails', { method: 'POST', body: odd })).status, 201);
+  assert.doesNotMatch(JSON.stringify(sent[0]) + JSON.stringify(sb.db.build_emails[0]), /evil|parcel|made_up/i);
+  assert.equal(sent[0].subject, 'Your build and parts list');
+  assert.match(sent[0].text, /- Wrap: own colour\n- Stance: Lowered\n/);
+  // no build we know: nothing is saved or sent. A row from before this rule, with no readable build, is never sent either
+  for (const share of ['', 'shared=1&car=Golf', 'shared=1&mods=made_up']) assert.equal((await call('/api/build-emails', { method: 'POST', body: request({ share }) })).status, 422);
+  assert.equal(buildEmail({ email: 'a@example.com', mods: [evil], share_query: null }, 'https://moddiy.example'), null);
+  // one address in the box is one address on the envelope, and me+1@ is the same person as me@
+  for (const email of ['a@example.com,b@example.com', 'a@example.com;b@example.com', 'A <a@example.com>', '"a b"@example.com']) assert.equal((await call('/api/build-emails', { method: 'POST', body: request({ email }) })).status, 422, email);
+  const again = []; for (let i = 0; i < 5; i++) again.push((await call('/api/build-emails', { method: 'POST', body: request({ email: `me+${i}@example.com` }) })).status);
+  assert.deepEqual(again, [201, 201, 201, 201, 429]);
 });
 
 test('without a sending domain the email is saved to send later, and the owner can send it', async (t) => {
@@ -113,8 +129,7 @@ test('unsubscribe stops updates for that address', async (t) => {
   const r = await call('/api/build-emails/unsubscribe?t=' + token);
   assert.equal(r.status, 200);
   assert.match(await r.text(), /Unsubscribed/);
-  assert.equal(sb.db.build_emails[0].marketing_ok, false);
-  assert.ok(sb.db.build_emails[0].unsubscribed_at);
+  assert.deepEqual(sb.db.build_emails, [], 'the address is gone, so there is nothing left to send updates to');
 });
 
 test('no database and no sending: says so instead of losing the email', async (t) => {

@@ -63,7 +63,7 @@ neither, and safe to run twice:
 4. Leaves `scan_car_requests` and `scan_car_request_counts()` in place. Nothing writes to them any more. Drop them by
    hand once the copy has been checked (the SQL is at the end of the file, commented out).
 
-`supabase/schema.sql` is updated to the same end state, so a fresh database needs only that file.
+A signed-in visitor adds their own requests; the public form is saved by the server (`2026-12-28-server-saves-forms.sql`). `supabase/schema.sql` is updated to the same end state, so a fresh database needs only that file.
 
 ### What it changes for counts
 The scan used to count every request and every scan as a row. Now one person counts once per car (per year, when the

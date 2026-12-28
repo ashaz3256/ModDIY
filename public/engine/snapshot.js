@@ -5,7 +5,9 @@ import * as THREE from 'three';
 // margin: how much room to leave round the car (1 = touching the edges)
 export const VIEWS = {
   front34: { turn: 35, up: 10, margin: 1.08 },
+  front: { turn: 0, up: 4, margin: 1.12 },
   side: { turn: 90, up: 3, margin: 1.08 },
+  rear: { turn: 180, up: 4, margin: 1.12 },
   rear34: { turn: 145, up: 10, margin: 1.08 },
   wheel: { turn: 90, up: 0, margin: 1.7, wheel: true },
 };

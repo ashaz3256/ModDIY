@@ -32,6 +32,7 @@ export function createRepairView(view, { calm = false } = {}) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
   const controls = new OrbitControls(camera, renderer.domElement);
+  renderer.domElement.style.touchAction = 'pan-y';          // a swipe up or down moves the page; sideways turns the car
   controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 3; controls.maxDistance = 11;
   controls.maxPolarAngle = Math.PI * 0.49; controls.target.set(0, 0.6, 0);
   controls.autoRotate = !calm; controls.autoRotateSpeed = 0.6;
