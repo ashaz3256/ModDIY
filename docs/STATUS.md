@@ -34,7 +34,7 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   5 minutes on desktop), because the test draws the 3D without a graphics card.
 - Checked: all 23 database tables the site needs exist on the live project (issue #3 can be closed once the owner agrees).
 - Done (2026-12-28): hello@moddiy.co.uk works (Cloudflare Email Routing, receive only; a test email was forwarded). The privacy page names who is
-  responsible for data, at the owner's request, and gives this address. On `integration`, not live yet.
+  responsible for data, at the owner's request, and gives this address. Live since #63.
 - Decisions made without the owner: number plate first on the home page, quote box second; the menu is five links (MOT check, Check a quote, Repairs, Mod
   check, Account), with Find parts and 3D Studio in the footer; letters of intent signed from now on say they may be shown to investors (it
   said the A:ME judges before).
