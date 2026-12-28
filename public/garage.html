@@ -31,6 +31,7 @@
   #cut { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; touch-action:pan-y; }
   .stage:has(#cut:focus-visible) { outline:3px solid var(--focus); outline-offset:2px; }
   .lab { position:absolute; top:10px; padding:4px 10px; border-radius:6px; background:rgba(21,25,30,.82); color:#fff; font-weight:600; font-size:14px; pointer-events:none; } .lab.l { left:10px; } .lab.r { right:10px; }
+  .drag { position:absolute; inset:0; cursor:crosshair; touch-action:none; } .drag i { position:absolute; border:3px solid var(--accent); background:rgba(21,25,30,.35); }
   .wait { position:absolute; inset:0; display:grid; place-items:center; align-content:center; gap:14px; padding:20px; text-align:center; background:rgba(255,255,255,.88); font-weight:600; }
   .wait i { width:36px; height:36px; border-radius:50%; border:4px solid var(--line); border-top-color:var(--ink); animation:turn .9s linear infinite; } @keyframes turn { to { transform:rotate(360deg); } } @media (prefers-reduced-motion:reduce) { .wait i { animation-duration:4s; } }
   .begin { width:100%; max-width:340px; text-align:center; } .begin .btn { width:100%; margin-top:10px; } .begin p { margin:12px 0 0; color:var(--muted); font-size:16px; }
@@ -78,10 +79,11 @@
       <div class="line" id="line" hidden></div>
       <span class="lab l" id="labL" hidden>Before</span><span class="lab r" id="labR" hidden>AI picture</span>
       <input type="range" id="cut" min="0" max="100" value="50" aria-label="Slide between before and after" hidden>
+      <div class="drag" id="drag" hidden><i id="box" hidden></i></div>
       <div class="wait" id="wait" role="status" hidden><i aria-hidden="true"></i><span id="waitText"></span></div>
     </div>
     <div class="shots" id="shots" role="group" aria-label="Pictures you have made" hidden></div>
-    <div class="under" id="under" hidden><a class="btn ghost" id="save" download="my-moddiy-car.png" hidden>Save picture</a><button class="btn ghost" type="button" id="again">Use another photo</button></div>
+    <div class="under" id="under" hidden><a class="btn ghost" id="save" download="my-moddiy-car.png" hidden>Save picture</a><button class="btn ghost" type="button" id="hide" aria-pressed="false" hidden>Cover a number plate</button><button class="btn ghost" type="button" id="again">Use another photo</button></div>
     <p class="cap" id="note" role="status"></p>
     <p class="cap" id="aiNote" hidden>This is an AI picture. The real part won’t look exactly the same, and it doesn’t show whether a part fits.</p>
   </div>
@@ -107,7 +109,7 @@
   <p>Put this picture up and let people vote.</p>
   <button class="btn dark" type="button" id="enter">Enter it</button>
 </section>
-<p class="cap" style="margin-top:28px">When you make a picture, your photo goes to an AI image service (Google). We don’t save it. We try to blur people on your device first, but check your photo, and cover the number plate if you’d rather not send it. <a href="/privacy">Privacy</a></p>
+<p class="cap" style="margin-top:28px">When you make a picture, your photo goes to an AI image service (Google). We don’t save it. We try to blur people and cover number plates on your device first, but check your photo before you send it. <a href="/privacy">Privacy</a></p>
 </main>
 <footer class="site-footer">
   <div class="in">
@@ -116,6 +118,8 @@
   </div>
 </footer>
 <script type="module">
+import { LOOK, blankPlate, searchPlates } from '/plates.js';
+import { coverPlate, dragBox } from '/diary-photo.js';
 import { COLOURS, PHOTO_VIEWS, SEEN_FROM, bestView, colourKey, colourOption, modName, nearestColour, readAsk, shows, understood } from '/mod-ask.js';
 
 const $ = (id) => document.getElementById(id);
@@ -179,7 +183,7 @@ function draw() {
   const all = chosen(), list = drawn(), key = keyOf(), hit = shots.findIndex((s) => s.key === key);
   if (hit >= 0) cur = hit;                                       // already made this one: show it again, free
   const made = shots[cur], fresh = Boolean(made && hit >= 0);
-  $('begin').hidden = !!photo; $('stage').classList.toggle('start', !photo); $('before').hidden = !photo; $('under').hidden = !photo;
+  $('begin').hidden = !!photo; $('stage').classList.toggle('start', !photo); $('before').hidden = !photo; $('under').hidden = !photo; $('hide').hidden = !photo || !!shots.length || busy;
   for (const id of ['after', 'line', 'labL', 'labR', 'cut', 'save', 'aiNote']) $(id).hidden = !made;
   if (made && $('after').getAttribute('src') !== made.image) { $('after').src = made.image; $('save').href = made.image; }
   $('labR').textContent = fresh || !made ? 'AI picture' : 'Your last picture';
@@ -230,7 +234,35 @@ function paintOn(i, most) {
   c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d', { willReadFrequently: true }).drawImage(i, 0, 0, c.width, c.height);
   return c;
 }
-async function shrink(blob) { const url = URL.createObjectURL(blob); try { return paintOn(await image(url), 1280); } finally { URL.revokeObjectURL(url); } }
+// the photo at the size it is sent, with every number plate found in it blanked: this car's and those of cars behind it.
+// They are looked for on a bigger copy, where a small plate is still sharp. plates: how many, or undefined if it could not look
+async function shrink(blob, check) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const i = await image(url), c = paintOn(i, 1280); let plates;
+    if (check) try {
+      const big = paintOn(i, LOOK), scale = big.width / c.width, found = await searchPlates(big.getContext('2d').getImageData(0, 0, big.width, big.height)); big.width = big.height = 0;
+      if (found.length) { const g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height); for (const p of found) blankPlate(im, p, scale); g.putImageData(im, 0, 0); }
+      plates = found.length;
+    } catch { /* the note asks them to look */ }
+    return { canvas: c, plates };
+  } finally { URL.revokeObjectURL(url); }
+}
+// drag a box over a plate that was missed. Only before the first picture: after that the photo has been sent
+let from = null;
+function cover(on) { from = null; $('box').hidden = true; $('drag').hidden = !on; $('hide').setAttribute('aria-pressed', String(on)); $('hide').textContent = on ? 'Done covering' : 'Cover a number plate'; if (on) $('note').textContent = 'Drag a box over the plate. Can’t drag? Cover it in your phone’s photo editor, then use that photo.'; }
+$('hide').onclick = () => { if (!busy) cover($('drag').hidden); };
+const at = (e) => { const r = $('drag').getBoundingClientRect(); return { x: Math.max(0, Math.min(r.width, e.clientX - r.left)), y: Math.max(0, Math.min(r.height, e.clientY - r.top)), w: r.width, h: r.height }; };
+$('drag').onpointerdown = (e) => { from = at(e); $('drag').setPointerCapture(e.pointerId); };
+$('drag').onpointermove = (e) => { if (!from) return; const p = at(e); Object.assign($('box').style, { left: Math.min(from.x, p.x) + 'px', top: Math.min(from.y, p.y) + 'px', width: Math.abs(p.x - from.x) + 'px', height: Math.abs(p.y - from.y) + 'px' }); $('box').hidden = false; };
+$('drag').onpointercancel = () => { from = null; $('box').hidden = true; };
+$('drag').onpointerup = async (e) => {
+  const a = from, b = at(e), id = turn; from = null; $('box').hidden = true; if (!a || !photo || shots.length) return;
+  const c = paintOn(await image(photo), 1280), kx = c.width / b.w, ky = c.height / b.h, box = dragBox({ x: a.x * kx, y: a.y * ky }, { x: b.x * kx, y: b.y * ky }, c.width, c.height);
+  if (!box || id !== turn) return;
+  const g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height); coverPlate(im, box); g.putImageData(im, 0, 0);
+  photo = c.toDataURL('image/jpeg', 0.92); $('before').src = photo; $('note').textContent = 'Covered. Drag over another one, or press Done covering.';
+};
 // people are blurred here, on the device, before the photo can go anywhere (the scan's own detector). It loads from a
 // CDN: if it cannot, the photo is still usable and the note says nobody was blurred.
 async function tidy(canvas) {
@@ -256,9 +288,10 @@ async function setPhoto(dataUrl, note = '') {
 }
 async function take(blob, check = true) {
   const id = ++turn;
-  $('err').textContent = ''; $('note').textContent = ''; wait(check ? 'Checking for people to blur. This can take 10 seconds.' : 'Loading the photo…');
+  $('err').textContent = ''; $('note').textContent = ''; cover(false); wait(check ? 'Hiding people and number plates. This can take 10 seconds.' : 'Loading the photo…');
   try {
-    const c = await shrink(blob), note = check ? await tidy(c) : '';
+    const { canvas: c, plates } = await shrink(blob, check), plateNote = !check ? '' : plates ? 'We covered the number plates we found. If you can still read one, cover it before you go on.' : 'If you can read a number plate, cover it before you go on.';
+    const note = check ? [await tidy(c), plateNote].filter(Boolean).join(' ') : '';
     if (id !== turn) return;
     await setPhoto(c.toDataURL('image/jpeg', 0.88), note);
   } catch { $('note').textContent = 'We couldn’t open that photo. Try another one, or take a new photo.'; }
@@ -277,7 +310,7 @@ $('again').onclick = () => { if (busy) return; turn++; photo = null; shots = [];
 $('go').onclick = async () => {
   const list = drawn(), mods = list.map((x) => x.o.key), key = keyOf(), from = photo;
   if (busy || !from || !mods.length) return;
-  busy = true; $('err').textContent = ''; $('note').textContent = ''; $('said').textContent = ''; draw(); wait('Fitting your mods. This takes 10 to 30 seconds.');
+  cover(false); busy = true; $('err').textContent = ''; $('note').textContent = ''; $('said').textContent = ''; draw(); wait('Fitting your mods. This takes 10 to 30 seconds.');
   window.modTrack?.('build_started');
   try {
     const headers = await import('/auth.js').then((a) => a.authHeaders()).catch(() => ({}));

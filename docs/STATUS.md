@@ -10,6 +10,17 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Number plates on photos (integration, 2026-12-28)
+- Why: the owner asked for five public domain or CC0 photos from Wikimedia Commons to go through `/garage` as a visitor's would, with no
+  plate readable, including on cars behind. People were blurred there but plates were not.
+- Done: `public/plates.js` finds plates on the visitor's device and blanks them before a photo can be sent. "Cover a number plate" lets them
+  cover one it missed. The picture prompt says a blank plate stays blank. Tests: `test/plates.test.mjs`.
+- Not covered by itself: white on black plates, fewer than three characters, steep angles. The page asks people to look.
+- `/hot` and `/diary` still ask people to cover the plate by hand and confirm it, because those photos are published.
+- The test photos, the results and the plates in them are not in this repo and must not be added.
+- Needs the owner: a Vercel AI Gateway key in `.env` (`AI_GATEWAY_API_KEY`) to make the 20 test pictures here. The site itself allows three
+  a day without an account.
+
 ## Phone and desktop pass (integration, 2026-12-28)
 - Why: the owner asked for every type of page to be checked at 375 px and on a desktop: layout, speed, dead links, confusing words, untrue claims, keyboard
   and screen readers.

@@ -5,8 +5,11 @@ The main thing on the site: say which mod you want, add a photo, see an AI pictu
 1. **Ask.** `public/mod-ask.js` turns plain words ("bronze wheels and lowered") into options from
    `data/mods-catalogue.json`. No AI call and no cost. Colours that are not on the menu are keys like `wheels:gold`. The
    names and the sentence the AI sees come from a fixed list, so nothing a visitor types reaches the prompt.
-2. **Photo.** Shrunk to 1,280 px and people blurred on the device (`/scan/detect.js`). It leaves the tab only when a
-   picture is asked for, and is not saved.
+2. **Photo.** Shrunk to 1,280 px, people blurred (`/scan/detect.js`) and number plates blanked (`public/plates.js`), all on
+   the device. It leaves the tab only when a picture is asked for, and is not saved.
+   Plates are looked for on a 2,560 px copy: rows of dark characters on an even white or yellow patch, and yellow plate-shaped
+   patches with lettering. That covers the cars behind as well. It misses white-on-black plates, fewer than three characters
+   and steep angles, so "Cover a number plate" lets people drag a box over one until the first picture is made.
 3. **Picture.** `POST /api/preview` (`lib/studio/preview.js`). Before/after slider, earlier pictures kept as thumbnails.
    Going back to a set of mods already made is free.
 4. **Edit.** On the same photo, by asking again ("make the wheels gold") or picking from the list. The 3D studio is left out
