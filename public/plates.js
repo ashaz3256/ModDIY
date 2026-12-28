@@ -159,6 +159,18 @@ export function findPlates(image) {
   return [...out, ...yellowPlates(image)];
 }
 
+// Where a found plate is, as shares (0 to 1) of the picture, so the same spot can be checked on a copy of another size.
+export function plateSpot(p, width, height) {
+  if (p.top) return { x0: p.x0 / width, x1: (p.x0 + p.top.length) / width, y0: Math.min(...p.top) / height, y1: Math.max(...p.bottom) / height };
+  const x0 = p.x0 - p.h * p.left, x1 = p.x1 + p.h * p.right, ends = [x0, x1].map((x) => p.my + p.k * (x - p.mx));
+  return { x0: x0 / width, x1: x1 / width, y0: (Math.min(...ends) - p.h * p.up) / height, y1: (Math.max(...ends) + p.h * p.down) / height };
+}
+// An AI sometimes writes made-up letters on a plate we blanked, and those could be somebody's real number. Of the plates found
+// in its picture, these are the ones on a spot we had covered. It may have moved things a little, so close by counts.
+export function onSpots(found, spots, width, height) {
+  return found.filter((p) => { const a = plateSpot(p, width, height), x = (a.x0 + a.x1) / 2, y = (a.y0 + a.y1) / 2; return spots.some((s) => { const w = (s.x1 - s.x0) * 0.6 + 0.015, h = (s.y1 - s.y0) * 0.6 + 0.02; return Math.abs(x - (s.x0 + s.x1) / 2) < w && Math.abs(y - (s.y0 + s.y1) / 2) < h; }); });
+}
+
 // In a browser: the search runs beside the page (a worker), so nothing freezes on a phone. It uses up im. If a worker cannot start, it runs here.
 export async function searchPlates(im) {
   const { width, height } = im, copy = () => ({ data: im.data, width, height });

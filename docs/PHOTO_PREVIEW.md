@@ -15,6 +15,10 @@ The main thing on the site: say which mod you want, add a photo, see an AI pictu
    Now and then the AI hands the photo back unchanged. For wheels, wraps and roofs `lib/studio/changed.mjs` compares the two,
    and if nothing changed the server asks once more with the better model. If that is no better the page says the AI hardly
    changed anything, never "Your picture is ready". Small changes such as lowering are not judged.
+   Sometimes it also writes made-up letters on a plate we blanked, which could be somebody's real number. The page remembers
+   where plates were covered (`covered`), looks at those spots on the finished picture and blanks them again (`coverAgain`).
+   Lowering does not work: tried with firmer wording and with the better model, and the car stays at the same height. The page
+   says so, and does not spend a picture on lowering alone. It stays in the build plan.
 4. **Edit.** On the same photo, by asking again ("make the wheels gold") or picking from the list. The 3D studio is left out
    on purpose for now: the owner is not happy with the models (28 December 2026).
 5. **Get the build plan** (docs/BUILD_PLAN.md): the order to fit them, who should do each, tools, MOT, insurance and prices. The car and mods go with you.

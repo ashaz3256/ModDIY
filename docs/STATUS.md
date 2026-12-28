@@ -15,14 +15,15 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   plate readable, including on cars behind. People were blurred there but plates were not.
 - Done: `public/plates.js` finds plates on the visitor's device and blanks them before a photo can be sent. "Cover a number plate" lets them
   cover one it missed. The picture prompt says a blank plate stays blank. Tests: `test/plates.test.mjs`.
-- Found with two real pictures: one was right (black wheels), one came back unchanged and the page still called it ready. Now the server
-  notices, tries once more with the better model, and the page owns up if that did not help. The requests are worded more firmly.
+- Checked with 20 real AI pictures of five cars (2026-12-28, 22 paid calls of the 25 allowed): wheels, wraps, roofs, front lips, calipers and
+  side skirts come out well. The very first one came back unchanged and the page still called it ready: now the server notices, tries once
+  more with the better model, and the page owns up if that did not help. The requests are worded more firmly.
+- Lowering does not work in AI pictures, with either model. The page says so and does not spend a picture on it alone.
+- The AI wrote made-up letters on a blanked plate in 2 of 4 Fiesta pictures. The page now checks those spots and blanks them again.
 - Fixed: a photo or words chosen before the page's script had loaded were lost. They are picked up now.
 - Not covered by itself: white on black plates, fewer than three characters, steep angles. The page asks people to look.
 - `/hot` and `/diary` still ask people to cover the plate by hand and confirm it, because those photos are published.
 - The test photos, the results and the plates in them are not in this repo and must not be added.
-- Needs the owner: a Vercel AI Gateway key in `.env` (`AI_GATEWAY_API_KEY`) to make the 20 test pictures here. The site itself allows three
-  a day without an account.
 
 ## Phone and desktop pass (integration, 2026-12-28)
 - Why: the owner asked for every type of page to be checked at 375 px and on a desktop: layout, speed, dead links, confusing words, untrue claims, keyboard

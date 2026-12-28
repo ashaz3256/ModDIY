@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { blankPlate, findPlates, yellowPlates } from '../public/plates.js';
+import { blankPlate, findPlates, onSpots, plateSpot, yellowPlates } from '../public/plates.js';
 
 const plate = (x, y, w, h, text, { fill = '#f2f3ee', turn = 0, size = h * 0.74, lines = [text] } = {}) => `<g transform="translate(${x} ${y}) rotate(${turn})"><rect width="${w}" height="${h}" rx="${h * 0.08}" fill="${fill}"/>${lines.map((t, i) => `<text x="${w / 2}" y="${(h / lines.length) * (i + 0.5) + size * 0.35}" font-family="sans-serif" font-weight="700" font-size="${size}" letter-spacing="${size * 0.06}" text-anchor="middle" fill="#15181c">${t}</text>`).join('')}</g>`;
 const scene = (inside, body = '#a3262b') => `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><rect width="1600" height="1000" fill="#7d8790"/><rect y="700" width="1600" height="300" fill="#4c4f52"/><rect x="300" y="350" width="1000" height="420" rx="60" fill="${body}"/>${inside}</svg>`;
@@ -59,4 +59,23 @@ test('the photo page hides plates and people before a photo can be sent, and off
   assert.match(html, /await searchPlates\(/); assert.match(html, /blankPlate\(im, p, scale\)/); at('id="hide"');
   assert.ok(at('shrink(blob, check)') < at("setPhoto(c.toDataURL('image/jpeg', 0.88), note)"));
   assert.match(html, /We try to blur people and cover number plates on your device first/);
+});
+
+test('letters the AI writes on a covered plate are found again and blanked, and nothing else is touched', async () => {
+  const yellow = { fill: '#e8cb3a' }, behind = '<rect x="20" y="120" width="260" height="200" rx="20" fill="#1c2126"/>';
+  const photo = await draw(scene(behind + plate(90, 230, 104, 25, 'AB12 CDE', yellow) + plate(640, 600, 320, 68, 'AB12 CDE')), 0.9), spots = findPlates(photo).map((p) => plateSpot(p, photo.width, photo.height));
+  assert.ok(spots.length >= 2); for (const s of spots) assert.ok(s.x0 < s.x1 && s.y0 < s.y1 && s.x0 > -0.05 && s.x1 < 1.05);
+  // its picture: a little moved, new letters on both plates, and a sign that was never a plate
+  const ai = await draw(scene(behind + plate(98, 236, 104, 25, 'ZZ99 XYZ', yellow) + plate(650, 606, 320, 68, 'ZZ99 XYZ') + '<rect x="1140" y="40" width="400" height="150" fill="#2a3a2c"/>' + plate(1180, 80, 320, 68, 'AB12 CDE')), 0.9), all = findPlates(ai), ours = onSpots(all, spots, ai.width, ai.height);
+  assert.equal(hits(all, 1340, 114).length, 1, 'the sign looks like a plate'); assert.equal(hits(ours, 1340, 114).length, 0, 'but it is not where we covered one');
+  const sign = writing(ai, 1195, 90, 1485, 138); for (const p of ours) blankPlate(ai, p);
+  assert.ok(writing(ai, 665, 616, 955, 664) > 0.9, 'the car'); assert.ok(writing(ai, 104, 240, 196, 257) > 0.75, 'the car behind'); assert.equal(writing(ai, 1195, 90, 1485, 138), sign);
+  assert.deepEqual(onSpots(all, [], ai.width, ai.height), [], 'nothing was covered, so nothing is looked at again');
+});
+
+test('the page checks the AI picture before showing it, remembers what was covered, and does not spend a picture on lowering alone', () => {
+  const html = readFileSync(new URL('../public/garage.html', import.meta.url), 'utf8');
+  assert.match(html, /const made = await coverAgain\(j\.image\)/); assert.match(html, /shots\.push\(\{ key, image: made,/); assert.match(html, /covered = spots;/); assert.match(html, /covered\.push\(/); assert.match(html, /const d = \{ photo, covered,/);
+  assert.match(html, /AI pictures can’t show lowering properly yet/); assert.match(html, /\|\| fresh \|\| onlyLow;/);
+  for (const page of ['index', 'garage']) assert.doesNotMatch(readFileSync(new URL(`../public/${page}.html`, import.meta.url), 'utf8'), /e\.g\. bronze wheels and lowered/);
 });

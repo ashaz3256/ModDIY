@@ -89,12 +89,12 @@
   </div>
   <section aria-label="Your mods">
     <form class="askbox" id="askForm" onsubmit="this.dataset.early=1;return false"><label for="ask" id="askLabel">What do you want to see?</label>
-      <div class="askrow"><input id="ask" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="e.g. bronze wheels and lowered"><button class="btn ghost" type="submit">Add</button></div></form>
+      <div class="askrow"><input id="ask" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="e.g. gold wheels, black roof"><button class="btn ghost" type="submit">Add</button></div></form>
     <div class="said" id="said" role="status"></div>
     <div class="chips picked" id="picked"></div>
     <details class="browse" id="browse"><summary>Or pick from the list</summary><div id="cats"></div></details>
     <div class="viewbox"><span id="viewLabel">Your photo shows the</span><div class="seg" role="group" aria-labelledby="viewLabel"><button type="button" data-view="front">Front</button><button type="button" data-view="side">Side</button><button type="button" data-view="rear">Back</button><button type="button" data-view="interior">Inside</button></div></div>
-    <div class="go"><button class="btn" type="button" id="go" disabled>Add a photo first</button><p class="bad" id="err" role="alert"></p></div>
+    <div class="go"><p class="cap" id="ride" style="margin-bottom:10px" hidden>AI pictures can’t show lowering properly yet, so your car will look the same height. It stays in your build plan.</p><button class="btn" type="button" id="go" disabled>Add a photo first</button><p class="bad" id="err" role="alert"></p></div>
     <p class="skip" id="skip" hidden><a id="skipTo" href="/plan">Skip the picture and see the build plan</a></p>
   </section>
 </div>
@@ -118,7 +118,7 @@
   </div>
 </footer>
 <script type="module">
-import { LOOK, blankPlate, searchPlates } from '/plates.js';
+import { LOOK, blankPlate, onSpots, plateSpot, searchPlates } from '/plates.js';
 import { coverPlate, dragBox } from '/diary-photo.js';
 import { COLOURS, PHOTO_VIEWS, SEEN_FROM, bestView, colourKey, colourOption, modName, nearestColour, readAsk, shows, understood } from '/mod-ask.js';
 
@@ -127,6 +127,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const DRAFT = 'moddiy:garage-draft', MOST = 8;
 const keep = (f) => { try { return f(); } catch { return null; } };
 let photo = null, view = 'front', busy = false, turn = 0;
+let covered = [];                                                // where number plates were covered on this photo, as shares of it
 let shots = [], cur = -1;                                        // pictures made from this photo: { key, image }; cur = the one on show
 const pick = {};                                                // category id -> option key ("wheels_bronze", or "wheels:gold" for a colour not on the menu)
 
@@ -190,7 +191,7 @@ function draw() {
   $('shots').hidden = shots.length < 2;
   $('shots').innerHTML = shots.length < 2 ? '' : shots.map((s, i) => `<button type="button" data-shot="${i}" aria-pressed="${i === cur}" aria-label="Picture ${i + 1}: ${esc(s.name)}"><img src="${s.image}" alt=""></button>`).join('');
   $('askLabel').textContent = made ? 'Change something' : 'What do you want to see?';
-  $('ask').placeholder = made ? 'e.g. make the wheels gold' : 'e.g. bronze wheels and lowered';
+  $('ask').placeholder = made ? 'e.g. make the wheels gold' : 'e.g. gold wheels, black roof';
   $('picked').innerHTML = all.map((x) => `<button class="chip${shows(x.c.id, view) ? '' : ' off'}" type="button" data-cat="${x.c.id}" data-key="${esc(x.o.key)}" aria-label="Remove ${esc(nameOf(x))}"><i style="background:${esc(x.o.swatch)}"></i>${esc(nameOf(x))}</button>`).join('');
   const open = $('browse').open, inView = cats.filter((c) => shows(c.id, view));
   $('cats').innerHTML = inView.map((c) => `<h3>${esc(c.label)}</h3><div class="chips" role="group" aria-label="${esc(c.label)}">${c.options.map((o) => chip(c, o)).join('')}</div>${c.legal && pick[c.id] ? `<p class="law">${esc(c.legal)}</p>` : ''}`).join('');
@@ -198,8 +199,10 @@ function draw() {
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   const lost = all.filter((x) => !shows(x.c.id, view));
   $('viewLabel').textContent = photo ? 'Your photo shows the' : 'Use a photo of the';
-  $('go').disabled = busy || !photo || !list.length || fresh;
-  $('go').textContent = busy ? 'Working on it…' : !photo ? 'Add a photo first' : !all.length ? 'Say what you want to see' : !list.length ? 'That doesn’t show from here' : fresh ? 'Change something to go again' : made ? 'Make the new picture' : 'See it on my car';
+  const low = list.some((x) => x.o.key === 'lowered'), onlyLow = low && list.length === 1;   // the AI hands the car back at the same height, so a free picture is not spent on that alone
+  $('ride').hidden = !low;
+  $('go').disabled = busy || !photo || !list.length || fresh || onlyLow;
+  $('go').textContent = busy ? 'Working on it…' : !photo ? 'Add a photo first' : !all.length ? 'Say what you want to see' : !list.length ? 'That doesn’t show from here' : fresh ? 'Change something to go again' : onlyLow ? 'Pick another mod to see too' : made ? 'Make the new picture' : 'See it on my car';
   if (lost.length && !$('err').textContent) $('note').textContent = `${lost.map(nameOf).join(' and ')} won’t show in a photo of the ${PHOTO_VIEWS[view]}. Try one of the ${PHOTO_VIEWS[bestView(lost.map((x) => x.c.id), view)]}.`;
   else if (!lost.length && /won’t show in a photo/.test($('note').textContent)) $('note').textContent = '';
   $('three').hidden = !made || view === 'interior'; $('next').hidden = !made; $('skip').hidden = !!made || !all.length;
@@ -229,8 +232,8 @@ function wait(text) { $('wait').hidden = !text; $('waitText').textContent = text
 
 // ---------- the photo ----------
 const image = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
-function paintOn(i, most) {
-  const w = i.naturalWidth || i.width, h = i.naturalHeight || i.height, k = Math.min(1, most / Math.max(w, h)), c = document.createElement('canvas');
+function paintOn(i, most, grow = false) {
+  const w = i.naturalWidth || i.width, h = i.naturalHeight || i.height, fit = most / Math.max(w, h), k = grow ? fit : Math.min(1, fit), c = document.createElement('canvas');
   c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext('2d', { willReadFrequently: true }).drawImage(i, 0, 0, c.width, c.height);
   return c;
 }
@@ -239,14 +242,24 @@ function paintOn(i, most) {
 async function shrink(blob, check) {
   const url = URL.createObjectURL(blob);
   try {
-    const i = await image(url), c = paintOn(i, 1280); let plates;
+    const i = await image(url), c = paintOn(i, 1280); let plates, spots = [];
     if (check) try {
-      const big = paintOn(i, LOOK), scale = big.width / c.width, found = await searchPlates(big.getContext('2d').getImageData(0, 0, big.width, big.height)); big.width = big.height = 0;
+      const big = paintOn(i, LOOK), scale = big.width / c.width, found = await searchPlates(big.getContext('2d').getImageData(0, 0, big.width, big.height)); spots = found.map((p) => plateSpot(p, big.width, big.height)); big.width = big.height = 0;
       if (found.length) { const g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height); for (const p of found) blankPlate(im, p, scale); g.putImageData(im, 0, 0); }
       plates = found.length;
     } catch { /* the note asks them to look */ }
-    return { canvas: c, plates };
+    return { canvas: c, plates, spots };
   } finally { URL.revokeObjectURL(url); }
+}
+// the AI's picture, with anything it wrote on a plate we had covered blanked again
+async function coverAgain(src) {
+  if (!covered.length) return src;
+  try {
+    const i = await image(src), c = paintOn(i, 4096), big = paintOn(i, LOOK, true), scale = big.width / c.width, found = onSpots(await searchPlates(big.getContext('2d').getImageData(0, 0, big.width, big.height)), covered, big.width, big.height); big.width = big.height = 0;
+    if (!found.length) return src;
+    const g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height); for (const p of found) blankPlate(im, p, scale); g.putImageData(im, 0, 0);
+    return c.toDataURL('image/png');
+  } catch { return src; }
 }
 // drag a box over a plate that was missed. Only before the first picture: after that the photo has been sent
 let from = null;
@@ -261,6 +274,7 @@ $('drag').onpointerup = async (e) => {
   const c = paintOn(await image(photo), 1280), kx = c.width / b.w, ky = c.height / b.h, box = dragBox({ x: a.x * kx, y: a.y * ky }, { x: b.x * kx, y: b.y * ky }, c.width, c.height);
   if (!box || id !== turn) return;
   const g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height); coverPlate(im, box); g.putImageData(im, 0, 0);
+  covered.push({ x0: box.x / c.width, x1: (box.x + box.width) / c.width, y0: box.y / c.height, y1: (box.y + box.height) / c.height });
   photo = c.toDataURL('image/jpeg', 0.92); $('before').src = photo; $('note').textContent = 'Covered. Drag over another one, or press Done covering.';
 };
 // people are blurred here, on the device, before the photo can go anywhere (the scan's own detector). It loads from a
@@ -282,7 +296,7 @@ async function tidy(canvas) {
 }
 async function setPhoto(dataUrl, note = '') {
   const i = await image(dataUrl), r = i.naturalWidth / i.naturalHeight;
-  photo = dataUrl; shots = []; cur = -1; $('before').src = dataUrl; $('stage').style.aspectRatio = i.naturalWidth + '/' + i.naturalHeight;
+  photo = dataUrl; covered = []; shots = []; cur = -1; $('before').src = dataUrl; $('stage').style.aspectRatio = i.naturalWidth + '/' + i.naturalHeight;
   $('stage').style.width = `min(100%, calc(72vh * ${r.toFixed(4)}))`;
   $('note').textContent = note; draw();
 }
@@ -290,10 +304,10 @@ async function take(blob, check = true) {
   const id = ++turn;
   $('err').textContent = ''; $('note').textContent = ''; cover(false); wait(check ? 'Hiding people and number plates. This can take 10 seconds.' : 'Loading the photo…');
   try {
-    const { canvas: c, plates } = await shrink(blob, check), plateNote = !check ? '' : plates ? 'We covered the number plates we found. If you can still read one, cover it before you go on.' : 'If you can read a number plate, cover it before you go on.';
+    const { canvas: c, plates, spots } = await shrink(blob, check), plateNote = !check ? '' : plates ? 'We covered the number plates we found. If you can still read one, cover it before you go on.' : 'If you can read a number plate, cover it before you go on.';
     const note = check ? [await tidy(c), plateNote].filter(Boolean).join(' ') : '';
     if (id !== turn) return;
-    await setPhoto(c.toDataURL('image/jpeg', 0.88), note);
+    await setPhoto(c.toDataURL('image/jpeg', 0.88), note); covered = spots;
   } catch { $('note').textContent = 'We couldn’t open that photo. Try another one, or take a new photo.'; }
   finally { if (id === turn) wait(''); }
 }
@@ -317,9 +331,9 @@ $('go').onclick = async () => {
     const r = await fetch('/api/preview', { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ image: from, angle: view, mods }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.image) throw Object.assign(new Error(j.error || 'The picture didn’t work this time. Try again.'), { code: j.code });
-    await image(j.image);
+    const made = await coverAgain(j.image); await image(made);
     faint = Boolean(j.faint);
-    shots.push({ key, image: j.image, name: list.map(nameOf).join(', '), pick: Object.fromEntries(list.map((x) => [x.c.id, x.o.key])) }); cur = shots.length - 1;
+    shots.push({ key, image: made, name: list.map(nameOf).join(', '), pick: Object.fromEntries(list.map((x) => [x.c.id, x.o.key])) }); cur = shots.length - 1;
     $('cut').value = 50; $('stage').style.setProperty('--cut', '50%');
   } catch (e) {
     $('err').textContent = e.message || 'The picture didn’t work this time. Try again.';
@@ -340,7 +354,7 @@ $('go').onclick = async () => {
 // ---------- leaving and coming back: the photo waits in this browser tab only, and is dropped once it is picked up ----------
 const small = async (src, most, q) => paintOn(await image(src), most).toDataURL('image/jpeg', q);
 async function saveDraft() {
-  const d = { photo, view, pick: { ...pick }, car: $('car').value, cur: 0, shots: [] };
+  const d = { photo, covered, view, pick: { ...pick }, car: $('car').value, cur: 0, shots: [] };
   try { const last = shots.slice(-3); d.shots = await Promise.all(last.map(async (s) => ({ ...s, image: await small(s.image, 1280, 0.85) }))); d.cur = Math.max(0, cur - (shots.length - last.length)); } catch { d.shots = []; }
   if (keep(() => { sessionStorage.setItem(DRAFT, JSON.stringify(d)); return true; })) return;
   keep(() => sessionStorage.setItem(DRAFT, JSON.stringify({ ...d, shots: [] })));      // too big for the tab's storage: keep the photo and the mods
@@ -373,7 +387,7 @@ $('car').value = String(from3d?.car || link.get('car') || draft?.car || keep(() 
 if (!draft) view = bestView(Object.keys(pick), view);
 draw();
 if (/^data:image\/jpeg;base64,/.test(draft?.photo || '')) {
-  await setPhoto(draft.photo).catch(() => {});
+  await setPhoto(draft.photo).catch(() => {}); if (Array.isArray(draft.covered)) covered = draft.covered.filter((s) => s && ['x0', 'x1', 'y0', 'y1'].every((k) => Number.isFinite(s[k])));
   if (Array.isArray(draft.shots)) { shots = draft.shots.filter((s) => /^data:image\/jpeg;base64,/.test(s?.image || '')); cur = shots.length ? Math.min(shots.length - 1, draft.cur || 0) : -1; }
   draw();
 }
