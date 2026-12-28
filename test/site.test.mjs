@@ -1,6 +1,7 @@
 // Site routes (letters of intent, car requests, data requests, account deletion, events, owner stats, banner,
 // error pages) against a mocked Supabase. No network and no paid calls.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { once } from 'node:events';
 import test from 'node:test';
 import { createApp } from '../server.mjs';
@@ -224,6 +225,19 @@ test('events are counted without cookies or IPs, unknown names are ignored, and 
   assert.equal(s.tables.scansStarted, 3);
   assert.equal(s.tables.scansFinished, 2);
   assert.equal(s.daily.find((d) => d.name === 'visit').visitors, 1);
+});
+
+test('stats tell MOT reports, plate checks, quotes and repairs apart by the page they came from', async (t) => {
+  const { sb, call } = await setup(t, { env: { OWNER_EMAILS: 'owner@example.com' } });
+  sb.addUser('owner', { email: 'owner@example.com' });
+  const empty = await (await call('/api/stats', { token: 'owner' })).json();
+  assert.deepEqual(empty.tools, { plates: 0, motReports: 0, quotesChecked: 0, repairsViewed: 0 });
+  for (const [name, path] of [['reg_looked_up', '/mot'], ['reg_looked_up', '/mot'], ['reg_looked_up', '/studio'], ['repair_viewed', '/mot'], ['repair_viewed', '/mot'], ['repair_viewed', '/mot'], ['repair_viewed', '/quote-check'], ['repair_viewed', '/repairs'], ['legal_checked', '/mod-check']])
+    assert.equal((await call('/api/events', { method: 'POST', body: { name, path } })).status, 204);
+  const s = await (await call('/api/stats', { token: 'owner' })).json();
+  assert.deepEqual(s.tools, { plates: 2, motReports: 3, quotesChecked: 1, repairsViewed: 1 });
+  const page = readFileSync(new URL('../public/stats.html', import.meta.url), 'utf8');
+  assert.ok(!page.includes("'MOT checks opened'"), 'checks of a mod are not called MOT checks'); assert.match(page, /'Mods checked against the law', s\.totals\.legal_checked/);
 });
 
 test('status banner comes from env, browsers get HTML error pages and the landing page sits at /', async (t) => {

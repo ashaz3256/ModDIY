@@ -25,6 +25,8 @@ check yourself in ten minutes, and what the rest usually costs.
 ## The ten-minute checks
 `EASY` in `public/mot-checks.js`: eight things anyone can look at without tools. The dark blue dots are the share of cars that failed on
 at least one of them, counted from the tests (not added up from the separate reasons, because one car can fail on several).
+`all.only` is the share that failed on nothing else: 9.4 of every 28 fails, so one failed MOT in three had nothing wrong that the driver
+could not have checked at home.
 If you change what a check covers, or their order, rebuild the figures. The advice was written from the DVSA inspection manual. No mechanic has
 read it yet.
 

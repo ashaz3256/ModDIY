@@ -42,8 +42,11 @@
   <div class="row" style="margin-top:0"><label class="mono" for="days" style="margin:0;align-self:center">Period</label>
     <select id="days" style="width:auto"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
     <button class="btn ghost" id="csv" type="button">Download letters (CSV)</button></div>
-  <h2>Traction</h2>
+  <h2>MOT and quotes</h2>
   <div class="tiles" id="tiles"></div>
+  <p class="help">A visitor is counted once a day and not followed from one day to the next, for privacy. So this cannot show how many people came back.</p>
+  <h2>Studio, scan and community</h2>
+  <div class="tiles" id="tilesMore"></div>
   <p class="help" id="evNote"></p>
   <div class="wide" style="margin-top:16px"><table><caption class="mono" style="text-align:left;padding:6px 0">Where visitors came from (<code>?ref=</code>, e.g. links shared with a TikTok video)</caption><thead><tr><th>Source</th><th class="n">Visits</th><th class="n">Builds started</th><th class="n">Shares</th></tr></thead><tbody id="byRef"></tbody></table></div>
   <h2>"Get this fitted" requests <span id="qTotal" class="mono"></span></h2>
@@ -93,15 +96,19 @@ async function load() {
   say('');
   try {
     const [s, l] = await Promise.all([api('/api/stats?days=' + $('days').value), api('/api/loi/stats')]);
-    const t = $('tiles'); t.replaceChildren();
-    const rowsOut = [
-      ['Visits', s.totals.visit], ['Builds started', s.totals.build_started], ['Builds saved', s.totals.build_saved],
-      ['Parts searches from the studio', s.totals.parts_opened], ['Clicks to a retailer', s.totals.part_clicked], ['Builds priced', s.totals.build_priced], ['Builds shared', s.totals.build_shared], ['Shared builds opened', s.totals.share_opened], ['TikTok videos made', s.totals.video_made], ['TikTok videos shared', s.totals.video_shared], ['Clicks to an insurer', s.totals.insurance_clicked], ['Number plate lookups', s.totals.reg_looked_up],
+    const fillTiles = (id, list) => $(id).replaceChildren(...list.map(([label, n]) => { const d = document.createElement('div'); d.className = 'tile'; const b = document.createElement('b'); b.textContent = n; const sp = document.createElement('span'); sp.textContent = label; d.append(b, sp); return d; }));
+    fillTiles('tiles', [
+      ['Visitors, counted once a day', s.daily.filter((d) => d.name === 'visit').reduce((n, d) => n + d.visitors, 0)], ['Pages opened', s.totals.visit],
+      ['Number plates checked', s.tools.plates], ['MOT reports opened', s.tools.motReports], ['Garage quotes checked', s.tools.quotesChecked],
+      ['Repair jobs viewed', s.tools.repairsViewed], ['Mods checked against the law', s.totals.legal_checked], ['Clicks to a retailer', s.totals.part_clicked],
+    ]);
+    fillTiles('tilesMore', [
+      ['Builds started', s.totals.build_started], ['Builds saved', s.totals.build_saved],
+      ['Parts searches from the studio', s.totals.parts_opened], ['Builds priced', s.totals.build_priced], ['Builds shared', s.totals.build_shared], ['Shared builds opened', s.totals.share_opened], ['TikTok videos made', s.totals.video_made], ['TikTok videos shared', s.totals.video_shared], ['Clicks to an insurer', s.totals.insurance_clicked], ['Number plate lookups on any page', s.totals.reg_looked_up],
       ['Scans started', s.tables.scansStarted], ['Scans finished', s.tables.scansFinished],
       ['Friends joined from invite links', s.tables.friendsJoined ?? 0], ['Letters signed', s.tables.letters], ['Cars requested', s.tables.carRequests],
-      ['MOT checks opened', s.totals.legal_checked], ['Repair jobs viewed', s.totals.repair_viewed], ['Repair part prices opened', s.totals.repair_parts_opened], ['Quote forms opened', s.totals.quote_opened], ['Quote requests', s.tables.quoteRequests ?? s.totals.quote_requested],
-    ];
-    for (const [label, n] of rowsOut) { const d = document.createElement('div'); d.className = 'tile'; const b = document.createElement('b'); b.textContent = n; const sp = document.createElement('span'); sp.textContent = label; d.append(b, sp); t.append(d); }
+      ['Repair part prices opened', s.totals.repair_parts_opened], ['Quote forms opened', s.totals.quote_opened], ['Quote requests', s.tables.quoteRequests ?? s.totals.quote_requested],
+    ]);
     $('evNote').textContent = s.eventsAvailable
       ? 'Visits, builds, parts searches and retailer clicks cover the chosen period and only count what the pages report. Scans, letters and car requests are counted from the database (all time).'
       : 'Event counts are unavailable: run the site tables block in supabase/schema.sql.';

@@ -16,6 +16,12 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   from the same data. See docs/MOT_PAGES.md.
 - Done: every page except the 3D studio, scan and photo garage now has the same light look, menu, footer and share picture. Notes to
   ourselves ("check before launch", "owner to confirm") and hackathon wording are off the public pages; a test keeps them off.
+- Done: one failed MOT in three had nothing wrong that the driver could not have checked at home (`all.only` in the data). It is on the home page
+  and /how-it-works, with a test that ties the words to the data.
+- Fixed: /stats called checks of a mod "MOT checks opened". It now counts number plates, MOT reports and garage quotes separately, by page.
+  Visitors are counted afresh each day, so it cannot show how many came back.
+- Changed: the parts finder no longer says it "checks the part fits"; it shows what each shop says about fit.
+- `node test/e2e.mjs --size=phone|desktop --part=pages|3d` runs a quarter of the browser test, so the parts can run side by side.
 - Checked: all 23 database tables the site needs exist on the live project (issue #3 can be closed once the owner agrees).
 - Decisions made without the owner: number plate first on the home page, quote box second; the menu is five links (MOT check, Check a quote, Repairs, Mod
   check, Account), with Find parts and 3D Studio in the footer; letters of intent signed from now on say they may be shown to investors (it

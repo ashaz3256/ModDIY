@@ -84,11 +84,13 @@ async function month(name) {
     if (t.seen.includes('|' + key + '|')) return;      // count each reason once per test, however many tyres
     t.seen += '|' + key + '|';
     t.car.why[key] = (t.car.why[key] || 0) + 1;
-    const e = easyOf[key]; if (e === undefined || t.easy & (1 << e)) return;      // each check once per test too
+    const e = easyOf[key]; if (e === undefined) t.garage = true;                    // something else was wrong as well
+    if (e === undefined || t.easy & (1 << e)) return;                              // each check once per test too
     if (!t.easy) t.car.easy[0]++;
     t.easy |= 1 << e; t.car.easy[e + 1]++;
   });
-  return { name, cars: [...cars], specs: [...specs], reasons, known };
+  let only = 0; for (const t of tests.values()) if (t.easy && !t.garage) only++;  // failed on nothing but things you can check at home
+  return { name, cars: [...cars], specs: [...specs], reasons, known, only };
 }
 
 if (!isMainThread) parentPort.postMessage(await month(workerData));
@@ -174,7 +176,8 @@ else {
   // any model of a make, and any make: for a number plate, because the DVLA does not say which model it is
   const byAge = (map, prefix, top) => Object.fromEntries(AGE_BANDS.filter((b) => map.get(prefix + b.id)?.n >= MIN_TESTS).map((b) => [b.id, withMiles(prefix + b.id, map.get(prefix + b.id), top)]));
   const brands = Object.fromEntries([...new Set([...brandAges.keys()].map((k) => k.split('|')[0]))].sort().map((make) => [make, byAge(brandAges, make + '|')]).filter(([, rows]) => Object.keys(rows).length));
-  const out = { months, tests: total.n, all: { ...summary(total), top: Object.entries(total.why).filter(([k]) => k !== 'other').sort(most).slice(0, 12).map(([k, v]) => [k, pct(v, total.n)]), easy: total.easy.map((v) => pct(v, total.n)) },
+  const out = { months, tests: total.n, all: { ...summary(total), top: Object.entries(total.why).filter(([k]) => k !== 'other').sort(most).slice(0, 12).map(([k, v]) => [k, pct(v, total.n)]), easy: total.easy.map((v) => pct(v, total.n)),
+    only: pct(parts.reduce((n, p) => n + p.only, 0), total.n) },
     ages: byAge(ages, '', 40), brands, makes: sorted };   // every reason for each age, so one model can be compared with all cars that old
   writeFileSync(new URL('../public/mot-stats.json', import.meta.url), JSON.stringify(out) + '\n');
   writeFileSync(new URL('../data/mot-models.json', import.meta.url), JSON.stringify(guessTable(parts)) + '\n');

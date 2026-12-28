@@ -110,6 +110,8 @@ test('the figures on the home page and /how-it-works match the data', () => {
   const total = Object.values(data.ages).reduce((s, a) => ({ n: s.n + a.n, fail: s.fail + a.n * a.fail, easy: s.easy + a.n * a.easy[0] }), { n: 0, fail: 0, easy: 0 });
   const fail = Math.round(total.fail / total.n), easy = Math.round(total.easy / total.n), home = read('public/index.html'), how = read('public/how-it-works.html');
   assert.ok(home.includes(`<b>${fail} in 100 cars fail first time.</b> ${easy} of those`), `should be ${fail} and ${easy}`);
+  assert.ok(home.includes(`For ${Math.round(data.all.only)} of them, nothing else was wrong.`), 'failed on nothing but home checks: ' + data.all.only);
+  assert.ok(data.all.only < data.all.easy[0] && Math.abs(data.all.only / data.all.fail - 1 / 3) < 0.02 && how.includes('One failed MOT in three'), 'about a third of all fails');
   const dots = /<div class="dots"[\s\S]*?<\/div>/.exec(home)[0]; assert.equal((dots.match(/<i class="e">/g) || []).length, easy); assert.equal((dots.match(/<i class="g">/g) || []).length, fail - easy); assert.equal((dots.match(/<i/g) || []).length, 100);
   assert.ok(home.includes(`${cars.length} models ranked`)); assert.ok(how.includes(`${Math.floor(total.n / 1e5) / 10} million`), String(total.n)); assert.ok(how.includes(`>${cars.length}<`));
 });
