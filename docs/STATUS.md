@@ -10,6 +10,15 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Waitlist for the promo videos (`feature/waitlist`, 2026-12-28)
+- Why: the M4 promo ends on "Join the waitlist" and the site had nowhere to join.
+- Done: `/waitlist` (email and car), a waitlist section and CSV on /stats, a link on the home page, the privacy notice, tests. No SQL to run and
+  no new keys. See docs/WAITLIST.md.
+- Decisions made without the owner: the waitlist is for seeing mods on your own car in 3D, because mods on a photo already work at /garage.
+  It is not in the menu or footer (that edits every page).
+- Not done: nobody is emailed when they join. That needs a verified sending address (RESEND_API_KEY and NOTIFY_FROM).
+- Needs the owner: put `moddiy.co.uk/waitlist?ref=tiktok` in the bio.
+
 ## See a mod on your car, voting and a drag race (integration, 2026-12-28)
 - Why: the owner wants asking about a mod and seeing it on a photo to be the main thing, plus a community: "how hot is your car",
   competitions people vote in, and a mini drag race.

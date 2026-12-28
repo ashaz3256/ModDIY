@@ -12,11 +12,15 @@ export async function startSupabaseMock() {
   const log = [];
   let failTable = null;
   let clock = 0;
+  const like = (value, pattern) => new RegExp('^' + pattern.split('*').map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$').test(String(value));
   const filter = (rows, params) => rows.filter((r) => [...params].every(([k, v]) => {
-    if (['select', 'order', 'limit', 'on_conflict'].includes(k)) return true;
+    if (['select', 'order', 'limit', 'offset', 'on_conflict'].includes(k)) return true;
+    // or=(col.is.null,col.not.like.x*): the only form the server uses
+    if (k === 'or') return v.slice(1, -1).split(',').some((c) => { const [col, ...o] = c.split('.'); const op = o.join('.'); return op === 'is.null' ? r[col] == null : op.startsWith('not.like.') && r[col] != null && !like(r[col], op.slice(9)); });
     const [op, ...rest] = v.split('.'); const want = rest.join('.');
     if (op === 'eq') return String(r[k]) === want;
     if (op === 'in') return want.slice(1, -1).split(',').includes(String(r[k]));
+    if (op === 'like') return r[k] != null && like(r[k], want);
     if (op === 'ilike') return String(r[k]).toLowerCase() === want.toLowerCase();
     return true;
   }));
@@ -96,7 +100,8 @@ export async function startSupabaseMock() {
     if (req.method === 'GET') {
       const rows = filter(db[table], u.searchParams);
       if (/count=exact/.test(req.headers.prefer || '')) res.setHeader('content-range', `${rows.length ? '0-0' : '*'}/${rows.length}`);
-      return send(200, rows);
+      const from = Number(u.searchParams.get('offset')) || 0;
+      return send(200, rows.slice(from, from + 1000));   // Supabase never sends more than 1,000 rows at once
     }
     if (req.method === 'PATCH') { for (const r of filter(db[table], u.searchParams)) Object.assign(r, body); return send(204); }
     if (req.method === 'DELETE') { const gone = new Set(filter(db[table], u.searchParams)); db[table] = db[table].filter((r) => !gone.has(r)); return send(204); }

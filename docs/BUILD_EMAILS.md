@@ -20,6 +20,7 @@ gets their build and its parts list, so they can come back later. It brings visi
   other emails. Their email carries a one-click unsubscribe link (`/api/build-emails/unsubscribe?t=<token>`), which
   turns updates off for that address. Tokens never leave the server in the owner list or CSV.
 - Deleting an account deletes build emails with that address. Privacy notice updated.
+- The waitlist keeps its sign-ups in the same table, marked by `source` (docs/WAITLIST.md). They are left out of everything here.
 - No new event names (to keep the shared event list stable); `/api/stats` counts rows in `tables.buildEmails`.
 
 ## Owner setup
