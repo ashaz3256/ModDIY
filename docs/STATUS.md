@@ -28,6 +28,8 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   the old version was put back. Vercel compiles server.mjs and all it imports, and renames some files; `lib/**` in `includeFiles` copied the raw code
   back over the top. The older setting had no outer braces, so it had matched nothing. Now it lists only files read by path, and a test fails if it
   lists code. **A passing build does not prove the site runs: open the branch preview's home page before merging to `main`.**
+- Live since 2026-12-28 (PR #61, then #62 with the fix). Checked on moddiy.co.uk: all 401 pages in the sitemap load, and a real number plate gives a full
+  report with the model worked out, at phone and desktop sizes. The per-tool counts now show on /stats.
 - Checked (2026-12-28): the whole browser test passes on phone and desktop. The slowest step by far is adding a mod in the 3D studio (about
   5 minutes on desktop), because the test draws the 3D without a graphics card.
 - Checked: all 23 database tables the site needs exist on the live project (issue #3 can be closed once the owner agrees).

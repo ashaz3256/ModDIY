@@ -162,7 +162,7 @@ function drawWhich() {
   if (!all.length) { $('which').innerHTML = ''; return; }
   const likely = (car.models || []).map((m) => m.model).filter((m) => all.includes(m)), chips = (likely.length ? likely : all.slice(0, 6)).slice(0, 6);
   if (car.model && !car.changing) {
-    $('which').innerHTML = car.sure && !car.demo ? `<p>We worked out that it is a ${esc(car.model)} from its engine and age. If that is wrong, change the model.</p>` : '';
+    $('which').innerHTML = car.sure && !car.demo ? `<p>We worked out the model (${esc(car.model)}) from its engine and age. If that is wrong, change it.</p>` : '';
     return;
   }
   const rest = all.filter((m) => !chips.includes(m));
