@@ -33,5 +33,25 @@ test('the files the server reads are sent to Vercel with it', () => {
     const folder = path.endsWith('/**') && path.slice(0, -3);
     assert.ok(folder ? readdirSync(new URL(folder + '/', root)).length : existsSync(new URL(path, root)), path + ' exists');
   }
-  for (const path of ['data/**', 'lib/**', 'public/index.html', 'public/mot-stats.json', 'public/404.html', 'public/error.html', 'public/models/cars.json']) assert.ok(sent.includes(path), path + ' is sent');
+  for (const path of ['data/**', 'public/index.html', 'public/mot-stats.json', 'public/404.html', 'public/error.html', 'public/models/cars.json']) assert.ok(sent.includes(path), path + ' is sent');
+});
+
+// Vercel compiles server.mjs and everything it imports, and renames some of it (public/costs.js becomes costs.mjs). includeFiles is
+// copied over the top, so listing any of that code puts the raw file back and its imports point at names that are gone. The build
+// still succeeds and then every page fails (it happened on 2026-12-28 with lib/**).
+test('includeFiles never lists code that Vercel compiles', () => {
+  const code = new Set();
+  const walk = (url) => {
+    if (code.has(url.href) || !existsSync(url)) return;
+    code.add(url.href);
+    if (!/\.m?js$/.test(url.pathname)) return;
+    for (const [, path] of readFileSync(url, 'utf8').matchAll(/(?:from\s+|import\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)) walk(new URL(path, url));
+  };
+  walk(new URL('server.mjs', root));
+  const names = [...code].map((href) => href.slice(root.href.length));
+  assert.ok(names.includes('lib/guide-help.mjs') && names.includes('public/install-guides.js') && names.length > 40, 'the imports were followed');
+  for (const path of expand(config.functions['server.mjs'].includeFiles)) {
+    const hit = names.filter((name) => (path.endsWith('/**') ? name.startsWith(path.slice(0, -2)) : name === path));
+    assert.deepEqual(hit, [], path + ' would overwrite compiled code');
+  }
 });
