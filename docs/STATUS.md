@@ -36,6 +36,10 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   - A lawyer to read the privacy notice and terms, and to confirm how long quote requests (one year), letters and car requests (two years)
     are kept. Nothing deletes old rows automatically yet.
   - Someone who works on cars to read the ten-minute checks in `public/mot-checks.js`.
+  - A decision on real MOT history for each car, the biggest thing rivals have and we don't. DVSA's own service is still closed to new
+    sign-ups (checked 2026-12-28), but UK Vehicle Data sells it prepaid: £50 plus VAT for 833 cars, credits last 12 months. It includes the
+    model, past fails, advisories and mileage. Ask them first whether a free public checker is allowed: their terms ban reselling lookups
+    without permission, adverts that use plate data, and keeping a result past midnight. Our code would also need a daily spending cap.
   - The parts search is out of Tavily credits (last seen 26 December). Results fall back to saved listings, Claude search or shop links.
   - Vercel's Hobby plan is for non-commercial sites. Move to a paid plan before earning money.
   - The GitHub repo is public, still described as a hackathon project, has no licence file, and its open issues can be read by anyone.
