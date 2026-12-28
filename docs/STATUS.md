@@ -37,8 +37,8 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   check, Account), with Find parts and 3D Studio in the footer; letters of intent signed from now on say they may be shown to investors (it
   said the A:ME judges before).
 - Needs the owner:
-  - A name (person or company) and a contact email for the privacy page. UK law asks for both. Until then it says "a small student team"
-    and points to the request form.
+  - A test email to hello@moddiy.co.uk from another account. The address was set up on 2026-12-28 (Cloudflare Email Routing, receive only). The
+    privacy page now names the owner, at their request, and gives this address, so do not put that page live until a test email has arrived.
   - A lawyer to read the privacy notice and terms, and to confirm how long quote requests (one year), letters and car requests (two years)
     are kept. Nothing deletes old rows automatically yet.
   - Someone who works on cars to read the ten-minute checks in `public/mot-checks.js`.
