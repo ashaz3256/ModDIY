@@ -53,7 +53,7 @@
           "finderPhrase": "gloss black alloy wheels",
           "preview": {
             "side": "ext",
-            "text": "Change the wheels to gloss black multi-spoke alloy wheels of the same size. Keep the tyres."
+            "text": "Replace every wheel you can see, or the wheel covers on it, with gloss black multi-spoke alloy wheels of the same size. Keep the tyres."
           }
         },
         {
@@ -64,7 +64,7 @@
           "finderPhrase": "bronze alloy wheels",
           "preview": {
             "side": "ext",
-            "text": "Change the wheels to satin bronze multi-spoke alloy wheels of the same size. Keep the tyres."
+            "text": "Replace every wheel you can see, or the wheel covers on it, with satin bronze multi-spoke alloy wheels of the same size. Keep the tyres."
           }
         },
         {
@@ -75,7 +75,7 @@
           "finderPhrase": "silver alloy wheels",
           "preview": {
             "side": "ext",
-            "text": "Change the wheels to bright silver five-spoke alloy wheels of the same size. Keep the tyres."
+            "text": "Replace every wheel you can see, or the wheel covers on it, with bright silver five-spoke alloy wheels of the same size. Keep the tyres."
           }
         }
       ]

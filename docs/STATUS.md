@@ -15,6 +15,9 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   plate readable, including on cars behind. People were blurred there but plates were not.
 - Done: `public/plates.js` finds plates on the visitor's device and blanks them before a photo can be sent. "Cover a number plate" lets them
   cover one it missed. The picture prompt says a blank plate stays blank. Tests: `test/plates.test.mjs`.
+- Found with two real pictures: one was right (black wheels), one came back unchanged and the page still called it ready. Now the server
+  notices, tries once more with the better model, and the page owns up if that did not help. The requests are worded more firmly.
+- Fixed: a photo or words chosen before the page's script had loaded were lost. They are picked up now.
 - Not covered by itself: white on black plates, fewer than three characters, steep angles. The page asks people to look.
 - `/hot` and `/diary` still ask people to cover the plate by hand and confirm it, because those photos are published.
 - The test photos, the results and the plates in them are not in this repo and must not be added.

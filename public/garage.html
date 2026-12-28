@@ -88,7 +88,7 @@
     <p class="cap" id="aiNote" hidden>This is an AI picture. The real part won’t look exactly the same, and it doesn’t show whether a part fits.</p>
   </div>
   <section aria-label="Your mods">
-    <form class="askbox" id="askForm"><label for="ask" id="askLabel">What do you want to see?</label>
+    <form class="askbox" id="askForm" onsubmit="this.dataset.early=1;return false"><label for="ask" id="askLabel">What do you want to see?</label>
       <div class="askrow"><input id="ask" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="e.g. bronze wheels and lowered"><button class="btn ghost" type="submit">Add</button></div></form>
     <div class="said" id="said" role="status"></div>
     <div class="chips picked" id="picked"></div>
@@ -308,9 +308,9 @@ $('again').onclick = () => { if (busy) return; turn++; photo = null; shots = [];
 
 // ---------- the picture ----------
 $('go').onclick = async () => {
-  const list = drawn(), mods = list.map((x) => x.o.key), key = keyOf(), from = photo;
+  const list = drawn(), mods = list.map((x) => x.o.key), key = keyOf(), from = photo; let faint = false;
   if (busy || !from || !mods.length) return;
-  cover(false); busy = true; $('err').textContent = ''; $('note').textContent = ''; $('said').textContent = ''; draw(); wait('Fitting your mods. This takes 10 to 30 seconds.');
+  cover(false); busy = true; $('err').textContent = ''; $('note').textContent = ''; $('said').textContent = ''; draw(); wait('Fitting your mods. This takes 10 to 40 seconds.');
   window.modTrack?.('build_started');
   try {
     const headers = await import('/auth.js').then((a) => a.authHeaders()).catch(() => ({}));
@@ -318,6 +318,7 @@ $('go').onclick = async () => {
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.image) throw Object.assign(new Error(j.error || 'The picture didn’t work this time. Try again.'), { code: j.code });
     await image(j.image);
+    faint = Boolean(j.faint);
     shots.push({ key, image: j.image, name: list.map(nameOf).join(', '), pick: Object.fromEntries(list.map((x) => [x.c.id, x.o.key])) }); cur = shots.length - 1;
     $('cut').value = 50; $('stage').style.setProperty('--cut', '50%');
   } catch (e) {
@@ -330,7 +331,7 @@ $('go').onclick = async () => {
   } finally {
     busy = false; wait(''); draw();
     if (shots.length && !$('err').textContent) {
-      $('note').textContent = 'Your picture is ready. Slide across it to see before and after.'; $('cut').focus({ preventScroll: true });
+      $('note').textContent = faint ? 'The AI hardly changed anything this time. Try a photo taken closer to the car, or ask for one mod at a time.' : 'Your picture is ready. Slide across it to see before and after.'; $('cut').focus({ preventScroll: true });
       $('stage').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
   }
@@ -379,6 +380,9 @@ if (/^data:image\/jpeg;base64,/.test(draft?.photo || '')) {
 const asked = keep(() => sessionStorage.getItem('moddiy_ask')); keep(() => sessionStorage.removeItem('moddiy_ask'));   // typed on the home page
 if (asked) { $('ask').value = asked.slice(0, 200); hear(asked.slice(0, 200)); }
 if (location.hash === '#golf' && !photo) $('demo').click();                    // "Try our Golf" on the home page
+// typed or chosen before this script had loaded (a slow connection): pick it up now instead of losing it
+if ($('askForm').dataset.early && $('ask').value.trim()) hear($('ask').value);
+const early = $('snap').files[0] || $('pick').files[0]; if (early && !photo) take(early);
 // the people check is a large download, so it starts when somebody goes to add a photo, not for everybody who looks at the page
 for (const id of ['snap', 'pick']) $(id).addEventListener('click', () => { import('/scan/detect.js').then((d) => d.loadDetector()).catch(() => {}); }, { once: true });
 </script>

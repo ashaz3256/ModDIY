@@ -96,6 +96,10 @@ async function chargePreview(req, site) {
     if (user) refuse('You have used today’s ' + PREVIEWS.member + ' pictures. Come back tomorrow for more.', 'used');
     refuse('That’s your ' + PREVIEWS.guest + ' free pictures for today.', 'login');
   }
+  await chargeSite(req, site, refuse);
+}
+// the ceiling for the whole site. A second try at a picture that came back unchanged counts here too, but not against the visitor
+async function chargeSite(req, site, refuse = (message, code) => { throw Object.assign(new Error(message), { status: 429, code }); }) {
   const max = Number.parseInt(process.env.PREVIEW_DAILY_MAX || '', 10);
   try { await site.limit(req, 'preview-site', Number.isFinite(max) && max >= 0 ? max : PREVIEWS.site, day, 'all'); }
   catch (e) { if (e.status !== 429) throw e; refuse('We’ve made all the pictures we can today. Try again tomorrow.', 'busy'); }
@@ -128,7 +132,7 @@ async function studio(req, res, u, site) {
       headers,
       body: payload,
     }),
-    u.pathname === '/api/preview' ? { charge: () => chargePreview(req, site) } : undefined,
+    u.pathname === '/api/preview' ? { charge: () => chargePreview(req, site), again: () => chargeSite(req, site) } : undefined,
   );
   res.writeHead(out.status, Object.fromEntries(out.headers));
   res.end(Buffer.from(await out.arrayBuffer()));

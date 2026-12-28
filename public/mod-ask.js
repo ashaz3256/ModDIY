@@ -34,7 +34,7 @@ export const COLOURS = {
 const FINISHES = { gloss: 'gloss', glossy: 'gloss', shiny: 'gloss', satin: 'satin', matte: 'matte', matt: 'matte', mat: 'matte', flat: 'matte' };
 // The parts any colour can go on, and the one sentence each picture prompt uses.
 const PAINTED = {
-  wheels: { part: 'wheels', phrase: (c) => `${c} alloy wheels`, text: (c) => `Change the colour of the wheels to ${c}. Keep the wheel design, the wheel size and the tyres as they are.` },
+  wheels: { part: 'wheels', phrase: (c) => `${c} alloy wheels`, text: (c) => `Paint every wheel you can see, or the wheel covers on it, ${c}. Keep the wheel design, the wheel size and the tyres as they are.` },
   wrap: { part: 'wrap', phrase: (c) => `${c} vinyl wrap`, text: (c) => `Wrap the body paint in ${c} vinyl. Keep trim, glass, lights and wheels as they are.` },
   calipers: { part: 'calipers', phrase: (c) => `${c} brake caliper paint kit`, text: (c) => `Paint the brake calipers visible behind the wheel spokes ${c}. Change nothing else on the wheels.` },
   roof: { part: 'roof', phrase: (c) => `${c} roof vinyl wrap`, text: (c) => `Wrap only the roof panel in ${c} vinyl. Keep the rest of the body its current colour.` },
