@@ -77,16 +77,39 @@ export const CHECKS = {
   seat_belt: { rule: OTHER + '#section-7-1-2', check: 'Pull every belt right out and look for cuts and fraying. Click it in, tug it, then check it unclips and winds back by itself.' },
   airbag_light: { rule: OTHER + '#section-7-1-6',
     check: 'Switch on the ignition. The airbag light should come on, then go out. If it stays on, it is a fail. A light that only says the passenger airbag is switched off is fine. Leave the wiring to a garage.' },
+  wheel_nut: { rule: WHEELS + '#section-5-2-1',
+    check: 'Look at each wheel and count the nuts or bolts. None should be missing. If one is missing or loose, do not drive the car until a garage has put it right.' },
+  brake_hose: { rule: BRAKES + '#section-1-1-12',
+    check: 'Turn the steering fully to one side, switch off, and look behind the front wheel with a torch. The rubber brake hose should have no deep cracks, bulges or damp patches. If you see any, do not drive the car.' },
+  anti_roll_bar: { rule: WHEELS + '#section-5-3-3',
+    check: 'Listen for a knock from the front when you drive slowly over speed bumps. The garage has to look underneath to be sure.' },
   horn: { rule: OTHER, check: 'Press it. It must be loud enough for other people on the road to hear.' },
 };
 
-// Everything the page shows for one reason, or null: { what, check, prices: [{ text, note, sources }], noPrice, job, quote, rule, source }.
+// The ten-minute check on /mot: things anyone can check on the drive, with no tools and nothing taken apart. covers: the
+// reasons in mot-stats.js each one catches. scripts/build-mot-stats.mjs counts how many tests failed on each (the `easy`
+// numbers in mot-stats.json: any of them first, then one per line here). After changing covers or the order, rebuild it.
+export const EASY = [
+  { id: 'lights', name: 'Lights', covers: ['bulbs'], rule: LIGHTS, how: CHECKS.bulbs.check },
+  { id: 'tyres', name: 'Tyres', covers: ['tyre'], rule: CHECKS.tyre.rule, how: CHECKS.tyre.check },
+  { id: 'wipe', name: 'Wipers and washers', covers: ['wipers', 'washers'], rule: SEE,
+    how: 'Top up the screenwash, then run the washers and wipers. The jets should reach the screen and the blades should clear it. Look for splits in the rubber.' },
+  { id: 'dash', name: 'Warning lights', covers: ['engine_light', 'abs_sensor', 'airbag_light', 'tpms'], rule: OTHER,
+    how: 'Switch on the ignition and watch the dashboard. The engine, ABS and airbag lights should come on, then go out. Some only go out once the engine starts. If one stays on, get it looked at before the test.' },
+  { id: 'view', name: 'Windscreen and mirrors', covers: ['windscreen', 'mirror'], rule: SEE,
+    how: 'Look for chips and cracks. Over 10 mm in front of the driver fails, or over 40 mm anywhere else the wipers sweep. Move phone holders and air fresheners out of your view, and check the mirrors are not broken or loose.' },
+  { id: 'plate', name: 'Number plates', covers: ['number_plate'], rule: CHECKS.number_plate.rule, how: CHECKS.number_plate.check },
+  { id: 'belts', name: 'Seat belts', covers: ['seat_belt'], rule: CHECKS.seat_belt.rule, how: CHECKS.seat_belt.check },
+  { id: 'horn', name: 'Horn', covers: ['horn'], rule: OTHER, how: CHECKS.horn.check },
+];
+
+// Everything the page shows for one reason, or null: { what, check, prices: [{ text, cost, unit, note, sources }], noPrice, job, quote, rule, source }.
 // quote: the repair to add to someone's quote. job: the do-it-yourself page, if there is one.
 export function reasonInfo(key) {
   const c = CHECKS[key] || {}, items = (c.items || [key]).map(itemByKey).filter(Boolean); if (!items.length) return null;
   const prices = items.flatMap((item) => item.prices.map((p, i) => {
     const r = rangeFor(item, i), [unit, extra] = r.unit.split(', plus ');   // "fitting, plus the bulb": the bulb is not in the price
-    return { text: `${items.length > 1 ? item.name + ', ' + unit : unit[0].toUpperCase() + unit.slice(1)}: ${rangeText(r)}${extra ? ', plus ' + extra : ''}`, note: r.note, sources: r.sources };
+    return { text: `${items.length > 1 ? item.name + ', ' + unit : unit[0].toUpperCase() + unit.slice(1)}: ${rangeText(r)}${extra ? ', plus ' + extra : ''}`, cost: rangeText(r), unit: unit[0].toUpperCase() + unit.slice(1) + (extra ? ', plus ' + extra : ''), note: r.note, sources: r.sources };
   }));
   return { what: c.what || items[0].what, check: c.check || '', prices, noPrice: prices.length ? '' : items[0].why || 'We could not find a price we trust, so we will not guess.',
     job: items.find((i) => i.job)?.job || null, quote: items[0].key, rule: c.rule ? MANUAL + c.rule : null, source: c.source || null };

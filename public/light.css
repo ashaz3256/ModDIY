@@ -1,5 +1,5 @@
-/* The lighter ModDIY look, on top of site.css. First used by /quote-check; add <body class="light"> and this file to move
-   another page over. One type family (Barlow, already the brand face), sentence case, and yellow kept for the number
+/* The ModDIY look, on top of site.css. Every page uses it except the 3D tools (studio, scan, garage), which are dark on
+   purpose. A page needs <body class="light"> and this file. One type family (Barlow, already the brand face), sentence case, and yellow kept for the number
    plate and the main button. Severity colours only ever mean severity. */
 body.light { --bg:#f3f5f7; --panel:#fff; --line:#dbe1e7; --line2:#b9c3cd; --ink:#15191e; --muted:#56616d; --accent:#ffd21f; --stop:#b3261e; --care:#8a5300; --go:#1a6b3c; --focus:#0b5fcc; --data:#2f6f9f; --band:#c9dbe8;
   color-scheme:light; background:var(--bg); color:var(--ink); font:400 17px/1.5 Barlow, system-ui, sans-serif; }
@@ -37,12 +37,41 @@ html:has(body.light) { background:#f3f5f7; }
 .light .hint { font-size:15px; font-weight:600; } .light .status { font-size:16px; } .light .check { color:var(--ink); font-size:16px; font-weight:400; }
 /* buttons you tap to choose something; picked is dark, because yellow means "go" */
 .chips { display:flex; flex-wrap:wrap; gap:8px; }
-.chip { display:inline-flex; align-items:center; gap:8px; text-align:left; background:#fff; border:1px solid var(--line2); border-radius:8px; color:var(--ink); font:500 16px Barlow, system-ui, sans-serif; min-height:44px; padding:8px 14px; cursor:pointer; }
-.chip:hover { background:#eef1f4; }
-.chip[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
+.chip, .fchip { display:inline-flex; align-items:center; gap:8px; text-align:left; background:#fff; border:1px solid var(--line2); border-radius:8px; color:var(--ink); font:500 16px Barlow, system-ui, sans-serif; min-height:44px; padding:8px 14px; cursor:pointer; }
+.chip:hover, .fchip:hover { background:#eef1f4; }
+.chip[aria-pressed=true], .fchip[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
 /* sections that open: summary with an arrow */
 .light summary { cursor:pointer; font-weight:600; min-height:44px; display:flex; align-items:center; gap:8px; list-style:none; } .light summary::-webkit-details-marker { display:none; }
 .light summary::before { content:""; width:8px; height:8px; border-right:2px solid; border-bottom:2px solid; transform:rotate(-45deg); flex:none; } .light details[open] > summary::before { transform:rotate(45deg); }
 /* an answer with a tint: always with words, never colour alone */
 .tone { border:1px solid var(--line2); border-radius:8px; background:#fff; } .tone.stop { border-color:#e3b4b0; background:#fbe9e7; } .tone.care { border-color:#e6cd9c; background:#fdf4e1; } .tone.ok { border-color:#afd3bd; background:#e9f5ed; }
 .tone.stop > b { color:#7d1610; } .tone.care > b { color:#6d4200; } .tone.ok > b { color:#14532e; }
+/* a number plate you can type in, with its button */
+.plate { display:flex; gap:10px; align-items:stretch; margin:0; }
+.np { flex:1; min-width:0; max-width:300px; display:flex; background:var(--accent); border:2px solid var(--ink); border-radius:9px; overflow:hidden; }
+.np:focus-within { outline:3px solid var(--focus); outline-offset:2px; }
+.np .uk { flex:none; display:flex; align-items:flex-end; justify-content:center; width:30px; padding-bottom:7px; background:#1d4ea3; color:#fff; font:700 14px/1 Barlow, system-ui, sans-serif; }
+.light .np input { flex:1; min-width:0; width:100%; min-height:56px; padding:4px 8px; border:0; border-radius:0; outline:0; background:transparent; text-align:center; text-transform:uppercase; font:700 29px/1 Barlow, system-ui, sans-serif; letter-spacing:.05em; }
+.light .np input::placeholder { color:#7a6200; opacity:1; }
+.light .btn.dark { background:var(--ink); color:#fff; } .light .btn.dark:hover { background:#333a42; }
+.plate .btn { flex:none; width:auto; white-space:nowrap; }
+@media (max-width:460px) { .plate { flex-direction:column; } .np { max-width:none; flex:none; } .plate .btn { width:100%; min-height:54px; } }
+/* 100 cars as 100 dots */
+.dots { display:grid; grid-template-columns:repeat(20, 1fr); gap:5px; max-width:460px; }
+.dots i { aspect-ratio:1; border-radius:50%; background:#d9e0e7; } .dots .e { background:#1c4e78; } .dots .g { background:#79a9cb; }
+.key { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:6px; } .key li { display:flex; gap:10px; align-items:baseline; } .key li::before { content:""; flex:none; width:12px; height:12px; border-radius:50%; background:#d9e0e7; transform:translateY(1px); }
+.key .e::before { background:#1c4e78; } .key .g::before { background:#79a9cb; } .key b { font-variant-numeric:tabular-nums; }
+/* text that acts like a link */
+.light .link { display:inline-flex; align-items:center; min-height:44px; padding:0; background:none; border:0; color:var(--ink); font:600 17px Barlow, system-ui, sans-serif; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+/* the rest of site.css in the light look, for the older pages */
+.light h1 span { color:inherit; } .light main.page { padding-top:22px; } .light main h2 { margin-top:34px; } .light main .card h2:first-child, .light main .panel h2, .light main h2:first-child { margin-top:0; }
+.light .prose p, .light .prose li, .light .credits td { color:var(--ink); } .light .prose a { color:var(--ink); } .light .credits { font-size:16px; } .light .credits th { color:var(--ink); } .light .credits th, .light .credits td { border-color:var(--line); }
+.light .check-note { background:#fdf4e1; border-color:#d98a00; border-radius:0 8px 8px 0; color:#4a3200; font-size:16px; }
+.light .status.err { color:var(--stop); } .light .btn:disabled { opacity:.55; } .light .site-banner { font-size:16px; }
+.light code { font-size:.92em; background:#e8ecf0; padding:1px 5px; border-radius:4px; }
+.light .check input { accent-color:var(--ink); }
+/* small labels and lists shared by the guides, mod ideas and car pages */
+.crumbs { font-size:15px; color:var(--muted); margin:0 0 12px; } .light .crumbs a { color:var(--muted); }
+.facts { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
+.pill { font-size:15px; font-weight:600; line-height:1.3; padding:4px 10px; border-radius:6px; background:#e8ecf0; } .pill.easy, .pill.ok, .pill.diy { background:#dff0e5; color:#14532e; } .pill.medium, .pill.care, .pill.check { background:#fbecc9; color:#6d4200; } .pill.hard, .pill.fitter, .pill.law { background:#f8dcd9; color:#7d1610; }
+.others { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 24px; } .light .others a { display:inline-flex; align-items:center; min-height:44px; padding:8px 14px; border:1px solid var(--line2); border-radius:8px; background:#fff; font-weight:500; font-size:16px; text-decoration:none; } .light .others a:hover { background:#eef1f4; } .light .others a[aria-current=page] { background:var(--ink); border-color:var(--ink); color:#fff; }

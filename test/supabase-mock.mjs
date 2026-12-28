@@ -16,6 +16,7 @@ export async function startSupabaseMock() {
     if (['select', 'order', 'limit', 'on_conflict'].includes(k)) return true;
     const [op, ...rest] = v.split('.'); const want = rest.join('.');
     if (op === 'eq') return String(r[k]) === want;
+    if (op === 'in') return want.slice(1, -1).split(',').includes(String(r[k]));
     if (op === 'ilike') return String(r[k]).toLowerCase() === want.toLowerCase();
     return true;
   }));
@@ -92,7 +93,11 @@ export async function startSupabaseMock() {
       // Prefer: return=representation answers with the saved rows, as PostgREST does
       return /return=representation/.test(req.headers.prefer || '') ? send(201, [added]) : send(201);
     }
-    if (req.method === 'GET') return send(200, filter(db[table], u.searchParams));
+    if (req.method === 'GET') {
+      const rows = filter(db[table], u.searchParams);
+      if (/count=exact/.test(req.headers.prefer || '')) res.setHeader('content-range', `${rows.length ? '0-0' : '*'}/${rows.length}`);
+      return send(200, rows);
+    }
     if (req.method === 'PATCH') { for (const r of filter(db[table], u.searchParams)) Object.assign(r, body); return send(204); }
     if (req.method === 'DELETE') { const gone = new Set(filter(db[table], u.searchParams)); db[table] = db[table].filter((r) => !gone.has(r)); return send(204); }
     return send(405, {});

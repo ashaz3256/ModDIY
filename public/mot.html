@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Will your car pass its MOT? Free check by number plate | ModDIY</title>
+<meta name="description" content="Enter your number plate. See when your MOT runs out, what cars like yours fail on, what to check yourself and what repairs usually cost. Free, no account.">
+<link rel="canonical" href="https://moddiy.co.uk/mot">
+<meta property="og:site_name" content="ModDIY">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Will your car pass its MOT?">
+<meta property="og:description" content="Enter your number plate. See what cars like yours fail on, what to check yourself and what repairs usually cost.">
+<meta property="og:url" content="https://moddiy.co.uk/mot">
+<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/mot-stats.json" as="fetch" crossorigin="anonymous">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
+<style>
+  main.page { max-width:1040px; }
+  #start { max-width:640px; } #start .lede { max-width:32em; }
+  #regMsg { margin:10px 0 0; } #regMsg.bad { color:var(--stop); font-weight:600; }
+  .alt { display:flex; flex-wrap:wrap; gap:0 22px; margin:6px 0 0; }
+  #pick { margin-top:14px; } .three { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; } .three label, .miles label { display:block; margin-bottom:4px; }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px 20px; flex-wrap:wrap; } .head h1 { margin:0; }
+  .head p { margin:6px 0 0; color:var(--muted); font-size:18px; }
+  .tag { display:inline-block; margin:0 0 10px; padding:3px 10px; border-radius:6px; background:var(--ink); color:#fff; font-size:15px; font-weight:600; }
+  #acts { margin-top:4px; } #which:not(:empty) { margin-top:12px; } #which p { margin:0; } #which .chips { margin-top:10px; } #which select { width:auto; min-height:44px; padding:8px 12px; font-weight:500; font-size:16px; }
+  .cols { display:grid; gap:34px; margin-top:24px; } .cols > * { min-width:0; }
+  .side { align-self:start; background:#fff; border:1px solid var(--line); border-radius:12px; }
+  .fact { padding:16px 18px; } .fact + .fact { border-top:1px solid var(--line); } .fact p { margin:0; } .fact .k { color:var(--muted); font-size:16px; } .fact .v { font-weight:700; font-size:22px; line-height:1.25; }
+  .fact .bad { color:var(--stop); } .fact .n { margin-top:4px; } .fact .link { font-size:16px; } .fact a.link { margin-right:18px; }
+  .odds h2 { font-size:clamp(28px, 6.6vw, 38px); line-height:1.1; letter-spacing:-.02em; margin:0 0 16px; text-wrap:balance; }
+  .odds .note { margin:14px 0 0; } .miles { margin-top:20px; max-width:340px; } .miles .opt { color:var(--muted); font-weight:400; } #milesMsg { color:var(--stop); margin:4px 0 0; } #milesMsg:empty { display:none; }
+  .part { margin-top:44px; } .part > p { margin:0 0 14px; }
+  .rows { list-style:none; margin:0; padding:0; background:#fff; border:1px solid var(--line); border-radius:12px; } .rows > li { padding:14px 18px 6px; } .rows > li + li { border-top:1px solid var(--line); }
+  .tick { display:flex; gap:14px; align-items:flex-start; cursor:pointer; font-weight:400; } .light .tick input { width:26px; height:26px; min-height:0; flex:none; margin:1px 0 0; accent-color:var(--go); }
+  .tick b, .rows .name { display:block; font-weight:700; font-size:18px; line-height:1.3; } .tick small, .rows small { display:block; color:var(--muted); font-size:16px; font-weight:400; }
+  .tick:has(input:checked) b { color:var(--muted); text-decoration:line-through; }
+  .rows details { margin:0; } .rows .easy { position:relative; padding-bottom:14px; } .rows .easy summary { position:absolute; top:8px; right:14px; min-height:44px; } .rows .easy details[open] { margin:10px 0 0 40px; } .rows .easy b { padding-right:120px; } .light .rows summary { color:var(--muted); font-size:16px; font-weight:500; min-height:40px; } .rows details p { margin:0 0 10px; } .rows details ul { margin:0 0 10px; padding-left:20px; }
+  .rows .more { display:flex; flex-wrap:wrap; gap:0 20px; } .rows .more a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; font-size:16px; } .src { color:var(--muted); font-size:15px; } .light main .src a { color:var(--muted); }
+  .pair { display:flex; justify-content:space-between; gap:16px; } .pair .cost { text-align:right; font-weight:600; flex:none; max-width:46%; } .pair .cost small { font-weight:400; }
+  .done { display:flex; align-items:center; gap:12px; margin:0 0 14px; font-weight:600; } .done .bar { flex:1; max-width:220px; height:8px; border-radius:4px; background:#dfe5eb; overflow:hidden; } .done .bar i { display:block; height:100%; background:var(--go); border-radius:4px; }
+  .next { list-style:none; margin:0; padding:0; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; } .next li + li { border-top:1px solid var(--line); }
+  .light main .next a, .next button { width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:15px 18px; text-align:left; text-decoration:none; background:none; border:0; color:var(--ink); font:400 17px/1.4 Barlow, system-ui, sans-serif; cursor:pointer; }
+  .next b { display:block; font-size:18px; } .next span { color:var(--muted); } .next a:hover, .next button:hover { background:#f7f9fa; } .next a:focus-visible, .next button:focus-visible { outline-offset:-3px; }
+  .next a::after, .next button::after { content:""; flex:none; width:9px; height:9px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(-45deg); }
+  .fine { margin-top:44px; max-width:46em; color:var(--muted); font-size:15px; } .fine p { margin:0 0 10px; } .light main .fine a { color:var(--muted); }
+  #report:focus, #report h1:focus { outline:none; }
+  @media (max-width:520px) { .three { grid-template-columns:1fr 1fr; } .three > :first-child { grid-column:1 / -1; } .rows > li { padding:14px 14px 4px; } }
+  @media (min-width:900px) { .cols { grid-template-columns:minmax(0, 1fr) 330px; gap:52px; } .side { order:2; position:sticky; top:20px; } }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body class="light">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/mot" aria-current="page">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+
+<section id="start">
+  <h1>Will your car pass its MOT?</h1>
+  <p class="lede">See what cars like yours fail on, what you can check yourself and what repairs usually cost.</p>
+  <form class="plate" id="regForm">
+    <span class="np"><span class="uk" aria-hidden="true">UK</span><input id="reg" maxlength="10" placeholder="AB12 CDE" aria-label="Your number plate" aria-describedby="regMsg" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></span>
+    <button class="btn dark" type="submit">Check my car</button>
+  </form>
+  <p class="help" id="regMsg" role="status">Free, no account. We ask the DVLA about the car and do not save your plate.</p>
+  <p class="alt"><button class="link" type="button" id="noPlate" aria-expanded="false" aria-controls="pick">Choose your car instead</button><button class="link" type="button" id="example">See an example</button></p>
+  <form id="pick" hidden>
+    <div class="three">
+      <div><label for="make">Make</label><select id="make"><option value="">Choose</option></select></div>
+      <div><label for="model">Model</label><select id="model" disabled><option value="">Choose</option></select></div>
+      <div><label for="year">Year</label><select id="year"><option value="">Choose</option></select></div>
+    </div>
+    <div class="row"><button class="btn dark" type="submit">Show me</button></div>
+    <p class="help" id="pickMsg" role="status"></p>
+  </form>
+</section>
+
+<section id="report" hidden aria-labelledby="carName">
+  <span class="tag" id="demo" hidden>Example car</span>
+  <div class="head"><div><h1 id="carName" tabindex="-1"></h1><p id="carSub"></p></div></div>
+  <p class="alt" id="acts"><button class="link" type="button" data-change hidden>Change the model</button><button class="link" type="button" id="again">Check another car</button></p>
+  <div id="which"></div>
+  <div class="cols">
+    <div class="side" id="facts"></div>
+    <div>
+      <div class="odds" id="odds" aria-live="polite"></div>
+      <div class="miles" id="milesBox"><label for="miles">Your mileage <span class="opt">for closer figures</span></label><input id="miles" inputmode="numeric" maxlength="14" placeholder="85,000" autocomplete="off" aria-describedby="milesMsg"><p id="milesMsg" role="status"></p></div>
+      <section class="part" id="easyPart" aria-labelledby="easyH"><h2 id="easyH">Check these first</h2><p id="easyLede"></p>
+        <div class="done"><span id="doneText" role="status"></span><span class="bar" aria-hidden="true"><i id="doneBar" style="width:0"></i></span></div>
+        <ul class="rows" id="easy"></ul></section>
+      <section class="part" id="garagePart" aria-labelledby="garageH"><h2 id="garageH">What else it could fail on</h2><p>These usually need a garage to spot. Knowing the usual price helps before they call you.</p>
+        <ul class="rows" id="garage"></ul></section>
+      <section class="part" aria-labelledby="nextH"><h2 id="nextH">What next?</h2><ul class="next" id="next"></ul><p class="help" id="shareMsg" role="status"></p></section>
+    </div>
+  </div>
+</section>
+
+<section class="fine">
+  <p>These are shares of real tests, not a prediction for your car. A car that has been looked after will usually do better. Prices are typical UK ranges from the sources linked under each one, read in <span id="checked">December 2026</span>.</p>
+  <p id="ogl">MOT figures: <a href="https://www.data.gov.uk/dataset/c63fca52-ae4c-4b75-bab5-8b4735e1a4c9/anonymised-mot-tests-and-results" target="_blank" rel="noopener">DVSA anonymised MOT data</a>, 10.3 million tests from February, May, August and November 2025. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence v3.0</a>. MOT and tax dates come from the DVLA and can be a few days behind. <a href="/how-it-works">How we work this out</a>.</p>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="in">
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
+  </div>
+</footer>
+
+<script type="module">
+import { SOURCES, daysLeft, reminderIcs, renewFrom, RULES } from '/quote-check.js';
+import { makeKey, modelsIn, parseMiles } from '/mot-stats.js';
+import { reasonInfo } from '/mot-checks.js';
+import { ageLabel, carName, carSlug, dotsHtml, inHundred, milesLabel, nextTest, placeOf, reportFor, titleCase } from '/mot-report.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const link = (s, cls = '') => `<a href="${esc(s.url)}"${cls && ` class="${cls}"`} target="_blank" rel="noopener">${esc(s.name)}</a>`;
+const longDate = (d) => new Date(typeof d === 'string' ? d + 'T12:00:00' : d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const monthYear = (d) => d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const SURE = 90, KEEP = 'moddiy_mot', thisYear = new Date().getFullYear();
+let data = null, car = null;      // car: { make, model, since, year, sub, mot, tax, models, sure, miles, ticks: [], demo }
+
+const ready = fetch('/mot-stats.json').then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((d) => {
+  data = d;
+  $('make').innerHTML = '<option value="">Choose</option>' + Object.keys(d.brands).map((m) => `<option value="${esc(m)}">${esc(titleCase(m))}</option>`).join('');
+});
+ready.catch(() => { say('The MOT figures did not load. Refresh the page to try again.', true); });
+$('year').innerHTML += Array.from({ length: 28 }, (_, i) => thisYear - 2 - i).map((y) => `<option>${y}</option>`).join('');
+function say(text, bad = false) { $('regMsg').textContent = text; $('regMsg').classList.toggle('bad', bad); }
+const save = () => { try { sessionStorage.setItem(KEEP, JSON.stringify(car)); } catch { /* private mode: a reload starts again */ } };   // the plate is never part of it
+
+// ---------- the report ----------
+const known = () => (car.model ? carName(car.make, car.model) : titleCase(car.make));
+const fullName = () => [car.year, known()].filter(Boolean).join(' ');
+function show(next, { push = true } = {}) {
+  car = { ticks: [], ...next };
+  $('start').hidden = true; $('report').hidden = false; $('demo').hidden = !car.demo;
+  $('miles').value = car.miles ? car.miles.toLocaleString('en-GB') : '';
+  draw(); save();
+  if (push) history.pushState(null, '', '/mot#report');
+  scrollTo({ top: 0, behavior: 'instant' }); $('carName').focus({ preventScroll: true });
+  window.modTrack?.('repair_viewed');            // an existing event, counted with this page's path
+}
+function draw() {
+  const day = nextTest({ registered: car.since?.includes('-') ? car.since : null, expiry: car.mot?.expiry }), r = reportFor(data, { make: car.make, model: car.model, since: car.since, miles: car.miles }, day);
+  $('carName').textContent = fullName(); $('carSub').textContent = car.sub || ''; document.title = `${fullName()}: MOT check | ModDIY`;
+  drawWhich(); drawFacts(day); drawOdds(r); drawEasy(r); drawGarage(r); drawNext(r);
+  $('milesBox').hidden = !r; $('easyPart').hidden = $('garagePart').hidden = !r;
+}
+function drawWhich() {
+  const make = titleCase(car.make), all = modelsIn(data, car.make); $('acts').querySelector('[data-change]').hidden = !car.model || !!car.changing || !all.length;
+  if (!all.length) { $('which').innerHTML = ''; return; }
+  const likely = (car.models || []).map((m) => m.model).filter((m) => all.includes(m)), chips = (likely.length ? likely : all.slice(0, 6)).slice(0, 6);
+  if (car.model && !car.changing) {
+    $('which').innerHTML = car.sure && !car.demo ? `<p>We worked out that it is a ${esc(car.model)} from its engine and age. If that is wrong, change the model.</p>` : '';
+    return;
+  }
+  const rest = all.filter((m) => !chips.includes(m));
+  $('which').innerHTML = `<p><b>Which ${esc(make)} is it?</b> ${likely.length ? 'The DVLA does not say, but it is probably one of these.' : 'Pick it for closer figures.'}</p>
+    <div class="chips">${chips.map((m) => `<button class="chip" type="button" data-model="${esc(m)}">${esc(m)}</button>`).join('')}${rest.length ? `<select id="other" aria-label="Another ${esc(make)}"><option value="">Another model</option>${rest.sort().map((m) => `<option>${esc(m)}</option>`).join('')}</select>` : ''}</div>`;
+}
+function drawFacts(day) {
+  const out = [], { mot, tax } = car, first = !mot?.expiry && day > new Date();
+  if (mot?.expiry) {
+    const n = daysLeft(mot.expiry), gone = n < 0 || mot.valid === false;
+    out.push(gone
+      ? `<div class="fact"><p class="k">MOT</p><p class="v bad">Ran out on ${longDate(mot.expiry)}</p><p class="n">You can only drive it to a repair or a booked MOT test.</p></div>`
+      : `<div class="fact"><p class="k">MOT runs out</p><p class="v">${longDate(mot.expiry)}</p><p class="n">${n === 0 ? 'That is today.' : `${n} day${n === 1 ? '' : 's'} left.`} ${new Date() >= new Date(renewFrom(mot.expiry) + 'T00:00:00') ? 'You can renew now and keep the same date.' : `Renew from ${longDate(renewFrom(mot.expiry))} and keep the same date.`}</p>${car.demo ? '' : `<button class="link" type="button" data-ics>Add a reminder to my calendar</button>`}</div>`);
+  } else if (first) out.push(`<div class="fact"><p class="k">First MOT due</p><p class="v">Around ${monthYear(day)}</p><p class="n">A car needs its first MOT at three years old, or four in Northern Ireland.</p></div>`);
+  else if (mot) out.push('<div class="fact"><p class="k">MOT</p><p class="v">No date on record</p><p class="n">The DVLA has no MOT for this car. Check it on <a href="https://www.gov.uk/check-mot-status" target="_blank" rel="noopener">GOV.UK</a>.</p></div>');
+  if (tax?.status) out.push(`<div class="fact"><p class="k">Road tax</p>${tax.status === 'taxed' ? `<p class="v">${tax.due ? 'Due ' + longDate(tax.due) : 'Taxed'}</p>` : tax.status === 'sorn' ? '<p class="v">Declared off the road</p><p class="n">It has a SORN, so it cannot be driven on the road.</p>' : `<p class="v bad">Not taxed</p><p class="n">${link({ name: 'Tax it on GOV.UK', url: 'https://www.gov.uk/vehicle-tax' })}</p>`}</div>`);
+  $('facts').innerHTML = out.join(''); $('facts').hidden = !out.length;
+}
+function drawOdds(r) {
+  if (!r) {
+    const age = thisYear - Number(String(car.since).slice(0, 4));
+    $('odds').innerHTML = age >= 39 ? '<h2>Old enough to be exempt</h2><p>Most cars over 40 years old do not need an MOT. Check the rules on <a href="https://www.gov.uk/historic-vehicles" target="_blank" rel="noopener">GOV.UK</a>.</p>'
+      : '<h2>Too new for an MOT</h2><p>A car needs its first MOT at three years old, or four in Northern Ireland, so there are no figures for one this new.</p>';
+    return;
+  }
+  const who = { model: `${carName(car.make, car.model)}s`, make: `${titleCase(car.make)}s`, all: 'cars of any make' }[r.of], fail = r.dots.easy + r.dots.garage;
+  const at = `${ageLabel(r.band)}${r.miles ? ' with ' + milesLabel(r.miles) : ''}`;
+  const notes = [
+    r.of === 'make' && car.model && `There were too few tests on a ${known()} this old, so this is for any ${titleCase(car.make)}.`,
+    r.of === 'all' && `There were too few tests on a ${titleCase(car.make)} this old, so this is for all makes.`,
+    car.miles && !r.miles && 'There were too few tests at your mileage, so this is for any mileage.',
+  ].filter(Boolean);
+  $('odds').innerHTML = `<h2>${fail} in 100 cars like yours fail first time</h2>
+    ${dotsHtml(r.dots, `Of 100 cars like yours, ${fail} failed and ${r.dots.pass} passed`)}
+    <ul class="key"><li class="e"><span><b>${r.dots.easy}</b> failed on something you can check at home</span></li><li class="g"><span><b>${r.dots.garage}</b> failed only on other things</span></li><li><span><b>${r.dots.pass}</b> passed</span></li></ul>
+    <p class="note">From ${r.n.toLocaleString('en-GB')} tests on ${esc(who)}, ${at}. ${r.miles ? `At any mileage it is ${Math.round(r.ageFail)} in 100.` : `The average for all cars that age is ${Math.round(r.average)}.`}</p>${notes.map((n) => `<p class="note">${esc(n)}</p>`).join('')}`;
+}
+const priceHtml = (info) => {
+  if (!info?.prices.length) return info?.noPrice ? `<p>${esc(info.noPrice)}</p>` : '';
+  const from = [...new Set(info.prices.flatMap((p) => p.sources))].map((x) => link(SOURCES[x])).join(' and '), notes = [...new Set(info.prices.map((p) => p.note).filter(Boolean))].join(' ');
+  return `<ul>${info.prices.map((p) => `<li>${esc(p.text)}</li>`).join('')}</ul><p class="src">${notes ? esc(notes) + ' ' : ''}From ${from}.</p>`;
+};
+const quoteLink = (info) => `<a href="/quote-check?add=${encodeURIComponent(info.quote)}">Check a quote for this</a>`;
+const diyLink = (info) => (info?.job ? `<a href="/repairs?${esc(new URLSearchParams({ job: info.job, car: fullName() }).toString())}">Can I do this myself?</a>` : '');
+const openKeys = (id) => new Set([...$(id).querySelectorAll('details[open]')].map((d) => d.dataset.k));      // stay open when the figures change
+function drawEasy(r) {
+  if (!r) return;
+  $('easyLede').textContent = `About ten minutes, no tools. ${r.dots.easy} of the ${r.dots.easy + r.dots.garage} that failed had at least one of these.`;
+  const open = openKeys('easy');
+  $('easy').innerHTML = r.easy.map((e) => {
+    const infos = e.covers.map(reasonInfo).filter(Boolean), priced = infos.filter((i) => i.prices.length), first = priced[0] || infos[0];
+    return `<li class="easy"><label class="tick"><input type="checkbox" data-tick="${e.id}"${car.ticks.includes(e.id) ? ' checked' : ''}><span><b>${esc(e.name)}</b><small>${inHundred(e.share)} failed on this</small></span></label>
+      <details data-k="${e.id}"${open.has(e.id) ? ' open' : ''}><summary>How to check</summary><p>${esc(e.how)}</p>${priced.length ? `<p><b>If it needs fixing</b></p>${priceHtml(first)}` : ''}<div class="more">${diyLink(first)}${priced.length ? quoteLink(first) : ''}<a href="${esc(first.rule || '')}" target="_blank" rel="noopener"${first.rule ? '' : ' hidden'}>Official MOT rule</a></div></details></li>`;
+  }).join('');
+  drawDone(r);
+}
+function drawDone(r) {
+  const all = r.easy.length, n = car.ticks.length;
+  $('doneText').textContent = n === all ? 'All done. Your car is off to a good start.' : `${n} of ${all} done`; $('doneBar').style.width = Math.round((100 * n) / all) + '%';
+}
+function drawGarage(r) {
+  if (!r) return;
+  const open = openKeys('garage');
+  $('garage').innerHTML = r.garage.map((g) => {
+    const info = reasonInfo(g.key), p = info.prices[0];
+    return `<li><div class="pair"><div><span class="name">${esc(g.label)}</span><small>${inHundred(g.share)} failed on this</small></div>${p ? `<div class="cost">${esc(p.cost)}<small>${esc(p.unit)}</small></div>` : ''}</div>
+      <details data-k="${g.key}"${open.has(g.key) ? ' open' : ''}><summary>More info</summary><p>${esc(info.what)}</p>${info.check ? `<p><b>Signs to look for</b><br>${esc(info.check)}</p>` : ''}<p><b>Usual price</b></p>${priceHtml(info)}<div class="more">${quoteLink(info)}${diyLink(info)}${info.rule ? `<a href="${esc(info.rule)}" target="_blank" rel="noopener">Official MOT rule</a>` : ''}</div></details></li>`;
+  }).join('');
+}
+function drawNext(r) {
+  const place = car.model && r ? placeOf(data, car.make, car.model, r.band) : null;
+  $('next').innerHTML = `<li><a href="https://www.gov.uk/check-mot-history" target="_blank" rel="noopener"><div><b>Look up your last MOT</b><span>Old advisories are often the next fail. Free on GOV.UK</span></div></a></li>
+    <li><a href="/quote-check"><div><b>Been given a price?</b><span>Check if the garage quote is fair</span></div></a></li>
+    ${place ? `<li><a href="/mot/${carSlug(car.make, car.model)}"><div><b>How the ${esc(carName(car.make, car.model))} compares</b><span>${place.place} of ${place.of} models that age, best first</span></div></a></li>` : `<li><a href="/mot/ranking"><div><b>Which cars fail most?</b><span>See how every model compares</span></div></a></li>`}
+    <li><button type="button" data-share><div><b>Send this to a friend</b><span>So they can check their car too</span></div></button></li>`;
+}
+
+// ---------- what people tap ----------
+$('acts').addEventListener('click', (e) => { if (e.target.closest('[data-change]')) { car.changing = true; drawWhich(); $('which').querySelector('button')?.focus(); } });
+$('which').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-model]'); if (b) choose(b.dataset.model);
+});
+$('which').addEventListener('change', (e) => { if (e.target.id === 'other' && e.target.value) choose(e.target.value); });
+function choose(model) { Object.assign(car, { model, sure: false, changing: false }); draw(); save(); $('carName').focus({ preventScroll: true }); }
+$('easy').addEventListener('change', (e) => {
+  const id = e.target.dataset.tick; if (!id) return;
+  car.ticks = e.target.checked ? [...new Set([...car.ticks, id])] : car.ticks.filter((t) => t !== id);
+  drawDone({ easy: [...$('easy').children] }); save();
+});
+// Not on 'change' too: that fires as you leave the box, and redrawing then would lose the tap that took you out of it.
+let typing; $('miles').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => {
+  const n = parseMiles($('miles').value); $('milesMsg').textContent = Number.isNaN(n) ? 'Type the full mileage, like 85,000.' : '';
+  car.miles = n || null; draw(); save();
+}, 450); });
+$('facts').addEventListener('click', (e) => {
+  if (!e.target.closest('[data-ics]')) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([reminderIcs(car.mot.expiry, fullName())], { type: 'text/calendar' }));
+  a.download = 'mot-reminder.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('next').addEventListener('click', async (e) => {
+  if (!e.target.closest('[data-share]')) return;
+  const url = `https://moddiy.co.uk/mot${car.model ? '/' + carSlug(car.make, car.model) : ''}?ref=friend`, text = 'See what your car is likely to fail its MOT on, and what to check first. Free, no sign-up.';
+  try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); $('shareMsg').textContent = 'Copied. Paste it into a message.'; } }
+  catch (err) { if (err?.name !== 'AbortError') $('shareMsg').textContent = 'Copy this link: ' + url; }
+});
+function restart({ push = true } = {}) {
+  car = null; try { sessionStorage.removeItem(KEEP); } catch { /* nothing saved */ }
+  $('report').hidden = true; $('start').hidden = false; document.title = 'Will your car pass its MOT? Free check by number plate | ModDIY';
+  if (push) history.pushState(null, '', '/mot'); scrollTo({ top: 0, behavior: 'instant' }); $('reg').focus({ preventScroll: true });
+}
+$('again').addEventListener('click', () => restart());
+addEventListener('popstate', () => { if (location.hash === '#report') restore(); else if (!$('report').hidden) { $('report').hidden = true; $('start').hidden = false; } });
+function restore() { let old = null; try { old = JSON.parse(sessionStorage.getItem(KEEP)); } catch { /* nothing saved */ } if (old?.make && data) show(old, { push: false }); return !!old?.make; }
+
+// ---------- finding the car ----------
+async function lookup(reg) {
+  const button = $('regForm').querySelector('button'); button.disabled = true; button.textContent = 'Checking…'; say('Finding your car…');
+  try {
+    const r = await fetch('/api/quote-check/car', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reg }) }), j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'The lookup did not work. Choose your car below instead.');
+    await ready; $('reg').value = ''; window.modTrack?.('reg_looked_up');
+    const v = j.vehicle, make = makeKey(v.make), top = j.models?.[0], sure = top?.share >= SURE && modelsIn(data, make).includes(top.model);
+    say('Free, no account. We ask the DVLA about the car and do not save your plate.');
+    show({ make, model: sure ? top.model : '', sure, since: v.registered || String(v.year || ''), year: v.year, mot: j.mot, tax: j.tax, models: j.models || [],
+      sub: [v.colour, v.fuel?.toLowerCase(), v.engine && v.engine + ' litre'].filter(Boolean).join(', ') });
+  } catch (err) { say(err.message, true); openPick(); } finally { button.disabled = false; button.textContent = 'Check my car'; }
+}
+$('regForm').addEventListener('submit', (e) => { e.preventDefault(); const reg = $('reg').value.trim(); if (reg) lookup(reg); else { say('Type your number plate first.', true); $('reg').focus(); } });
+function openPick() { $('pick').hidden = false; $('noPlate').setAttribute('aria-expanded', 'true'); }
+$('noPlate').addEventListener('click', () => { openPick(); $('make').focus(); });
+$('make').addEventListener('change', () => { const list = data ? modelsIn(data, $('make').value) : []; $('model').innerHTML = '<option value="">' + (list.length ? 'Choose' : 'Any model') + '</option>' + list.map((m) => `<option>${esc(m)}</option>`).join(''); $('model').disabled = !list.length; });
+$('pick').addEventListener('submit', async (e) => {
+  e.preventDefault(); const make = $('make').value, year = $('year').value;
+  if (!make || !year) { $('pickMsg').textContent = `Choose the ${!make ? 'make' : 'year'} first.`; $(make ? 'year' : 'make').focus(); return; }
+  $('pickMsg').textContent = ''; await ready; show({ make, model: $('model').value, since: year, year });
+});
+const iso = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+async function example() {
+  await ready;
+  show({ demo: true, make: 'FORD', model: 'Fiesta', sure: true, since: `${thisYear - 12}-06`, year: thisYear - 12, miles: 72000, mot: { valid: true, expiry: iso(24) }, tax: { status: 'taxed', due: iso(125) }, models: [{ model: 'Fiesta', share: 96 }], sub: 'Blue, petrol, 1.2 litre' });
+}
+$('example').addEventListener('click', example);
+
+fetch('/api/scan/reg').then((r) => r.json()).then((j) => { if (j.available) return; $('regForm').hidden = true; say('Number plate lookup is not switched on here, so choose your car.'); openPick(); }).catch(() => {});
+
+// How people arrive: a plate typed on the home page (kept in this tab only, never in the address), a link with a make and
+// model from one of the car pages, the example, or a reload.
+const params = new URLSearchParams(location.search);
+let typed = ''; try { typed = sessionStorage.getItem('moddiy_reg') || ''; sessionStorage.removeItem('moddiy_reg'); } catch { /* private mode */ }
+if (typed) { $('reg').value = typed; lookup(typed); }
+else if (location.hash === '#example') example();
+else if (location.hash === '#pick') openPick();
+else if (params.get('make')) ready.then(() => {
+  const make = makeKey(params.get('make')); if (!data.brands[make]) return;
+  openPick(); $('make').value = make; $('make').dispatchEvent(new Event('change')); $('model').value = modelsIn(data, make).includes(params.get('model')) ? params.get('model') : ''; $('year').focus();
+}).catch(() => {});
+else if (location.hash === '#report') ready.then(() => { if (!restore()) history.replaceState(null, '', '/mot'); }).catch(() => {});
+</script>
+</body>
+</html>

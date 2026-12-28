@@ -73,6 +73,11 @@ const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] }
 
 const failures = [];
 const ONLY = process.argv.find((a) => a.startsWith('--size='))?.slice(7);
+// --part=pages (the MOT report, car pages and forms) or --part=3d (login, scan, studio, community) runs half the steps, so the
+// halves can run side by side. With no --part, everything runs.
+const PART = process.argv.find((a) => a.startsWith('--part='))?.slice(7), PAGES = /^(home|a car page|public request-car form|privacy)/;
+if (PART && !['pages', '3d'].includes(PART)) throw new Error('--part is pages or 3d');
+const ran = [];
 const SIZES = { phone: { width: 390, height: 844, isMobile: true, hasTouch: true }, desktop: { width: 1280, height: 800 } };
 
 async function newPage(size) {
@@ -95,7 +100,10 @@ const horizontalScroll = (page) => page.evaluate(() => document.documentElement.
 
 async function journey(size) {
   const page = await newPage(size), step = async (name, fn) => {
+    if (PART && (PART === 'pages') !== PAGES.test(name)) return;
+    const t = Date.now();
     try { await fn(); } catch (e) { failures.push(`[${size}] ${name}: ${e.message.split('\n')[0]}`); }
+    ran.push(`${((Date.now() - t) / 1000).toFixed(1)}s ${size} ${name.slice(0, 60)}`);
   };
   const go = (path) => page.goto(base + path, { waitUntil: 'domcontentloaded' });
 
@@ -103,6 +111,28 @@ async function journey(size) {
     await go('/');
     await page.waitForSelector('h1');
     if (await horizontalScroll(page) > 1) throw new Error('home scrolls sideways');
+  });
+  await step('home: a number plate leads to the MOT report, which survives a reload and never shows the plate in the address', async () => {
+    await go('/');
+    await page.fill('#reg', 'CA64 ACT');
+    await page.click('#plate button');
+    await page.waitForSelector('#report:not([hidden])');
+    if (/CA64|ACT/i.test(page.url())) throw new Error('the plate is in the address: ' + page.url());
+    await page.click('[data-model="500"]');
+    await page.waitForFunction(() => /Fiat 500/.test(document.querySelector('#carName').textContent));
+    await page.check('[data-tick] >> nth=0');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#report:not([hidden])');
+    if (!/Fiat 500/.test(await page.textContent('#carName')) || !/^1 of 8/.test(await page.textContent('#doneText'))) throw new Error('the report was lost on reload');
+    const bad = await unnamed(page); if (bad.length) throw new Error('no accessible name: ' + bad.join(' '));
+    if (await horizontalScroll(page) > 1) throw new Error('the report scrolls sideways');
+  });
+  await step('a car page and the ranking', async () => {
+    await go('/mot/ranking');
+    await page.fill('#find', 'fiesta');
+    await page.click('a[href="/mot/ford-fiesta"]:visible');
+    await page.waitForSelector('.dots');
+    if (await horizontalScroll(page) > 1) throw new Error('the car page scrolls sideways');
   });
   await step('scan asks for login when signed out', async () => {
     await go('/scan');
@@ -335,5 +365,6 @@ try {
   await browser.close();
   app.close(); mock.close();
 }
+if (process.argv.includes('--time')) console.log(ran.join('\n'));
 if (failures.length) { console.error('E2E FAILED\n' + failures.map((f) => ' - ' + f).join('\n')); process.exit(1); }
-console.log('E2E passed on phone and desktop sizes.');
+console.log(`E2E passed: ${ONLY || 'phone and desktop'}, ${PART || 'every'} step${PART ? 's' : ''} (${ran.length} run).`);

@@ -6,32 +6,33 @@
 <title>Letter of intent · ModDIY</title>
 <meta name="description" content="Back ModDIY with a short, non-binding letter of intent. Drivers, garages, parts shops and car clubs welcome.">
 <link rel="canonical" href="https://moddiy.co.uk/loi">
-<meta property="og:title" content="Letter of intent · ModDIY"><meta property="og:description" content="Tell us you would use ModDIY. Short, non-binding, no sign-up needed."><meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Letter of intent · ModDIY"><meta property="og:description" content="Tell us you would use ModDIY. Short, non-binding, no sign-up needed."><meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/pitlane.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
 <style>
   main.page { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start; max-width:1040px; }
   h1 { font-size:clamp(40px, 7vw, 54px); }
-  form { background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:22px; }
+  form { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:22px; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .check a { color:var(--accent); }
+  .check a { color:var(--ink); }
   /* the letter itself, updating live */
-  .paper { position:sticky; top:18px; background:#f6f3ea; color:#1b1c1f; border-radius:3px; padding:34px 34px 30px; box-shadow:0 20px 60px rgba(0,0,0,.45); font:15px/1.6 Georgia, "Times New Roman", serif; }
+  .paper { position:sticky; top:18px; background:#f6f3ea; color:#1b1c1f; border-radius:8px; padding:34px 34px 30px; box-shadow:0 20px 60px rgba(0,0,0,.45); font:16px/1.6 Georgia, "Times New Roman", serif; }
   .paper .head { display:flex; justify-content:space-between; align-items:baseline; border-bottom:2px solid #1b1c1f; padding-bottom:10px; margin-bottom:18px; }
-  .paper .logo { font:800 24px "Barlow Condensed", sans-serif; text-transform:uppercase; letter-spacing:.02em; }
+  .paper .logo { font:800 24px Barlow, system-ui, sans-serif; }
   .paper .logo span { color:#8a6600; }
-  .paper .date { font:500 12px "JetBrains Mono", monospace; color:#555; }
+  .paper .date { font:500 15px Barlow, system-ui, sans-serif; color:#555; }
   .paper h2 { margin:0 0 12px; font:700 20px Georgia, serif; text-transform:none; letter-spacing:0; }
   .paper p { margin:0 0 12px; color:#1b1c1f; }
   .paper b { background:rgba(255,207,51,.35); padding:0 3px; font-weight:600; }
-  .paper .sig { margin-top:22px; padding-top:12px; border-top:1px solid #bbb; display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:13px; color:#444; }
+  .paper .sig { margin-top:22px; padding-top:12px; border-top:1px solid #bbb; display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:15px; color:#444; }
   .paper .sig .name { font:italic 26px "Brush Script MT", "Segoe Script", cursive; color:#1b1c1f; min-height:1.3em; }
-  .paper .fine { font-size:11.5px; color:#555; margin-top:16px; }
+  .paper .fine { font-size:15px; color:#555; margin-top:16px; }
   .done { text-align:center; padding:30px 10px; }
-  .done h2 { font:800 40px/.95 "Barlow Condensed"; text-transform:uppercase; margin:6px 0 10px; } .done h2 span { color:var(--accent); }
-  .done p { color:#c9ccd2; }
+  .done h2 { font:800 40px/.95 Barlow, system-ui, sans-serif; margin:6px 0 10px; } .done h2 span { color:var(--ink); }
+  .done p { color:var(--ink); }
   .done .row { display:grid; }
   @media (max-width:860px) { main.page { grid-template-columns:1fr; } .paper { position:static; } }
   @media (max-width:520px) { .two { grid-template-columns:1fr; } .paper { padding:24px 20px; } }
@@ -42,11 +43,11 @@
 </style>
 <script src="/site.js" defer></script>
 </head>
-<body>
+<body class="light">
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/demo">Find parts</a><a href="/studio">3D Studio</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile">Account</a></nav>
 </header>
 
 <main id="content" class="page" tabindex="-1">
@@ -91,7 +92,7 @@
       </div>
       <div class="field"><label class="mono" for="notes">What would you use it for? (optional)</label><textarea id="notes" maxlength="1000" placeholder="e.g. Seeing wheels and a wrap on my car before I buy, quoting customers with a 3D preview…"></textarea><div class="hint"></div></div>
       <div class="field"><label class="mono" for="signature">Sign by typing your full name</label><input id="signature" required autocomplete="off"><div class="hint"></div></div>
-      <label class="check"><input type="checkbox" id="agreed"> I confirm these details are true and I agree ModDIY can show this letter (name, role and organisation) as proof of demand, including to the A:ME judges. My email and phone are only used to contact me about it. I have read the <a href="/privacy">privacy notice</a>.</label>
+      <label class="check"><input type="checkbox" id="agreed"> I confirm these details are true and I agree ModDIY can show this letter (name, role and organisation) as proof of demand, including to investors. My email and phone are only used to contact me about it. I have read the <a href="/privacy">privacy notice</a>.</label>
       <div class="trap" aria-hidden="true"><label>Website <input id="website" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn" type="submit" id="submit">Sign letter</button>
       <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -124,6 +125,12 @@
     <p class="fine" id="lRef">Signed online at moddiy.co.uk.</p>
   </article>
 </main>
+<footer class="site-footer">
+  <div class="in">
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
+  </div>
+</footer>
 
 <script type="module">
 import { getUser, authHeaders } from '/auth.js';

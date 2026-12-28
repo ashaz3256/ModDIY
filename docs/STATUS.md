@@ -10,6 +10,41 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Ready to show investors (integration, 2026-12-27)
+- Why: the owner wants the site good enough to show VCs.
+- Done: the MOT check has its own page (`/mot`) and the home page leads with the number plate. 270 car pages, 36 make pages and a ranking come
+  from the same data. See docs/MOT_PAGES.md.
+- Done: every page except the 3D studio, scan and photo garage now has the same light look, menu, footer and share picture. Notes to
+  ourselves ("check before launch", "owner to confirm") and hackathon wording are off the public pages; a test keeps them off.
+- Done: one failed MOT in three had nothing wrong that the driver could not have checked at home (`all.only` in the data). It is on the home page
+  and /how-it-works, with a test that ties the words to the data.
+- Fixed: /stats called checks of a mod "MOT checks opened". It now counts number plates, MOT reports and garage quotes separately, by page.
+  Visitors are counted afresh each day, so it cannot show how many came back.
+- Changed: the parts finder no longer says it "checks the part fits"; it shows what each shop says about fit.
+- `node test/e2e.mjs --size=phone|desktop --part=pages|3d` runs a quarter of the browser test, so the parts can run side by side.
+- Fixed (2026-12-28): Vercel refused every build since c9c7d93, because `includeFiles` in vercel.json had grown past its 256 characters. The live
+  site was never affected. It is shorter now and `test/deploy.test.mjs` checks the limit. After a push, check that the Vercel build passed too.
+- Checked (2026-12-28): the whole browser test passes on phone and desktop. The slowest step by far is adding a mod in the 3D studio (about
+  5 minutes on desktop), because the test draws the 3D without a graphics card.
+- Checked: all 23 database tables the site needs exist on the live project (issue #3 can be closed once the owner agrees).
+- Decisions made without the owner: number plate first on the home page, quote box second; the menu is five links (MOT check, Check a quote, Repairs, Mod
+  check, Account), with Find parts and 3D Studio in the footer; letters of intent signed from now on say they may be shown to investors (it
+  said the A:ME judges before).
+- Needs the owner:
+  - A name (person or company) and a contact email for the privacy page. UK law asks for both. Until then it says "a small student team"
+    and points to the request form.
+  - A lawyer to read the privacy notice and terms, and to confirm how long quote requests (one year), letters and car requests (two years)
+    are kept. Nothing deletes old rows automatically yet.
+  - Someone who works on cars to read the ten-minute checks in `public/mot-checks.js`.
+  - A decision on real MOT history for each car, the biggest thing rivals have and we don't. DVSA's own service is still closed to new
+    sign-ups (checked 2026-12-28), but UK Vehicle Data sells it prepaid: £50 plus VAT for 833 cars, credits last 12 months. It includes the
+    model, past fails, advisories and mileage. Ask them first whether a free public checker is allowed: their terms ban reselling lookups
+    without permission, adverts that use plate data, and keeping a result past midnight. Our code would also need a daily spending cap.
+  - The parts search is out of Tavily credits (last seen 26 December). Results fall back to saved listings, Claude search or shop links.
+  - Vercel's Hobby plan is for non-commercial sites. Move to a paid plan before earning money.
+  - The GitHub repo is public, still described as a hackathon project, has no licence file, and its open issues can be read by anyone.
+  - 3 of the 4 Sketchfab car models may have come from games or a car maker's own tool (issue #10). Replace them before charging or advertising.
+
 ## Is your garage quote fair? (integration, 2026-12-27)
 - Why: the owner wants real users from one genuinely useful free tool, ahead of the 3D work. This is it. See docs/QUOTE_CHECK.md.
 - Done: `/quote-check` (paste a quote or MOT result, see meaning, urgency, usual price with source, questions to ask), MOT expiry by
@@ -31,7 +66,7 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - `feature/simplify` has a different menu. After merging it, keep `lib/site/nav.mjs` from here and run `node scripts/sync-nav.mjs`.
 - Next: the remaining pages (guides, ideas, community, fitters, account, legal), then the finder and the studio.
 - Needs the owner: about 10 real quotes or MOT sheets (names and plates covered) to test it on.
-- Done (2026-12-27), waiting to go live: mileage on "What does your car usually fail on?", and a number plate now shows figures
+- Live since 2026-12-27 (PR #60), checked on moddiy.co.uk with a real plate lookup: mileage on "What does your car usually fail on?", and a number plate now shows figures
   straight away for that make and age, before a model is picked (docs/QUOTE_CHECK.md, MOT figures). Each reason has a "More info" button: what it is, how to check
   it before the test, the usual price and the official rule.
 - Live since 2026-12-27 (PR #59). Checked on moddiy.co.uk: the pages work, and the number plate box returns real DVLA data with an MOT date.

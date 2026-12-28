@@ -3,47 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08090b">
+<meta name="theme-color" content="#ffffff">
 <title>Log in · ModDIY</title>
 <meta name="description" content="Log in or create a ModDIY account to keep your scans and profile.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/pitlane.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
 <style>
   .card.auth { width:100%; max-width:420px; padding:26px 22px 22px; }
   .wrap-c { display:grid; place-items:center; }
   .auth h1 { font-size:44px; }
-  .switch { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line2); border-radius:3px; margin-bottom:20px; }
-  .switch button { padding:12px 10px; min-height:44px; background:transparent; border:0; color:var(--muted); font:600 14px Inter, sans-serif; cursor:pointer; }
+  .switch { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--line2); border-radius:8px; margin-bottom:20px; }
+  .switch button { padding:12px 10px; min-height:44px; background:transparent; border:0; color:var(--muted); font:600 16px Barlow, system-ui, sans-serif; cursor:pointer; }
   .switch button[aria-selected=true] { background:var(--accent); color:#0b0b0b; }
   .input { position:relative; }
-  .peek { position:absolute; right:4px; top:50%; transform:translateY(-50%); min-height:44px; background:transparent; border:0; color:var(--muted); font:600 12.5px Inter, sans-serif; padding:6px 10px; cursor:pointer; }
+  .peek { position:absolute; right:4px; top:50%; transform:translateY(-50%); min-height:44px; background:transparent; border:0; color:var(--muted); font:600 15px Barlow, system-ui, sans-serif; padding:6px 10px; cursor:pointer; }
   .peek:hover { color:var(--ink); }
   .input input[type=password], .input input.pw { padding-right:64px; }
-  .extras { display:flex; flex-direction:column; align-items:flex-start; gap:2px; margin:0 0 16px; font-size:13px; color:var(--muted); }
+  .extras { display:flex; flex-direction:column; align-items:flex-start; gap:2px; margin:0 0 16px; font-size:15px; color:var(--muted); }
   .linkbtn { background:none; border:0; padding:8px 0; min-height:44px; color:var(--muted); font:inherit; text-decoration:underline; cursor:pointer; }
-  .linkbtn:hover { color:var(--accent); }
+  .linkbtn:hover { color:var(--ink); }
   .or { display:flex; align-items:center; gap:10px; margin:18px 0; }
   .or::before, .or::after { content:""; flex:1; height:1px; background:var(--line); }
-  .fine { color:var(--muted); font-size:12.5px; margin:14px 0 0; text-align:center; }
+  .fine { color:var(--muted); font-size:15px; margin:14px 0 0; text-align:center; }
   .fine a { color:var(--muted); }
 </style>
 <script src="/site.js" defer></script>
 </head>
-<body>
+<body class="light">
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/demo">Find parts</a><a href="/studio">3D Studio</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile">Account</a></nav>
 </header>
 
 <main id="content" class="page wrap-c" tabindex="-1">
   <form class="card auth" id="form" novalidate>
     <div class="mono" id="kicker">Welcome back</div>
     <h1 id="title">Log <span>in</span></h1>
-    <p class="lede" id="lede" style="font-size:14px">Pick up your scans and profile where you left off.</p>
+    <p class="lede" id="lede" style="font-size:16px">Pick up your scans and profile where you left off.</p>
 
     <div class="switch" role="group" aria-label="Choose log in or create account" id="switch">
       <button type="button" id="tabLogin" aria-pressed="true">Log in</button>
@@ -85,13 +86,18 @@
 
     <div id="more">
       <div class="or mono" aria-hidden="true">or</div>
-      <a class="btn ghost block" href="/demo" style="font:600 14px Inter,sans-serif;text-transform:none;letter-spacing:0">Browse parts without an account</a>
+      <a class="btn ghost block" href="/demo" style="font:600 16px Barlow, system-ui, sans-serif;text-transform:none;letter-spacing:0">Browse parts without an account</a>
       <p class="fine" id="legal" hidden>By creating an account you agree to the <a href="/terms">terms</a> and the <a href="/privacy">privacy notice</a>.</p>
       <p class="fine"><a href="/loi">Run a garage or car club? Sign a letter of intent</a></p>
     </div>
   </form>
 </main>
-<footer class="site-footer"><div class="in"><p>ModDIY is an early demo. Not affiliated with or endorsed by Volkswagen, BMW or any car maker.</p><nav aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></nav></div></footer>
+<footer class="site-footer">
+  <div class="in">
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
+  </div>
+</footer>
 
 <script type="module">
 import { supabase, isConfigured, getUser, setRemember } from '/auth.js';

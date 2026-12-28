@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08090b">
+<meta name="theme-color" content="#ffffff">
 <title>Privacy notice · ModDIY</title>
 <meta name="description" content="What ModDIY collects (accounts, car photos, letters of intent, car requests), who handles it, how long it is kept, and how to ask for it to be deleted.">
 <link rel="canonical" href="https://moddiy.co.uk/privacy">
@@ -12,41 +12,48 @@
 <meta property="og:title" content="Privacy notice · ModDIY">
 <meta property="og:description" content="What ModDIY collects (accounts, car photos, letters of intent, car requests), who handles it, how long it is kept, and how to ask for it to be deleted.">
 <meta property="og:url" content="https://moddiy.co.uk/privacy">
-<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-launch.jpg">
+<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/pitlane.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
 
 <script src="/site.js" defer></script>
 </head>
-<body>
+<body class="light">
 <a class="skip-link" href="#content">Skip to content</a>
 <header class="site-header">
   <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
-  <nav aria-label="Main"><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/demo">Find parts</a><a href="/studio">3D Studio</a><a href="/profile">Account</a></nav>
+  <nav aria-label="Main"><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/mod-check">Mod check</a><a href="/profile">Account</a></nav>
 </header>
 <main id="content" class="page narrow" tabindex="-1">
-<p class="mono">Last updated 7 December 2026</p>
-<h1>Privacy <span>notice</span></h1>
-<p class="lede">ModDIY is an early demo. This page says in plain English what we collect, why, who else touches it, and how to get it deleted.</p>
-<div class="check-note"><strong>Check before launch:</strong> this notice was drafted by the project team, not a lawyer. The owner must add the responsible person’s name and a contact address (below), and a lawyer should check it before ModDIY is promoted beyond the hackathon.</div>
+<p class="mono">Last updated 27 December 2026</p>
+<h1>Privacy notice</h1>
+<p class="lede">What we collect, why, who else sees it, and how to get it deleted.</p>
 
 <div class="prose">
+<h2>The short version</h2>
+<ul>
+  <li>The MOT check and the quote check need no account.</li>
+  <li>We do not save your number plate. A quote you paste stays on your device.</li>
+  <li>We do not sell your data or use advertising trackers.</li>
+</ul>
+
 <h2>Who is responsible</h2>
-<p>ModDIY is run by its student team for the A:ME hackathon. <strong>[Owner to add: name of the person or company responsible, and a contact email.]</strong> Until that is filled in, use the request form at the bottom of this page.</p>
+<p>ModDIY is run by a small student team. To ask about your data, use <a href="#delete">the form at the bottom of this page</a>. We reply to the email address you give.</p>
 
 <h2>What we collect and why</h2>
 <ul>
   <li><strong>Account.</strong> Your email address, your name if you give it, and your password, which is stored scrambled (hashed) by our login provider so we cannot read it. We use these so you can log in and see your own scans. Reason: to run the account you asked for.</li>
   <li><strong>Scans.</strong> When you use “Scan my car” we record that you did: the car name you typed, how many photos, the status and the time. “Quick preview” keeps your photos in your browser. “Check my car” sends the four photos to an AI service (Anthropic or Groq) so it can read your car’s paint, wheels, ride height and visible mods. Anyone in a photo is blurred on your device before it is sent, and we do not save the photos: we keep only the result (the build you confirm), and, to check the 3D car against your car, each photo’s outline and main body colour with no picture in it. Your photos are not turned into a 3D model.</li>
-  <li><strong>Number plate lookup.</strong> If you type your number plate, we send it to the DVLA to find the car’s make, year, colour, fuel and MOT date. We do not save the plate or write it to our logs. Reason: to save you typing. You can always choose the car yourself instead.</li>
+  <li><strong>Number plate lookup.</strong> If you type your number plate, we send it to the DVLA to find the car’s make, year, colour, fuel and engine size, and its MOT and tax dates. We do not save the plate or write it to our logs. The report we make from it, without the plate, stays in your browser tab until you close it. Reason: to save you typing. You can always choose the car yourself instead.</li>
   <li><strong>Garage quote check.</strong> The quote or MOT result you paste, and any mileage you type, is read by the page on your own device. It is not sent to us.</li>
   <li><strong>Car photos in the Garage and AI preview.</strong> If you use a photo there, it is sent to an AI image service to make a concept image, and the result comes back to your browser. We do not save your photo in our database. <strong>Photos of cars can show number plates, people and your home.</strong> Crop or cover them before you upload. Do not upload photos of other people’s cars or of people.</li>
   <li><strong>Build diaries.</strong> The car name, build name, each mod you log (what you did, type, date, cost, notes) and any photo you add. Before a photo leaves your device it is shrunk, its location data is removed, people are blurred, and you cover the number plate or confirm there is none. Diaries are private until you make one public; a public diary shows its entries and photos to anyone with the link, never your name or email. You can make it private again or delete it at any time, and deleting your account deletes your diaries. Reason: to keep the diary you asked for.</li>
   <li><strong>Product finder and step help.</strong> The car and mod you type, and any question or photo you send to the fitting helper, go to an AI service (Groq or Anthropic) and to search services so we can find and read listings. Your install progress and chat history are kept in your own browser, not on our server.</li>
-  <li><strong>Letters of intent.</strong> Name, role, company or club, email, optional phone, what you intend and what you would pay, your notes, a typed signature, and the <code>ref</code> tag of the link you came from. Reason: to show that people want ModDIY. With your tick, your name, role and organisation may be shown to the A:ME judges and in pitch material. Your email and phone are only used to contact you about it.</li>
+  <li><strong>Letters of intent.</strong> Name, role, company or club, email, optional phone, what you intend and what you would pay, your notes, a typed signature, and the <code>ref</code> tag of the link you came from. Reason: to show that people want ModDIY. With your tick, your name, role and organisation may be shown to investors and in pitch material. Your email and phone are only used to contact you about it.</li>
   <li><strong>Car requests.</strong> Make, model, year and email. The public “most requested cars” list shows only the car and a count, never emails.</li>
   <li><strong>"Get this fitted near me" and garage price requests.</strong> Your name, email, optional phone, postcode, car, the mods in your build, when you want them fitted and any note. Reason: you asked us to find someone to fit them. From the studio, with your tick, we pass all of this to up to 3 local fitting shops that fit those mods so they can contact you; from the repairs page we share only your car, the job and your postcode with garages we ask. We email requests through our email provider (Resend).</li>
   <li><strong>"Email me this build".</strong> Your email, the car name you typed, the mods in your build, the links to open it and find its parts, the price total if one was shown, and whether you ticked "updates". Reason: to send you the build you asked for. We only send other emails (price drops, new mods for your car) if you ticked that box, and every one has a one-click unsubscribe link. Deleting your account deletes these too.</li>
@@ -59,10 +66,11 @@
 </ul>
 
 <h2>Cookies and similar storage</h2>
-<p>We do not set advertising or tracking cookies. Your browser’s local storage is used for things you would expect: staying logged in (if you leave “remember me” on), your install progress and chat, and your last search. Clearing site data removes it. Because we use no tracking cookies there is no cookie banner. If that ever changes we will ask first.</p>
+<p>We do not set advertising or tracking cookies. Your browser’s local storage is used for things you would expect: staying logged in (if you leave “remember me” on), your install progress and chat, your last search and your MOT report. Clearing site data removes it. Because we use no tracking cookies there is no cookie banner. If that ever changes we will ask first.</p>
 
 <h2>Who else handles your data</h2>
 <ul>
+  <li><strong>The DVLA</strong>: gets your number plate if you type it in, to look up the car.</li>
   <li><strong>Supabase</strong>: our database and login provider.</li>
   <li><strong>Resend</strong>: sends us an email when you ask for fitting quotes, and sends you your build when you ask for it by email.</li>
   <li><strong>Local fitting shops and garages</strong>: if you ask to get your build fitted, up to 3 matching shops see your name, contact details, car, mods, postcode and note. For repair price requests, the garages we contact see only your car, the job and your postcode.</li>
@@ -71,14 +79,13 @@
   <li><strong>Google Fonts and jsDelivr</strong> deliver fonts and code libraries, so your browser contacts them when a page loads.</li>
 </ul>
 <p>We do not sell your data and we do not run third-party advertising or analytics trackers. Some of these services are outside the UK; their own terms and safeguards apply.</p>
-<div class="check-note"><strong>Check before launch:</strong> confirm the list of providers matches what is switched on in production, and whether international-transfer wording is needed.</div>
 
 <h2>How long we keep it</h2>
 <ul>
   <li>Account, scan records and build diaries: until you delete your account.</li>
-  <li>Fitting quote requests: up to one year after the request, unless you ask us to delete them sooner. <em>(Owner to confirm.)</em></li>
-  <li>Build emails: until you unsubscribe or ask us to delete them. <em>(Owner to confirm.)</em></li>
-  <li>Letters of intent and car requests: until you ask us to delete them, or two years after the project’s demo period, whichever is first. <em>(Owner to confirm.)</em></li>
+  <li>Fitting quote requests: up to one year after the request, unless you ask us to delete them sooner.</li>
+  <li>Build emails: until you unsubscribe or ask us to delete them.</li>
+  <li>Letters of intent and car requests: until you ask us to delete them, or for two years, whichever is first.</li>
   <li>Visit counts: kept as totals; spam-protection codes: two days.</li>
 </ul>
 
@@ -102,8 +109,8 @@
 </main>
 <footer class="site-footer">
   <div class="in">
-    <p>ModDIY is an early demo. Fitting guides are guidance, not a substitute for the kit’s own instructions. AI images are concept images. Not affiliated with or endorsed by Volkswagen, BMW or any car maker.</p>
-    <nav aria-label="Legal and help"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a><a href="/request-car">Request my car</a><a href="/loi">Letter of intent</a></nav>
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
   </div>
 </footer>
 <script type="module">
