@@ -19,10 +19,11 @@
     // account is made later, or in the tab the confirmation email opens. auth.js credits the friend after sign-in.
     if (/^f-[a-z0-9]{8}$/.test(REF)) localStorage.setItem('moddiy:invite', REF);
   } catch (e) { /* storage blocked: count without it */ }
-  window.modTrack = function (name) {
+  // step: one part of a longer job on this page, kept in the path: modTrack('build_started', 'photo') on /garage is /garage/photo
+  window.modTrack = function (name, step) {
     if (optOut || EVENTS.indexOf(name) < 0) return;
     try {
-      var body = JSON.stringify({ name: name, path: location.pathname, ref: REF });
+      var body = JSON.stringify({ name: name, path: location.pathname + (step ? '/' + step : ''), ref: REF });
       if (!(navigator.sendBeacon && navigator.sendBeacon('/api/events', new Blob([body], { type: 'application/json' })))) {
         fetch('/api/events', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
       }

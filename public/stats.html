@@ -24,7 +24,8 @@
   .tile { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; }
   .tile b { display:block; font:800 34px/1 Barlow, system-ui, sans-serif; color:var(--ink); } .tile span { color:var(--muted); font-size:15px; }
   table { border-collapse:collapse; width:100%; max-width:520px; } th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:16px; } th { color:var(--muted); font:500 15px Barlow, system-ui, sans-serif; }
-  td.n { text-align:right; font-variant-numeric:tabular-nums; } .wide { overflow-x:auto; }
+  th.n, td.n { text-align:right; } td.n { font-variant-numeric:tabular-nums; } .wide { overflow-x:auto; }
+    .refs { max-width:none; } .refs th { vertical-align:bottom; } @media (max-width:720px) { .refs th, .refs td { padding:8px 4px; } .refs th { font-size:13px; line-height:1.25; } } .refs td:first-child { font-weight:600; }
   </style>
 <script src="/site.js" defer></script>
 </head>
@@ -42,6 +43,9 @@
   <div class="row" style="margin-top:0"><label class="mono" for="days" style="margin:0;align-self:center">Period</label>
     <select id="days" style="width:auto"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
     <button class="btn ghost" id="csv" type="button">Download letters (CSV)</button></div>
+  <h2>What each link brings</h2>
+  <p class="help" id="refNote">End a link with <code>?ref=tiktok</code>, <code>?ref=insta</code> or any name of your own. <code>share</code> is the Share button on <a href="/garage">See a mod</a>. Somebody counts once a day in each column. No cookies: people whose browser asks not to be counted are missing, except from the waitlist.</p>
+  <div class="wide"><table class="refs"><thead><tr><th>Link</th><th class="n">Visits</th><th class="n">Photo added</th><th class="n">Picture made</th><th class="n">Plan opened</th><th class="n">Shared</th><th class="n">Joined waitlist</th></tr></thead><tbody id="byRef"></tbody></table></div>
   <h2>Waitlist <span id="wTotal" class="mono"></span></h2>
   <p class="help" id="wNote">People who joined on <a href="/waitlist">/waitlist</a> and have not unsubscribed. End a video link with <code>?ref=tiktok</code>, <code>?ref=insta</code> or any name of your own to see which one worked. The CSV has an unsubscribe link for each person: put it in every email you send them.</p>
   <div class="row" style="margin-top:0"><button class="btn ghost" id="wCsv" type="button">Download waitlist (CSV)</button></div>
@@ -53,7 +57,6 @@
   <h2>Studio, scan and community</h2>
   <div class="tiles" id="tilesMore"></div>
   <p class="help" id="evNote"></p>
-  <div class="wide" style="margin-top:16px"><table><caption class="mono" style="text-align:left;padding:6px 0">Where visitors came from (<code>?ref=</code>, e.g. links shared with a TikTok video)</caption><thead><tr><th>Source</th><th class="n">Visits</th><th class="n">Builds started</th><th class="n">Shares</th></tr></thead><tbody id="byRef"></tbody></table></div>
   <h2>"Get this fitted" requests <span id="qTotal" class="mono"></span></h2>
   <p class="help" id="qNote">From "Get this fitted near me" in the studio and garage price requests on /repairs. Studio requests go to up to 3 matching fitters below; anything with no fitter needs a shop found by hand. Change the status as you go.</p>
   <div class="wide"><table style="max-width:none"><thead><tr><th>When</th><th>Car and postcode</th><th>Mods</th><th>Customer</th><th>Passed to</th><th>Status</th></tr></thead><tbody id="quotes"></tbody></table></div>
@@ -118,8 +121,9 @@ async function load() {
       ? 'Visits, builds, parts searches and retailer clicks cover the chosen period and only count what the pages report. Scans, letters and car requests are counted from the database (all time).'
       : 'Event counts are unavailable: run the site tables block in supabase/schema.sql.';
     const refBody = $('byRef'); refBody.replaceChildren();
-    for (const r of s.refs || []) { const tr = refBody.insertRow(); tr.insertCell().textContent = r.ref; for (const n of [r.visits, r.builds, r.shared]) { const td = tr.insertCell(); td.className = 'n'; td.textContent = n; } }
-    if (!(s.refs || []).length) { const td = refBody.insertRow().insertCell(); td.colSpan = 4; td.textContent = 'None yet. Links shared with a TikTok video carry ?ref=tiktok.'; }
+    for (const r of s.refs || []) { const tr = refBody.insertRow(); tr.insertCell().textContent = r.ref; for (const n of [r.visitors, r.photo, r.picture, r.plan, r.sharers, r.joined]) { const td = tr.insertCell(); td.className = 'n'; td.textContent = n; } }
+    if (!(s.refs || []).length) { const td = refBody.insertRow().insertCell(); td.colSpan = 7; td.textContent = 'None yet.'; }
+    if (!s.refsAvailable) { const td = refBody.insertRow().insertCell(); td.colSpan = 7; td.textContent = 'Some of these counts could not be read just now, so they may be too low.'; }
     loadQuotes().then(loadFitters); loadReviews();
     $('loiTotal').textContent = '· ' + l.total + ' total';
     rows($('byRole'), l.byRole); rows($('bySource'), l.bySource);

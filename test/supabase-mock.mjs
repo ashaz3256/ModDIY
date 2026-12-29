@@ -22,6 +22,8 @@ export async function startSupabaseMock() {
     if (k === 'or') return v.slice(1, -1).split(',').some((c) => { const [col, ...o] = c.split('.'); const op = o.join('.'); return op === 'is.null' ? r[col] == null : op.startsWith('not.like.') && r[col] != null && !like(r[col], op.slice(9)); });
     const [op, ...rest] = v.split('.'); const want = rest.join('.');
     if (op === 'eq') return String(r[k]) === want;
+    if (op === 'gte') return r[k] != null && String(r[k]) >= want;
+    if (v === 'not.is.null') return r[k] != null;
     if (op === 'in') return want.slice(1, -1).split(',').includes(String(r[k]));
     if (op === 'like') return r[k] != null && like(r[k], want);
     if (op === 'ilike') return ilike(want).test(String(r[k]));
@@ -76,6 +78,12 @@ export async function startSupabaseMock() {
         const groups = new Map();
         for (const e of db.site_events) { const k = e.day + e.name; const g = groups.get(k) || { day: e.day, name: e.name, events: 0, v: new Set() }; g.events++; g.v.add(e.visitor); groups.set(k, g); }
         return send(200, [...groups.values()].map((g) => ({ day: g.day, name: g.name, events: g.events, visitors: g.v.size })));
+      }
+      if (name === 'site_ref_stats') {
+        if (key !== SERVICE) return send(401, { message: 'permission denied' });
+        const groups = new Map();
+        for (const e of db.site_events) if (e.ref != null && e.day >= body.p_from) { const k = e.ref + '|' + e.name, g = groups.get(k) || { ref: e.ref, name: e.name, events: 0, v: new Set() }; g.events++; g.v.add(e.visitor); groups.set(k, g); }
+        return send(200, [...groups.values()].map(({ v, ...g }) => ({ ...g, visitors: v.size })));
       }
       return send(404, { message: 'no function' });
     }

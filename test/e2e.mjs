@@ -305,6 +305,14 @@ async function journey(size) {
       await page.click('#shots button >> nth=1');
       const nameless = await unnamed(page); if (nameless.length) throw new Error('unnamed controls: ' + nameless.join(' | '));
       if (await horizontalScroll(page) > 1) throw new Error('the photo page scrolls sideways');
+      // share it: the picture is made on the device, and the link has the mods and not the photo
+      await page.click('#share'); await page.waitForFunction(() => !document.querySelector('#shareGo').disabled);
+      if (await page.evaluate(() => { const c = document.querySelector('#shareShow'); return c.width + 'x' + c.height; }) !== '1080x1920') throw new Error('the share picture is the wrong size');
+      const boxed = await unnamed(page, '#shareBox'); if (boxed.length) throw new Error('unnamed controls in the share box: ' + boxed.join(' | '));
+      await page.evaluate(() => { navigator.canShare = () => true; navigator.share = async (x) => { window.gotShared = [x.files[0].type, x.text]; }; }); await page.click('#shareGo'); await page.waitForFunction(() => window.gotShared);
+      const [type, words] = await page.evaluate(() => window.gotShared);
+      if (type !== 'image/jpeg' || !/\/garage\?mods=[a-z0-9_%:.-]+&ref=share$/i.test(words)) throw new Error('shared ' + type + ' with: ' + words);
+      await page.click('#shareClose');
       // and on to the build plan: nothing typed twice, and the photo left behind
       await page.click('#plan'); await page.waitForURL(/\/plan\?car=VW\+Golf\+Mk6&mods=/); await page.waitForSelector('.step');
       const order = await page.$$eval('.step h3', (l) => l.map((h) => h.textContent.trim().replace(/\s+/g, ' ')).join('|'));

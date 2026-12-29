@@ -50,7 +50,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/hot': '/hot.html', '/race': '/race.html', '/login': '/login.html', '/loi': '/loi.html', '/launch': '/launch.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/waitlist': '/waitlist.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
+const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/hot': '/hot.html', '/race': '/race.html', '/login': '/login.html', '/loi': '/loi.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/waitlist': '/waitlist.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
 // Mod ideas pages (lib/ideas.mjs): static files in public/ideas/, served without the .html ending like Vercel's cleanUrls.
 const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/(?:ideas|guides)\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
 // '/' is the landing page; the product finder is /demo and /build.
@@ -158,7 +158,7 @@ export async function sharedStudio(html, searchParams) {
   if (!s) return html;
   const meta = `<title>${attr(s.title)}</title>
 <meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">
-<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-launch.jpg"><meta name="twitter:card" content="summary_large_image">`;
+<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png"><meta name="twitter:card" content="summary_large_image">`;
   return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, () => meta));
 }
 // A public diary's link preview. Anything wrong (unknown id, private diary, database down) leaves the page as it is.
@@ -171,7 +171,7 @@ export async function sharedDiary(html, id, { store, host, record = () => {} }) 
     const d = publicDiary(row, entries);
     const s = diarySummary(d);
     const pic = [...d.entries].reverse().find((e) => e.photo)?.photo;
-    const image = pic && host ? 'https://' + host + pic : 'https://moddiy.co.uk/assets/moddiy-launch.jpg';
+    const image = pic && host ? 'https://' + host + pic : 'https://moddiy.co.uk/assets/moddiy-share.png';
     await record();
     const meta = `<title>${attr(s.title)}</title>
 <meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">
@@ -486,6 +486,8 @@ export function createApp(catalogue, options = {}) {
       }
       if (path.startsWith('/api/')) fail(404, 'Unknown API request.');
       if (!['GET', 'HEAD'].includes(req.method)) fail(405, 'Method unavailable.');
+      // the launch video came down on 29 December 2026: old links go to the home page
+      if (path === '/launch' || path === '/launch.html') { res.writeHead(302, { Location: '/', 'Cache-Control': 'no-cache' }); return res.end(); }
       // /mot/<car> is a page about one car, one make, or the ranking (lib/mot-pages.mjs). It only changes when we deploy, so
       // Vercel's edge may keep it for a day.
       const motName = /^\/mot\/([a-z0-9-]{1,60})$/.exec(path)?.[1];
