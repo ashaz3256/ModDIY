@@ -4,7 +4,7 @@ import test from 'node:test';
 import { analyseScan, decodePhoto, modelPhotos, SHOTS } from '../lib/scan/analyse.mjs';
 import { estimate, imageTokens, renderReport, sentSize, textTokens } from '../scripts/cost-report.mjs';
 
-const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('../public/demo/golf-' + n + '.jpg', import.meta.url)).toString('base64');
+const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('./fixtures/golf/golf-' + n + '.jpg', import.meta.url)).toString('base64');
 const photos = { front34: jpg('front'), side: jpg('left'), rear34: jpg('rear'), wheel: jpg('right') };
 const answer = JSON.parse(readFileSync(new URL('./fixtures/scan/golf-demo-answer.json', import.meta.url), 'utf8'));
 

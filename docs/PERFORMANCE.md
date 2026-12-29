@@ -47,6 +47,7 @@ Shift: under 0.1 is good.
 - The slowest single run was 2.42 s before and 2.13 s after. An earlier three-run check had one home page run at 2.56 s.
 - `/garage` has no photo to shrink. Its main content is text, which waits for the styles. It gained the Share panel, and the two copies are on different
   addresses, so most of the difference is likely noise.
-- What changed: the first photo comes in phone sizes (`srcset`, WebP), the menu stays out of sight until `site.js` has folded it, and until Barlow
-  arrives text is set in the phone's own font scaled to the same size (`light.css`). `test/phone-speed.test.mjs` holds all three.
+- What changed: the first photo came in phone sizes (`srcset`, WebP), the menu stays out of sight until `site.js` has folded it, and until Barlow
+  arrives text is set in the phone's own font scaled to the same size (`light.css`). `test/phone-speed.test.mjs` holds the last two.
 - What is left: every page waits for a style sheet from Google Fonts. Hosting the font ourselves needs the owner's yes (docs/STATUS.md).
+- The home page and waitlist numbers are with their photo. Both photos came off later the same day, so there is now less to load.

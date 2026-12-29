@@ -5,7 +5,7 @@
 
 export const ANALYSIS_SIZE = 512;
 
-// Calibrated on public/demo/golf-*.jpg scaled to 512 px: sharp photos score 150 to 165, a Gaussian blur of sigma 1
+// Calibrated on test/fixtures/golf/golf-*.jpg scaled to 512 px: sharp photos score 150 to 165, a Gaussian blur of sigma 1
 // at 1024 px about 100, sigma 2 about 54, sigma 3 about 33. See docs/STATUS.md (step 2) and test/photo-check.test.mjs.
 export const LIMITS = {
   minSharpness: 70,

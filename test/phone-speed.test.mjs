@@ -1,17 +1,22 @@
 // What keeps the home page, /garage and /waitlist quick and still on a phone (docs/PERFORMANCE.md). Reads files only.
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 const at = (p) => new URL('../public/' + p, import.meta.url), read = (p) => readFileSync(at(p), 'utf8');
 
-test('the first photo on the home page and the waitlist comes in phone sizes, keeps its place and loads first', () => {
-  for (const page of ['index.html', 'waitlist.html']) {
-    const img = /<main[\s\S]*?(<img [^>]*>)/.exec(read(page))[1], set = /srcset="([^"]+)"/.exec(img)[1].split(', ').map((x) => x.split(' '));
-    assert.match(img, /width="\d+" height="\d+"/, page); assert.match(img, /fetchpriority="high"/, page); assert.match(img, /sizes="[^"]+"/, page); assert.doesNotMatch(img, /loading="lazy"/, page);
-    for (const [file, w] of set) { const size = statSync(at(file.slice(1))).size; if (parseInt(w) <= 800) assert.ok(size < 60 * 1024, `${file} is ${size} bytes`); }
-    assert.ok(set.length >= 3, page);
+test('no picture of the owner\'s car is on the site, so the home page and waitlist have no photo to wait for', () => {
+  for (const page of ['index.html', 'waitlist.html']) assert.doesNotMatch(read(page), /<img|<picture|golf/i, page);
+  let seen = 0;
+  for (const f of readdirSync(at(''), { recursive: true }).map(String).map((x) => x.replaceAll('\\', '/'))) {
+    if (f.startsWith('vendor/')) continue; seen++;
+    assert.doesNotMatch(f, /^demo\/|showcase-render|golf-(front|left|right|rear|build)/, f);
+    if (/\.(html|js|css|json|xml|webmanifest)$/.test(f)) assert.doesNotMatch(read(f), /\/demo\/|showcase-render|golf-(front|left|right|rear|build)\.|\b(our|try our|use our) Golf\b/i, f);
   }
+  assert.ok(seen > 100, 'looked at ' + seen);
+  // the only car photo left is the parts finder's illustration of a Mk7 GTI; anything new has to be added here on purpose
+  const photos = readdirSync(at('assets')).filter((x) => /\.(jpe?g|png|webp|avif|gif)$/.test(x)).sort();
+  assert.deepEqual(photos, ['golf-gti.webp', 'mirror-caps.webp', 'mirror-carrier.webp', 'mirror-fitted.webp', 'mirror-glass.webp', 'moddiy-share.png', 'pitlane.png']);
 });
 
 test('the page does not jump: the menu waits out of sight for site.js, and only on pages that load it', () => {

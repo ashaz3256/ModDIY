@@ -74,7 +74,6 @@
       <div class="begin" id="begin">
         <input class="file" type="file" id="snap" accept="image/*" capture="environment"><label class="btn" for="snap">Take a photo</label>
         <input class="file" type="file" id="pick" accept="image/*"><label class="btn ghost" for="pick">Choose a photo</label>
-        <button class="btn ghost" type="button" id="demo">Use our Golf</button>
         <p>Works best in daylight, with the whole car in the picture.</p>
       </div>
       <img id="before" alt="Your photo" hidden>
@@ -233,7 +232,7 @@ function drawNext(list) {
 }
 $('car').addEventListener('input', () => drawNext(chosen()));
 for (const id of ['plan', 'skipTo']) $(id).addEventListener('click', async (e) => {   // keep the photo in this tab, for coming back to change something
-  keep(() => { const car = $('car').value.trim(); if (car && car !== OUR_CAR) localStorage.setItem('moddiy.repairs.car', car); });
+  keep(() => { const car = $('car').value.trim(); if (car) localStorage.setItem('moddiy.repairs.car', car); });
   if (!photo || e.ctrlKey || e.metaKey || e.shiftKey) return;
   e.preventDefault(); await saveDraft(); location.assign($(id).href);
 });
@@ -249,11 +248,11 @@ function paintOn(i, most, grow = false) {
 }
 // the photo at the size it is sent, with every number plate found in it blanked: this car's and those of cars behind it.
 // They are looked for on a bigger copy, where a small plate is still sharp. plates: how many, or undefined if it could not look
-async function shrink(blob, check) {
+async function shrink(blob) {
   const url = URL.createObjectURL(blob);
   try {
     const i = await image(url), c = paintOn(i, 1280); let plates, spots = [];
-    if (check) try {
+    try {
       const big = paintOn(i, LOOK), scale = big.width / c.width, found = await searchPlates(big.getContext('2d').getImageData(0, 0, big.width, big.height)); spots = found.map((p) => plateSpot(p, big.width, big.height)); big.width = big.height = 0;
       if (found.length) { const g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height); for (const p of found) blankPlate(im, p, scale); g.putImageData(im, 0, 0); }
       plates = found.length;
@@ -312,26 +311,19 @@ async function setPhoto(dataUrl, note = '') {
   $('stage').style.width = `min(100%, calc(72vh * ${r.toFixed(4)}))`;
   $('note').textContent = note; draw();
 }
-let ours = false;                                                // our own Golf: its plate is covered already
-async function take(blob, check = true) {
+async function take(blob) {
   const id = ++turn;
-  $('err').textContent = ''; $('note').textContent = ''; cover(false); wait(check ? 'Hiding people and number plates. This can take 10 seconds.' : 'Loading the photo…');
+  $('err').textContent = ''; $('note').textContent = ''; cover(false); wait('Hiding people and number plates. This can take 10 seconds.');
   try {
-    const { canvas: c, plates, spots } = await shrink(blob, check), plateNote = !check ? '' : plates ? 'We covered the number plates we found. If you can still read one, cover it before you go on.' : 'If you can read a number plate, cover it before you go on.';
-    const note = check ? [await tidy(c), plateNote].filter(Boolean).join(' ') : '';
+    const { canvas: c, plates, spots } = await shrink(blob), plateNote = plates ? 'We covered the number plates we found. If you can still read one, cover it before you go on.' : 'If you can read a number plate, cover it before you go on.';
+    const note = [await tidy(c), plateNote].filter(Boolean).join(' ');
     if (id !== turn) return;
-    await setPhoto(c.toDataURL('image/jpeg', 0.88), note); covered = spots; ours = !check; if (check) window.modTrack?.('build_started', 'photo');   // our own Golf is not a photo added
+    await setPhoto(c.toDataURL('image/jpeg', 0.88), note); covered = spots; window.modTrack?.('build_started', 'photo');
   } catch { $('note').textContent = 'We couldn’t open that photo. Try another one, or take a new photo.'; }
   finally { if (id === turn) wait(''); }
 }
 for (const id of ['snap', 'pick']) $(id).onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) take(f); };
-const OUR_CAR = 'VW Golf Mk6', OURS = { front: 'golf-front', side: 'golf-left', rear: 'golf-rear' };
-$('demo').onclick = async () => {
-  if (view === 'interior') view = 'side';
-  try { const r = await fetch('/demo/' + OURS[view] + '.jpg'); if (!r.ok) throw new Error(); if (!$('car').value) $('car').value = OUR_CAR; await take(await r.blob(), false); }
-  catch { $('err').textContent = 'Our photo did not load. Try again, or use your own.'; }
-};
-$('again').onclick = () => { if (busy) return; turn++; photo = null; shots = []; cur = -1; $('note').textContent = ''; $('err').textContent = ''; $('stage').removeAttribute('style'); if ($('car').value === OUR_CAR) $('car').value = ''; draw(); (getComputedStyle($('snap')).display === 'none' ? $('pick') : $('snap')).focus(); };
+$('again').onclick = () => { if (busy) return; turn++; photo = null; shots = []; cur = -1; $('note').textContent = ''; $('err').textContent = ''; $('stage').removeAttribute('style'); draw(); (getComputedStyle($('snap')).display === 'none' ? $('pick') : $('snap')).focus(); };
 
 // ---------- the picture ----------
 $('go').onclick = async () => {
@@ -404,7 +396,7 @@ $('share').onclick = async () => {
   const job = sharing = { shot, boxes: [], file: null }; $('shareCar').value = $('car').value.slice(0, 40); shareCover(false); $('shareNote').textContent = ''; $('shareWait').hidden = false; $('shareGo').disabled = $('shareHide').disabled = true; $('shareGo').textContent = 'Share';
   $('shareBox').showModal(); $('shareHead').focus();
   try {
-    const { plateless } = await shareTool(), a = await plateless(photo, !ours), b = await plateless(shot.image); if (sharing !== job) return;
+    const { plateless } = await shareTool(), a = await plateless(photo), b = await plateless(shot.image); if (sharing !== job) return;
     job.before = a.canvas; job.after = b.canvas; job.link = await linkOf(shot); await redrawShare(); if (sharing === job && job.file) $('shareNote').textContent = (a.checked && b.checked ? '' : 'We couldn’t check for number plates. ') + PLATES;
   } catch { if (sharing === job) { $('shareWait').hidden = true; $('shareNote').textContent = 'We couldn’t make the picture on this device. You can still save it or copy the link.'; } }
 };
@@ -451,7 +443,6 @@ if (/^data:image\/jpeg;base64,/.test(draft?.photo || '')) {
 }
 const asked = keep(() => sessionStorage.getItem('moddiy_ask')); keep(() => sessionStorage.removeItem('moddiy_ask'));   // typed on the home page
 if (asked) { $('ask').value = asked.slice(0, 200); hear(asked.slice(0, 200)); }
-if (location.hash === '#golf' && !photo) $('demo').click();                    // "Try our Golf" on the home page
 // typed or chosen before this script had loaded (a slow connection): pick it up now instead of losing it
 if ($('askForm').dataset.early && $('ask').value.trim()) hear($('ask').value);
 const early = $('snap').files[0] || $('pick').files[0]; if (early && !photo) take(early);

@@ -12,7 +12,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(join(ROOT, '.playwright-browsers'))) process.env.PLAYWRIGHT_BROWSERS_PATH = join(ROOT, '.playwright-browsers');
 const { chromium } = await import('playwright');
 
-const demo = JSON.parse(readFileSync(join(ROOT, 'public/demo/golf-build.json'), 'utf8')).build;
+const demo = JSON.parse(readFileSync(join(ROOT, 'test/fixtures/golf/golf-build.json'), 'utf8')).build;
 const cars = JSON.parse(readFileSync(join(ROOT, 'public/models/cars.json'), 'utf8')).map((c) => ({ ...c, hidden: false }));
 const server = createApp(await readCatalogue(), { providers: {} });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));

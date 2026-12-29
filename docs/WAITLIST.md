@@ -4,7 +4,8 @@ Where the promo videos send people ("Join the waitlist"). It asks for an email a
 for seeing mods on their own car in 3D. Mods on a photo already work at `/garage`, so the page offers that once they have joined.
 
 ## Links to put on videos
-`https://moddiy.co.uk/waitlist?ref=tiktok` (or `insta`, `youtube`, `m4-promo`, any short name). The name shows on `/stats`, so
+The short links `moddiy.co.uk/tiktok`, `/insta` and `/youtube` open the waitlist with the right name on it. For any other name use
+`https://moddiy.co.uk/waitlist?ref=m4-promo`. The name shows on `/stats`, so
 you can see which video worked. TikTok and Instagram are also recognised without it.
 
 ## How it works

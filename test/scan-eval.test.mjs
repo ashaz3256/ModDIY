@@ -15,9 +15,9 @@ function makeSets(t) {
   const set = join(dir, 'demo-golf');
   mkdirSync(set);
   for (const [shot, demo] of [['front34', 'front'], ['side', 'left'], ['rear34', 'rear'], ['wheel', 'right']])
-    copyFileSync(new URL('../public/demo/golf-' + demo + '.jpg', import.meta.url), join(set, shot + '.jpg'));
+    copyFileSync(new URL('./fixtures/golf/golf-' + demo + '.jpg', import.meta.url), join(set, shot + '.jpg'));
   mkdirSync(join(dir, 'half-set'));
-  copyFileSync(new URL('../public/demo/golf-front.jpg', import.meta.url), join(dir, 'half-set', 'front34.jpg'));
+  copyFileSync(new URL('./fixtures/golf/golf-front.jpg', import.meta.url), join(dir, 'half-set', 'front34.jpg'));
   writeFileSync(join(dir, 'answers.json'), JSON.stringify({
     'demo-golf': { car: 'vw-golf-mk6', paint: { hex: '#828484', finish: 'metallic' }, wheels: { style: 'aftermarket' }, rideOffsetMm: 0, variants: { frontBumper: 'gti' }, tint: { rear: true }, mods: [] },
   }));

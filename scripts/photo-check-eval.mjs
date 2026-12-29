@@ -19,7 +19,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 export function listPhotos(setsDir) {
   const out = [];
   const demo = { front34: 'golf-front.jpg', side: 'golf-left.jpg', rear34: 'golf-rear.jpg' };
-  for (const [shot, f] of Object.entries(demo)) out.push({ name: 'demo/' + f, shot, file: join(root, 'public', 'demo', f) });
+  for (const [shot, f] of Object.entries(demo)) out.push({ name: 'demo/' + f, shot, file: join(root, 'test', 'fixtures', 'golf', f) });
   if (existsSync(setsDir))
     for (const set of readdirSync(setsDir).sort()) {
       const dir = join(setsDir, set);

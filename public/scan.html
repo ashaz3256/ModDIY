@@ -162,7 +162,6 @@
       <button class="btn ghost" id="review" type="button" hidden style="margin-bottom:8px">Continue with my photos</button>
       <button class="btn" id="open" type="button">Open camera</button>
       <label class="btn ghost" for="pick" style="margin-top:8px">Use photos I already have</label>
-      <button class="btn ghost" id="demo" type="button" style="margin-top:8px">See a demo with our car</button>
       <p class="fine">Quick preview keeps your photos on this device. “Check my car” sends them to an AI service (Anthropic or Groq) to read the paint, wheels and ride height. We try to blur anyone in a photo first, and we do not save the photos. Daylight works best. Keep people out of the shot.</p>
     </div>
   </div>
@@ -252,7 +251,7 @@ const checks = new Array(STEPS.length).fill(null);
 window.moddiyScan = { STEPS, shots, checks };
 // the car and people finder is about 8 MB: fetch it once somebody shows they mean to scan, not for everyone who looks
 $('carName').addEventListener('focus', () => loadDetector(), { once: true });
-let step = 0, stream = null, demo = false;
+let step = 0, stream = null;
 $('carName').oninput = () => {
   const model = demoModel($('carName').value);
   const name = $('carName').value.trim(), g = standIn(name);
@@ -335,26 +334,23 @@ async function keptThumbnail(dataUrl, carShare, plates) {
   if (!plates?.length) { const small = t.getImageData(0, 0, c.width, c.height); coarsen(small); t.putImageData(small, 0, 0); }
   return c.toDataURL('image/jpeg', 0.7);
 }
-// trusted: our own demo photos, which skip the checks
-async function add(dataUrl, trusted = false) {
+async function add(dataUrl) {
   const at = step, shot = STEPS[at].id;
   $('err').textContent = ''; $('note').textContent = '';
-  let result = { ok: true, reasons: [], metrics: { framingChecked: true, trusted: true } };
-  if (!trusted) {
-    $('checking').hidden = false;
-    try { result = await inspect(dataUrl, shot); }
-    catch { result = { ok: false, reasons: [{ code: 'unreadable', message: 'Could not read that photo. Try another.' }], metrics: {} }; }
-    finally { $('checking').hidden = true; }
-  }
+  let result;
+  $('checking').hidden = false;
+  try { result = await inspect(dataUrl, shot); }
+  catch { result = { ok: false, reasons: [{ code: 'unreadable', message: 'Could not read that photo. Try another.' }], metrics: {} }; }
+  finally { $('checking').hidden = true; }
   if (!result.ok) {
     $('err').textContent = STEPS[at].name + ': ' + result.reasons[0].message;
     step = at; draw(); return false;
   }
   if (result.people?.length) dataUrl = await hidePeople(dataUrl, result.people);
   shots[at] = dataUrl; checks[at] = result;
-  if (!trusted && shot !== 'wheel' && !result.metrics.framingChecked)
+  if (shot !== 'wheel' && !result.metrics.framingChecked)
     $('note').textContent = "We couldn't check the framing on this device. Make sure the whole car is inside the outline.";
-  if (!trusted && checks.some(c => c && c.peopleChecked === false))
+  if (checks.some(c => c && c.peopleChecked === false))
     $('note').textContent = 'We could not check these photos for people. Make sure nobody is in them before you press Check my car.';
   const next = shots.findIndex(s => !s); step = next === -1 ? at : next;
   draw(); return true;
@@ -392,21 +388,6 @@ $('pick').onchange = async e => {
   }
 };
 
-// demo: our own car's photos fill the slots, and the studio opens a sample 3D car. Nothing is sent anywhere.
-$('demo').onclick = async () => {
-  demo = true; $('carName').value = 'VW Golf Mk6'; show();
-  // our demo set has no corner or wheel shots: the head-on front and rear stand in, and the wheel is cut from the side
-  const load = async n => { const img = new Image(); img.src = '/demo/golf-' + n + '.jpg'; await img.decode(); return img; };
-  try {
-    const [f, l, r] = await Promise.all(['front', 'left', 'rear'].map(load));
-    const W = l.naturalWidth, H = l.naturalHeight;
-    const pics = [shrink(f, f.naturalWidth, f.naturalHeight), shrink(l, W, H), shrink(r, r.naturalWidth, r.naturalHeight),
-      shrink(l, W, H, [W * 0.09, H * 0.6, W * 0.27, H * 0.33])];
-    for (let i = 0; i < pics.length; i++) { step = i; await add(pics[i], true); }
-  } catch {}
-  step = 0; draw();
-  $('note').textContent = 'Demo photos of our own car. The next step opens a sample 3D car.';
-};
 // Prepared-model preview: keep photos local and carry the chosen model and colours into the studio.
 const FORGE = [
   ['Preparing photo references', 18],
@@ -459,7 +440,7 @@ $('build').onclick = async () => {
     const photo = await keptThumbnail(images[0], checks[0]?.carShare, null);
     sessionStorage.setItem('moddiy:prepared', JSON.stringify({ ...car, name, paint: $('basePaint').value, wheels: $('baseWheels').value, photo, count: images.length }));
     await forge(images, name);
-  if (!demo && window.moddiyAuth) window.moddiyAuth.recordScan({ scanId: 'sample-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), carName: name, photoCount: images.length, status: 'sample_shown' });
+  if (window.moddiyAuth) window.moddiyAuth.recordScan({ scanId: 'sample-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), carName: name, photoCount: images.length, status: 'sample_shown' });
 
     location.href = '/studio?prepared=1';
   } catch (error) { $('forge').hidden = true; $('err').textContent = error.message || 'Could not prepare the preview. Please try again.'; $('build').disabled = false; }
@@ -489,16 +470,12 @@ $('analyse').onclick = async () => {
   $('cBody').innerHTML = '<div class="spin" aria-hidden="true"></div>'; $('cSave').disabled = true;
   if (stream) stream.getTracks().forEach((t) => t.stop());
   try {
-    let j;
-    if (demo) j = await (await fetch('/demo/golf-build.json')).json(); // our own car, worked out in advance: no paid call
-    else {
-      const photos = Object.fromEntries(STEPS.map((st, i) => [st.id, shots[i]]));
-      const r = await fetch('/api/scan/analyse', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ photos, carName: $('carName').value.trim() }) });
-      j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || 'The scan failed. Try again.');
-      scanId = 'scan-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-      recordScan({ scanId, carName: $('carName').value.trim(), photoCount: shots.length, status: 'analysed' });
-    }
+    const photos = Object.fromEntries(STEPS.map((st, i) => [st.id, shots[i]]));
+    const r = await fetch('/api/scan/analyse', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authHeaders()) }, body: JSON.stringify({ photos, carName: $('carName').value.trim() }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'The scan failed. Try again.');
+    scanId = 'scan-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    recordScan({ scanId, carName: $('carName').value.trim(), photoCount: shots.length, status: 'analysed' });
     result = j; renderConfirm();
   } catch (e) {
     $('cTitle').textContent = 'Could not check your car'; $('cStatus').textContent = '';
@@ -576,17 +553,14 @@ $('cSave').onclick = async () => {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Could not save your build. Try again.');
     if (scanId) recordScan({ scanId, carName: $('carName').value.trim(), photoCount: shots.length, status: 'build_saved' });
-    if (!demo) window.modTrack?.('build_saved');
+    window.modTrack?.('build_saved');
     // the studio's existing prepared-preview hand-off shows the saved colours on the base car
     const plates = (result.details?.privacy?.plates || []).filter((p) => p.photo === STEPS[0].id).map((p) => p.box);
     const photo = await keptThumbnail(shots[0], checks[0]?.carShare, plates);
     sessionStorage.setItem('moddiy:prepared', JSON.stringify({ ...preparedPreview(result.build, $('carName').value.trim() || $('cTitle').textContent), photo, count: shots.length }));
     // step 7: keep only each whole-car photo's outline and body colour, so the studio can check its car against them
-    // (not for the demo: its photos are close-ups from other angles than the guided shots)
-    if (!demo) {
-      $('cErr').textContent = 'Checking the 3D car against your photos…';
-      await keepSignatures(j.id, Object.fromEntries(STEPS.map((s, i) => [s.id, shots[i]])), Object.fromEntries(STEPS.map((s, i) => [s.id, checks[i]]))).catch(() => false);
-    }
+    $('cErr').textContent = 'Checking the 3D car against your photos…';
+    await keepSignatures(j.id, Object.fromEntries(STEPS.map((s, i) => [s.id, shots[i]])), Object.fromEntries(STEPS.map((s, i) => [s.id, checks[i]]))).catch(() => false);
     // the full photos are no longer needed: drop them from memory
     shots.fill(null); checks.fill(null);
     sessionStorage.setItem('moddiy:build', JSON.stringify({ id: j.id, build: j.build }));

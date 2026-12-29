@@ -9,9 +9,9 @@ import { analyseScan, analysisSchema, SHOTS } from '../lib/scan/analyse.mjs';
 import { readCars, VISIBLE_MODS } from '../lib/scan/catalogue.mjs';
 import { srgbToLab, fromHex } from '../lib/scan/colour.mjs';
 
-// The demo photos in public/demo (our own car, plates blanked) stand in for a scan. No paid calls: the model's
+// The demo photos in test/fixtures/golf (our own car, plates blanked) stand in for a scan. No paid calls: the model's
 // answer is a hand-written fixture.
-const demo = (n) => readFileSync(new URL('../public/demo/golf-' + n + '.jpg', import.meta.url));
+const demo = (n) => readFileSync(new URL('./fixtures/golf/golf-' + n + '.jpg', import.meta.url));
 const url = (buf) => 'data:image/jpeg;base64,' + buf.toString('base64');
 function wheelCrop() {
   const side = jpeg.decode(demo('left'), { useTArray: true, formatAsRGBA: true });

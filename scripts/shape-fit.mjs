@@ -2,7 +2,7 @@
 //
 //   node scripts/shape-fit.mjs [--out docs/SHAPE_FIT.md] [--shots DIR]
 //
-// In a real browser: the demo Golf photos (our own silver Golf Mk6, public/demo) are outlined with the scan's car
+// In a real browser: the demo Golf photos (our own silver Golf Mk6, test/fixtures/golf) are outlined with the scan's car
 // segmenter (public/scan/segment.js, from the CDN, so this needs the internet). The base Golf is rendered with the
 // engine's snapshot from the guided views and from head-on front and rear (the angles the demo photos were actually
 // taken from), and each render's outline is compared with the photo's using the studio match maths
@@ -25,8 +25,8 @@ if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(join(root, '.playwright-
 const { chromium } = await import('playwright');
 
 // photo -> the render view it should be compared with. "guided" pairs follow the four guided shots; the demo set has
-// no corner or wheel shots (see public/scan.html), so the head-on photos stand in for the corners, as the demo does.
-const PHOTOS = { front: '/demo/golf-front.jpg', left: '/demo/golf-left.jpg', right: '/demo/golf-right.jpg', rear: '/demo/golf-rear.jpg' };
+// no corner or wheel shots, so the head-on photos stand in for the corners.
+const PHOTOS = { front: '/__photo/golf-front.jpg', left: '/__photo/golf-left.jpg', right: '/__photo/golf-right.jpg', rear: '/__photo/golf-rear.jpg' };
 const GUIDED = [['front', 'front34'], ['left', 'side'], ['rear', 'rear34']];
 const MATCHED = [['front', 'front0'], ['left', 'side'], ['right', 'side'], ['rear', 'rear180']];
 
@@ -38,6 +38,8 @@ const browser = process.env.BROWSER_EXECUTABLE ? await chromium.launch({ executa
   : await chromium.launch({ args: launchArgs }).catch(() => chromium.launch({ channel: 'chrome', args: launchArgs }));
 const context = await browser.newContext({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
 await context.route('**/api/config', (r) => r.fulfill({ json: {} }));
+// the photos come straight from disk: they are not on the site
+await context.route('**/__photo/*', (r) => r.fulfill({ body: readFileSync(join(root, 'test/fixtures/golf', new URL(r.request().url()).pathname.split('/').pop())), contentType: 'image/jpeg' }));
 for (const paid of ['**/api/preview', '**/api/scan**', '**/api/search']) await context.route(paid, (r) => r.abort());
 // for this run only: let the test hooks hand back the car object, so the hubs can be moved
 await context.route(/\/studio(\?.*)?$/, async (r) => {
@@ -52,7 +54,7 @@ await page.waitForFunction(() => window.__test, null, { timeout: 120000 });
 await page.evaluate(() => window.__test.ready);
 await page.evaluate(() => window.__test.still());
 await page.evaluate(() => window.__test.loadCar('vw-golf-mk6'));
-const demo = JSON.parse(readFileSync(join(root, 'public/demo/golf-build.json'), 'utf8')).build;
+const demo = JSON.parse(readFileSync(join(root, 'test/fixtures/golf/golf-build.json'), 'utf8')).build;
 
 // photo outlines, once
 const photos = await page.evaluate(async (PHOTOS) => {
@@ -158,7 +160,7 @@ const lines = [
   '',
   '## Method',
   '',
-  '- Photos: the four demo photos of our own silver Golf Mk6 (`public/demo/golf-*.jpg`). There are no other photo sets',
+  '- Photos: the four demo photos of our own silver Golf Mk6 (`test/fixtures/golf/golf-*.jpg`). There are no other photo sets',
   '  on this machine (`test-scans` is missing), so this is one car. Each photo is outlined by the scan\'s car segmenter.',
   '- Renders: the base Golf (`vw-golf-mk6`, demo paint) from the engine\'s snapshot views. Each outline is squeezed into',
   '  the 48 x 32 grid the studio match uses, and compared by overlap (intersection over union, mirror image allowed)',

@@ -1,13 +1,13 @@
-// The whole scan hand-off in a real browser, at phone and desktop size: /scan with the demo photos, the confirm screen,
+// The whole scan hand-off in a real browser, at phone and desktop size: /scan with four photos of a Golf, the confirm screen,
 // the saved build (POST /api/builds, memory store), and the studio opening with that build applied on the Golf.
-// No paid calls: the demo uses /demo/golf-build.json, and every paid or outside request is blocked.
+// No paid calls: the scan's answer is test/fixtures/golf/golf-build.json, and every other paid or outside request is blocked.
 //   node test/scan-handoff.mjs              phone and desktop
 //   node test/scan-handoff.mjs --shots=DIR  also save a screenshot of each stage into DIR
 // Browser: the Playwright one if installed, else Chrome on this machine, else BROWSER_EXECUTABLE.
 import { existsSync, mkdirSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { golfPhoto, golfScan, scanPhotos } from './golf-photos.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(join(ROOT, '.playwright-browsers'))) process.env.PLAYWRIGHT_BROWSERS_PATH = join(ROOT, '.playwright-browsers');
@@ -19,7 +19,7 @@ const { readCatalogue } = await import('../lib/builds.mjs');
 
 const SHOTS = (process.argv.find(a => a.startsWith('--shots=')) || '').slice(8);
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const demo = JSON.parse(await readFile(join(ROOT, 'public/demo/golf-build.json'), 'utf8')).build;
+const demo = golfScan().build, pics = scanPhotos(), rawFront = 'data:image/jpeg;base64,' + golfPhoto('front').toString('base64');
 
 const server = createApp(await readCatalogue(), { providers: {} });
 await new Promise(done => server.listen(0, '127.0.0.1', done));
@@ -44,10 +44,11 @@ for (const size of SIZES) {
   const context = await browser.newContext({ ...options, reducedMotion: 'reduce' });
   await context.route('**/api/config', r => r.fulfill({ json: {} })); // no Supabase in the page: no login, memory builds
   // GET /api/scan/reg only asks whether plate lookup is on (free); a POST would look a plate up
-  for (const paid of ['**/api/scan/analyse', '**/api/scan/reg', '**/api/preview', '**/api/search']) await context.route(paid, r => {
+  for (const paid of ['**/api/scan/reg', '**/api/preview', '**/api/search']) await context.route(paid, r => {
     if (r.request().method() === 'GET' && r.request().url().endsWith('/api/scan/reg')) return r.fulfill({ json: { available: false } });
     fail('paid route called: ' + r.request().method() + ' ' + r.request().url()); return r.abort();
   });
+  const scans = []; await context.route('**/api/scan/analyse', r => { scans.push(r.request().postDataJSON()); return r.fulfill({ json: golfScan() }); });
   await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
   const page = await context.newPage();
   page.on('pageerror', e => fail('page error: ' + e.message));
@@ -56,12 +57,13 @@ for (const size of SIZES) {
   try {
     await page.goto(base + '/scan');
     await fits('scan');
-    await page.click('#demo');
+    await page.fill('#carName', 'VW Golf Mk6'); await page.setInputFiles('#pick', pics);
     await page.waitForFunction(() => !document.querySelector('#analyse').disabled, null, { timeout: 30000 });
     await shot('1-photos'); await fits('photos');
-    if ((await page.textContent('#err')).trim()) fail('an error is shown with the demo photos: ' + await page.textContent('#err'));
+    if ((await page.textContent('#err')).trim()) fail('an error is shown with the photos: ' + await page.textContent('#err'));
     await page.click('#analyse');
     await page.waitForSelector('#cBody .field', { timeout: 30000 });
+    if (scans.length !== 1 || scans[0].carName !== 'VW Golf Mk6' || Object.values(scans[0].photos).filter(x => /^data:image\/jpeg;base64,/.test(x)).length !== 4) fail('the scan was not sent the name and four photos, once');
     const title = await page.textContent('#cTitle');
     if (!/Golf/.test(title)) fail('confirm screen title is "' + title + '"');
     await shot('2-confirm'); await fits('confirm');
@@ -94,7 +96,7 @@ for (const size of SIZES) {
       if (state.tinted !== demo.tint.rear) fail('studio tint is ' + state.tinted);
       // sinkMm counts down from standard; rideOffsetMm counts up
       if (state.sinkMm !== -demo.rideOffsetMm) fail('studio body is ' + state.sinkMm + ' mm down, build says ' + demo.rideOffsetMm + ' mm');
-      // the demo car's wheels are Nogaros (Golf Mk7 GTD), which have no model yet: the shared twin-spoke design is drawn
+      // this car's wheels are Nogaros (Golf Mk7 GTD), which have no model yet: the shared twin-spoke design is drawn
       // in their place, and the engine must still say the real wheel could not be shown
       if (state.wheel !== 'twin-spoke') fail('studio wheel is ' + state.wheel + ', expected the twin-spoke stand-in for ' + demo.wheels.style);
       if (JSON.stringify(match.skipped) !== JSON.stringify(['wheels.style'])) fail('skipped ' + JSON.stringify(match.skipped));
@@ -107,14 +109,14 @@ for (const size of SIZES) {
 
     // the quick preview ("Open my 3D preview"): no scan, so the kept thumbnail is coarsened (plates not known)
     await page.goto(base + '/scan');
-    await page.click('#demo');
+    await page.fill('#carName', 'VW Golf Mk6'); await page.setInputFiles('#pick', pics);
     await page.waitForFunction(() => !document.querySelector('#build').disabled, null, { timeout: 30000 });
     await page.click('#build');
     await page.waitForURL(/\/studio\?prepared=1$/, { timeout: 60000 });
     await page.waitForFunction(() => document.querySelector('#carMeta')?.textContent.includes('Your photo build'), null, { timeout: 120000 });
     // mean colour step between two pixels 2 px apart inside one block: near 0 when coarsened (JPEG adds a little),
-    // much more on the same photo as it was. Measured on the kept thumbnail and on the demo photo at the same width.
-    const steps = await page.evaluate(async () => {
+    // much more on the same photo as it was. Measured on the kept thumbnail and on the photo as it was at the same width.
+    const steps = await page.evaluate(async (rawFront) => {
       const measure = async (src) => {
         const img = new Image(); img.src = src; await img.decode();
         const c = document.createElement('canvas'); c.width = 360; c.height = Math.round(360 * img.height / img.width); const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height);
@@ -126,17 +128,17 @@ for (const size of SIZES) {
         }
         return sum / n;
       };
-      return { kept: await measure(JSON.parse(sessionStorage.getItem('moddiy:prepared')).photo), raw: await measure('/demo/golf-front.jpg') };
-    });
+      return { kept: await measure(JSON.parse(sessionStorage.getItem('moddiy:prepared')).photo), raw: await measure(rawFront) };
+    }, rawFront);
     if (!(steps.kept < steps.raw / 3)) fail('the quick preview thumbnail is not coarsened (step ' + steps.kept.toFixed(1) + ', the photo as it was ' + steps.raw.toFixed(1) + ')');
     if (!(await page.locator('.photo-reference img').isVisible())) fail('quick preview: the photo reference is not shown');
     await shot('5-quick-preview');
 
     // any car: a car with no exact model gets the stand-in (shape and size from its name), not a dead end
     await page.goto(base + '/scan');
-    await page.click('#demo');
+    await page.fill('#carName', 'VW Golf Mk6'); await page.setInputFiles('#pick', pics);
     await page.waitForFunction(() => !document.querySelector('#build').disabled, null, { timeout: 30000 });
-    // (the demo has already moved past the name box, so the name is set as if typed before it)
+    // (adding photos has already moved past the name box, so the name is set as if typed before it)
     await page.evaluate(() => { const box = document.querySelector('#carName'); box.value = 'Nissan Qashqai'; box.dispatchEvent(new Event('input')); });
     const said = await page.textContent('#modelMatch');
     if (!/Any car works/.test(said)) fail('any car: the name check says "' + said + '"');

@@ -54,7 +54,7 @@ test('a long list of mods is cut to fit and says how many are left', () => {
 test('the page looks for plates again before sharing, asks people to look too, and shares without sending the photo to us', () => {
   const page = read('public/garage.html'), js = read('public/share-picture.js');
   assert.match(page, /id="save"[^>]*>Save picture<\/a><button class="btn dark" type="button" id="share" hidden>Share<\/button>/);
-  assert.match(page, /a = await plateless\(photo, !ours\), b = await plateless\(shot\.image\)/); assert.match(page, /Can you still read a number plate\? Cover it before you share\./);
+  assert.match(page, /a = await plateless\(photo\), b = await plateless\(shot\.image\)/); assert.match(page, /Can you still read a number plate\? Cover it before you share\./);
   assert.match(js, /After: AI picture/); assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon/, 'the picture is never sent to us');
   assert.doesNotMatch(page, /from '\/share-picture\.js'/, 'it is loaded when it is needed, not with the page');
 });
@@ -95,7 +95,7 @@ test('/stats end to end: two links, real requests, past the 1,000 rows Supabase 
 
 test('the pages send each step, use no cookies, and every step is a name the database already takes', () => {
   const garage = read('public/garage.html'), site = read('public/site.js');
-  assert.match(garage, /if \(check\) window\.modTrack\?\.\('build_started', 'photo'\)/); assert.match(garage, /modTrack\?\.\('build_started', 'picture'\)/); assert.match(read('public/plan-page.js'), /modTrack\?\.\('build_started', 'opened'\)/);
+  assert.match(garage, /covered = spots; window\.modTrack\?\.\('build_started', 'photo'\)/); assert.match(garage, /modTrack\?\.\('build_started', 'picture'\)/); assert.match(read('public/plan-page.js'), /modTrack\?\.\('build_started', 'opened'\)/);
   assert.doesNotMatch(site + garage + read('public/share-picture.js'), /document\.cookie/); assert.match(site, /location\.pathname \+ \(step \? '\/' \+ step : ''\)/);
   const stats = read('public/stats.html'); for (const head of ['Visits', 'Photo added', 'Picture made', 'Plan opened', 'Shared', 'Joined waitlist']) assert.ok(stats.includes(`<th class="n">${head}</th>`), head);
 });
@@ -107,4 +107,11 @@ test('the launch video is off the site: no page, no file, no link, and old links
   assert.doesNotMatch(read('server.mjs'), /moddiy-launch/);
   const server = createApp(await readCatalogue(), fixture()).listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => { server.close(); server.closeAllConnections(); });
   const r = await fetch('http://127.0.0.1:' + server.address().port + '/launch', { redirect: 'manual' }); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), '/');
+});
+
+test('short links open the waitlist with the right name on it', async (t) => {
+  const server = createApp(await readCatalogue(), fixture()).listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => { server.close(); server.closeAllConnections(); });
+  const go = async (path) => { const r = await fetch('http://127.0.0.1:' + server.address().port + path, { redirect: 'manual' }); return [r.status, r.headers.get('location')]; };
+  for (const [path, ref] of [['/tiktok', 'tiktok'], ['/TikTok', 'tiktok'], ['/tiktok/', 'tiktok'], ['/insta', 'insta'], ['/youtube', 'youtube']]) assert.deepEqual(await go(path), [302, '/waitlist?ref=' + ref], path);
+  assert.equal((await go('/constructor'))[0], 404, 'only the names on the list');
 });

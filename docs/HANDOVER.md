@@ -21,7 +21,7 @@ locally". Every setting: `.env.example`.
 and desktop sizes, sign-in mocked). Neither touches the real Supabase project or any paid API.
 
 - **Home, login, sign-up, log-out.** Tested in the browser against a mocked Supabase.
-- **Scan with the demo photos** through the check screen to a saved build that opens in the studio. Tested in the
+- **Scan with four photos** (and a saved answer) through the check screen to a saved build that opens in the studio. Tested in the
   browser. The check screen asks the user to confirm anything the scan was unsure of before it will save.
 - **Scan with real photos.** The route (`POST /api/scan/analyse`) is tested with saved model answers. The real model
   call, the per-user daily limit (`SCAN_DAILY_LIMIT`, default 10) and the paint and ride-height measurements have

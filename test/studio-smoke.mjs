@@ -139,11 +139,12 @@ for (let i = 0; i < cars.length; i++) {
   if (dead.started || dead.hidden || dead.button !== 'Reload' || !/^The studio could not start\./.test(dead.text)) problems.push('no menu data: ' + JSON.stringify(dead));
   await page.close(); console.log('ok loading');
 }
-{ // last, because under software rendering the reel's second reveal holds the browser for minutes and nothing else can open
-  // the reel: fly-in, three mods, lights, reveal, then round again
+{ // the reel: fly-in, three mods, lights, then round again, all in 3D (it once ended on a saved picture of the owner's car)
   const page = await open('/studio?showcase=1');
-  await page.waitForFunction(() => !document.getElementById('shot').hidden, null, { timeout: 60000 });
-  await page.waitForFunction(() => document.getElementById('shot').hidden, null, { timeout: 60000 });
+  const on = () => { const p = window.__test.state().pick; return p.wrap === 'wrap_deep_blue' && p.wheels === 'wheels_bronze' && p.stance === 'lowered'; }, off = () => !Object.values(window.__test.state().pick).some(Boolean);
+  await page.waitForFunction(on, null, { timeout: 60000 });
+  await page.waitForFunction(off, null, { timeout: 60000 });
+  await page.waitForFunction(on, null, { timeout: 60000 });
   await page.close(); console.log('ok showcase');
 }
 await browser.close(); server.close();
