@@ -11,13 +11,19 @@ Each session kept its own status file. They are in `docs/status/`:
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
 ## The owner's car off the site, short links (integration, 2026-12-29)
-- Done (#68, the owner said to merge): no picture of the owner's car is on the site. Gone: the photo on the home page, "Use our Golf" on `/garage`, "See a demo
+- Live since 29 December (#68), checked at phone size on the live site after the merge: no picture of the owner's car is on the site. Gone: the photo on the home page, "Use our Golf" on `/garage`, "See a demo
   with our car" on `/scan`, the AI picture on `/waitlist` (and when that page is shared) and the AI picture at the end of the studio's demo reel.
   `test/phone-speed.test.mjs` fails if one comes back.
 - Decisions made without the owner: the four photos moved to `test/fixtures/golf/`, because the scan tests need them. They are not on the site, but this repo
   and its history are public, as before. Without a photo of their own, visitors to `/garage` and `/scan` no longer have a sample to try.
-- Done (#68): `moddiy.co.uk/tiktok`, `/insta` and `/youtube` open the waitlist and are counted under that name on `/stats`.
-- Needs the owner: sign in to Supabase, so the four SQL files below can be run. The owner said to run them on 29 December; none has been run yet.
+- Live (#68): `moddiy.co.uk/tiktok`, `/insta` and `/youtube` open the waitlist and are counted under that name on `/stats`.
+- Done: the four `2026-12-28-*.sql` files were run on the real database on 29 December, as the owner asked. Only signed-in people can add scans, builds and
+  car requests themselves; the server saves the other forms. Nothing was past its date (every `too_old` was 0), so the nightly clear-out was switched on
+  (03:23 UTC). To turn it off: `select cron.unschedule('delete-old-data');`
+- Needs the owner: **add a second address for moddiy.co.uk in Cloudflare DNS**: type A, name `@`, `64.29.17.1`, DNS only (grey cloud). Keep the one that is there.
+  On 29 December the only address set, `216.198.79.1`, dropped 17 of 40 connections from the owner's network, for another Vercel site as well as ours.
+  `64.29.17.1` took all 40. Vercel recommends having both. Not known: whether other networks see the same.
+- Needs the owner: join the waitlist once with a real address. Nobody had joined by 29 December, and a real sign-up has not been tried on the live site.
 
 ## Share, counting, phone speed, launch video (integration, 2026-12-29)
 - Live: the waitlist (#66, 29 December). `moddiy.co.uk/waitlist` was checked at phone size after the merge.
@@ -46,15 +52,14 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   no new keys. See docs/WAITLIST.md.
 - Decisions made without the owner: the waitlist is for seeing mods on your own car in 3D, because mods on a photo already work at /garage.
   It is not in the menu or footer (that edits every page).
-- Not done: nobody is emailed when they join. That needs a verified sending address (RESEND_API_KEY and NOTIFY_FROM).
+- Done on 29 December: people are emailed once when they join, at most 80 a day (Resend's free plan allows 100 for everything). See docs/WAITLIST.md.
 - Needs the owner: put `moddiy.co.uk/tiktok` in the TikTok bio once it is live. Until then, `moddiy.co.uk/waitlist?ref=tiktok`.
 
 ## Live since 2026-12-28 (#64)
 - The mod picture, build plan, voting page, drag race, plate covering, phone pass and server changes are on moddiy.co.uk. Checked on the live
   site after the merge: all 404 pages in the sitemap load, a real number plate gives its report, and the photo page to build plan works on
   phone and desktop (with a stand-in picture, so nothing was paid for).
-- Needs the owner: run in Supabase, in this order, `supabase/migrations/2026-12-28-server-saves-forms.sql`, `-car-flags.sql`,
-  `-old-data-1-check.sql` (look at its counts), `-old-data-2-daily.sql`.
+- Run on 29 December: the four `supabase/migrations/2026-12-28-*.sql` files.
 
 ## Number plates on photos (integration, 2026-12-28)
 - Why: the owner asked for five public domain or CC0 photos from Wikimedia Commons to go through `/garage` as a visitor's would, with no
@@ -87,7 +92,7 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 Needs the owner:
 - Has any fitting shop signed up yet? The studio form says "we only have a few partner shops so far", and /repairs says there are none. One of them is
   wrong. A test holds the studio wording, so it was left.
-- Email sending is not set up (`RESEND_API_KEY`, `NOTIFY_FROM`). Until it is, quote requests, data requests and waiting cars send no email: look at /stats and /hot.
+- The owner added `RESEND_API_KEY` and `NOTIFY_FROM` in Vercel on 29 December. Not checked: that a real email arrives. If none do, look at the domain in Resend.
 - Ask a mechanic to read `public/mot-checks.js` and the guides.
 - Visit counts have no end date. The privacy page says so. Decide how long to keep them.
 Decisions made without the owner:
@@ -104,7 +109,7 @@ Decisions made without the owner:
 - Done: the owner can take a public diary down, on the diary's own page. "Email me this build" is written from our own menu and link.
 - Done: the login library is in the repo (`public/vendor/supabase/`), so it only changes when we change it.
 Needs the owner:
-- After merging, run `supabase/migrations/2026-12-28-server-saves-forms.sql` in Supabase. The service key it needs is set in Vercel.
+- Run on 29 December: `supabase/migrations/2026-12-28-server-saves-forms.sql`.
 - Look at `/hot` for studio builds that are waiting, as well as cars.
 - Set a monthly spending limit with each paid service (Anthropic, Groq, Tavily, Vercel AI Gateway).
 Decisions made without the owner:
@@ -120,7 +125,7 @@ Decisions made without the owner:
 - Done: SQL that deletes quote requests and build emails after one year, and letters and car requests after two. It counts first. See docs/OLD_DATA.md.
 - Tests can now run our SQL on a real Postgres inside Node (`test/pg.mjs`), for tests only.
 Needs the owner:
-- Run `supabase/migrations/2026-12-28-old-data-1-check.sql`, look at the counts, then `2026-12-28-old-data-2-daily.sql`.
+- Run on 29 December: `supabase/migrations/2026-12-28-old-data-1-check.sql`, then `2026-12-28-old-data-2-daily.sql`.
 Decisions made without the owner:
 - A saved plan stays in that browser and not in the account. It needs no new table and no login, and accounts can be added later.
 - The old-data job runs inside Supabase, not on Vercel, so a missing key or a paused site cannot stop it.
@@ -141,7 +146,7 @@ Needs the owner:
 - Close pull request 58: it still holds a car that is now local only.
 - Ask Sketchfab whether we may download the cars once and show them to everybody (the message is written). Nothing is downloaded until they agree.
 - Storage for the files: Cloudflare R2 is recommended, free at our size. Not set up.
-- Run `supabase/migrations/2026-12-28-car-flags.sql` in Supabase before `/cars` goes live, or it shows no cars.
+- Run on 29 December: `supabase/migrations/2026-12-28-car-flags.sql`, which `/cars` needs.
 Decisions made without the owner:
 - The list and the `.cars` folder are kept out of git, because this repo is public and they name the prototypes.
 - Any 3D file that is not in `data/our-models.json` stops a build, so a private car cannot slip in under another name.
