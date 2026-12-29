@@ -20,9 +20,9 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Done: the four `2026-12-28-*.sql` files were run on the real database on 29 December, as the owner asked. Only signed-in people can add scans, builds and
   car requests themselves; the server saves the other forms. Nothing was past its date (every `too_old` was 0), so the nightly clear-out was switched on
   (03:23 UTC). To turn it off: `select cron.unschedule('delete-old-data');`
-- Needs the owner: **add a second address for moddiy.co.uk in Cloudflare DNS**: type A, name `@`, `64.29.17.1`, DNS only (grey cloud). Keep the one that is there.
-  On 29 December the only address set, `216.198.79.1`, dropped 17 of 40 connections from the owner's network, for another Vercel site as well as ours.
-  `64.29.17.1` took all 40. Vercel recommends having both. Not known: whether other networks see the same.
+- Optional, for the owner: Vercel recommends two addresses for moddiy.co.uk and only `216.198.79.1` is set. The other is `64.29.17.1` (Cloudflare DNS, type A,
+  name `@`, DNS only, added next to the first). It is a spare, not a fix: connections dropped during heavy testing on 29 December, most likely because Vercel
+  was limiting the test traffic. Both addresses took every connection once the testing stopped. Test the live site gently.
 - Needs the owner: join the waitlist once with a real address. Nobody had joined by 29 December, and a real sign-up has not been tried on the live site.
 
 ## Share, counting, phone speed, launch video (integration, 2026-12-29)
