@@ -53,6 +53,7 @@ const types = {
 const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/hot': '/hot.html', '/race': '/race.html', '/login': '/login.html', '/loi': '/loi.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/waitlist': '/waitlist.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
 // Mod ideas pages (lib/ideas.mjs): static files in public/ideas/, served without the .html ending like Vercel's cleanUrls.
 const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/(?:ideas|guides)\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
+const SHORT_LINKS = { '/tiktok': 'tiktok', '/insta': 'insta', '/youtube': 'youtube' };
 // '/' is the landing page; the product finder is /demo and /build.
 const finderPaths = ['/demo', '/build'];
 // The studio's AI render and photo-scan endpoints are web-standard handlers (Request in, Response out).
@@ -488,6 +489,9 @@ export function createApp(catalogue, options = {}) {
       if (!['GET', 'HEAD'].includes(req.method)) fail(405, 'Method unavailable.');
       // the launch video came down on 29 December 2026: old links go to the home page
       if (path === '/launch' || path === '/launch.html') { res.writeHead(302, { Location: '/', 'Cache-Control': 'no-cache' }); return res.end(); }
+      // short links to say or show in a video: moddiy.co.uk/tiktok is the waitlist, counted as TikTok on /stats (docs/WAITLIST.md)
+      const short = SHORT_LINKS[path.toLowerCase().replace(/\/$/, '')];
+      if (short) { res.writeHead(302, { Location: '/waitlist?ref=' + short, 'Cache-Control': 'no-cache' }); return res.end(); }
       // /mot/<car> is a page about one car, one make, or the ranking (lib/mot-pages.mjs). It only changes when we deploy, so
       // Vercel's edge may keep it for a day.
       const motName = /^\/mot\/([a-z0-9-]{1,60})$/.exec(path)?.[1];

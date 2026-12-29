@@ -5,8 +5,9 @@ import test from 'node:test';
 
 const at = (p) => new URL('../public/' + p, import.meta.url), read = (p) => readFileSync(at(p), 'utf8');
 
-test('the first photo on the home page and the waitlist comes in phone sizes, keeps its place and loads first', () => {
-  for (const page of ['index.html', 'waitlist.html']) {
+test('the home page has no photo to wait for, and the waitlist\'s comes in phone sizes, keeps its place and loads first', () => {
+  assert.doesNotMatch(read('index.html'), /<img|golf/i, 'the owner took the Golf off the home page');
+  for (const page of ['waitlist.html']) {
     const img = /<main[\s\S]*?(<img [^>]*>)/.exec(read(page))[1], set = /srcset="([^"]+)"/.exec(img)[1].split(', ').map((x) => x.split(' '));
     assert.match(img, /width="\d+" height="\d+"/, page); assert.match(img, /fetchpriority="high"/, page); assert.match(img, /sizes="[^"]+"/, page); assert.doesNotMatch(img, /loading="lazy"/, page);
     for (const [file, w] of set) { const size = statSync(at(file.slice(1))).size; if (parseInt(w) <= 800) assert.ok(size < 60 * 1024, `${file} is ${size} bytes`); }

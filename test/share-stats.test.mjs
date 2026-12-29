@@ -108,3 +108,10 @@ test('the launch video is off the site: no page, no file, no link, and old links
   const server = createApp(await readCatalogue(), fixture()).listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => { server.close(); server.closeAllConnections(); });
   const r = await fetch('http://127.0.0.1:' + server.address().port + '/launch', { redirect: 'manual' }); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), '/');
 });
+
+test('short links open the waitlist with the right name on it', async (t) => {
+  const server = createApp(await readCatalogue(), fixture()).listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => { server.close(); server.closeAllConnections(); });
+  const go = async (path) => { const r = await fetch('http://127.0.0.1:' + server.address().port + path, { redirect: 'manual' }); return [r.status, r.headers.get('location')]; };
+  for (const [path, ref] of [['/tiktok', 'tiktok'], ['/TikTok', 'tiktok'], ['/tiktok/', 'tiktok'], ['/insta', 'insta'], ['/youtube', 'youtube']]) assert.deepEqual(await go(path), [302, '/waitlist?ref=' + ref], path);
+  assert.equal((await go('/constructor'))[0], 404, 'only the names on the list');
+});

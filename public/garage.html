@@ -451,7 +451,6 @@ if (/^data:image\/jpeg;base64,/.test(draft?.photo || '')) {
 }
 const asked = keep(() => sessionStorage.getItem('moddiy_ask')); keep(() => sessionStorage.removeItem('moddiy_ask'));   // typed on the home page
 if (asked) { $('ask').value = asked.slice(0, 200); hear(asked.slice(0, 200)); }
-if (location.hash === '#golf' && !photo) $('demo').click();                    // "Try our Golf" on the home page
 // typed or chosen before this script had loaded (a slow connection): pick it up now instead of losing it
 if ($('askForm').dataset.early && $('ask').value.trim()) hear($('ask').value);
 const early = $('snap').files[0] || $('pick').files[0]; if (early && !photo) take(early);

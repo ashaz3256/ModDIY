@@ -10,9 +10,14 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Golf off the home page, short links (integration, 2026-12-29)
+- Done, waiting for the owner to merge: the owner's Golf is off the home page. "Try our Golf" is still on `/garage`, for people with no photo.
+- Done, waiting for the owner to merge: `moddiy.co.uk/tiktok`, `/insta` and `/youtube` open the waitlist and are counted under that name on `/stats`.
+- Needs the owner: sign in to Supabase, so the four SQL files below can be run. The owner said to run them on 29 December; none has been run yet.
+
 ## Share, counting, phone speed, launch video (integration, 2026-12-29)
 - Live: the waitlist (#66, 29 December). `moddiy.co.uk/waitlist` was checked at phone size after the merge.
-- Done, waiting for the owner to merge:
+- Live since 29 December (#67), checked at phone size on the live site after the merge:
   - **Share** on `/garage`, next to "Save picture": a 1080 x 1920 before and after made on the visitor's device. See docs/PHOTO_PREVIEW.md.
   - **What each link brings** on `/stats`: visits, photo added, picture made, plan opened, shared and joined the waitlist for each `?ref=`. No cookies.
   - **Phone speed**: main content on slow 4G went from 2.14 s to 1.70 s on the home page and 1.97 s to 1.62 s on the waitlist. `/garage` did not
@@ -27,8 +32,7 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   - A car name with a plate, email or phone number in it is written as "My car" on the shared picture.
 - Not checked: the real share menu on an iPhone or an Android phone. It was tried with a stand-in, and the download was tried for real.
 - Needs the owner:
-  - Try Share on your own phone once it is live.
-  - Use a `?ref=` name in each bio, such as `moddiy.co.uk/waitlist?ref=tiktok`, or its visitors are not told apart.
+  - Try Share on your own phone.
   - Hosting the Barlow font ourselves would save each page a trip to Google. Its licence (SIL Open Font License) is not on the list we may use without
     asking, so it was left. Say yes and it can be done.
 
@@ -39,7 +43,7 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Decisions made without the owner: the waitlist is for seeing mods on your own car in 3D, because mods on a photo already work at /garage.
   It is not in the menu or footer (that edits every page).
 - Not done: nobody is emailed when they join. That needs a verified sending address (RESEND_API_KEY and NOTIFY_FROM).
-- Needs the owner: put `moddiy.co.uk/waitlist?ref=tiktok` in the bio.
+- Needs the owner: put `moddiy.co.uk/tiktok` in the TikTok bio once it is live. Until then, `moddiy.co.uk/waitlist?ref=tiktok`.
 
 ## Live since 2026-12-28 (#64)
 - The mod picture, build plan, voting page, drag race, plate covering, phone pass and server changes are on moddiy.co.uk. Checked on the live

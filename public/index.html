@@ -21,10 +21,9 @@
 <link rel="stylesheet" href="/light.css">
 <style>
   main.page { max-width:1040px; }
-  .hero { display:grid; gap:34px; align-items:center; padding:6px 0 0; } .hero h1 { font-size:clamp(38px, 10.4vw, 64px); line-height:1.02; letter-spacing:-.03em; margin-bottom:14px; text-wrap:balance; } .hero .lede { font-size:19px; max-width:28em; }
+  .hero { max-width:720px; padding:6px 0 0; } .hero h1 { font-size:clamp(38px, 10.4vw, 64px); line-height:1.02; letter-spacing:-.03em; margin-bottom:14px; text-wrap:balance; } .hero .lede { font-size:19px; max-width:28em; }
   .free { margin:12px 0 0; color:var(--muted); }
   .modask { display:grid; gap:10px; } .modask input { min-height:58px; padding:12px 16px; font-size:19px; } .modask .btn { min-height:58px; font-size:19px; } .hero .chips { margin-top:14px; }
-  .light main a.ours { position:relative; display:block; border-radius:14px; overflow:hidden; } .ours img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; } .ours span { position:absolute; left:12px; bottom:12px; padding:9px 14px; border-radius:8px; background:rgba(21,25,30,.86); color:#fff; font-weight:600; }
   .hot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px 24px; margin-top:48px; padding:22px 20px; background:#fff; border:1px solid var(--line); border-radius:14px; } .hot h2 { margin:0; font-size:28px; } .rowb { display:flex; flex-wrap:wrap; gap:10px; }
   .mot { align-items:center; } @media (min-width:600px) { .modask { grid-template-columns:minmax(0, 1fr) auto; } }
   figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px 20px; } figure .dots { max-width:none; } figcaption { margin-top:16px; font-size:17px; } figcaption b { display:block; font-size:22px; line-height:1.25; letter-spacing:-.01em; }
@@ -33,7 +32,7 @@
   .light main .more a { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 18px; text-decoration:none; } .more a:hover { background:#f7f9fa; } .more a:focus-visible { outline-offset:-3px; }
   .more b { display:block; font-weight:700; font-size:18px; } .more span { color:var(--muted); }
   .more a::after { content:""; flex:none; width:9px; height:9px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(-45deg); }
-  @media (min-width:900px) { .hero { grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:60px; padding:34px 0 20px; } .two { grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:60px; margin-top:72px; } }
+  @media (min-width:900px) { .hero { padding:40px 0 20px; } .two { grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:60px; margin-top:72px; } }
 </style>
 <script src="/site.js" defer></script>
 </head>
@@ -56,7 +55,6 @@
 </form>
 <div class="chips" role="group" aria-label="Ideas"><button class="chip" type="button">Black roof</button><button class="chip" type="button">Ducktail spoiler</button><button class="chip" type="button">Matte grey wrap</button></div>
 </div>
-<a class="ours" href="/garage#golf"><img src="/demo/golf-left.jpg" srcset="/demo/golf-left-480.webp 480w, /demo/golf-left-800.webp 800w, /demo/golf-left-1024.webp 1024w" sizes="(min-width:900px) 450px, calc(100vw - 28px)" alt="Our silver VW Golf" width="1024" height="768" fetchpriority="high"><span>No photo? Try our Golf</span></a>
 </section>
 
 <section class="hot" aria-labelledby="hotH">
@@ -117,7 +115,6 @@ $('plate').addEventListener('submit', (e) => {
 const show = (text) => { try { sessionStorage.setItem('moddiy_ask', text); } catch { /* as above */ } };
 $('modask').addEventListener('submit', () => show($('want').value));
 document.querySelectorAll('.hero .chip').forEach((b) => b.addEventListener('click', () => { show(b.textContent); location.assign('/garage'); }));
-document.querySelector('.ours').addEventListener('click', () => { if ($('want').value.trim()) show($('want').value); });
 $('ask').addEventListener('submit', () => { try { sessionStorage.setItem('moddiy_quote', $('q').value); } catch { /* as above */ } });
 </script>
 </body>

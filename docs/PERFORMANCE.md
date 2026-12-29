@@ -50,3 +50,4 @@ Shift: under 0.1 is good.
 - What changed: the first photo comes in phone sizes (`srcset`, WebP), the menu stays out of sight until `site.js` has folded it, and until Barlow
   arrives text is set in the phone's own font scaled to the same size (`light.css`). `test/phone-speed.test.mjs` holds all three.
 - What is left: every page waits for a style sheet from Google Fonts. Hosting the font ourselves needs the owner's yes (docs/STATUS.md).
+- The home page numbers are with its photo. The photo came off later the same day, so there is now less to load.
