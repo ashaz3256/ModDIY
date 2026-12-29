@@ -19,8 +19,8 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const PHOTO_FILES = { front34: 'front34.jpg', side: 'side.jpg', rear34: 'rear34.jpg' };
 
 export function listCases(setsDir) {
-  const demo = JSON.parse(readFileSync(join(root, 'public', 'demo', 'golf-build.json'), 'utf8')).build;
-  const cases = [{ name: 'demo-golf', build: demo, photos: { front34: '/demo/golf-front.jpg', side: '/demo/golf-left.jpg', rear34: '/demo/golf-rear.jpg' } }];
+  const golf = join(root, 'test', 'fixtures', 'golf'), demo = JSON.parse(readFileSync(join(golf, 'golf-build.json'), 'utf8')).build;
+  const cases = [{ name: 'demo-golf', build: demo, photos: { front34: 'file:' + join(golf, 'golf-front.jpg'), side: 'file:' + join(golf, 'golf-left.jpg'), rear34: 'file:' + join(golf, 'golf-rear.jpg') } }];
   const answersFile = join(setsDir, 'answers.json');
   if (!existsSync(answersFile)) return cases;
   const answers = JSON.parse(readFileSync(answersFile, 'utf8'));
@@ -76,7 +76,7 @@ export function renderReport(rows, { date, limits = LIMITS }) {
     lines.push(`| ${r.case} | ${r.car} | ${r.right ? 'yes' : 'no'} | ${cell(v.front34)} | ${cell(v.side)} | ${cell(v.rear34)} | ${r.result.colour ?? '–'} | ${why || 'no'} |`);
   }
   lines.push('', "Cells: outline overlap / ratio difference. Wrong-car rows carry the right car's paint, so only the outline can catch them.");
-  if (real.length) lines.push('The demo-golf photos are close-ups from other angles than the guided shots (the demo skips the photo checks), so the studio does not run the match for the demo.');
+  if (real.length) lines.push('The demo-golf photos are close-ups from other angles than the guided shots so a poor match there says nothing about the check.');
   return lines.join('\n') + '\n';
 }
 
@@ -124,7 +124,8 @@ async function main() {
   // Synthetic photos: a car's own snapshot cut out, stretched (a few degrees off the guided angle makes the car look
   // longer or shorter), mirrored (the other side of the car), put on a street photo with other cars in it, and outlined
   // by the real segmenter. Whole car in frame, as the guided capture asks.
-  const synth = (shots, stretch, mirror, tall = 1) => page.evaluate(async ({ shots, stretch, mirror, tall }) => {
+  const street = '/__photo/' + encodeURIComponent(join(root, 'test', 'fixtures', 'golf', 'golf-left.jpg'));
+  const synth = (shots, stretch, mirror, tall = 1) => page.evaluate(async ({ shots, stretch, mirror, tall, street }) => {
     const { photoSignature } = await import('/scan/studio-match.js');
     const { snapshotMask } = await import('/scan/match.js');
     const out = {};
@@ -138,7 +139,7 @@ async function main() {
       const W = 800, H = 600, photo = document.createElement('canvas'); photo.width = W; photo.height = H;
       const p = photo.getContext('2d');
       // buildings and far-off parked cars from the top of a demo photo, then plain tarmac with grain
-      const back = new Image(); back.src = '/demo/golf-left.jpg'; await back.decode();
+      const back = new Image(); back.src = street; await back.decode();
       p.filter = 'blur(1px)'; p.drawImage(back, 0, 0, 1024, 130, 0, 0, W, 160); p.filter = 'none';
       p.fillStyle = '#5b5d5f'; p.fillRect(0, 160, W, H - 160);
       for (let k = 0; k < 4000; k++) { const t = 70 + ((k * 37) % 40); p.fillStyle = `rgb(${t},${t + 2},${t + 4})`; p.fillRect((k * 7919) % W, 160 + ((k * 104729) % (H - 160)), 2, 2); }
@@ -148,7 +149,7 @@ async function main() {
       out[v] = await photoSignature(photo, box);
     }
     return out;
-  }, { shots, stretch, mirror, tall });
+  }, { shots, stretch, mirror, tall, street });
 
   const rows = [];
   const score = (name, truth, photos) => {

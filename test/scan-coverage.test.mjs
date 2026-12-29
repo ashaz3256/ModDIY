@@ -7,7 +7,7 @@ import { carRequest, logUnsupported, saveCarRequest } from '../lib/scan/requests
 import { CAR_SPECS } from '../lib/scan/ride.mjs';
 
 const answer = JSON.parse(readFileSync(new URL('./fixtures/scan/golf-demo-answer.json', import.meta.url), 'utf8'));
-const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('../public/demo/golf-' + n + '.jpg', import.meta.url)).toString('base64');
+const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('./fixtures/golf/golf-' + n + '.jpg', import.meta.url)).toString('base64');
 const photos = { front34: jpg('front'), side: jpg('left'), rear34: jpg('rear'), wheel: jpg('right') };
 const run = (reply) => analyseScan({ photos }, { providers: { chat: async () => reply } });
 

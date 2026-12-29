@@ -57,7 +57,7 @@ test('a mesh grille, dull grass and a car with no plate are left alone', async (
 test('the photo page hides plates and people before a photo can be sent, and offers to cover one by hand', () => {
   const html = readFileSync(new URL('../public/garage.html', import.meta.url), 'utf8'), at = (s) => { const i = html.indexOf(s); assert.ok(i > 0, s); return i; };
   assert.match(html, /await searchPlates\(/); assert.match(html, /blankPlate\(im, p, scale\)/); at('id="hide"');
-  assert.ok(at('shrink(blob, check)') < at("setPhoto(c.toDataURL('image/jpeg', 0.88), note)"));
+  assert.ok(at('await shrink(blob)') < at("setPhoto(c.toDataURL('image/jpeg', 0.88), note)"));
   assert.match(html, /We try to blur people and cover number plates on your device first/);
 });
 

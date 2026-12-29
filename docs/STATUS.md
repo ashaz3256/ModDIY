@@ -10,9 +10,13 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
-## Golf off the home page, short links (integration, 2026-12-29)
-- Done, waiting for the owner to merge: the owner's Golf is off the home page. "Try our Golf" is still on `/garage`, for people with no photo.
-- Done, waiting for the owner to merge: `moddiy.co.uk/tiktok`, `/insta` and `/youtube` open the waitlist and are counted under that name on `/stats`.
+## The owner's car off the site, short links (integration, 2026-12-29)
+- Done (#68, the owner said to merge): no picture of the owner's car is on the site. Gone: the photo on the home page, "Use our Golf" on `/garage`, "See a demo
+  with our car" on `/scan`, the AI picture on `/waitlist` (and when that page is shared) and the AI picture at the end of the studio's demo reel.
+  `test/phone-speed.test.mjs` fails if one comes back.
+- Decisions made without the owner: the four photos moved to `test/fixtures/golf/`, because the scan tests need them. They are not on the site, but this repo
+  and its history are public, as before. Without a photo of their own, visitors to `/garage` and `/scan` no longer have a sample to try.
+- Done (#68): `moddiy.co.uk/tiktok`, `/insta` and `/youtube` open the waitlist and are counted under that name on `/stats`.
 - Needs the owner: sign in to Supabase, so the four SQL files below can be run. The owner said to run them on 29 December; none has been run yet.
 
 ## Share, counting, phone speed, launch video (integration, 2026-12-29)

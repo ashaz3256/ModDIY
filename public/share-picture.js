@@ -55,10 +55,10 @@ function paint(i, w, h) { const c = document.createElement('canvas'); c.width = 
 const pixels = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height);
 
 // A picture with every number plate found in it blanked. The page has looked once already; this is a second look at both pictures,
-// because these are about to be posted. checked: false when it could not look. look: false for our own Golf, which is covered already.
-export async function plateless(src, look = true) {
+// because these are about to be posted. checked: false when it could not look.
+export async function plateless(src) {
   const i = await open(src), w = i.naturalWidth, h = i.naturalHeight, c = paint(i, w, h);
-  if (look) try {
+  try {
     const k = LOOK / Math.max(w, h), big = paint(i, w * k, h * k), found = await searchPlates(pixels(big)); big.width = big.height = 0;
     if (found.length) { const im = pixels(c); for (const p of found) blankPlate(im, p, k); c.getContext('2d').putImageData(im, 0, 0); }
   } catch { return { canvas: c, checked: false }; }

@@ -35,8 +35,8 @@ Plan: docs/prompts/SCAN_SESSION.md. Contract: docs/BUILD_SCHEMA.md.
   security applies, memory store when Supabase is not configured). New `cars` and `builds` tables in
   `supabase/schema.sql`. Tests in `test/scan-builds.test.mjs`. Checked in Chrome: demo → confirm → check two fields →
   save → studio opens with the saved colours, and the build loads back from the server.
-  The demo shows a result worked out in advance (`public/demo/golf-build.json`, made by `node scripts/demo-build.mjs`),
-  so it never makes a paid call.
+  The browser tests use a result worked out in advance (`test/fixtures/golf/golf-build.json`, made by `node scripts/demo-build.mjs`),
+  so they never make a paid call. (The "demo with our car" button was taken off /scan on 2026-12-29: the owner wants no pictures of their car on the site.)
 - Ride height method changed during step 4: lightness edges instead of body-colour matching (the same silver read
   L 56 in shade and L 80 in light on the demo car), tyre top snapped up to a clear edge only when an arch edge
   remains above it, and arch search limited to 0.3 of the tyre height.

@@ -1,11 +1,11 @@
-// Writes public/demo/golf-build.json: the scan pipeline run on our own demo photos (public/demo/golf-*.jpg) with the
-// hand-written model answer from test/fixtures/scan, so the demo on /scan shows a real result without a paid call.
+// Writes test/fixtures/golf/golf-build.json: the scan pipeline run on our own demo photos (test/fixtures/golf/golf-*.jpg) with the
+// hand-written model answer from test/fixtures/scan, so the browser tests of /scan get a real result without a paid call.
 // Run: node scripts/demo-build.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import jpeg from 'jpeg-js';
 import { analyseScan } from '../lib/scan/analyse.mjs';
 
-const demo = (n) => readFileSync(new URL('../public/demo/golf-' + n + '.jpg', import.meta.url));
+const demo = (n) => readFileSync(new URL('../test/fixtures/golf/golf-' + n + '.jpg', import.meta.url));
 const url = (buf) => 'data:image/jpeg;base64,' + buf.toString('base64');
 const side = jpeg.decode(demo('left'), { useTArray: true, formatAsRGBA: true });
 const [x0, y0, w, h] = [0.09 * side.width, 0.6 * side.height, 0.27 * side.width, 0.33 * side.height].map(Math.round);
@@ -20,5 +20,5 @@ const photos = { front34: url(demo('front')), side: url(demo('left')), rear34: u
 const { build, details } = await analyseScan({ photos, carName: 'VW Golf Mk6' }, { providers });
 delete details.usage;
 details.ms = 0;
-writeFileSync(new URL('../public/demo/golf-build.json', import.meta.url), JSON.stringify({ build, details }, null, 2) + '\n');
+writeFileSync(new URL('../test/fixtures/golf/golf-build.json', import.meta.url), JSON.stringify({ build, details }, null, 2) + '\n');
 console.log(JSON.stringify(build));

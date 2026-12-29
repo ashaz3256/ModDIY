@@ -11,7 +11,7 @@ const cars = readCars().map((c) => (c.id === 'vw-golf-mk6'
   ? { ...c, wheelOptions: wheelOptions({ wheelOptions: [{ id: 'golf-wheel-a', name: 'Wheel A', description: '5 twin spokes' }, { id: 'golf-wheel-b', name: 'Wheel B' }, { id: 'Bad Id', name: 'x' }, { id: 'aftermarket', name: 'clash' }] }) }
   : c));
 const answer = JSON.parse(readFileSync(new URL('./fixtures/scan/golf-demo-answer.json', import.meta.url), 'utf8'));
-const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('../public/demo/golf-' + n + '.jpg', import.meta.url)).toString('base64');
+const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('./fixtures/golf/golf-' + n + '.jpg', import.meta.url)).toString('base64');
 const photos = { front34: jpg('front'), side: jpg('left'), rear34: jpg('rear'), wheel: jpg('right') };
 
 test('wheel lists from cars.json are cleaned; each car has the list from its manifest, or none', () => {

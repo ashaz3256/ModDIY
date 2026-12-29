@@ -4,7 +4,7 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { analysisSize, angle, checkPhoto, framing, LIMITS, pickCar, sharpness, grayFromRGBA } from '../public/scan/photo-check.js';
 
-// Fixtures are greyscale copies of public/demo/golf-*.jpg (already public, plates blanked), scaled to 512 px.
+// Fixtures are greyscale copies of test/fixtures/golf/golf-*.jpg (already public, plates blanked), scaled to 512 px.
 function fixture(name) {
   const [, w, h] = /(\d+)x(\d+)/.exec(name).map(Number);
   const gray = gunzipSync(readFileSync(new URL('./fixtures/photo-check/' + name + '.gray.gz', import.meta.url)));

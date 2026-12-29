@@ -1322,21 +1322,19 @@ function showResult(shot, image) {
   ['pointerup', 'pointercancel'].forEach(n => $('frame').addEventListener(n, () => { drag = false; }));
   $('divider').addEventListener('keydown', e => { const d = { ArrowLeft: -5, ArrowRight: 5, Home: -100, End: 100 }[e.key]; if (!d) return; e.preventDefault(); cutId++; setCut(+$('divider').getAttribute('aria-valuenow') + d); });
 }
-// ---------- ?showcase=1: no controls, a looping reel of about 12 seconds: fly-in, three mods, lights on, render reveal ----------
+// ---------- ?showcase=1: no controls, a looping reel of about 12 seconds: fly-in, three mods, lights on ----------
 if (SHOW) {
   document.body.classList.add('showcase');
-  const REEL = [['wrap', 'wrap_deep_blue'], ['wheels', 'wheels_bronze'], ['stance', 'lowered']], RENDER = '/demo/showcase-render.jpg';
-  new Image().src = RENDER;
+  const REEL = [['wrap', 'wrap_deep_blue'], ['wheels', 'wheels_bronze'], ['stance', 'lowered']];
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const mod = (id, k) => { cat = id; moves.flyTo(id, car); pick[id] = k; update(); moves.glideTo(id, cat, car); };     // the same steps as a tab click then an option click
   carReady.then(async () => {
     for (;;) {
       await wait(2700);                                             // the fly-in
       for (const [id, k] of REEL) { mod(id, k); await wait(1900); }
-      lamps.set(true); await wait(1500);
-      showResult(capture().sharp, RENDER); await wait(2600);
+      lamps.set(true); await wait(4100);
       // back to the start for the next loop
-      $('shot').hidden = true; for (const id in pick) pick[id] = null; update();
+      for (const id in pick) pick[id] = null; update();
       lamps.off(); if (car && car.lights) car.lights(false);
       moves.replayIntro();
     }

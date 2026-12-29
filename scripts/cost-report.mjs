@@ -131,7 +131,7 @@ export function renderReport({ full, small, real, date, smallPx }) {
 async function main() {
   const args = process.argv.slice(2);
   const out = resolve(args.includes('--out') ? args[args.indexOf('--out') + 1] : join(root, 'docs', 'SCAN_COST.md'));
-  const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(join(root, 'public', 'demo', 'golf-' + n + '.jpg')).toString('base64');
+  const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(join(root, 'test', 'fixtures', 'golf', 'golf-' + n + '.jpg')).toString('base64');
   const photos = { front34: jpg('front'), side: jpg('left'), rear34: jpg('rear'), wheel: jpg('right') };
   const answer = JSON.parse(readFileSync(join(root, 'test', 'fixtures', 'scan', 'golf-demo-answer.json'), 'utf8'));
   const smallPx = 1024;

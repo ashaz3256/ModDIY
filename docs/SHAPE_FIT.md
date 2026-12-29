@@ -5,7 +5,7 @@ segmenter loads from a CDN). Nothing from this experiment is used by the app.
 
 ## Method
 
-- Photos: the four demo photos of our own silver Golf Mk6 (`public/demo/golf-*.jpg`). There are no other photo sets
+- Photos: the four demo photos of our own silver Golf Mk6 (`test/fixtures/golf/golf-*.jpg`). There are no other photo sets
   on this machine (`test-scans` is missing), so this is one car. Each photo is outlined by the scan's car segmenter.
 - Renders: the base Golf (`vw-golf-mk6`, demo paint) from the engine's snapshot views. Each outline is squeezed into
   the 48 x 32 grid the studio match uses, and compared by overlap (intersection over union, mirror image allowed)

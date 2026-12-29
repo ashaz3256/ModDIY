@@ -22,7 +22,7 @@ npm run local               # loads .env, restarts on file changes
 Open <http://localhost:3000/>. With nothing set in `.env` you get the full site without any accounts or paid calls:
 
 - `/` home, `/studio` the 3D studio (Golf and 1 Series models are in the repo), `/scan` with
-  **Use demo photos** (worked out in advance, no model call), `/demo` the product finder's saved Golf example,
+  your own photos (**Quick preview** needs no model call), `/demo` the product finder's saved Golf example,
   `/request-car`, `/privacy`.
 - Login is off, so `/scan` and `/studio` open without one. Saved builds and car requests live in memory until you
   stop the server. Forms that need the database (letters of intent, the public request form, data requests) say they
@@ -83,7 +83,7 @@ Without the two keys, the pages stay open and nothing is recorded. Each scan row
 
 The viewer now lives in this app. Open [the studio](http://localhost:3000/studio), pick mods on a demo car, and select **Find all parts** to search the complete build. All categories can be searched; installation steps depend on the selected kit and its source instructions.
 
-- Pages: `/studio` (3D editor), `/scan` (photos to 3D) and `/garage` (mods on a photo). Add `?showcase=1` to `/studio` for the looping demo reel, which uses a saved render and makes no paid calls.
+- Pages: `/studio` (3D editor), `/scan` (photos to 3D) and `/garage` (mods on a photo). Add `?showcase=1` to `/studio` for the looping demo reel, which makes no paid calls.
 - Files: `public/studio.html` (the page), `public/engine/` (everything drawn in 3D), `public/scan.html`, `public/garage.html`, `public/car.js`, `public/guides.json`, `public/models/`, `public/demo/`. Three.js loads from jsDelivr.
 - AI render (`POST /api/preview`) and photo scan (`/api/scan`) are in `lib/studio/` and load on first use, so the finder and its tests run without them. Renders need `AI_GATEWAY_API_KEY` (Vercel AI Gateway) or `PREVIEW_PROVIDER=google` with `GOOGLE_GENERATIVE_AI_API_KEY`. The old photo-to-3D route needs `FAL_KEY`. Both cost money per call. `SCAN_MODE` picks the scan: `configure` (the default) turns four photos into a build record for a shared base car (`POST /api/scan/analyse`, see `docs/BUILD_SCHEMA.md`); `reconstruct` switches the old fal photo-to-3D route at `/api/scan` back on, which otherwise answers 404. The analysis makes one vision call through `lib/providers.mjs` (Claude with structured output when `ANTHROPIC_API_KEY` is set, otherwise Groq) and then measures paint colour and ride height from the photo pixels (`lib/scan/`). They need Node.js 22 or later.
 - Demo car models are labelled "Demo car" with a credit line. The Golf and 1 Series models are for the demo only and should be replaced before any public launch.

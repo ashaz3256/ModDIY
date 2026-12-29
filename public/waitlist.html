@@ -12,7 +12,7 @@
 <meta property="og:title" content="See mods on your car before you buy">
 <meta property="og:description" content="Scan your car, try mods on it in 3D, then fit them yourself. Join the waitlist and we will email you when it is ready for your car.">
 <meta property="og:url" content="https://moddiy.co.uk/waitlist">
-<meta property="og:image" content="https://moddiy.co.uk/demo/showcase-render.jpg">
+<meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/pitlane.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,14 +21,13 @@
 <link rel="stylesheet" href="/light.css">
 <style>
   main.page { max-width:1040px; }
-  .hero { display:grid; gap:30px; align-items:center; } .hero h1 { font-size:clamp(38px, 10.4vw, 60px); line-height:1.02; letter-spacing:-.03em; margin-bottom:14px; text-wrap:balance; } .hero .lede { font-size:19px; max-width:30em; }
+  .hero { max-width:640px; } .hero h1 { font-size:clamp(38px, 10.4vw, 60px); line-height:1.02; letter-spacing:-.03em; margin-bottom:14px; text-wrap:balance; } .hero .lede { font-size:19px; max-width:30em; }
   .join .field { margin:0 0 14px; } .join label { display:block; margin-bottom:6px; } .join label span { font-weight:400; color:var(--muted); } .join input { width:100%; min-height:54px; padding:12px 14px; font-size:18px; }
   .join .btn { width:100%; min-height:58px; font-size:19px; } .join .status:empty { min-height:0; margin:0; } .join .help { margin:12px 0 0; }
   .done { background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px 20px; } .done h2 { margin:0 0 6px; font-size:28px; } .done h2:focus { outline:0; } .done p { margin:0 0 16px; } .done .row { display:flex; flex-wrap:wrap; gap:10px; margin:0; }
-  figure { position:relative; margin:0; border-radius:14px; overflow:hidden; background:#15191e; } figure img { display:block; width:100%; height:auto; } figcaption { position:absolute; left:12px; bottom:12px; padding:7px 12px; border-radius:8px; background:rgba(21,25,30,.86); color:#fff; font-size:15px; font-weight:600; }
   ol.how { list-style:none; margin:44px 0 0; padding:0; display:grid; gap:0; border-top:1px solid var(--line); } .how li { padding:18px 0; border-bottom:1px solid var(--line); } .how b { display:block; font-size:24px; line-height:1.2; letter-spacing:-.01em; } .how span { color:var(--muted); }
   @media (min-width:700px) { ol.how { grid-template-columns:repeat(3, 1fr); gap:28px; padding-top:22px; margin-top:60px; } .how li { padding:0; border:0; } }
-  @media (min-width:900px) { .hero { grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); gap:56px; padding-top:28px; } }
+  @media (min-width:900px) { .hero { padding-top:28px; } }
 </style>
 <script src="/site.js" defer></script>
 </head>
@@ -40,7 +39,6 @@
 </header>
 <main id="content" class="page" tabindex="-1">
 <section class="hero">
-<div>
 <h1>See mods on your car before you buy</h1>
 <p class="lede">We’re putting real cars into 3D, one model at a time. Join the waitlist and we’ll email you when yours is ready.</p>
 <form class="join" id="form" novalidate>
@@ -56,8 +54,6 @@
   <p id="doneP"></p>
   <div class="row"><a class="btn" href="/garage">Try a mod on a photo now</a><a class="btn ghost" href="/guides">DIY guides</a></div>
 </div>
-</div>
-<figure><img src="/demo/showcase-render.jpg" srcset="/demo/showcase-render-480.webp 480w, /demo/showcase-render-800.webp 800w, /demo/showcase-render-1280.webp 1280w" sizes="(min-width:900px) 500px, calc(100vw - 28px)" width="1280" height="800" alt="AI picture of a VW Golf with a blue wrap, bronze wheels and lowered suspension" fetchpriority="high"><figcaption>AI picture of our Golf build</figcaption></figure>
 </section>
 <ol class="how">
   <li><b>Scan it.</b><span>Four photos on your phone.</span></li>

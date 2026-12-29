@@ -2,7 +2,7 @@
 //   npm run test:e2e            (needs Chromium: `npx playwright install chromium`, or set BROWSER_EXECUTABLE)
 //
 // Sign-in is mocked: SUPABASE_URL points at a tiny local server, and the supabase-js script that auth.js loads from
-// public/vendor is replaced by a small stand-in. The scan uses the built-in demo photos (no vision call).
+// public/vendor is replaced by a small stand-in. The scan is given four photos and a saved answer (no vision call).
 // three.js is served from /vendor, so the studio needs no network either.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
@@ -12,6 +12,7 @@ import { memoryCommunityStore } from '../lib/community.mjs';
 import { createApp } from '../server.mjs';
 import { readCatalogue } from '../lib/builds.mjs';
 import { mockLookup } from '../lib/scan/reg.mjs';
+import { golfScan, scanPhotos } from './golf-photos.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(join(ROOT, '.playwright-browsers'))) process.env.PLAYWRIGHT_BROWSERS_PATH = join(ROOT, '.playwright-browsers');
@@ -47,7 +48,7 @@ process.env.OWNER_EMAILS = 'owner@example.com';
 delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 // three cars already up on /hot, so there is something to vote on
-const community = memoryCommunityStore(), PHOTO = 'data:image/jpeg;base64,' + readFileSync(join(ROOT, 'public/demo/golf-front.jpg')).toString('base64');
+const community = memoryCommunityStore(), PHOTO = 'data:image/jpeg;base64,' + readFileSync(join(ROOT, 'test/fixtures/golf/golf-front.jpg')).toString('base64');
 for (const car of ['Ford Fiesta', 'Honda Civic', 'Mazda MX-5']) await community.insert('someone-else', { car, car_key: car.toLowerCase(), title: null, picks: { picks: {}, custom: {}, finish: {}, contest: { kind: 'real' } }, image: PHOTO });
 
 const app = createApp(await readCatalogue(), { communityStore: community, cacheDir: join(ROOT, '.pitlane-cache-e2e'), regLookup: mockLookup() });
@@ -165,9 +166,11 @@ async function journey(size) {
     await page.click('#submit');
     await page.waitForFunction(() => !!localStorage.getItem('e2e.session'), null, { polling: 250, timeout: 8000 });
   });
-  await step('scan with demo photos', async () => {
+  await step('scan with four photos', async () => {
+    // a stand-in for the paid scan; the people check's download is skipped
+    const sent = []; await page.route('**/api/scan/analyse', (r) => { sent.push(r.request().postDataJSON()); return r.fulfill({ json: golfScan() }); }); await page.route(/mediapipe/, (r) => r.abort());
     await go('/scan');
-    await page.click('#demo');
+    await page.fill('#carName', 'VW Golf Mk6'); await page.setInputFiles('#pick', scanPhotos());
     const say = () => page.evaluate(() => ['#err', '#cErr', '#cStatus'].map((s) => document.querySelector(s)?.textContent.trim()).filter(Boolean).join(' / '));
     await page.waitForFunction(() => !document.querySelector('#analyse').disabled, null, { polling: 250, timeout: 20000 }).catch(async () => { throw new Error('photos not taken: ' + await say()); });
     await page.click('#analyse');
@@ -175,6 +178,7 @@ async function journey(size) {
     // the check panel is a dialog that takes focus, and every control in it has a name
     if (await page.evaluate(() => document.querySelector('#confirm').getAttribute('role')) !== 'dialog') throw new Error('check panel is not a dialog');
     if (!await page.evaluate(() => document.querySelector('#confirm').contains(document.activeElement))) throw new Error('focus did not move into the check panel');
+    if (sent.length !== 1 || sent[0].carName !== 'VW Golf Mk6' || Object.values(sent[0].photos).filter((x) => /^data:image\/jpeg;base64,/.test(x)).length !== 4) throw new Error('the scan was not sent the name and four photos, once');
     const nameless = await unnamed(page, '#confirm');
     if (nameless.length) throw new Error('unnamed controls in the check panel: ' + nameless.join(' | '));
     // the user confirms each item the scan was unsure of
@@ -187,6 +191,7 @@ async function journey(size) {
     if (await horizontalScroll(page) > 1) throw new Error('scan scrolls sideways');
     await page.click('#cSave');
     await page.waitForURL(/\/studio\?prepared=1/, { timeout: 10000 }).catch(async () => { throw new Error('save did not open the studio: ' + await say()); });
+    await page.unroute('**/api/scan/analyse'); await page.unroute(/mediapipe/);
   });
   await step('request a car from the scan', async () => {
     await go('/scan');
@@ -287,7 +292,7 @@ async function journey(size) {
   });
   await step('see a mod on a photo: ask, picture, change it, go back for free, then the build plan', async () => {
     // a stand-in for the paid picture; the people check's download is skipped
-    const fake = 'data:image/jpeg;base64,' + readFileSync(join(ROOT, 'public/demo/golf-right.jpg')).toString('base64'), sent = [];
+    const fake = 'data:image/jpeg;base64,' + readFileSync(join(ROOT, 'test/fixtures/golf/golf-right.jpg')).toString('base64'), sent = [];
     await page.route('**/api/preview', (r) => { sent.push(r.request().postDataJSON()); return r.fulfill({ json: { image: fake } }); });
     await page.route(/mediapipe/, (r) => r.abort());
     try {
@@ -295,7 +300,7 @@ async function journey(size) {
       await page.fill('#want', 'bronze wheels and lowered'); await page.click('#modask button');
       await page.waitForURL(/\/garage/); await page.waitForFunction(() => document.querySelectorAll('#picked .chip').length === 2);
       if (/bronze/i.test(page.url())) throw new Error('what was asked is in the address');
-      await page.click('#demo'); await page.waitForSelector('#before:not([hidden])');
+      await page.setInputFiles('#pick', join(ROOT, 'test/fixtures/golf/golf-left.jpg')); await page.waitForSelector('#before:not([hidden])');
       await page.click('#go'); await page.waitForSelector('#after:not([hidden])');
       if (sent[0].mods.join() !== 'wheels_bronze,lowered') throw new Error('asked for ' + sent[0].mods);
       await page.fill('#ask', 'make the wheels gold'); await page.press('#ask', 'Enter'); await page.click('#go');
@@ -314,7 +319,7 @@ async function journey(size) {
       if (type !== 'image/jpeg' || !/\/garage\?mods=[a-z0-9_%:.-]+&ref=share$/i.test(words)) throw new Error('shared ' + type + ' with: ' + words);
       await page.click('#shareClose');
       // and on to the build plan: nothing typed twice, and the photo left behind
-      await page.click('#plan'); await page.waitForURL(/\/plan\?car=VW\+Golf\+Mk6&mods=/); await page.waitForSelector('.step');
+      await page.fill('#car', 'VW Golf Mk6'); await page.click('#plan'); await page.waitForURL(/\/plan\?car=VW\+Golf\+Mk6&mods=/); await page.waitForSelector('.step');
       const order = await page.$$eval('.step h3', (l) => l.map((h) => h.textContent.trim().replace(/\s+/g, ' ')).join('|'));
       if (order !== '1 Lowered suspension|2 Gold wheels') throw new Error('the plan says ' + order);
       if (/data:image|blob:/.test(await page.content())) throw new Error('the photo is in the plan');
@@ -338,7 +343,7 @@ async function journey(size) {
       await p.evaluate(() => localStorage.setItem('e2e.session', JSON.stringify({ access_token: 'e2e-token', user: { id: 'u1', email: 'e2e@example.com', user_metadata: { name: 'E2E' } } })));
       await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => /vote now counts/.test(document.querySelector('#say').textContent));
       const nameless = await unnamed(p); if (nameless.length) throw new Error('unnamed controls on /hot: ' + nameless.join(' | '));
-      await p.fill('#car', 'VW Golf ' + size); await p.setInputFiles('#file', join(ROOT, 'public/demo/golf-front.jpg')); await p.waitForSelector('#editor:not([hidden])');
+      await p.fill('#car', 'VW Golf ' + size); await p.setInputFiles('#file', join(ROOT, 'test/fixtures/golf/golf-front.jpg')); await p.waitForSelector('#editor:not([hidden])');
       await p.check('#own'); await p.click('#send');
       if (!/number plate/.test(await p.textContent('#formSay'))) throw new Error('it let a photo through with no plate check');
       await p.locator('#pic').scrollIntoViewIfNeeded();

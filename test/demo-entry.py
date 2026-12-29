@@ -11,7 +11,7 @@ with fixture_server('test/comparison-fixture.mjs') as base, sync_playwright() as
  assert page.locator('select').count()==0
  page.locator('#carName').fill('2010 VW Golf Mk6')
  expect(page.locator('#modelMatch')).to_contain_text('VW Golf')
- page.locator('#pick').set_input_files([str(Path('public/demo/golf-'+s+'.jpg').resolve()) for s in ['front','left','rear']])
+ page.locator('#pick').set_input_files([str(Path('test/fixtures/golf/golf-'+s+'.jpg').resolve()) for s in ['front','left','rear']])
  page.route('**/studio?prepared=1',lambda r:r.fulfill(body='<h1>Preview handoff</h1>',content_type='text/html'))
  page.locator('#build').click();page.wait_for_url('**/studio?prepared=1')
  data=page.evaluate("JSON.parse(sessionStorage.getItem('moddiy:prepared'))")

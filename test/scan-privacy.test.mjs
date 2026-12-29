@@ -95,7 +95,7 @@ test('the scan returns plate boxes to hide and scrubs notes', async () => {
   const answer = JSON.parse(readFileSync(new URL('./fixtures/scan/golf-demo-answer.json', import.meta.url), 'utf8'));
   answer.notes = 'Plate AB12 CDE readable';
   answer.regions.plates = [{ photo: 'front34', box: { x0: 0.4, y0: 0.6, x1: 0.5, y1: 0.65 } }, { photo: 'nope', box: { x0: 0, y0: 0, x1: 1, y1: 1 } }];
-  const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('../public/demo/golf-' + n + '.jpg', import.meta.url)).toString('base64');
+  const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('./fixtures/golf/golf-' + n + '.jpg', import.meta.url)).toString('base64');
   const photos = { front34: jpg('front'), side: jpg('left'), rear34: jpg('rear'), wheel: jpg('right') };
   const out = await analyseScan({ photos }, { providers: { chat: async () => structuredClone(answer) } });
   const { details } = out;
@@ -152,7 +152,7 @@ test('POST /api/scan/analyse: signed in, limited per day, and no model call once
     delete process.env.SUPABASE_ANON_KEY;
     return new Promise((ok) => { server.close(ok); server.closeAllConnections(); });
   });
-  const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('../public/demo/golf-' + n + '.jpg', import.meta.url)).toString('base64');
+  const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(new URL('./fixtures/golf/golf-' + n + '.jpg', import.meta.url)).toString('base64');
   const photos = { front34: jpg('front'), side: jpg('left'), rear34: jpg('rear'), wheel: jpg('right') };
   const post = (token) => realFetch('http://127.0.0.1:' + server.address().port + '/api/scan/analyse', {
     method: 'POST', headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify({ photos }),

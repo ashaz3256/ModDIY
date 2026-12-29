@@ -22,7 +22,7 @@ const SCORED = ['paint.hex', 'wheels.hex', 'rideOffsetMm'];
 
 // [{ name, photos (data URLs), answer (model), truth (build fields) | null }]
 export async function listCases(setsDir, cacheDir = join(root, '.scan-eval-cache')) {
-  const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(join(root, 'public', 'demo', 'golf-' + n + '.jpg')).toString('base64');
+  const jpg = (n) => 'data:image/jpeg;base64,' + readFileSync(join(root, 'test', 'fixtures', 'golf', 'golf-' + n + '.jpg')).toString('base64');
   const cases = [{
     name: 'demo-golf',
     photos: { front34: jpg('front'), side: jpg('left'), rear34: jpg('rear'), wheel: jpg('right') },
