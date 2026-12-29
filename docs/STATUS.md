@@ -14,8 +14,8 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Live since 29 December (#68), checked at phone size on the live site after the merge: no picture of the owner's car is on the site. Gone: the photo on the home page, "Use our Golf" on `/garage`, "See a demo
   with our car" on `/scan`, the AI picture on `/waitlist` (and when that page is shared) and the AI picture at the end of the studio's demo reel.
   `test/phone-speed.test.mjs` fails if one comes back.
-- Decisions made without the owner: the four photos moved to `test/fixtures/golf/`, because the scan tests need them. They are not on the site, but this repo
-  and its history are public, as before. Without a photo of their own, visitors to `/garage` and `/scan` no longer have a sample to try.
+- The four photos moved to `test/fixtures/golf/`, because the scan tests need them. They are not on the site, but this repo and its history are public. The
+  owner said on 29 December to keep them there for now. Without a photo of their own, visitors to `/garage` and `/scan` no longer have a sample to try.
 - Live (#68): `moddiy.co.uk/tiktok`, `/insta` and `/youtube` open the waitlist and are counted under that name on `/stats`.
 - Done: the four `2026-12-28-*.sql` files were run on the real database on 29 December, as the owner asked. Only signed-in people can add scans, builds and
   car requests themselves; the server saves the other forms. Nothing was past its date (every `too_old` was 0), so the nightly clear-out was switched on
@@ -23,7 +23,7 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Optional, for the owner: Vercel recommends two addresses for moddiy.co.uk and only `216.198.79.1` is set. The other is `64.29.17.1` (Cloudflare DNS, type A,
   name `@`, DNS only, added next to the first). It is a spare, not a fix: connections dropped during heavy testing on 29 December, most likely because Vercel
   was limiting the test traffic. Both addresses took every connection once the testing stopped. Test the live site gently.
-- Needs the owner: join the waitlist once with a real address. Nobody had joined by 29 December, and a real sign-up has not been tried on the live site.
+- Done: the owner joined the waitlist on the live site on 29 December and says it works.
 
 ## Share, counting, phone speed, launch video (integration, 2026-12-29)
 - Live: the waitlist (#66, 29 December). `moddiy.co.uk/waitlist` was checked at phone size after the merge.
