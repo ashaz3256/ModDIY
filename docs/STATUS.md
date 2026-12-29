@@ -57,8 +57,6 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 Needs the owner:
 - Has any fitting shop signed up yet? The studio form says "we only have a few partner shops so far", and /repairs says there are none. One of them is
   wrong. A test holds the studio wording, so it was left.
-- The launch video is 15 MB, which is slow on a phone. Make a smaller copy together with any cut below.
-- The launch video says two named companies have agreed to partner, and ends on the old web address. Confirm the two agreements, or have that part cut.
 - Email sending is not set up (`RESEND_API_KEY`, `NOTIFY_FROM`). Until it is, quote requests, data requests and waiting cars send no email: look at /stats and /hot.
 - Ask a mechanic to read `public/mot-checks.js` and the guides.
 - Visit counts have no end date. The privacy page says so. Decide how long to keep them.

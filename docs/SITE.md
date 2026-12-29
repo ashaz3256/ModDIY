@@ -20,7 +20,7 @@ and finder sessions; this session did not change them.
 | `/ideas`, `/ideas/<car>-under-<budget>` | `ideas/*.html` (made by `scripts/build-ideas.mjs` from `lib/ideas.mjs`) | Mod ideas by car and budget for search traffic: sourced starting prices, MOT/insurance lines, links into the finder. See docs/IDEAS.md. | site |
 | `/request-car` | `request-car.html` | Ask for a car to be added; public top-10 list. | site |
 | `/waitlist` | `waitlist.html` | Where the promo videos send people: email and car. `?ref=tiktok` records where they came from. See docs/WAITLIST.md. | site |
-| `/launch` | `launch.html` | Launch video. | site |
+| `/launch` | none | The launch video came down on 29 December 2026. Goes to `/`. | site |
 | `/privacy`, `/terms` | `privacy.html`, `terms.html` | Plain-English privacy notice (with a deletion request form) and terms. Lawyer-check notes are marked. | site |
 | `/stats` | `stats.html` | Owner-only traction numbers and the letters CSV download. | site |
 | any unknown page | `404.html` | Served with status 404 to browsers (JSON stays for API calls). | site |

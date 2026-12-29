@@ -1,4 +1,4 @@
-/* Shared look for the ModDIY site pages (landing, legal, login, loi, profile, request-car, launch, stats, errors).
+/* Shared look for the ModDIY site pages (landing, legal, login, loi, profile, request-car, stats, errors).
    The studio, scan, garage and finder keep their own styles. */
 :root { --bg:#08090b; --panel:#0d0f13; --line:#24272e; --line2:#33373f; --ink:#f2f3f5; --muted:#9aa0ab; --accent:#ffcf33; --stop:#ff6b5b; --go:#5bd68a; --focus:#7aa7ff; }
 * { box-sizing:border-box; }

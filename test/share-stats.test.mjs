@@ -1,7 +1,7 @@
 // The Share picture on /garage (public/share-picture.js) and what each ?ref= link brings on /stats. Mocked Supabase, no network, no AI.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { createApp } from '../server.mjs';
 import { readCatalogue } from '../lib/builds.mjs';
@@ -98,4 +98,13 @@ test('the pages send each step, use no cookies, and every step is a name the dat
   assert.match(garage, /if \(check\) window\.modTrack\?\.\('build_started', 'photo'\)/); assert.match(garage, /modTrack\?\.\('build_started', 'picture'\)/); assert.match(read('public/plan-page.js'), /modTrack\?\.\('build_started', 'opened'\)/);
   assert.doesNotMatch(site + garage + read('public/share-picture.js'), /document\.cookie/); assert.match(site, /location\.pathname \+ \(step \? '\/' \+ step : ''\)/);
   const stats = read('public/stats.html'); for (const head of ['Visits', 'Photo added', 'Picture made', 'Plan opened', 'Shared', 'Joined waitlist']) assert.ok(stats.includes(`<th class="n">${head}</th>`), head);
+});
+
+test('the launch video is off the site: no page, no file, no link, and old links go home', async (t) => {
+  for (const f of ['public/launch.html', 'public/assets/moddiy-launch.mp4', 'public/assets/moddiy-launch.jpg']) assert.equal(existsSync(new URL('../' + f, import.meta.url)), false, f);
+  const pages = readdirSync(new URL('../public/', import.meta.url), { recursive: true }).map(String).filter((f) => /\.(html|js|css|xml|txt)$/.test(f) && !f.startsWith('vendor'));
+  assert.ok(pages.length > 50); for (const f of pages) assert.doesNotMatch(read('public/' + f), /moddiy-launch|["'/]launch(\.html)?["'<?#]/, f);
+  assert.doesNotMatch(read('server.mjs'), /moddiy-launch/);
+  const server = createApp(await readCatalogue(), fixture()).listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => { server.close(); server.closeAllConnections(); });
+  const r = await fetch('http://127.0.0.1:' + server.address().port + '/launch', { redirect: 'manual' }); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), '/');
 });
