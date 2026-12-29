@@ -30,7 +30,7 @@
 - **Set in Vercel:** `SUPABASE_SERVICE_ROLE_KEY` (secret), `OWNER_EMAILS` (your login email), optionally `RATE_LIMIT_SALT` (any random string). Without the service key, letters and car requests still save with the public key, but rate limits fall back to memory, and owner stats, CSV export, account deletion and event counts are off.
 - The forms are saved by the server only: run `supabase/migrations/2026-12-28-server-saves-forms.sql` once the service key is set.
 - **Privacy notice:** fill in the responsible person's name and a contact email (marked in `/privacy`), confirm retention periods, and get a lawyer to check both the privacy notice and the terms before promoting beyond the hackathon.
-- **Fonts:** about 90 KB per page comes from Google Fonts. Self-hosting would remove a third-party request, but the fonts use the SIL Open Font License, which is not on the pre-approved licence list. Decide whether that is OK.
+- **Fonts:** done on 29 December 2026. The owner said yes, and Barlow is served by us (docs/PERFORMANCE.md).
 - Check that the provider list in `/privacy` matches what is switched on in production (Anthropic or Groq, Tavily, fal.ai, Google or the Vercel AI Gateway).
 
 ## Decisions made without the owner

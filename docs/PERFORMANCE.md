@@ -25,9 +25,7 @@ What changed:
 - `/profile`, `/login` and `/stats` also load the Supabase library from jsDelivr when accounts are switched on. It
   is not in these numbers, because the measurement ran without Supabase keys.
 
-Biggest remaining cost: about 90 KB of web fonts from Google on every page (mostly Inter). Self-hosting the fonts would
-remove the third-party request and the privacy disclosure. Inter, Barlow Condensed and JetBrains Mono use the SIL
-Open Font License, which is not on the list of licences the team may use without asking. **Needs the owner** (see STATUS.md).
+The biggest remaining cost then was about 90 KB of web fonts from Google on every page. Barlow has been served by us since 29 December 2026 (below).
 
 To repeat the measurement, start the server and run a DevTools-protocol script like the one described above. The
 script lived in the session scratchpad and is not part of the repo.
@@ -51,3 +49,20 @@ Shift: under 0.1 is good.
   arrives text is set in the phone's own font scaled to the same size (`light.css`). `test/phone-speed.test.mjs` holds the last two.
 - What was left: every page waited for a style sheet from Google Fonts. Done later the same day, below.
 - The home page and waitlist numbers are with their photo. Both photos came off later the same day, so there is now less to load.
+
+# Barlow served by us (29 December 2026, later)
+
+Same tool and settings, both on Vercel previews, the middle of five runs. Before is `aef49a1` (the site as it was live, without the two car photos),
+after is `6346b93`.
+
+| Page | Main content, before | after | Jump, before and after | Size, before | after | Score, before | after |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | 1.56 s | 0.96 s | 0.000 | 91 KB | 92 KB | 99 | 100 |
+| `/garage` | 1.76 s | 1.10 s | 0.000 | 124 KB | 125 KB | 99 | 100 |
+| `/waitlist` | 1.62 s | 0.99 s | 0.000 | 76 KB | 76 KB | 99 | 100 |
+
+- The slowest single run was 1.83 s before and 1.20 s after.
+- What changed: the page no longer waits for a style sheet from Google. The rules are in `light.css` and the files in `public/assets/fonts/barlow-v13-*`.
+- The files are the ones Google sends to phones (15 KB a weight). The ones it sends to computers are 22 KB, because they carry sharpening for Windows
+  screens. With those the pages were about 30 KB heavier.
+- Browsers keep the files for a year (`vercel.json`), so a new version of the font needs a new file name.

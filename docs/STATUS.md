@@ -10,6 +10,13 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Barlow served by us (integration, 2026-12-29)
+- Done, waiting for the owner to merge: no page asks Google for a font any more. The owner said yes to the SIL Open Font License for Barlow on 29 December
+  (THIRD_PARTY.md). Main content on slow 4G: home 1.56 s to 0.96 s, `/garage` 1.76 s to 1.10 s, `/waitlist` 1.62 s to 0.99 s (docs/PERFORMANCE.md).
+  `test/phone-speed.test.mjs` fails if a page asks Google for a font again. The privacy and credits pages were changed to match.
+- Decision made without the owner: we serve the smaller files Google sends to phones, because most visitors come from TikTok. Small text may look very
+  slightly softer on Windows. To undo it, fetch the same address as a Windows browser and give the files a new name.
+
 ## The owner's car off the site, short links (integration, 2026-12-29)
 - Live since 29 December (#68), checked at phone size on the live site after the merge: no picture of the owner's car is on the site. Gone: the photo on the home page, "Use our Golf" on `/garage`, "See a demo
   with our car" on `/scan`, the AI picture on `/waitlist` (and when that page is shared) and the AI picture at the end of the studio's demo reel.
@@ -43,8 +50,6 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Not checked: the real share menu on an iPhone or an Android phone. It was tried with a stand-in, and the download was tried for real.
 - Needs the owner:
   - Try Share on your own phone.
-  - Hosting the Barlow font ourselves would save each page a trip to Google. Its licence (SIL Open Font License) is not on the list we may use without
-    asking, so it was left. Say yes and it can be done.
 
 ## Waitlist for the promo videos (`feature/waitlist`, 2026-12-28)
 - Why: the M4 promo ends on "Join the waitlist" and the site had nowhere to join.
