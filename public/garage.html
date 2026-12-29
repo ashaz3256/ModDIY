@@ -50,6 +50,9 @@
   .bad { color:var(--stop); margin:8px 0 0; } .bad:empty { display:none; } .light main .bad a { color:var(--stop); font-weight:700; }
   .three { background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:26px; } .three p { margin:0 0 12px; color:var(--muted); }
   .next input { display:block; width:100%; max-width:380px; min-height:50px; padding:10px 14px; margin:6px 0 14px; } .next .btn { width:auto; } .skip { margin:4px 0 0; } .light main .skip a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
+  .sharebox { width:min(420px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); padding:18px; border:0; border-radius:14px; background:#fff; color:var(--ink); overflow-y:auto; } .sharebox::backdrop { background:rgba(21,25,30,.6); } .sharebox .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; } .sharebox .top .btn { flex:none; width:auto; min-height:44px; padding:8px 16px; font-size:17px; } .sharebox h2 { margin:0; } .sharebox h2:focus { outline:0; }
+  .shot { position:relative; aspect-ratio:9/16; height:min(50dvh, 560px); max-width:100%; margin:0 auto 12px; border-radius:10px; overflow:hidden; background:#15191e; } .shot canvas { display:block; width:100%; height:100%; } .covering .shot { height:min(64dvh, 680px); } .covering .name { display:none; }
+  .sharebox input { width:100%; min-height:48px; padding:8px 14px; margin-top:4px; } .acts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; } .acts .btn { width:100%; padding:12px 10px; font-size:17px; } .acts #shareGo { grid-column:1 / -1; }
   html { scroll-padding-bottom:90px; }                /* the sticky button would cover the choice a keyboard is on */
   @media (hover:hover) and (pointer:fine) { #snap, #snap + .btn { display:none; } #pick + .btn { background:var(--accent); border-color:transparent; } }   /* a computer has no camera to open */
   @media (min-width:900px) { .work { grid-template-columns:minmax(0, 1.45fr) minmax(320px, 1fr); gap:34px; } .stage.start { min-height:430px; } }
@@ -83,7 +86,7 @@
       <div class="wait" id="wait" role="status" hidden><i aria-hidden="true"></i><span id="waitText"></span></div>
     </div>
     <div class="shots" id="shots" role="group" aria-label="Pictures you have made" hidden></div>
-    <div class="under" id="under" hidden><a class="btn ghost" id="save" download="my-moddiy-car.png" hidden>Save picture</a><button class="btn ghost" type="button" id="hide" aria-pressed="false" hidden>Cover a number plate</button><button class="btn ghost" type="button" id="again">Use another photo</button></div>
+    <div class="under" id="under" hidden><a class="btn ghost" id="save" download="my-moddiy-car.png" hidden>Save picture</a><button class="btn dark" type="button" id="share" hidden>Share</button><button class="btn ghost" type="button" id="hide" aria-pressed="false" hidden>Cover a number plate</button><button class="btn ghost" type="button" id="again">Use another photo</button></div>
     <p class="cap" id="note" role="status"></p>
     <p class="cap" id="aiNote" hidden>This is an AI picture. The real part won’t look exactly the same, and it doesn’t show whether a part fits.</p>
   </div>
@@ -109,6 +112,13 @@
   <p>Put this picture up and let people vote.</p>
   <button class="btn dark" type="button" id="enter">Enter it</button>
 </section>
+<dialog class="sharebox" id="shareBox" aria-labelledby="shareHead">
+  <div class="top"><h2 id="shareHead" tabindex="-1">Share it</h2><button class="btn ghost" type="button" id="shareClose">Close</button></div>
+  <div class="shot"><canvas id="shareShow" width="1080" height="1920" role="img" aria-label="Before and after picture with your car, your mods and moddiy.co.uk"></canvas><div class="drag" id="shareDrag" hidden><i id="shareRect" hidden></i></div><div class="wait" id="shareWait" role="status"><i aria-hidden="true"></i><span>Making your picture…</span></div></div>
+  <label class="name" for="shareCar">Your car</label><input class="name" id="shareCar" maxlength="40" autocomplete="off" placeholder="e.g. Ford Fiesta">
+  <p class="cap" id="shareNote" role="status"></p>
+  <div class="acts"><button class="btn" type="button" id="shareGo" disabled>Share</button><button class="btn ghost" type="button" id="shareHide" aria-pressed="false" disabled>Cover a plate</button><button class="btn ghost" type="button" id="shareCopy">Copy link</button></div>
+</dialog>
 <p class="cap" style="margin-top:28px">When you make a picture, your photo goes to an AI image service (Google). We don’t save it. We try to blur people and cover number plates on your device first, but check your photo before you send it. <a href="/privacy">Privacy</a></p>
 </main>
 <footer class="site-footer">
@@ -185,7 +195,7 @@ function draw() {
   if (hit >= 0) cur = hit;                                       // already made this one: show it again, free
   const made = shots[cur], fresh = Boolean(made && hit >= 0);
   $('begin').hidden = !!photo; $('stage').classList.toggle('start', !photo); $('before').hidden = !photo; $('under').hidden = !photo; $('hide').hidden = !photo || !!shots.length || busy;
-  for (const id of ['after', 'line', 'labL', 'labR', 'cut', 'save', 'aiNote']) $(id).hidden = !made;
+  for (const id of ['after', 'line', 'labL', 'labR', 'cut', 'save', 'share', 'aiNote']) $(id).hidden = !made;
   if (made && $('after').getAttribute('src') !== made.image) { $('after').src = made.image; $('save').href = made.image; }
   $('labR').textContent = fresh || !made ? 'AI picture' : 'Your last picture';
   $('shots').hidden = shots.length < 2;
@@ -265,18 +275,20 @@ async function coverAgain(src) {
 let from = null;
 function cover(on) { from = null; $('box').hidden = true; $('drag').hidden = !on; $('hide').setAttribute('aria-pressed', String(on)); $('hide').textContent = on ? 'Done covering' : 'Cover a number plate'; if (on) $('note').textContent = 'Drag a box over the plate. Can’t drag? Cover it in your phone’s photo editor, then use that photo.'; }
 $('hide').onclick = () => { if (!busy) cover($('drag').hidden); };
-const at = (e) => { const r = $('drag').getBoundingClientRect(); return { x: Math.max(0, Math.min(r.width, e.clientX - r.left)), y: Math.max(0, Math.min(r.height, e.clientY - r.top)), w: r.width, h: r.height }; };
-$('drag').onpointerdown = (e) => { from = at(e); $('drag').setPointerCapture(e.pointerId); };
-$('drag').onpointermove = (e) => { if (!from) return; const p = at(e); Object.assign($('box').style, { left: Math.min(from.x, p.x) + 'px', top: Math.min(from.y, p.y) + 'px', width: Math.abs(p.x - from.x) + 'px', height: Math.abs(p.y - from.y) + 'px' }); $('box').hidden = false; };
-$('drag').onpointercancel = () => { from = null; $('box').hidden = true; };
-$('drag').onpointerup = async (e) => {
-  const a = from, b = at(e), id = turn; from = null; $('box').hidden = true; if (!a || !photo || shots.length) return;
-  const c = paintOn(await image(photo), 1280), kx = c.width / b.w, ky = c.height / b.h, box = dragBox({ x: a.x * kx, y: a.y * ky }, { x: b.x * kx, y: b.y * ky }, c.width, c.height);
+function boxDrag(area, rect, ready, done) {
+  const at = (e) => { const r = area.getBoundingClientRect(); return { x: Math.max(0, Math.min(r.width, e.clientX - r.left)), y: Math.max(0, Math.min(r.height, e.clientY - r.top)), w: r.width, h: r.height }; };
+  area.onpointerdown = (e) => { from = at(e); area.setPointerCapture(e.pointerId); };
+  area.onpointermove = (e) => { if (!from) return; const p = at(e); Object.assign(rect.style, { left: Math.min(from.x, p.x) + 'px', top: Math.min(from.y, p.y) + 'px', width: Math.abs(p.x - from.x) + 'px', height: Math.abs(p.y - from.y) + 'px' }); rect.hidden = false; };
+  area.onpointercancel = () => { from = null; rect.hidden = true; };
+  area.onpointerup = (e) => { const a = from; from = null; rect.hidden = true; if (a && ready()) done(a, at(e)); };
+}
+boxDrag($('drag'), $('box'), () => photo && !shots.length, async (a, b) => {
+  const id = turn, c = paintOn(await image(photo), 1280), kx = c.width / b.w, ky = c.height / b.h, box = dragBox({ x: a.x * kx, y: a.y * ky }, { x: b.x * kx, y: b.y * ky }, c.width, c.height);
   if (!box || id !== turn) return;
   const g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height); coverPlate(im, box); g.putImageData(im, 0, 0);
   covered.push({ x0: box.x / c.width, x1: (box.x + box.width) / c.width, y0: box.y / c.height, y1: (box.y + box.height) / c.height });
   photo = c.toDataURL('image/jpeg', 0.92); $('before').src = photo; $('note').textContent = 'Covered. Drag over another one, or press Done covering.';
-};
+});
 // people are blurred here, on the device, before the photo can go anywhere (the scan's own detector). It loads from a
 // CDN: if it cannot, the photo is still usable and the note says nobody was blurred.
 async function tidy(canvas) {
@@ -300,6 +312,7 @@ async function setPhoto(dataUrl, note = '') {
   $('stage').style.width = `min(100%, calc(72vh * ${r.toFixed(4)}))`;
   $('note').textContent = note; draw();
 }
+let ours = false;                                                // our own Golf: its plate is covered already
 async function take(blob, check = true) {
   const id = ++turn;
   $('err').textContent = ''; $('note').textContent = ''; cover(false); wait(check ? 'Hiding people and number plates. This can take 10 seconds.' : 'Loading the photo…');
@@ -307,7 +320,7 @@ async function take(blob, check = true) {
     const { canvas: c, plates, spots } = await shrink(blob, check), plateNote = !check ? '' : plates ? 'We covered the number plates we found. If you can still read one, cover it before you go on.' : 'If you can read a number plate, cover it before you go on.';
     const note = check ? [await tidy(c), plateNote].filter(Boolean).join(' ') : '';
     if (id !== turn) return;
-    await setPhoto(c.toDataURL('image/jpeg', 0.88), note); covered = spots;
+    await setPhoto(c.toDataURL('image/jpeg', 0.88), note); covered = spots; ours = !check; if (check) window.modTrack?.('build_started', 'photo');   // our own Golf is not a photo added
   } catch { $('note').textContent = 'We couldn’t open that photo. Try another one, or take a new photo.'; }
   finally { if (id === turn) wait(''); }
 }
@@ -334,6 +347,7 @@ $('go').onclick = async () => {
     const made = await coverAgain(j.image); await image(made);
     faint = Boolean(j.faint);
     shots.push({ key, image: made, name: list.map(nameOf).join(', '), pick: Object.fromEntries(list.map((x) => [x.c.id, x.o.key])) }); cur = shots.length - 1;
+    window.modTrack?.('build_started', 'picture');
     $('cut').value = 50; $('stage').style.setProperty('--cut', '50%');
   } catch (e) {
     $('err').textContent = e.message || 'The picture didn’t work this time. Try again.';
@@ -369,6 +383,50 @@ $('enter').onclick = async () => {
   }
   if (keep(() => { sessionStorage.setItem('moddiy:entry', JSON.stringify(entry)); return true; })) location.assign('/hot#enter');
   else $('err').textContent = 'This browser is out of space. Save the picture, then add it on the voting page.';
+};
+// ---------- Share: a before and after picture for Instagram, TikTok and WhatsApp (share-picture.js), made on this device ----------
+let sharing = null;                                              // { shot, before, after, boxes, file }: the picture in the box
+const shareTool = () => import('/share-picture.js');
+const canShareFile = (f) => { try { return Boolean(navigator.canShare?.({ files: [f] })); } catch { return false; } };
+const modsOf = (s) => cats.filter((c) => s.pick[c.id]).map((c) => ({ c, o: optionOf(c, s.pick[c.id]) })).filter((x) => x.o);
+const PLATES = 'Can you still read a number plate? Cover it before you share.';
+async function drawShareBox(job) {
+  const { drawShare, toFile } = await shareTool(), c = await drawShare({ before: job.before, after: job.after, car: $('shareCar').value, mods: modsOf(job.shot).filter((x) => x.o.key !== 'lowered').map(nameOf) });   // the AI cannot show lowering, so the picture does not claim it
+  if (job.boxes.length) { const g = c.getContext('2d'), im = g.getImageData(0, 0, c.width, c.height); for (const b of job.boxes) coverPlate(im, b); g.putImageData(im, 0, 0); }
+  const file = await toFile(c); if (sharing !== job) return;
+  $('shareShow').getContext('2d').drawImage(c, 0, 0); job.file = file; $('shareWait').hidden = true; $('shareGo').disabled = $('shareHide').disabled = false; $('shareGo').textContent = canShareFile(file) ? 'Share' : 'Download picture';
+}
+let drawing = Promise.resolve();
+const redrawShare = () => { const job = sharing; $('shareGo').disabled = true; drawing = drawing.then(() => (sharing === job && job ? drawShareBox(job) : null)).catch(() => { if (sharing === job) { $('shareWait').hidden = true; $('shareNote').textContent = 'We couldn’t make the picture on this device. You can still save it or copy the link.'; } }); return drawing; };
+function shareCover(on) { from = null; $('shareRect').hidden = true; $('shareDrag').hidden = !on; $('shareBox').classList.toggle('covering', on); $('shareHide').setAttribute('aria-pressed', String(on)); $('shareHide').textContent = on ? 'Done covering' : 'Cover a plate'; $('shareNote').textContent = on ? 'Drag a box over the plate.' : PLATES; }
+$('share').onclick = async () => {
+  const shot = shots[cur]; if (!shot || busy) return;
+  const job = sharing = { shot, boxes: [], file: null }; $('shareCar').value = $('car').value.slice(0, 40); shareCover(false); $('shareNote').textContent = ''; $('shareWait').hidden = false; $('shareGo').disabled = $('shareHide').disabled = true; $('shareGo').textContent = 'Share';
+  $('shareBox').showModal(); $('shareHead').focus();
+  try {
+    const { plateless } = await shareTool(), a = await plateless(photo, !ours), b = await plateless(shot.image); if (sharing !== job) return;
+    job.before = a.canvas; job.after = b.canvas; job.link = await linkOf(shot); await redrawShare(); if (sharing === job && job.file) $('shareNote').textContent = (a.checked && b.checked ? '' : 'We couldn’t check for number plates. ') + PLATES;
+  } catch { if (sharing === job) { $('shareWait').hidden = true; $('shareNote').textContent = 'We couldn’t make the picture on this device. You can still save it or copy the link.'; } }
+};
+$('shareCar').onchange = () => { $('car').value = $('shareCar').value; drawNext(chosen()); if (sharing?.before) redrawShare(); };
+$('shareHide').onclick = () => shareCover($('shareDrag').hidden);
+$('shareClose').onclick = () => $('shareBox').close();
+$('shareBox').addEventListener('close', () => { sharing = null; from = null; $('share').focus({ preventScroll: true }); });
+boxDrag($('shareDrag'), $('shareRect'), () => sharing?.file, (a, b) => {
+  const k = 1080 / b.w, box = dragBox({ x: a.x * k, y: a.y * k }, { x: b.x * k, y: b.y * k }, 1080, 1920); if (!box) return;
+  sharing.boxes.push(box); redrawShare(); $('shareNote').textContent = 'Covered. Drag over another one, or press Done covering.';
+});
+const linkOf = async (s) => (await shareTool()).shareLink(modsOf(s).map((x) => x.o.key), location.origin);
+$('shareGo').onclick = async () => {
+  const job = sharing, f = job?.file; if (!f) return;
+  const save = () => { const a = document.createElement('a'), url = URL.createObjectURL(f); a.href = url; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000); $('shareNote').textContent = 'Saved. Copy the link too, so people can try the same mods.'; window.modTrack?.('build_shared'); };
+  if (!canShareFile(f)) return save();
+  try { await navigator.share({ files: [f], text: 'See these mods on your own car: ' + job.link }); window.modTrack?.('build_shared'); }
+  catch (e) { if (e.name !== 'AbortError') save(); }
+};
+$('shareCopy').onclick = async () => {
+  if (!sharing) return; const link = await linkOf(sharing.shot);
+  try { await navigator.clipboard.writeText(link); $('shareNote').textContent = 'Link copied. It opens the same mods, not your photo.'; window.modTrack?.('build_shared'); } catch { $('shareNote').textContent = 'Copy this link: ' + link; }
 };
 const take1 = (k) => { const v = keep(() => JSON.parse(sessionStorage.getItem(k) || 'null')); keep(() => sessionStorage.removeItem(k)); return v; };
 const draft = take1(DRAFT), from3d = take1('moddiy:garage');

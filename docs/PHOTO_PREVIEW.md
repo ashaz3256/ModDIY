@@ -24,6 +24,15 @@ The main thing on the site: say which mod you want, add a photo, see an AI pictu
 5. **Get the build plan** (docs/BUILD_PLAN.md): the order to fit them, who should do each, tools, MOT, insurance and prices. The car and mods go with you.
 6. **Enter it** in "How hot is your car?" (docs/HOT.md).
 
+## Share
+"Share" sits next to "Save picture". `public/share-picture.js` draws one 1080 x 1920 JPEG on the device: before and after, the
+car, the mods and moddiy.co.uk. Tall photos go side by side, wide ones are stacked.
+- **Plates.** Both pictures are searched again before they are drawn, the panel asks "Can you still read a number plate?", and
+  "Cover a plate" lets people drag a box over one. A car name with a plate, email or phone number in it is written as "My car".
+- **Where it goes.** The phone's share menu with the picture and the link. Where a browser cannot share files, it downloads.
+- **The link** is `/garage?mods=...&ref=share`: the mods and nothing else. Not the car, never the photo.
+- Lowering is left off the picture, because the AI cannot show it. It stays in the link.
+
 Mods with `studio: false` (boot spoiler, exhaust tips, stripes, arches, grille, mirrors, roof bars) show on photos only.
 
 ## What it costs

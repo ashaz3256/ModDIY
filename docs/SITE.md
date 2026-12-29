@@ -41,7 +41,7 @@ should do this for builds and scans; they belong to other sessions, so this is n
 | Route | Who | What |
 | --- | --- | --- |
 | `GET /api/site-status` | anyone | `{ banner: { message, level } \| null }` from `SITE_BANNER` and `SITE_BANNER_LEVEL` (`info`, `warn`, `bad`). |
-| `POST /api/events` | anyone | `{ name, path, ref }`. Counts one event; returns 204. No cookies, no IP stored. Skipped by `site.js` under Do Not Track or Global Privacy Control. |
+| `POST /api/events` | anyone | `{ name, path, ref }`. Counts one event; returns 204. No cookies, no IP stored. Skipped by `site.js` under Do Not Track or Global Privacy Control. The photo page's steps are `build_started` with a path of their own (`/garage/photo`, `/garage/picture`, `/plan/opened`: `STEPS` in `lib/site/routes.mjs`), because the database takes a fixed list of names. /stats shows them for each `?ref=` link, one person counted once a day, and leaves them out of builds started. |
 | `POST /api/loi` | anyone | Validates and saves a letter of intent. Honeypot field `website` and a minimum fill time (`elapsed` ms). Rate-limited. 422 returns `{ fields }`. |
 | `GET /api/loi/export.csv` | owner | All letters as CSV (UTF-8 with BOM, spreadsheet formulas neutralised). |
 | `GET /api/loi/stats` | owner | Letters counted by role (`customer_type`), by `ref` source and by intent. |

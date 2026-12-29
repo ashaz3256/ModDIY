@@ -23,6 +23,7 @@ function drawSaved() {
 drawSaved();
 
 if (data) {
+  window.modTrack?.('build_started', 'opened');                       // a plan with mods in it, not the empty page
   const isSaved = () => plans().some((p) => p.url === data.url), full = location.origin + data.url;
   const drawSave = () => { $('save').textContent = isSaved() ? 'Saved' : 'Save this plan'; $('save').setAttribute('aria-pressed', String(isSaved())); };
   drawSave();
