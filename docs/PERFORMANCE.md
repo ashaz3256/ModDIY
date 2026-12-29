@@ -31,3 +31,22 @@ Open Font License, which is not on the list of licences the team may use without
 
 To repeat the measurement, start the server and run a DevTools-protocol script like the one described above. The
 script lived in the session scratchpad and is not part of the repo.
+
+# Phones on slow 4G (29 December 2026)
+
+Lighthouse 13.9.1, phone, its standard slow 4G (150 ms, 1.6 Mbit/s, processor 4 times slower). The middle of five runs. Before is the live site
+(`9765e93`), after is the Vercel preview of `c168cd5`. Main content is Largest Contentful Paint: aim for under 2.5 s. Jump is Cumulative Layout
+Shift: under 0.1 is good.
+
+| Page | Main content, before | after | Jump, before | after | Size, before | after | Score, before | after |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/` | 2.14 s | 1.70 s | 0.146 | 0.000 | 239 KB | 141 KB | 93 | 99 |
+| `/garage` | 1.54 s | 1.71 s | 0.001 | 0.000 | 121 KB | 124 KB | 100 | 99 |
+| `/waitlist` | 1.97 s | 1.62 s | 0.086 | 0.000 | 202 KB | 101 KB | 97 | 99 |
+
+- The slowest single run was 2.42 s before and 2.13 s after. An earlier three-run check had one home page run at 2.56 s.
+- `/garage` has no photo to shrink. Its main content is text, which waits for the styles. It gained the Share panel, and the two copies are on different
+  addresses, so most of the difference is likely noise.
+- What changed: the first photo comes in phone sizes (`srcset`, WebP), the menu stays out of sight until `site.js` has folded it, and until Barlow
+  arrives text is set in the phone's own font scaled to the same size (`light.css`). `test/phone-speed.test.mjs` holds all three.
+- What is left: every page waits for a style sheet from Google Fonts. Hosting the font ourselves needs the owner's yes (docs/STATUS.md).

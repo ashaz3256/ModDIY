@@ -10,6 +10,28 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Share, counting, phone speed, launch video (integration, 2026-12-29)
+- Live: the waitlist (#66, 29 December). `moddiy.co.uk/waitlist` was checked at phone size after the merge.
+- Done, waiting for the owner to merge:
+  - **Share** on `/garage`, next to "Save picture": a 1080 x 1920 before and after made on the visitor's device. See docs/PHOTO_PREVIEW.md.
+  - **What each link brings** on `/stats`: visits, photo added, picture made, plan opened, shared and joined the waitlist for each `?ref=`. No cookies.
+  - **Phone speed**: main content on slow 4G went from 2.14 s to 1.70 s on the home page and 1.97 s to 1.62 s on the waitlist. `/garage` did not
+    get faster (1.54 s, now 1.71 s, still well under 2.5 s). The home page and waitlist no longer jump while loading. Numbers in docs/PERFORMANCE.md.
+  - **Launch video** taken off: page, file and poster. `/launch` goes to the home page. It is still in the git history
+    (`git show 9a06e9e:public/assets/moddiy-launch.mp4`), which is public.
+- Decisions made without the owner:
+  - Waitlist emails are kept for up to a year, because the old-data job already clears that table after a year. The pages were changed to say so, not the job.
+  - The new steps use an event name the database already takes, with a path of their own, so there is no SQL to run.
+  - `/stats` counts a person once a day in each column, so a refresh does not look like interest.
+  - Lowering is left off the shared picture, because the AI cannot show it. It stays in the link.
+  - A car name with a plate, email or phone number in it is written as "My car" on the shared picture.
+- Not checked: the real share menu on an iPhone or an Android phone. It was tried with a stand-in, and the download was tried for real.
+- Needs the owner:
+  - Try Share on your own phone once it is live.
+  - Use a `?ref=` name in each bio, such as `moddiy.co.uk/waitlist?ref=tiktok`, or its visitors are not told apart.
+  - Hosting the Barlow font ourselves would save each page a trip to Google. Its licence (SIL Open Font License) is not on the list we may use without
+    asking, so it was left. Say yes and it can be done.
+
 ## Waitlist for the promo videos (`feature/waitlist`, 2026-12-28)
 - Why: the M4 promo ends on "Join the waitlist" and the site had nowhere to join.
 - Done: `/waitlist` (email and car), a waitlist section and CSV on /stats, a link on the home page, the privacy notice, tests. No SQL to run and
