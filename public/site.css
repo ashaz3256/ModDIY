@@ -45,6 +45,8 @@ main:focus { outline:none; }
   .site-header.has-menu nav a { display:flex; align-items:center; min-height:48px; padding:0 6px; font-size:16px; color:var(--ink); border-top:1px solid var(--line); border-radius:0; }
   .site-header.has-menu nav a:first-child { border-top:0; }
 }
+/* until site.js has folded the menu, keep it out of sight and hold the button's height, so the page does not jump. Not when scripts are off */
+@media (max-width:720px) and (scripting:enabled) { .site-header:not(.has-menu) nav[aria-label="Main"] { display:none; } .site-header:not(.has-menu)::after { content:""; height:44px; } }
 
 main.page { max-width:1040px; width:100%; margin:0 auto; padding:30px 18px 60px; }
 main.narrow { max-width:760px; }
