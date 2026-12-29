@@ -42,7 +42,7 @@ test('Barlow is served by us: nothing asks Google for a font, and every file the
   assert.deepEqual(faces.map((x) => x[1]).sort(), ['400', '400', '500', '500', '600', '600', '700', '700', '800', '800'], 'five weights, each in basic Latin and accented letters');
   const { headers } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')), kept = headers.find((h) => h.headers.some((x) => x.key === 'Cache-Control' && /max-age=31536000, immutable/.test(x.value)));
   for (const [, weight, file, range] of faces) {
-    const data = readFileSync(at(file)); assert.equal(data.toString('latin1', 0, 4), 'wOF2', file); assert.ok(data.length < 25_000, `${file} is ${data.length} bytes`);
+    const data = readFileSync(at(file)); assert.equal(data.toString('latin1', 0, 4), 'wOF2', file); assert.ok(data.length < 17_000, `${file} is ${data.length} bytes: Google sends phones about 15 KB a weight and computers 22 KB; ours are the phone ones`);
     assert.match(file, new RegExp(`-v\\d+-${weight}(-ext)?\\.woff2$`)); assert.match('/' + file, new RegExp('^' + kept.source + '$'), 'kept for a year, so a phone fetches it once');
     assert.equal(/U\+0000-00FF/.test(range), !file.includes('-ext'), file);
   }

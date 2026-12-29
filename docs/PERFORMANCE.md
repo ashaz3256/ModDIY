@@ -49,5 +49,5 @@ Shift: under 0.1 is good.
   addresses, so most of the difference is likely noise.
 - What changed: the first photo came in phone sizes (`srcset`, WebP), the menu stays out of sight until `site.js` has folded it, and until Barlow
   arrives text is set in the phone's own font scaled to the same size (`light.css`). `test/phone-speed.test.mjs` holds the last two.
-- What is left: every page waits for a style sheet from Google Fonts. Hosting the font ourselves needs the owner's yes (docs/STATUS.md).
+- What was left: every page waited for a style sheet from Google Fonts. Done later the same day, below.
 - The home page and waitlist numbers are with their photo. Both photos came off later the same day, so there is now less to load.
