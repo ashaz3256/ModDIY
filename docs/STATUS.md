@@ -10,20 +10,27 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Barlow served by us (integration, 2026-12-29)
+- Done, waiting for the owner to merge: no page asks Google for a font any more. The owner said yes to the SIL Open Font License for Barlow on 29 December
+  (THIRD_PARTY.md). Main content on slow 4G: home 1.56 s to 0.96 s, `/garage` 1.76 s to 1.10 s, `/waitlist` 1.62 s to 0.99 s (docs/PERFORMANCE.md).
+  `test/phone-speed.test.mjs` fails if a page asks Google for a font again. The privacy and credits pages were changed to match.
+- Decision made without the owner: we serve the smaller files Google sends to phones, because most visitors come from TikTok. Small text may look very
+  slightly softer on Windows. To undo it, fetch the same address as a Windows browser and give the files a new name.
+
 ## The owner's car off the site, short links (integration, 2026-12-29)
 - Live since 29 December (#68), checked at phone size on the live site after the merge: no picture of the owner's car is on the site. Gone: the photo on the home page, "Use our Golf" on `/garage`, "See a demo
   with our car" on `/scan`, the AI picture on `/waitlist` (and when that page is shared) and the AI picture at the end of the studio's demo reel.
   `test/phone-speed.test.mjs` fails if one comes back.
-- Decisions made without the owner: the four photos moved to `test/fixtures/golf/`, because the scan tests need them. They are not on the site, but this repo
-  and its history are public, as before. Without a photo of their own, visitors to `/garage` and `/scan` no longer have a sample to try.
+- The four photos moved to `test/fixtures/golf/`, because the scan tests need them. They are not on the site, but this repo and its history are public. The
+  owner said on 29 December to keep them there for now. Without a photo of their own, visitors to `/garage` and `/scan` no longer have a sample to try.
 - Live (#68): `moddiy.co.uk/tiktok`, `/insta` and `/youtube` open the waitlist and are counted under that name on `/stats`.
 - Done: the four `2026-12-28-*.sql` files were run on the real database on 29 December, as the owner asked. Only signed-in people can add scans, builds and
   car requests themselves; the server saves the other forms. Nothing was past its date (every `too_old` was 0), so the nightly clear-out was switched on
   (03:23 UTC). To turn it off: `select cron.unschedule('delete-old-data');`
-- Needs the owner: **add a second address for moddiy.co.uk in Cloudflare DNS**: type A, name `@`, `64.29.17.1`, DNS only (grey cloud). Keep the one that is there.
-  On 29 December the only address set, `216.198.79.1`, dropped 17 of 40 connections from the owner's network, for another Vercel site as well as ours.
-  `64.29.17.1` took all 40. Vercel recommends having both. Not known: whether other networks see the same.
-- Needs the owner: join the waitlist once with a real address. Nobody had joined by 29 December, and a real sign-up has not been tried on the live site.
+- Optional, for the owner: Vercel recommends two addresses for moddiy.co.uk and only `216.198.79.1` is set. The other is `64.29.17.1` (Cloudflare DNS, type A,
+  name `@`, DNS only, added next to the first). It is a spare, not a fix: connections dropped during heavy testing on 29 December, most likely because Vercel
+  was limiting the test traffic. Both addresses took every connection once the testing stopped. Test the live site gently.
+- Done: the owner joined the waitlist on the live site on 29 December and says it works.
 
 ## Share, counting, phone speed, launch video (integration, 2026-12-29)
 - Live: the waitlist (#66, 29 December). `moddiy.co.uk/waitlist` was checked at phone size after the merge.
@@ -43,8 +50,6 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 - Not checked: the real share menu on an iPhone or an Android phone. It was tried with a stand-in, and the download was tried for real.
 - Needs the owner:
   - Try Share on your own phone.
-  - Hosting the Barlow font ourselves would save each page a trip to Google. Its licence (SIL Open Font License) is not on the list we may use without
-    asking, so it was left. Say yes and it can be done.
 
 ## Waitlist for the promo videos (`feature/waitlist`, 2026-12-28)
 - Why: the M4 promo ends on "Join the waitlist" and the site had nowhere to join.
