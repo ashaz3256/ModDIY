@@ -8,6 +8,7 @@ The privacy page promises these dates. Until 2026-12-28 nothing kept them.
 | Letters of intent | `letters_of_intent` | 2 years |
 | Car requests | `car_requests` | 2 years |
 | "Email me this build" addresses | `build_emails` | 1 year, or at once when someone unsubscribes |
+| Waitlist sign-ups (docs/WAITLIST.md) | `build_emails`, with a `source` of `waitlist` | 1 year, or at once when someone unsubscribes |
 
 ## Turning it on (the owner, once, in the Supabase SQL editor)
 1. Run `supabase/migrations/2026-12-28-old-data-1-check.sql`. **It deletes nothing.** It ends with a table: `too_old` is how many rows would go.
