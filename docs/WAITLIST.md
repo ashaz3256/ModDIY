@@ -26,6 +26,11 @@ Limits: 40 sign-ups an hour per connection (phones on one network share a connec
 `/stats` shows how many, where they came from and what they drive. "Download waitlist (CSV)" has everyone who has not
 unsubscribed, with an unsubscribe link for each person. **Put that link in every email you send them.**
 
-The site does not email people when they join. Sending needs `RESEND_API_KEY` and `NOTIFY_FROM` (docs/BUILD_EMAILS.md).
+## The email they get
+Each person gets one email saying they are on the list, with a link to try a mod on a photo and an unsubscribe link (`welcomeEmail` in
+`lib/site/waitlist.mjs`). Sending needs `RESEND_API_KEY` and `NOTIFY_FROM` (docs/BUILD_EMAILS.md).
+- It stops at 80 a day (`WAITLIST_EMAILS_PER_DAY`), because Resend's free plan sends 100 a day for everything and drops the rest. On a paid plan, raise it.
+- A sign-up is saved first, so a failed email never loses one. `emailed_at` stays empty, and joining again sends the email. Nothing sends the missed ones on its own.
+- Visits from its link show on `/stats` as `welcome-email`.
 
 Tests: `test/waitlist.test.mjs`.

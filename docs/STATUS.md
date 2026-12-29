@@ -52,7 +52,7 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
   no new keys. See docs/WAITLIST.md.
 - Decisions made without the owner: the waitlist is for seeing mods on your own car in 3D, because mods on a photo already work at /garage.
   It is not in the menu or footer (that edits every page).
-- Not done: nobody is emailed when they join. That needs code for the email as well as a verified sending address (RESEND_API_KEY and NOTIFY_FROM).
+- Done on 29 December: people are emailed once when they join, at most 80 a day (Resend's free plan allows 100 for everything). See docs/WAITLIST.md.
 - Needs the owner: put `moddiy.co.uk/tiktok` in the TikTok bio once it is live. Until then, `moddiy.co.uk/waitlist?ref=tiktok`.
 
 ## Live since 2026-12-28 (#64)
@@ -92,7 +92,7 @@ This `integration` branch merges all four session branches. See `docs/INTEGRATIO
 Needs the owner:
 - Has any fitting shop signed up yet? The studio form says "we only have a few partner shops so far", and /repairs says there are none. One of them is
   wrong. A test holds the studio wording, so it was left.
-- Email sending is not set up (`RESEND_API_KEY`, `NOTIFY_FROM`). Until it is, quote requests, data requests and waiting cars send no email: look at /stats and /hot.
+- The owner added `RESEND_API_KEY` and `NOTIFY_FROM` in Vercel on 29 December. Not checked: that a real email arrives. If none do, look at the domain in Resend.
 - Ask a mechanic to read `public/mot-checks.js` and the guides.
 - Visit counts have no end date. The privacy page says so. Decide how long to keep them.
 Decisions made without the owner:

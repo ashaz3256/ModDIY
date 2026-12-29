@@ -8,21 +8,21 @@ import { createApp } from '../server.mjs';
 import { readCatalogue } from '../lib/builds.mjs';
 import { createSiteApi } from '../lib/site/routes.mjs';
 import { buildEmailRow } from '../lib/site/build-emails.mjs';
-import { waitlistRow } from '../lib/site/waitlist.mjs';
+import { waitlistRow, welcomeEmail } from '../lib/site/waitlist.mjs';
 import { fixture } from './finder-fixture.mjs';
 import { startSupabaseMock, ANON, SERVICE } from './supabase-mock.mjs';
 
 const catalogue = await readCatalogue();
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
-async function setup(t, { db = true } = {}) {
+async function setup(t, { db = true, mail = {}, env = {} } = {}) {
   const sb = await startSupabaseMock();
   sb.db.build_emails = [];
   sb.addUser('owner', { email: 'owner@example.com' });
   const sent = [];
   const site = createSiteApi({
-    env: { ...(db ? { SUPABASE_URL: sb.url, SUPABASE_ANON_KEY: ANON, SUPABASE_SERVICE_ROLE_KEY: SERVICE } : {}), OWNER_EMAILS: 'owner@example.com', SITE_URL: 'https://moddiy.example' },
-    notifier: { configured: true, shopsConfigured: true, send: async (m) => { sent.push(m); return true; } },
+    env: { ...(db ? { SUPABASE_URL: sb.url, SUPABASE_ANON_KEY: ANON, SUPABASE_SERVICE_ROLE_KEY: SERVICE } : {}), OWNER_EMAILS: 'owner@example.com', SITE_URL: 'https://moddiy.example', ...env },
+    notifier: { configured: true, shopsConfigured: true, send: async (m) => { sent.push(m); return true; }, ...mail },
   });
   const server = createApp(catalogue, { ...fixture(), site }).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -92,12 +92,36 @@ test('the waitlist and the build emails share a table but never mix', async (t) 
   assert.deepEqual(builds.emails.map((e) => e.email), ['ali@example.com']);
   assert.doesNotMatch(await (await call('/api/build-emails/export.csv', { token: 'owner' })).text(), /sam@example/);
   assert.deepEqual(await (await call('/api/build-emails/send-waiting', { method: 'POST', token: 'owner' })).json(), { ok: true, sent: 1, of: 1 });
-  assert.deepEqual(sent.map((m) => m.to), [['ali@example.com']], 'nobody on the waitlist is sent an empty build');
+  assert.deepEqual(sent.map((m) => [m.to, m.subject]), [[['sam@example.com'], 'You’re on the ModDIY waitlist'], [['ali@example.com'], 'Your build and parts list']], 'nobody on the waitlist is sent an empty build');
 
   const list = await (await call('/api/waitlist', { token: 'owner' })).json();
   assert.deepEqual(list, { total: 1, bySource: [{ name: 'tiktok', count: 1 }], cars: [{ name: 'bmw m4', count: 1 }] });
   const { tables } = await (await call('/api/stats', { token: 'owner' })).json();
   assert.deepEqual([tables.waitlist, tables.buildEmails], [1, 1]);
+});
+
+test('joining sends one email, with a link to try a mod and one that takes them off the list', async (t) => {
+  const { sb, call, join, sent } = await setup(t);
+  await join({ email: 'sam@example.com', car: 'BMW M4 2016' }); await join({ email: 'sam@example.com', car: 'Ford Focus' });
+  assert.equal(sent.length, 1, 'joining again does not send it again'); assert.deepEqual(sent[0].to, ['sam@example.com']);
+  assert.match(sent[0].text, /when your BMW M4 2016 is ready to see in 3D/); assert.match(sent[0].text, /https:\/\/moddiy\.example\/garage\?ref=welcome-email\n/);
+  assert.ok(sb.db.build_emails[0].emailed_at);
+  const off = /https:\/\/moddiy\.example(\/api\/build-emails\/unsubscribe\?t=[0-9a-f-]{36})$/.exec(sent[0].text)[1];
+  assert.equal((await call(off)).status, 200); assert.equal(sb.db.build_emails.length, 0);
+  // anybody can type somebody else's address, so what they type as a car cannot put a link in the email
+  for (const car of ['win at www.evil.com', 'http://evil', '<b>evil.co</b>', null]) assert.match(welcomeEmail({ email: 'a@b.co', car, token: 'x' }, 'https://moddiy.example').text, /when your car is ready/);
+});
+
+test('an email that cannot be sent never loses a sign-up, and joining again sends it', async (t) => {
+  let up = false; const tries = [], off = await setup(t, { mail: { shopsConfigured: false } }), down = await setup(t, { mail: { send: async (m) => { tries.push(m); return up; } } });
+  assert.equal((await off.join({ email: 'sam@example.com' })).status, 201); assert.deepEqual([off.sent.length, off.sb.db.build_emails.length], [0, 1]);
+  assert.equal((await down.join({ email: 'sam@example.com', car: 'BMW M4' })).status, 201); assert.ok(!down.sb.db.build_emails[0].emailed_at);
+  up = true; assert.equal((await down.join({ email: 'sam@example.com' })).status, 201);
+  assert.equal(tries.length, 2); assert.match(tries[1].text, /your BMW M4 is/); assert.ok(down.sb.db.build_emails[0].emailed_at); assert.ok(tries[1].text.endsWith(down.sb.db.build_emails[0].token));
+  // the day's limit stops the emails, not the sign-ups
+  const busy = await setup(t, { env: { WAITLIST_EMAILS_PER_DAY: '2' } });
+  for (let i = 0; i < 4; i++) assert.equal((await busy.join({ email: `p${i}@example.com` })).status, 201);
+  assert.deepEqual([busy.sent.length, busy.sb.db.build_emails.length], [2, 4]);
 });
 
 test('only the owner sees the list; the CSV has every person, past the 1,000 rows Supabase sends at once', async (t) => {
@@ -140,5 +164,5 @@ test('the page is served and linked, and the privacy notice covers it', async (t
   assert.match(await r.text(), /<h1>See mods on your car before you buy<\/h1>/);
   assert.match(read('public/index.html'), /href="\/waitlist"/);
   assert.match(read('public/sitemap.xml'), /\/waitlist</);
-  assert.match(read('public/privacy.html'), /<strong>Waitlist\.<\/strong>/);
+  assert.match(read('public/privacy.html'), /<strong>Waitlist\.<\/strong>/); assert.match(read('public/privacy.html'), /We send one email to say you have joined\./);
 });
