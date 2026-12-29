@@ -30,3 +30,23 @@ test('until Barlow arrives, text is set in the phone\'s own font at the same siz
   const css = read('light.css'); assert.equal(/Barlow, system-ui/.test(css), false, 'a rule without the stand-in would move when the font arrives');
   for (const name of ['Barlow Arial', 'Barlow Roboto']) assert.match(css, new RegExp(`@font-face \\{ font-family:"${name}";[^}]*size-adjust:`));
 });
+
+test('Barlow is served by us: nothing asks Google for a font, and every file the styles name is here with its licence', () => {
+  let seen = 0;
+  for (const dir of ['../public/', '../lib/']) for (const f of readdirSync(new URL(dir, import.meta.url), { recursive: true }).map(String)) {
+    if (!/\.(html|css|m?js)$/.test(f) || /^vendor[\\/]three/.test(f)) continue; seen++;
+    assert.doesNotMatch(readFileSync(new URL(dir + f.replaceAll('\\', '/'), import.meta.url), 'utf8'), /fonts\.(googleapis|gstatic)\.com/, f);
+  }
+  assert.ok(seen > 150, 'looked at ' + seen);
+  const faces = [...read('light.css').matchAll(/@font-face \{ font-family:Barlow; font-weight:(\d+); font-display:swap; src:url\(\/(assets\/fonts\/[\w-]+\.woff2)\) format\("woff2"\); unicode-range:([^;]+); \}/g)];
+  assert.deepEqual(faces.map((x) => x[1]).sort(), ['400', '400', '500', '500', '600', '600', '700', '700', '800', '800'], 'five weights, each in basic Latin and accented letters');
+  const { headers } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')), kept = headers.find((h) => h.headers.some((x) => x.key === 'Cache-Control' && /max-age=31536000, immutable/.test(x.value)));
+  for (const [, weight, file, range] of faces) {
+    const data = readFileSync(at(file)); assert.equal(data.toString('latin1', 0, 4), 'wOF2', file); assert.ok(data.length < 25_000, `${file} is ${data.length} bytes`);
+    assert.match(file, new RegExp(`-v\\d+-${weight}(-ext)?\\.woff2$`)); assert.match('/' + file, new RegExp('^' + kept.source + '$'), 'kept for a year, so a phone fetches it once');
+    assert.equal(/U\+0000-00FF/.test(range), !file.includes('-ext'), file);
+  }
+  assert.match(read('assets/fonts/barlow-LICENSE.txt'), /Barlow Project Authors[\s\S]+SIL OPEN FONT LICENSE Version 1\.1/);
+  // a page with Barlow in it has to load the file that brings it
+  for (const f of readdirSync(at(''), { recursive: true }).map(String).filter((x) => x.endsWith('.html'))) if (/Barlow(?! Condensed)/.test(read(f))) assert.match(read(f), /href="\/light\.css"/, f);
+});
