@@ -19,6 +19,7 @@ and finder sessions; this session did not change them.
 | `/repairs` | `repairs.html` (+ `repairs.js`, `repairs-view.js`) | Repairs: pick a job, see roughly where the part is on a 3D stand-in, difficulty, tools, time, MOT, DIY parts vs typical garage price (sourced), and a garage price request. See docs/REPAIRS.md. | site |
 | `/ideas`, `/ideas/<car>-under-<budget>` | `ideas/*.html` (made by `scripts/build-ideas.mjs` from `lib/ideas.mjs`) | Mod ideas by car and budget for search traffic: sourced starting prices, MOT/insurance lines, links into the finder. See docs/IDEAS.md. | site |
 | `/request-car` | `request-car.html` | Ask for a car to be added; public top-10 list. | site |
+| `/waitlist` | `waitlist.html` | Where the promo videos send people: email and car. `?ref=tiktok` records where they came from. See docs/WAITLIST.md. | site |
 | `/launch` | `launch.html` | Launch video. | site |
 | `/privacy`, `/terms` | `privacy.html`, `terms.html` | Plain-English privacy notice (with a deletion request form) and terms. Lawyer-check notes are marked. | site |
 | `/stats` | `stats.html` | Owner-only traction numbers and the letters CSV download. | site |
@@ -46,6 +47,8 @@ should do this for builds and scans; they belong to other sessions, so this is n
 | `GET /api/loi/stats` | owner | Letters counted by role (`customer_type`), by `ref` source and by intent. |
 | `POST /api/car-requests` | anyone | `{ make, model, year, email }`. One per email per car. |
 | `GET /api/car-requests/top` | anyone | Top 10 cars with counts. Never emails. |
+| `POST /api/waitlist` | anyone | `{ email, car, source }`. One per email. See docs/WAITLIST.md. |
+| `GET /api/waitlist`, `GET /api/waitlist/export.csv` | owner | How many joined, by source and by car; the list as CSV with unsubscribe links. |
 | `POST /api/data-requests` | anyone | `{ email, kind: delete\|export\|other, details }` for people without an account. |
 | `POST /api/account/delete` | signed-in user | `{ confirm: "DELETE" }`. Deletes scans, the user's letters and car requests (by user id and email), then the login. |
 | `GET /api/stats?days=30` | owner | Event totals and daily counts, plus scans, letters and car requests counted from the tables. |

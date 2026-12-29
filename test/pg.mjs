@@ -2,6 +2,7 @@
 // of Supabase (its roles, auth.users and auth.uid()) to run supabase/schema.sql and check who can do what.
 //   const db = await database(); await db.as('anon', "select …"); await db.as('authenticated', "select …", { user: id });
 import { readFileSync } from 'node:fs';
+import { after } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 
 export const sqlFile = (p) => readFileSync(new URL('../supabase/' + p, import.meta.url), 'utf8');
@@ -18,8 +19,11 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;`;
 
+const open = [];
+after(() => Promise.all(open.map((db) => db.close())));             // left open, each file waits about ten seconds before it ends
+
 export async function database({ schema = true } = {}) {
-  const db = new PGlite(); await db.exec(SUPABASE); if (schema) await db.exec(sqlFile('schema.sql'));
+  const db = new PGlite(); open.push(db); await db.exec(SUPABASE); if (schema) await db.exec(sqlFile('schema.sql'));
   // runs one statement as a visitor ("anon"), a signed-in person or the server, and puts the role back whatever happens
   db.as = (role, sql, { user = '', email = '', params = [] } = {}) => db.transaction(async (t) => {
     await t.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)`, [user, JSON.stringify({ sub: user, email, role })]);

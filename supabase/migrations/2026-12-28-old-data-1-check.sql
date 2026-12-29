@@ -1,6 +1,6 @@
 -- Old data, step 1 of 2: count what is past its date. THIS FILE DELETES NOTHING.
--- The privacy page says fitting quote requests and build emails go after one year, and letters of intent and car requests
--- after two.
+-- The privacy page says fitting quote requests, build emails and waitlist sign-ups go after one year, and letters of intent
+-- and car requests after two. The waitlist is kept in build_emails, so the build_emails line counts both.
 -- This adds the function that does it and shows what it would delete today. When the counts look right, run step 2
 -- (2026-12-28-old-data-2-daily.sql), which does it every night. See docs/OLD_DATA.md. Safe to run again.
 

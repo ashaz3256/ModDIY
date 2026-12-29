@@ -32,6 +32,13 @@ test('the check counts and deletes nothing; the real run deletes only what is pa
   assert.deepEqual(short((await db.query('select * from delete_old_data(true)')).rows).map((r) => r.slice(2)), [[0, 0], [0, 0], [0, 0], [0, 0]]);
 });
 
+test('waitlist sign-ups go after a year, like the build emails they share a table with', async () => {
+  const db = await database(); await db.exec(CHECK);
+  for (const [who, age] of [['new', '0 days'], ['nearly', '364 days'], ['old', '367 days']]) await db.exec(`insert into build_emails (created_at, email, mods, marketing_ok, source) values (now() - interval '${age}', '${who}@example.com', '[]', true, 'waitlist.tiktok')`);
+  await db.query('select * from delete_old_data(true)');
+  assert.deepEqual((await db.query('select email from build_emails order by created_at')).rows.map((r) => r.email), ['nearly@example.com', 'new@example.com']);
+});
+
 test('visitors and signed-in people cannot run it; the server can', async () => {
   const db = await database();
   for (const role of ['anon', 'authenticated']) for (const arg of ['', 'true']) await assert.rejects(db.as(role, `select * from public.delete_old_data(${arg})`), /permission denied/, role);
@@ -51,5 +58,7 @@ test('the dates in the database are the ones on the privacy page, and schema.sql
   const page = readFileSync(new URL('../public/privacy.html', import.meta.url), 'utf8'), keep = (t) => CHECK.match(new RegExp(`'${t}',\\s+interval '([^']+)'`))[1];
   assert.match(page, /quote requests: up to one year/i); assert.equal(keep('quote_requests'), '1 year'); assert.match(page, /Letters of intent and car requests:[^<]*two years/); assert.equal(keep('letters_of_intent'), '2 years'); assert.equal(keep('car_requests'), '2 years');
   assert.match(page, /Build emails: up to one year/); assert.equal(keep('build_emails'), '1 year');
+  // the waitlist is kept in build_emails too (lib/site/waitlist.mjs), so the same year must be on its own page and in the notice
+  assert.match(page, /Waitlist: up to one year after you join/); assert.match(readFileSync(new URL('../public/waitlist.html', import.meta.url), 'utf8'), /We keep your email for up to a year, or until you unsubscribe/);
   const f = CHECK.slice(CHECK.indexOf('create or replace function'), CHECK.indexOf('-- The dry run')); assert.ok(sqlFile('schema.sql').includes(f));
 });
