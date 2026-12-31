@@ -27,6 +27,7 @@
   fieldset { border:0; margin:22px 0 0; padding:0; min-width:0; } legend { padding:0; margin-bottom:8px; font-weight:600; }
   .answer { margin-top:28px; padding:20px; border:1px solid var(--line); border-radius:14px; background:#fff; } .answer h2 { font-size:27px; margin:0 0 6px; } .answer p { margin:0; } .answer .btn { width:100%; margin-top:18px; }
   .answer ul, .fine ul { margin:14px 0 0; padding-left:20px; } .answer li { margin:6px 0; }
+  #forCar { font-weight:600; color:var(--muted); overflow-wrap:anywhere; } #book { margin-top:18px; padding:14px 16px; border-radius:10px; background:var(--bg); } #book .help { margin-top:4px; }
   .fine { margin-top:36px; } .fine p { margin:0 0 10px; }
   /* the timer: the whole screen, dark so it does not dazzle in a parked car at night */
   #run { position:fixed; inset:0; z-index:50; overflow:auto; background:#0f1317; color:#f3f5f7; }
@@ -60,8 +61,9 @@
 <div id="asks"></div>
 
 <section class="answer" aria-labelledby="ans">
-  <div aria-live="polite"><h2 id="ans"></h2><p id="ansSub"></p></div>
+  <div aria-live="polite"><p id="forCar" hidden></p><h2 id="ans"></h2><p id="ansSub"></p></div>
   <button class="btn" type="button" id="start">Start the timer</button>
+  <div id="book" hidden><b id="bookMake"></b><p id="bookSays"></p><p class="help">From: <a id="bookFrom" rel="noopener"></a>. Yours may differ.</p></div>
   <ul id="tips"></ul>
 </section>
 
@@ -71,7 +73,7 @@
   <p><strong>Never run it in a closed garage.</strong> Exhaust fumes can kill. Drive it outside first.</p>
   <p><strong>Don’t sit there longer than you need to.</strong> The Highway Code says not to leave an engine running unnecessarily while parked on a public road, and in England some councils can <a href="https://www.rac.co.uk/drive/advice/road-safety/stop-start-engines-and-engine-idling-the-law/" rel="noopener">fine you if you won’t switch off</a>.</p>
   <h2>Where the times come from</h2>
-  <p>Modern engines need <a href="https://motor1.com/features/814216/why-modern-cars-dont-need-to-warm-up-before-driving/" rel="noopener">about 20 to 30 seconds</a>, and older ones without fuel injection <a href="https://www.aaa.com/autorepair/articles/How-Long-To-Warm-Up-The-Engine-Before-Driving" rel="noopener">2 to 3 minutes</a>. Turbo engines want <a href="https://www.slashgear.com/1892749/does-turbocharged-engine-need-warm-up-how-long" rel="noopener">5 to 10 minutes of light driving</a> before you push them. The extra time for cold weather and the rev limits are our own estimates. If your handbook says something different, follow the handbook.</p>
+  <p>For 16 makers we use what their handbook or driving advice says about a cold start, shown with your car. For the rest: modern engines need <a href="https://motor1.com/features/814216/why-modern-cars-dont-need-to-warm-up-before-driving/" rel="noopener">about 20 to 30 seconds</a>, and older ones without fuel injection <a href="https://www.aaa.com/autorepair/articles/How-Long-To-Warm-Up-The-Engine-Before-Driving" rel="noopener">2 to 3 minutes</a>. Turbo engines want <a href="https://www.slashgear.com/1892749/does-turbocharged-engine-need-warm-up-how-long" rel="noopener">5 to 10 minutes of light driving</a> before you push them. “Straight away” is 10 seconds here. The extra time for cold weather and the rev limits are our own estimates, and whether your engine has a turbo is our best guess from its size. If your handbook says something different, follow the handbook.</p>
 </section>
 </main>
 <footer class="site-footer">
@@ -92,6 +94,7 @@
 </section>
 <script type="module">
 import { ENGINES, PARKED, TURBO, WEATHER, clock, engineFrom, plan, readName, stageAt, tips, weatherFor, words } from '/warm-up.js';
+import { handbookFor, makeOf, turboFor } from '/warm-up-cars.js';
 import { carTitle } from '/car-models.js';
 const $ = (id) => document.getElementById(id), CAR = 'moddiy:warm-up', RUN = 'moddiy:warm-up-run', HOUR = 3600e3;
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -101,23 +104,30 @@ const keep = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : 
 const ASKS = [['engine', 'What does it run on?', ENGINES], ['turbo', 'Has it got a turbo?', TURBO], ['weather', 'What’s it like outside?', WEATHER], ['parked', 'How long has it been parked?', PARKED]];
 const old = read(CAR) || {}, pick = { engine: 'petrol', turbo: 'unsure', weather: weatherFor(new Date()), parked: 'cold' };
 if (Object.hasOwn(ENGINES, old.engine)) pick.engine = old.engine; if (Object.hasOwn(TURBO, old.turbo)) pick.turbo = old.turbo;
+let make = typeof old.make === 'string' ? old.make : null;
 $('car').value = typeof old.car === 'string' ? old.car.slice(0, 60) : '';
 $('asks').innerHTML = ASKS.map(([k, q, o]) => `<fieldset data-ask="${k}"><legend>${q}</legend><div class="chips">${Object.entries(o).map(([v, l]) => `<button type="button" class="chip" data-v="${v}">${l}</button>`).join('')}</div></fieldset>`).join('');
 $('asks').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; pick[b.closest('[data-ask]').dataset.ask] = b.dataset.v; save(); show(); });
-const save = () => keep(CAR, { car: $('car').value.trim(), engine: pick.engine, turbo: pick.turbo });      // never the plate
+const save = () => keep(CAR, { car: $('car').value.trim(), make, engine: pick.engine, turbo: pick.turbo });      // never the plate
 // a guess from the name goes away again when the name changes, but a choice somebody tapped stays
 let guess = {};
 $('car').addEventListener('input', () => {
   const now = readName($('car').value), plain = { engine: 'petrol', turbo: 'unsure' };
   for (const k of ['engine', 'turbo']) if (now[k]) pick[k] = now[k]; else if (guess[k] && pick[k] === guess[k]) pick[k] = plain[k];
-  guess = now; save(); show();
+  guess = now; make = makeOf($('car').value); save(); show();
 });
 
+const NAME = (m) => ({ BMW: 'BMW', SEAT: 'SEAT', MINI: 'MINI' })[m.toUpperCase()] || m.toLowerCase().replace(/(^|[ -])[a-z]/g, (c) => c.toUpperCase());
+const answer = () => plan({ ...pick, book: handbookFor(make) });
 function show() {
   for (const f of $('asks').children) for (const b of f.querySelectorAll('[data-v]')) b.setAttribute('aria-pressed', String(pick[f.dataset.ask] === b.dataset.v));
   $('asks').querySelector('[data-ask=turbo]').hidden = pick.engine !== 'petrol' && pick.engine !== 'hybrid';
   $('asks').querySelector('[data-ask=parked]').hidden = pick.engine === 'electric';
-  const p = plan(pick);
+  // electric cars and carburettor cars have rules of their own, and a hybrid's engine starts itself
+  const book = pick.engine === 'petrol' || pick.engine === 'diesel' ? handbookFor(make) : null, p = answer(), car = $('car').value.trim();
+  $('forCar').textContent = car; $('forCar').hidden = !car;
+  $('book').hidden = !book;
+  if (book) { $('bookMake').textContent = 'What ' + NAME(make) + ' says'; $('bookSays').textContent = book.says; $('bookFrom').textContent = book.from; $('bookFrom').href = book.url; }
   $('ans').textContent = p.sit ? 'Sit for ' + words(p.sit) : 'No need to sit and wait';
   $('ansSub').textContent = p.gentle ? `${p.sit ? 'Then drive' : 'Drive'} gently for about ${p.gentle} minutes. Keep it under ${p.revs.toLocaleString('en-GB')} revs.` : 'Electric cars are ready as soon as you are.';
   $('start').hidden = !p.gentle; $('start').textContent = p.sit ? 'Start the timer' : 'I’m setting off';
@@ -136,8 +146,9 @@ $('regForm').addEventListener('submit', async (e) => {
     $('reg').value = ''; window.modTrack?.('reg_looked_up');
     const v = j.vehicle, top = j.models?.[0], engine = engineFrom(v.fuel, v.year);
     $('car').value = carTitle(v, top?.share >= 90 ? top.model : '');                                       // a model only when it is nearly certain
-    pick.engine = engine || 'petrol'; pick.turbo = 'unsure'; save(); show();
-    say(engine ? `Found it: ${[v.colour, v.fuel?.toLowerCase(), v.engine && v.engine + ' litre'].filter(Boolean).join(', ')}.` : 'Found it. Choose what it runs on below.');
+    const turbo = turboFor({ make: v.make, cc: v.cc, year: v.year, engine });
+    make = v.make; guess = {}; pick.engine = engine || 'petrol'; pick.turbo = turbo || 'unsure'; save(); show();
+    say(engine ? `Found it: ${[v.colour, v.fuel?.toLowerCase(), v.engine && v.engine + ' litre'].filter(Boolean).join(', ')}.${turbo ? ` We think it ${turbo === 'yes' ? 'has a turbo' : 'has no turbo'}. Change that below if we’re wrong.` : ''}` : 'Found it. Choose what it runs on below.');
   } catch (err) { say(err.message, true); } finally { button.disabled = false; }
 });
 
@@ -182,7 +193,7 @@ function open(r) {
 function close() { run = null; clearInterval(tick); keep(RUN, null); lock?.release(); lock = null; try { speechSynthesis.cancel(); } catch { /* no voice */ } $('run').hidden = true; behind().forEach((el) => { el.inert = false; }); document.documentElement.style.overflow = ''; $('start').focus(); }
 $('start').addEventListener('click', () => {
   try { audio ??= new AudioContext(); audio.resume(); } catch { /* no sound */ }
-  const p = plan(pick), now = Date.now(), r = { car: $('car').value.trim(), ...p, started: now, setOff: p.sit ? null : now };
+  const p = answer(), now = Date.now(), r = { car: $('car').value.trim(), ...p, started: now, setOff: p.sit ? null : now };
   keep(RUN, r); open(r);
   speak(p.sit ? `Start your engine. I’ll tell you when to go, in ${words(p.sit)}.` : `Take it easy for about ${p.gentle} minutes.`);   // iPhones only allow speech later if the first one follows a tap
 });

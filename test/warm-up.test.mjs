@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { ENGINES, TURBO, WEATHER, clock, engineFrom, plan, readName, stageAt, tips, weatherFor, words } from '../public/warm-up.js';
+import { HANDBOOKS, handbookFor, makeOf, turboFor } from '../public/warm-up-cars.js';
+import { mockLookup } from '../lib/scan/reg.mjs';
 
 test('how long to sit and drive gently', () => {
   assert.deepEqual(plan({ engine: 'petrol', turbo: 'no', weather: 'mild' }), { sit: 30, gentle: 5, revs: 3000 });
@@ -43,4 +45,19 @@ test('the page keeps people safe and says which numbers are ours', () => {
   assert.match(html, /Never run it in a closed garage/); assert.match(html, /Stay with the car/); assert.match(html, /our own estimates/); assert.match(html, /follow the handbook/);
   assert.ok(tips({ engine: 'petrol', weather: 'freezing' }).some((t) => /Clear every window/.test(t)));
   assert.ok(!tips({ engine: 'electric' }).some((t) => /rev it/.test(t)));
+});
+
+test('each car gets its maker’s handbook advice', () => {
+  const at = (make, weather, engine = 'petrol') => plan({ engine, weather, book: handbookFor(make) }).sit;
+  assert.equal(at('BMW', 'cold'), 10); assert.equal(at('Nissan', 'cold'), 30); assert.equal(at('NISSAN', 'freezing'), 60); assert.equal(at('Lada', 'cold'), 30, 'no handbook: the general answer');
+  assert.equal(at('Ford', 'mild', 'carb'), 120, 'an old carburettor car keeps its own rule'); assert.equal(at('Nissan', 'cold', 'hybrid'), 0);
+  for (const [make, b] of Object.entries(HANDBOOKS)) { assert.match(b.url, /^https?:/, make); assert.ok(b.says && b.from && b.sit >= 10 && b.freezing >= b.sit && b.freezing <= 60, make); }
+});
+
+test('the maker from a typed name, and the turbo from the engine size', async () => {
+  for (const [name, make] of [['vw polo', 'VOLKSWAGEN'], ['Golf GTI', 'VOLKSWAGEN'], ['2014 Mercedes A Class', 'MERCEDES-BENZ'], ['Škoda Fabia', 'SKODA'], ['fiesta st', 'FORD'], ['Fiat 500', 'FIAT'], ['Mini Cooper', 'MINI'], ['my car', null], ['', null]]) assert.equal(makeOf(name), make, name);
+  const t = (make, cc, year, engine = 'petrol') => turboFor({ make, cc, year, engine });
+  assert.equal(t('Ford', 1242, 2012), 'no'); assert.equal(t('BMW', 1499, 2018), 'yes'); assert.equal(t('BMW', 2979, 2004), 'no'); assert.equal(t('BMW', 2979, 2014), 'yes');
+  assert.equal(t('Ford', 998, 2015), null, 'sold with and without'); assert.equal(t('Ford', 1242, 2012, 'diesel'), null); assert.equal(t('Ford', null, 2012), null);
+  const { vehicle } = await mockLookup().lookupMot('MD18 BMW'); assert.equal(turboFor({ ...vehicle, engine: engineFrom(vehicle.fuel, vehicle.year) }), 'yes', 'the plate lookup gives the cc');
 });

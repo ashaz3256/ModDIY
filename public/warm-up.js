@@ -37,11 +37,12 @@ export const weatherFor = (date) => ([10, 11, 0, 1, 2].includes(date.getMonth())
 // Where the numbers come from, and which are our own estimate: docs/WARM_UP.md.
 const SIT = { mild: 30, cold: 30, freezing: 60 }, SIT_CARB = { mild: 120, cold: 150, freezing: 180 };
 const GENTLE = { mild: 5, cold: 7, freezing: 10 }, GENTLE_SLOW = { mild: 8, cold: 10, freezing: 12 };
-export function plan({ engine = 'petrol', turbo = 'unsure', weather = 'cold', parked = 'cold' } = {}) {
+// book: what this car's handbook says (handbookFor in warm-up-cars.js). It decides the sitting time, except for old carburettor cars.
+export function plan({ engine = 'petrol', turbo = 'unsure', weather = 'cold', parked = 'cold', book = null } = {}) {
   if (engine === 'electric') return { sit: 0, gentle: 0, revs: null };
   // a diesel warms slowly, and one with an unknown turbo gets the careful answer
   const slow = engine === 'diesel' || (engine !== 'carb' && turbo !== 'no'), warm = parked === 'warm';
-  const sit = engine === 'hybrid' ? 0 : engine === 'carb' ? (warm ? 30 : SIT_CARB[weather]) : warm ? 10 : SIT[weather];
+  const sit = engine === 'hybrid' ? 0 : engine === 'carb' ? (warm ? 30 : SIT_CARB[weather]) : warm ? 10 : book ? (weather === 'freezing' ? book.freezing : book.sit) : SIT[weather];
   return { sit, gentle: warm ? 3 : (slow ? GENTLE_SLOW : GENTLE)[weather], revs: engine === 'diesel' ? 2000 : 3000 };
 }
 

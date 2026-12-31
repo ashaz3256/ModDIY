@@ -379,7 +379,8 @@ async function journey(size) {
       const nameless = await unnamed(p); if (nameless.length) throw new Error('unnamed controls on /warm-up: ' + nameless.join(' | '));
       await p.fill('#reg', 'AB12 CDE'); await p.click('#regForm button'); await p.waitForFunction(() => /^Found it/.test(document.querySelector('#say').textContent));
       if (!/Volkswagen/.test(await p.inputValue('#car')) || await p.inputValue('#reg')) throw new Error('car: ' + await p.inputValue('#car'));
-      if (await p.textContent('#ans') !== 'Sit for 30 seconds') throw new Error(await p.textContent('#ans'));
+      if (await p.textContent('#ans') !== 'Sit for 10 seconds') throw new Error(await p.textContent('#ans'));
+      if (!/What Volkswagen says/.test(await p.textContent('#book'))) throw new Error('no handbook advice: ' + await p.textContent('#book'));
       const head = (want) => p.waitForFunction((w) => document.querySelector('#runH').textContent === w, want);
       await p.click('#start'); await head('Start your engine'); await p.clock.runFor(31000); await head('Ready to go');
       await p.click('#go'); await head('Drive gently'); await p.clock.runFor(60000);
