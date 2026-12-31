@@ -22,6 +22,7 @@ import { shopMeta } from './lib/site/shops.mjs';
 import { createNotifier } from './lib/site/notify.mjs';
 import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from './lib/community.mjs';
 import { createDiaryApi, diarySummary, memoryDiaryStore, publicDiary, supabaseDiaryStore } from './lib/diary.mjs';
+import { createCarPagesApi, memoryCarPageStore, pageSummary, supabaseCarPageStore } from './lib/car-pages.mjs';
 import { createReferralApi, memoryReferralStore, supabaseReferralStore } from './lib/referrals.mjs';
 import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
 import { shareSummary } from './public/share.js';
@@ -50,7 +51,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/hot': '/hot.html', '/race': '/race.html', '/login': '/login.html', '/loi': '/loi.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/waitlist': '/waitlist.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
+const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/hot': '/hot.html', '/race': '/race.html', '/login': '/login.html', '/loi': '/loi.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/waitlist': '/waitlist.html', '/stats': '/stats.html', '/community': '/community.html', '/feed': '/feed.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
 // Mod ideas pages (lib/ideas.mjs): static files in public/ideas/, served without the .html ending like Vercel's cleanUrls.
 const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/(?:ideas|guides)\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
 const SHORT_LINKS = { '/tiktok': 'tiktok', '/insta': 'insta', '/youtube': 'youtube' };
@@ -180,6 +181,15 @@ export async function sharedDiary(html, id, { store, host, record = () => {} }) 
     return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, () => meta));
   } catch { return html; }
 }
+// /c/<handle> with the car's own name and cover photo in its link preview. A hidden page keeps the plain title.
+export function sharedCarPage(html, found, host) {
+  if (found.status !== 'public') return html;
+  const s = pageSummary(found.page), pic = found.page.cover?.url || found.page.avatar?.url || found.page.album[0]?.url;
+  const meta = `<title>${attr(s.title)}</title>
+<meta property="og:title" content="${attr(s.title)}"><meta property="og:description" content="${attr(s.description)}">
+<meta property="og:image" content="${attr(pic && host ? 'https://' + host + pic : 'https://moddiy.co.uk/assets/moddiy-share.png')}"><meta name="twitter:card" content="summary_large_image">`;
+  return Buffer.from(html.toString('utf8').replace(/<title>[^<]*<\/title>/, () => meta));
+}
 function json(res, status, data) {
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -246,6 +256,11 @@ export function createApp(catalogue, options = {}) {
   const diaryStore = options.diaryStore || (sb.hasService ? supabaseDiaryStore(sb) : memoryDiaryStore());
   const diary = createDiaryApi({ store: diaryStore, supabase: sb, catalogue: readModsCatalogue, limit: site.limit, record: site.record, communityStore,
     owners: () => (env.OWNER_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean) });
+  // Car pages (lib/car-pages.mjs, docs/CAR_PAGES.md): a profile for each car, with posts, comments and followers
+  const carPages = createCarPagesApi({
+    store: options.carPageStore || (sb.hasService ? supabaseCarPageStore(sb) : memoryCarPageStore()), diaryStore, supabase: sb, limit: site.limit, record: site.record,
+    owners: () => (env.OWNER_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean), notify: (m) => createNotifier(env, options.fetchImpl).send(m),
+  });
   // The car library (lib/cars.mjs, docs/CAR_LIBRARY.md). privateCars is only given by "npm run local:cars", below
   const carsDir = options.carsDir || resolve(process.env.CARS_DIR || '.cars');
   const cars = createCarsApi({
@@ -284,6 +299,7 @@ export function createApp(catalogue, options = {}) {
       if (path.startsWith('/api/') && (await site.handle(req, res, u, { json, readBody: body, signedInCarRequest }))) return;
       if (path.startsWith('/api/') && (await community(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await diary(req, res, u, { json, readBody: body }))) return;
+      if (path.startsWith('/api/') && (await carPages(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await cars.api(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await invites(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await priceWatch(req, res, u, { json, readBody: body }))) return;
@@ -513,9 +529,11 @@ export function createApp(catalogue, options = {}) {
       }
       // /shops/<slug> is a fitter's public page (docs/SHOP_PAGES.md): public/shop.html with the shop's name in its title
       const shopPage = /^\/shops\/[a-z0-9-]{1,60}$/.test(path) ? path.slice(7) : '';
+      // /c/<handle> is one car's page
+      const carHandle = /^\/c\/([a-z0-9-]{3,30})$/.exec(path)?.[1] || '';
       const file = resolve(
         publicRoot,
-        '.' + (finderPaths.includes(path) ? '/finder.html' : path === '/' ? '/index.html' : path === '/b' ? '/studio.html' : path === '/d' ? '/diary.html' : shopPage ? '/shop.html' : studioPages[path] || ideasPage(path) || decodeURIComponent(path)),
+        '.' + (finderPaths.includes(path) ? '/finder.html' : path === '/' ? '/index.html' : path === '/b' ? '/studio.html' : path === '/d' ? '/diary.html' : carHandle ? '/car-page.html' : shopPage ? '/shop.html' : studioPages[path] || ideasPage(path) || decodeURIComponent(path)),
       );
       if (!file.startsWith(resolve(publicRoot) + sep) || !types[extname(file)])
         fail(404, 'File unavailable.');
@@ -525,6 +543,11 @@ export function createApp(catalogue, options = {}) {
       if (path === '/b') data = await sharedStudio(data, u.searchParams);
       // /d?id=<diary> is a public build diary's share link: the diary page with the diary's own preview text and photo
       if (path === '/d') data = await sharedDiary(data, u.searchParams.get('id'), { store: diaryStore, host: req.headers.host, record: () => site.record(req, 'share_opened', '/d') });
+      if (carHandle) {
+        const found = await carPages.find(carHandle);
+        if (!found) fail(404, 'No such car page.');
+        data = sharedCarPage(data, found, req.headers.host); await site.record(req, 'share_opened', '/c');
+      }
       if (shopPage) {
         const shop = site.shops ? await site.shops.find(shopPage) : null;
         if (!shop) fail(404, 'No such shop.');

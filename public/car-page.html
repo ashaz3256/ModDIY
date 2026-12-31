@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Car page · ModDIY</title>
+<meta name="description" content="A car on ModDIY: its mods, photos and posts.">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
+<link rel="stylesheet" href="/car-social.css">
+<style>
+  main.page { max-width:820px; }
+  .top { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:16px; }
+  .cover { position:relative; aspect-ratio:5/2; background:#dbe1e7; } .cover > img { width:100%; height:100%; object-fit:cover; display:block; } @media (max-width:560px) { .cover { aspect-ratio:16/9; } }
+  .cover .btn, .head .edit { min-height:44px; padding:8px 14px; font-size:16px; } .cover .btn { position:absolute; right:12px; top:12px; }
+  .head { padding:0 20px 20px; } .head .line { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  .head .face { width:112px; height:112px; font-size:48px; border:4px solid #fff; margin-top:-46px; position:relative; } .head .row { margin:12px 0 0; } .head .row .btn { width:auto; flex:0 1 auto; min-height:46px; padding:9px 18px; } .light .cover .btn { width:auto; }
+  .head h1 { margin:10px 0 0; } .head .car { margin:0 0 10px; color:var(--muted); font-size:18px; }
+  .nums { display:flex; flex-wrap:wrap; gap:4px 22px; margin:0 0 12px; } .nums b { font-weight:800; }
+  .bio { margin:0; white-space:pre-line; overflow-wrap:anywhere; }
+  .tabs { margin:0 0 14px; } .panel-in { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:16px; }
+  .mods { list-style:none; margin:0; padding:0; } .mods li { display:flex; justify-content:space-between; gap:14px; padding:12px 0; border-bottom:1px solid var(--line); } .mods li div { min-width:0; overflow-wrap:anywhere; } .mods small { display:block; color:var(--muted); font-size:15px; } .mods .total { font-weight:700; border:0; }
+  .album { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; } .album img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; background:#e8ecf0; display:block; }
+  #write textarea { min-height:64px; } #write .btn { margin-top:10px; }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body class="light">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/garage">See a mod</a><a href="/hot">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+  <p class="status" id="status" style="margin-top:0" role="status" aria-live="polite">Loading…</p>
+  <div id="view" hidden>
+    <p class="notice" id="notice" hidden></p>
+    <div class="top">
+      <div class="cover" id="cover"></div>
+      <div class="head"><div class="line"><span class="face" id="face" aria-hidden="true"></span><div class="row" id="acts"></div></div>
+        <h1 id="name"></h1><p class="car" id="car"></p><p class="nums" id="nums"></p><div class="facts" id="specs"></div><p class="bio" id="bio"></p></div>
+    </div>
+    <section class="panel-in" id="edit" hidden aria-label="Edit the page">
+      <div id="facePick" class="field"></div><div id="coverPick" class="field"></div>
+      <form id="form" novalidate>
+        <div class="g2"><div class="field"><label for="fName">Name</label><input id="fName" maxlength="40"></div><div class="field"><label for="fCar">Make and model</label><input id="fCar" maxlength="60"></div>
+        <div class="field"><label for="fYear">Year</label><input id="fYear" inputmode="numeric" maxlength="4"></div><div class="field"><label for="fBhp">Power (bhp)</label><input id="fBhp" inputmode="numeric" maxlength="4"></div>
+        <div class="field"><label for="fEngine">Engine</label><input id="fEngine" maxlength="40" placeholder="e.g. 2.0 TSI"></div><div class="field"><label for="fColour">Colour</label><input id="fColour" maxlength="30"></div></div>
+        <div class="field"><label for="fBio">About your car</label><textarea id="fBio" maxlength="300"></textarea></div>
+        <div class="row"><button class="btn" type="submit" id="save">Save</button><button class="btn ghost" type="button" id="hide"></button><button class="btn ghost" type="button" id="drop">Delete this page</button></div>
+        <p class="status" id="editSay" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <div class="chips tabs"><button type="button" class="chip" data-tab="posts" aria-pressed="true">Posts</button><button type="button" class="chip" data-tab="mods" aria-pressed="false">Mods</button><button type="button" class="chip" data-tab="photos" aria-pressed="false">Photos</button></div>
+    <section id="t-posts" aria-label="Posts">
+      <form class="panel-in" id="write" hidden novalidate>
+        <div class="field"><label class="trap" for="text">New post</label><textarea id="text" maxlength="1000"></textarea></div>
+        <div class="field" id="modBox" hidden><label for="mod">About a mod (optional)</label><select id="mod"></select></div>
+        <div id="postPick"></div>
+        <button class="btn" type="submit" id="post">Post</button><p class="status" id="postSay" role="status" aria-live="polite"></p>
+      </form>
+      <ul class="posts" id="posts"></ul><button class="btn ghost more" id="more" type="button" hidden>Show more</button>
+    </section>
+    <section id="t-mods" class="panel-in" hidden aria-label="Mods"></section>
+    <section id="t-photos" class="panel-in" hidden aria-label="Photos"></section>
+    <div id="reportHere"></div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="in">
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/feed">Car pages</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
+  </div>
+</footer>
+<script type="module">
+import { call, esc, livePosts, loginLink, money, photoPicker, picture, postHtml, privatePictures, reportBox, say, share, some, sure, user } from '/car-social.js';
+const $ = (id) => document.getElementById(id), handle = location.pathname.split('/')[2], here = '/c/' + encodeURIComponent(handle);
+const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+let car = null, next = null, pickers = null;
+
+function draw() {
+  const c = car, mine = c.mine; document.title = c.name + ' · ' + c.car + ' · ModDIY';
+  $('cover').innerHTML = (c.cover ? picture(c.cover.url, c.cover.waiting, `alt="${esc(c.name)}, a ${esc(c.car)}"`) : '') + (mine && !c.cover ? '<button class="btn" type="button" data-do="edit">Add a cover photo</button>' : '');
+  $('face').innerHTML = c.avatar ? picture(c.avatar.url, c.avatar.waiting, 'alt=""') : esc([...c.name][0].toUpperCase());
+  $('name').textContent = c.name; $('car').textContent = c.car; $('bio').textContent = c.bio || ''; $('bio').hidden = !c.bio;
+  $('nums').innerHTML = [[c.followers, 'follower'], [c.postCount, 'post'], ...(c.diary ? [[c.diary.mods.length, 'mod']] : [])].map(([n, w]) => `<span><b>${n.toLocaleString('en-GB')}</b> ${n === 1 ? w : w + 's'}</span>`).join('') + (c.diary?.totalPence ? `<span><b>${esc(money(c.diary.totalPence))}</b> spent</span>` : '');
+  const specs = [c.year, c.engine, c.bhp && c.bhp + ' bhp', c.colour].filter(Boolean); $('specs').innerHTML = specs.map((s) => `<span class="pill">${esc(s)}</span>`).join(''); $('specs').hidden = !specs.length;
+  $('acts').innerHTML = (mine ? '<button class="btn ghost" type="button" data-do="edit">Edit page</button>' : `<button class="btn${c.following ? ' ghost' : ''}" type="button" data-do="follow" aria-pressed="${Boolean(c.following)}">${c.following ? 'Following' : 'Follow'}</button>`)
+    + '<button class="btn ghost" type="button" data-do="share">Share</button>' + (mine ? '' : '<button class="quiet" type="button" data-do="report">Report</button>') + (c.canTakeDown ? `<button class="quiet" type="button" data-do="down">${c.status === 'removed' ? 'Put it back' : 'Take down'}</button>` : '');
+  const waiting = mine && (c.cover?.waiting || c.avatar?.waiting);
+  $('notice').hidden = !(mine && (c.status !== 'public' || waiting)); $('notice').textContent = c.status === 'hidden' ? 'Your page is hidden. Only you can see it.' : c.status === 'removed' ? 'We took this page down. Only you can see it. Contact us if you think that’s wrong.' : 'Only you can see your new photo until we’ve checked it.';
+  // mods
+  const d = c.diary, add = mine ? (d ? `<a class="btn" href="${esc(d.url)}">Add a mod</a>` : '<button class="btn" type="button" data-do="diary">Start a list of mods</button>') : '';
+  $('t-mods').innerHTML = (d?.mods.length ? `<ul class="mods">${d.mods.map((m) => `<li><div>${esc(m.title)}<small>${esc(day(m.doneOn))}</small></div>${m.costPence != null ? `<span>${esc(money(m.costPence))}</span>` : ''}</li>`).join('')}${d.totalPence ? `<li class="total"><span>Total</span><span>${esc(money(d.totalPence))}</span></li>` : ''}</ul>` : '<p style="margin:0">No mods listed yet.</p>')
+    + `<div class="row">${add}${!mine && d?.mods.length ? `<a class="btn ghost" href="${esc(d.url)}">Photos and notes</a>` : ''}${d?.plan ? `<a class="btn ghost" href="${esc(d.plan)}">See the plan in 3D</a>` : ''}</div>${mine && d && !d.public ? '<p class="help">Your build diary is private, so only you can see these.</p>' : ''}`;
+  // photos
+  const all = [c.cover, c.avatar, ...c.album].filter(Boolean);
+  $('t-photos').innerHTML = all.length ? `<div class="album">${all.map((p) => picture(p.url, p.waiting, `alt="Photo of ${esc(c.name)}" loading="lazy"`)).join('')}</div>` : `<p style="margin:0">No photos yet.${mine ? ' Add one to a post, or press “Edit page”.' : ''}</p>`;
+  if (mine) {
+    $('write').hidden = c.status === 'removed'; $('text').placeholder = 'What’s new with ' + c.name + '?';
+    const mods = (d?.mods || []).filter((m) => m.id); $('modBox').hidden = !mods.length; $('mod').innerHTML = '<option value="">None</option>' + mods.map((m) => `<option value="${esc(m.id)}">${esc(m.title)}</option>`).join('');
+    for (const [id, k] of [['fName', 'name'], ['fCar', 'car'], ['fYear', 'year'], ['fBhp', 'bhp'], ['fEngine', 'engine'], ['fColour', 'colour'], ['fBio', 'bio']]) $(id).value = c[k] ?? '';
+    $('hide').hidden = c.status === 'removed'; $('hide').textContent = c.status === 'hidden' ? 'Show this page' : 'Hide this page';
+  }
+  privatePictures($('view'));
+}
+async function posts(more = false) {
+  try {
+    const j = await call(here + '/posts' + (more && next ? '?before=' + encodeURIComponent(next) : '')); if (!more) $('posts').innerHTML = '';
+    $('posts').insertAdjacentHTML('beforeend', j.posts.map(postHtml).join('')); privatePictures($('posts')); next = j.next; $('more').hidden = !next; empty();
+  } catch (e) { $('posts').innerHTML = `<li class="none">${esc(e.message)}</li>`; }
+}
+function empty() { if (!$('posts').querySelector('.post') && !next) $('posts').innerHTML = `<li class="none">${car.mine ? 'Write your first post. A photo of the car as it is today is a good start.' : 'No posts yet. Follow to see the first one.'}</li>`; }
+const again = async () => { car = (await call(here)).page; draw(); };
+$('more').onclick = () => posts(true);
+livePosts($('posts'), () => { empty(); again().catch(() => {}); });
+document.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => document.querySelectorAll('[data-tab]').forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); $('t-' + x.dataset.tab).hidden = x !== b; }); });
+function openEdit() {
+  $('edit').hidden = false;
+  pickers ||= { avatar: photoPicker($('facePick'), { label: 'Profile photo' }), cover: photoPicker($('coverPick'), { label: 'Cover photo' }) };
+  $('edit').scrollIntoView({ block: 'start' });
+}
+$('view').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-do]'); if (!b || b.closest('.post') || b.dataset.busy) return; const what = b.dataset.do; b.dataset.busy = '1';
+  try {
+    if (what === 'edit') { if ($('edit').hidden || b.closest('.cover')) openEdit(); else $('edit').hidden = true; }
+    if (what === 'share') await share(car.name + ' on ModDIY', location.origin + car.url, b);
+    if (what === 'follow') { if (!user) return location.assign(loginLink()); const j = await call(here + '/follow', { follow: !car.following }); car.following = j.following; car.followers = j.followers; draw(); $('acts').querySelector('[data-do=follow]').focus(); }
+    if (what === 'report') { if (!user) return location.assign(loginLink()); b.hidden = true; $('acts').after(reportBox('page', car.handle)); }
+    if (what === 'down' && sure(b, 'Tap again')) { await call('/queue', { kind: 'page', id: car.id, keep: car.status === 'removed' }); location.reload(); }
+    if (what === 'diary') { b.disabled = true; car = (await call(here, { diary: 'new' }, 'PATCH')).page; location.assign(car.diary.url); }
+  } catch (x) { say($('status'), x.message, 'err'); $('status').scrollIntoView({ block: 'center' }); b.disabled = false; }
+  finally { delete b.dataset.busy; }
+});
+$('form').onsubmit = async (e) => {
+  e.preventDefault(); $('save').disabled = true; say($('editSay'), 'Saving…');
+  try {
+    const shots = []; for (const kind of ['avatar', 'cover']) if (pickers[kind].any()) shots.push({ kind, ...(await pickers[kind].value()) });      // checked before anything is sent
+    car = (await call(here, { name: $('fName').value, car: $('fCar').value, year: $('fYear').value.trim() || null, bhp: $('fBhp').value.trim() || null, engine: $('fEngine').value, colour: $('fColour').value, bio: $('fBio').value }, 'PATCH')).page;
+    for (const s of shots) { car = (await call(here + '/photo', s)).page; pickers[s.kind].clear(); }
+    draw(); posts(); say($('editSay'), ''); $('edit').hidden = true; $('view').scrollIntoView();
+  } catch (x) { say($('editSay'), x.message, 'err'); }
+  $('save').disabled = false;
+};
+$('hide').onclick = async () => { try { car = (await call(here, { status: car.status === 'hidden' ? 'public' : 'hidden' }, 'PATCH')).page; draw(); } catch (x) { say($('editSay'), x.message, 'err'); } };
+$('drop').onclick = async () => { if (!sure($('drop'), 'Tap again to delete it all')) return; try { await call(here, null, 'DELETE'); location.assign('/feed'); } catch (x) { say($('editSay'), x.message, 'err'); } };
+
+try {
+  await again(); say($('status'), ''); $('view').hidden = false;
+  if (car.mine) {
+    const shot = photoPicker($('postPick'), { label: 'Photo (optional)' });
+    $('write').onsubmit = async (e) => {
+      e.preventDefault(); $('post').disabled = true; say($('postSay'), 'Posting…');
+      try { await call(here + '/posts', { text: $('text').value, entry: $('mod').value || null, ...(await shot.value()) }); $('write').reset(); shot.clear(); say($('postSay'), ''); await Promise.all([posts(), again()]); }
+      catch (x) { say($('postSay'), x.message, 'err'); }
+      $('post').disabled = false;
+    };
+    if (new URLSearchParams(location.search).get('new')) { history.replaceState(null, '', location.pathname); openEdit(); }
+  }
+  await posts(); if (/^#p-/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' });
+} catch (e) { say($('status'), e.message, 'err'); }
+</script>
+</body>
+</html>

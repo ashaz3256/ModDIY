@@ -1,0 +1,31 @@
+/* Car pages: /feed and /c/<handle> (docs/CAR_PAGES.md). On top of site.css and light.css. */
+.face { flex:none; display:grid; place-items:center; width:48px; height:48px; border-radius:50%; overflow:hidden; background:var(--accent); color:#15191e; font:800 21px/1 Barlow, system-ui, sans-serif; text-decoration:none; }
+.face img { width:100%; height:100%; object-fit:cover; display:block; }
+.posts { list-style:none; margin:0; padding:0; display:grid; gap:14px; }
+.post { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.post:target { border-color:var(--ink); }
+.post header { display:flex; align-items:center; gap:12px; padding:14px 16px 10px; }
+.post .who { flex:1; min-width:0; } .post .who a { font-weight:700; text-decoration:none; overflow-wrap:anywhere; } .post .who a:hover { text-decoration:underline; }
+.post .who small { display:block; color:var(--muted); font-size:15px; line-height:1.35; }
+.light .quiet { background:none; border:0; min-height:44px; min-width:44px; padding:0 8px; color:var(--muted); font:500 15px Barlow, system-ui, sans-serif; cursor:pointer; border-radius:8px; } .light .quiet:hover { background:#eef1f4; color:var(--ink); }
+.post .text { margin:0; padding:0 16px 12px; white-space:pre-line; overflow-wrap:anywhere; }
+.post .mod { display:flex; justify-content:space-between; gap:12px; margin:0 16px 12px; padding:10px 14px; background:#eef1f4; border-radius:8px; font-weight:600; } .post .mod span:first-child { overflow-wrap:anywhere; }
+.post .pic { display:block; width:100%; max-height:620px; min-height:120px; object-fit:cover; background:#e8ecf0; }
+.waits { margin:0; padding:8px 16px; background:#fdf4e1; color:#6d4200; font-size:15px; }
+.post .do { display:flex; gap:6px; padding:6px 10px; } .light .post .do button { flex:1; font-weight:600; color:var(--ink); }
+.talk { border-top:1px solid var(--line); padding:14px 16px; }
+.talk ul { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:12px; } .talk li { display:flex; gap:10px; } .talk .face { width:36px; height:36px; font-size:16px; }
+.talk li div { flex:1; min-width:0; } .talk li p { margin:0; white-space:pre-line; overflow-wrap:anywhere; } .talk li a:not(.face) { font-weight:700; text-decoration:none; } .talk li small { color:var(--muted); font-size:15px; }
+.talk form { display:grid; gap:8px; } .talk textarea { min-height:48px; } .talk form .btn { justify-self:start; min-height:44px; padding:8px 18px; font-size:16px; }
+.report { display:flex; flex-wrap:wrap; gap:8px; padding:0 16px 14px; } .report select { flex:1 1 200px; width:auto; } .report .btn { min-height:44px; padding:8px 16px; font-size:16px; }
+.none { padding:26px 20px; background:var(--panel); border:1px solid var(--line); border-radius:12px; color:var(--muted); } .none h2 { color:var(--ink); }
+.more { margin-top:16px; }
+/* adding a photo */
+.shot canvas { display:block; max-width:100%; height:auto; border-radius:8px; border:1px solid var(--line2); touch-action:none; cursor:crosshair; }
+.shot .chips { margin:10px 0; }
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:0 14px; } @media (max-width:560px) { .g2 { grid-template-columns:1fr; } }
+.cars { list-style:none; margin:0; padding:0; display:grid; gap:4px; } .cars li a { display:flex; align-items:center; gap:12px; padding:8px; border-radius:8px; text-decoration:none; } .cars li a:hover { background:#eef1f4; }
+.cars b { display:block; line-height:1.25; overflow-wrap:anywhere; } .cars small { color:var(--muted); font-size:15px; line-height:1.3; display:block; }
+.light .status:empty { min-height:0; margin:0; }
+.light .shot label.check { display:flex; margin:6px 0 10px; }
+.light .post .do button[aria-pressed=true] { background:var(--ink); color:#fff; }

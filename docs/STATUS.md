@@ -10,6 +10,15 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Car pages (`feature/car-pages`, 2026-12-31)
+- Done: a page for each car at `/c/<handle>` and a feed at `/feed`, with posts, photos, mods from the build diary, follows, likes, comments, reports and a
+  check queue for the site owner. See docs/CAR_PAGES.md.
+- Decisions made without the owner: the car is the profile and the driver stays anonymous; comments are signed by a car; every photo is checked before
+  others see it; pages are not listed by search engines; the link is in the footer, on the account page and on `/community`, because the menu is full at six.
+- Needs the owner: run `supabase/migrations/2026-12-31-car-pages.sql` before it goes live. Check that Ofcom's Online Safety Act duties for sites where
+  people post are covered (the community feed already falls under them, and comments add to it).
+- Not checked: a real phone, and the real database (the SQL ran on a test Postgres).
+
 ## Barlow served by us (integration, 2026-12-29)
 - Done, waiting for the owner to merge: no page asks Google for a font any more. The owner said yes to the SIL Open Font License for Barlow on 29 December
   (THIRD_PARTY.md). Main content on slow 4G: home 1.56 s to 0.96 s, `/garage` 1.76 s to 1.10 s, `/waitlist` 1.62 s to 0.99 s (docs/PERFORMANCE.md).

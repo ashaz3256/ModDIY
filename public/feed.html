@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Car pages · ModDIY</title>
+<meta name="description" content="Give your car its own page: photos, mods, posts and followers. Follow other cars and see what they are building.">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<meta property="og:title" content="Car pages · ModDIY"><meta property="og:description" content="Give your car its own page: photos, mods, posts and followers. Follow other cars and see what they are building."><meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
+<link rel="stylesheet" href="/car-social.css">
+<style>
+  .cols { display:grid; grid-template-columns:minmax(0, 1fr) 320px; gap:22px; align-items:start; }
+  .side { display:grid; gap:16px; } .side .card { padding:16px; } .side h2 { font-size:20px; padding:0 8px; } .side form { display:flex; gap:8px; margin:0 0 8px; } .side form .btn { min-height:44px; padding:8px 14px; font-size:16px; }
+  @media (max-width:860px) { .cols { grid-template-columns:minmax(0, 1fr); } .side.card-first { order:-1; } }
+  .chips.tabs { margin:0 0 14px; }
+  #start { margin-top:34px; scroll-margin-top:12px; } #start .btn { margin-top:6px; }
+  .addr { display:flex; align-items:center; border:1px solid #8c98a4; border-radius:8px; background:#fff; overflow:hidden; } .addr span { padding-left:12px; color:var(--muted); white-space:nowrap; } .light .addr input { border:0; padding-left:2px; min-width:0; } .addr:focus-within { outline:2px solid var(--focus); outline-offset:1px; } .addr input:focus-visible { outline:0; }
+  #queue article { display:flex; flex-wrap:wrap; gap:14px; padding:14px 0; border-top:1px solid var(--line); } #queue img { width:260px; max-width:100%; border-radius:8px; } #queue article > div { flex:1 1 200px; min-width:0; overflow-wrap:anywhere; } #queue .row { margin-top:10px; } #queue .btn { width:auto; min-height:44px; padding:8px 16px; font-size:16px; }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body class="light">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/garage">See a mod</a><a href="/hot">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+  <h1>Your car deserves its own page</h1>
+  <p class="lede">Photos, mods and posts in one place. Follow other cars and see what they’re building. Your own name never shows.</p>
+  <p class="row" id="cta" style="margin:0 0 24px"><a class="btn" href="#start">Make my car’s page</a></p>
+  <section class="card" id="queue" hidden style="margin-bottom:22px"><h2>Waiting for you to check</h2><div id="queueList"></div></section>
+  <div class="cols">
+    <section aria-label="Posts">
+      <div class="chips tabs"><button type="button" class="chip" data-tab="" aria-pressed="true">All cars</button><button type="button" class="chip" data-tab="1" aria-pressed="false">Cars I follow</button></div>
+      <p class="status" id="status" role="status" aria-live="polite" style="margin-top:0"></p>
+      <ul class="posts" id="posts"></ul>
+      <button class="btn ghost more" id="more" type="button" hidden>Show more</button>
+    </section>
+    <div class="side">
+      <section class="card" id="mineBox" hidden><h2>Your cars</h2><ul class="cars" id="mine"></ul></section>
+      <section class="card"><h2>Find cars</h2>
+        <form id="find" role="search"><input id="car" maxlength="60" aria-label="Make or model" placeholder="e.g. Fiesta" autocomplete="off"><button class="btn ghost" type="submit">Find</button></form>
+        <ul class="cars" id="cars"></ul><p class="help" id="noCars" style="margin:4px 8px" hidden></p></section>
+    </div>
+  </div>
+  <section class="card" id="start">
+    <h2>Make your car’s page</h2>
+    <p id="needLogin" hidden>You need a free account, so you can come back and change it. <a id="signup" href="/login">Create one or log in</a>.</p>
+    <form id="form" novalidate hidden>
+      <div class="g2">
+        <div class="field"><label for="name">What do you call your car?</label><input id="name" maxlength="40" placeholder="e.g. Weekend Golf" autocomplete="off" required></div>
+        <div class="field"><label for="model">Make and model</label><input id="model" maxlength="60" placeholder="e.g. VW Golf Mk6 GTI" autocomplete="off" required></div>
+      </div>
+      <div class="field"><label for="handle">Page address</label><div class="addr"><span>moddiy.co.uk/c/</span><input id="handle" maxlength="30" autocapitalize="none" autocomplete="off" spellcheck="false"></div><p class="help">This can’t be changed later. Don’t use your number plate.</p></div>
+      <div class="field"><label for="diary">Mods to show</label><select id="diary"><option value="new">Start a list for this car</option><option value="">None</option></select><p class="help">Mods come from your build diary, with what each one cost. Picking a private diary makes it public.</p></div>
+      <div class="field"><label for="bio">About your car (optional)</label><textarea id="bio" maxlength="300" placeholder="What’s the plan for it?"></textarea></div>
+      <button class="btn" id="go" type="submit">Make the page</button>
+      <p class="status" id="say" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <p class="help">We check every photo before anyone else sees it. If something shouldn’t be here, press Report on it.</p>
+</main>
+<footer class="site-footer">
+  <div class="in">
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/feed">Car pages</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
+  </div>
+</footer>
+<script type="module">
+import { call, carRow, esc, livePosts, loginLink, myCars, postHtml, privatePictures, say, user } from '/car-social.js';
+import { authHeaders } from '/auth.js';
+const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
+let following = '', next = null, asking = 0;
+
+// ---------- the feed ----------
+async function load(more = false) {
+  const me = ++asking, q = new URLSearchParams(); if (following) q.set('following', '1'); if (more && next) q.set('before', next);
+  if (!more) $('posts').innerHTML = ''; $('more').hidden = true; say($('status'), 'Loading…');
+  try {
+    const j = await call('/feed?' + q); if (me !== asking) return;
+    $('posts').insertAdjacentHTML('beforeend', j.posts.map(postHtml).join('')); privatePictures($('posts'));
+    next = j.next; $('more').hidden = !next; say($('status'), ''); empty();
+  } catch (e) { if (me === asking) say($('status'), e.message, 'err'); }
+}
+function empty() {
+  if ($('posts').querySelector('.post') || next) return;
+  $('posts').innerHTML = following ? '<li class="none"><h2>Nothing here yet</h2>Follow a few cars and their posts show up here.</li>' : '<li class="none"><h2>No posts yet</h2>Make your car’s page and write the first one.</li>';
+}
+livePosts($('posts'), empty);
+$('more').onclick = () => load(true);
+document.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { if (b.dataset.tab && !user) return location.assign(loginLink()); following = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); load(); }; });
+
+// ---------- cars ----------
+async function findCars() {
+  const car = $('car').value.trim();
+  try { const { pages } = await call('?car=' + encodeURIComponent(car)); $('cars').innerHTML = pages.map(carRow).join(''); $('noCars').hidden = pages.length > 0; $('noCars').textContent = car ? 'No ' + car + ' here yet.' : 'No cars yet. Yours could be the first.'; }
+  catch (e) { $('noCars').hidden = false; $('noCars').textContent = e.message; }
+}
+$('find').onsubmit = (e) => { e.preventDefault(); findCars(); };
+const cars = await myCars();
+if (cars.length) { $('mineBox').hidden = false; $('mine').innerHTML = cars.map(carRow).join(''); $('cta').hidden = !params.get('diary'); $('start').querySelector('h2').textContent = 'Make a page for another car'; }
+
+// ---------- making a page ----------
+$('needLogin').hidden = Boolean(user); $('form').hidden = !user; $('signup').href = '/login?mode=signup&next=' + encodeURIComponent('/feed' + location.search + '#start');
+let typed = false; $('handle').oninput = () => { typed = true; };
+const address = (s) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/, '');
+$('name').oninput = () => { if (!typed) $('handle').value = address($('name').value); };
+if (user) fetch('/api/diary/mine', { headers: await authHeaders().catch(() => ({})) }).then((r) => (r.ok ? r.json() : { diaries: [] })).then(({ diaries }) => {
+  $('diary').insertAdjacentHTML('afterbegin', diaries.map((d) => `<option value="${esc(d.id)}">${esc(d.title || d.car)}${d.public ? '' : ' (private now)'}</option>`).join(''));
+  const d = diaries.find((x) => x.id === params.get('diary')); $('diary').value = d ? d.id : 'new';
+  if (d) { $('model').value ||= d.car; if (!$('name').value && d.title) { $('name').value = d.title; $('name').oninput(); } }
+}).catch(() => {});
+$('form').onsubmit = async (e) => {
+  e.preventDefault(); $('go').disabled = true; say($('say'), 'Making the page…');
+  try { const { page } = await call('', { name: $('name').value, car: $('model').value, handle: $('handle').value, diary: $('diary').value || null, bio: $('bio').value }); location.assign(page.url + '?new=1'); }
+  catch (x) { say($('say'), x.message, 'err'); $('go').disabled = false; (/address/.test(x.message) ? $('handle') : /make and model/.test(x.message) ? $('model') : /bio/.test(x.message) ? $('bio') : $('name')).focus(); }
+};
+
+// ---------- the site owner's check ----------
+async function queue() {
+  if (!user) return; const j = await call('/queue').catch(() => ({ owner: false })); $('queue').hidden = !j.owner || !(j.photos.length + j.reports.length); if ($('queue').hidden) return;
+  $('queueList').innerHTML = j.photos.map((p) => `<article data-photo="${esc(p.id)}"><img src="${esc(p.picture)}" alt="Photo to check"><div><b>${esc(p.page?.name)}</b><br>${esc(p.page?.car)} · ${p.kind === 'cover' ? 'cover photo' : p.kind === 'avatar' ? 'profile photo' : 'photo in a post'}<div class="row"><button class="btn" type="button" data-ok="1">Put it up</button><button class="btn ghost" type="button" data-ok="">Refuse</button></div></div></article>`).join('')
+    + j.reports.map((r) => `<article data-kind="${esc(r.kind)}" data-id="${esc(r.id)}"><div><b>${r.count === 1 ? 'Reported once' : 'Reported ' + r.count + ' times'}: ${r.kind === 'page' ? 'a car page' : 'a ' + esc(r.kind)}</b><br>“${esc(r.text)}”${r.url ? ` <a href="${esc(r.url)}">Open it</a>` : ''}<br><span class="help">${esc([...new Set(r.reasons)].join(' · '))}</span><div class="row"><button class="btn" type="button" data-ok="1">Keep it</button><button class="btn ghost" type="button" data-ok="">Take it down</button></div></div></article>`).join('');
+}
+$('queueList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-ok]'), a = e.target.closest('article'); if (!b) return; b.disabled = true; const ok = Boolean(b.dataset.ok);
+  try { await call('/queue', a.dataset.photo ? { photo: a.dataset.photo, ok } : { kind: a.dataset.kind, id: a.dataset.id, keep: ok }); await Promise.all([queue(), load()]); } catch (x) { b.disabled = false; b.textContent = x.message; }
+});
+load(); findCars(); queue();
+if (location.hash === '#start' || params.get('diary')) $('start').scrollIntoView();
+</script>
+</body>
+</html>
