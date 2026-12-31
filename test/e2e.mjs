@@ -86,7 +86,7 @@ const ONLY = process.argv.find((a) => a.startsWith('--size='))?.slice(7);
 // page and voting, then a studio build by number plate, its cost and sharing) runs a third of the steps, so they can run side by side.
 // With no --part, everything runs.
 const PART = process.argv.find((a) => a.startsWith('--part='))?.slice(7), PAGES = /^(home|a car page|public request-car form|privacy)/,
-  BUILD = /^(see a mod|how hot|drag race|studio: number plate|studio: build cost)/, partOf = (name) => (PAGES.test(name) ? 'pages' : BUILD.test(name) ? 'build' : '3d');
+  BUILD = /^(see a mod|how hot|drag race|warm-up timer|studio: number plate|studio: build cost)/, partOf = (name) => (PAGES.test(name) ? 'pages' : BUILD.test(name) ? 'build' : '3d');
 if (PART && !['pages', '3d', 'build'].includes(PART)) throw new Error('--part is pages, 3d or build');
 const ran = [];
 const SIZES = { phone: { width: 390, height: 844, isMobile: true, hasTouch: true }, desktop: { width: 1280, height: 800 } };
@@ -367,6 +367,27 @@ async function journey(size) {
       await p.evaluate(() => new Promise((ok) => { const hit = document.querySelector('#hit'), t = setInterval(() => { if (!document.querySelector('#result').hidden) { clearInterval(t); ok(); } else if (parseFloat(document.querySelector('#needle').style.width) >= 85 && hit.textContent === 'Change gear') hit.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); }, 8); }));
       const time = parseFloat(await p.textContent('#time')); if (!(time > 11.6 && time < 20)) throw new Error('time: ' + time);
       if (!/You beat Ford Fiesta/.test(await p.textContent('#verdict'))) throw new Error(await p.textContent('#verdict'));
+      if (p.errors.length) throw new Error(p.errors[0]);
+    } finally { await p.context().close(); }
+  });
+  await step('warm-up timer: a plate, sitting, setting off, warm, and a reload in the middle', async () => {
+    const p = await newPage(size);
+    try {
+      await p.clock.install({ time: new Date('2027-01-10T08:00:00Z') });
+      await p.goto(base + '/warm-up', { waitUntil: 'domcontentloaded' }); await p.waitForSelector('#regForm:not([hidden])');
+      if (await horizontalScroll(p) > 1) throw new Error('/warm-up scrolls sideways');
+      const nameless = await unnamed(p); if (nameless.length) throw new Error('unnamed controls on /warm-up: ' + nameless.join(' | '));
+      await p.fill('#reg', 'AB12 CDE'); await p.click('#regForm button'); await p.waitForFunction(() => /^Found it/.test(document.querySelector('#say').textContent));
+      if (!/Volkswagen/.test(await p.inputValue('#car')) || await p.inputValue('#reg')) throw new Error('car: ' + await p.inputValue('#car'));
+      if (await p.textContent('#ans') !== 'Sit for 30 seconds') throw new Error(await p.textContent('#ans'));
+      const head = (want) => p.waitForFunction((w) => document.querySelector('#runH').textContent === w, want);
+      await p.click('#start'); await head('Start your engine'); await p.clock.runFor(31000); await head('Ready to go');
+      await p.click('#go'); await head('Drive gently'); await p.clock.runFor(60000);
+      await p.reload({ waitUntil: 'domcontentloaded' }); await head('Drive gently');
+      if (!/^[89]:/.test(await p.textContent('#time'))) throw new Error('lost its place: ' + await p.textContent('#time'));
+      await p.clock.runFor(10 * 60000); await head('It should be warm now');
+      await p.click('#stop'); if (await p.isVisible('#run')) throw new Error('the timer would not close');
+      if (await p.evaluate(() => /AB12/.test(JSON.stringify(localStorage)))) throw new Error('the plate was kept');
       if (p.errors.length) throw new Error(p.errors[0]);
     } finally { await p.context().close(); }
   });

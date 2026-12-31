@@ -1,0 +1,26 @@
+# Warm-up timer (`/warm-up`)
+
+Enter your car, sit in it, press start. It counts the time to sit with the engine running, says when to set off, then times
+the gentle driving. `public/warm-up.js` has the rules, `public/warm-up.html` the page.
+
+## The times
+
+| | Over 10°C | 0 to 10°C | Below 0°C | Driven in the last hour |
+|---|---|---|---|---|
+| Sit: petrol, diesel | 30 s | 30 s | 60 s | 10 s |
+| Sit: carburettor | 2 min | 2 min 30 s | 3 min | 30 s |
+| Sit: hybrid, electric | 0 | 0 | 0 | 0 |
+| Gentle: petrol, no turbo; carburettor | 5 min | 7 min | 10 min | 3 min |
+| Gentle: turbo, not sure, diesel | 8 min | 10 min | 12 min | 3 min |
+
+- From sources: 20 to 30 seconds for modern cars (Motor1, Carfax), 2 to 3 minutes without fuel injection (AAA, Ageas), 5 to 10
+  minutes of light driving for a turbo (SlashGear), nothing for electric cars (AAA, Ageas).
+- **Our own estimates**: the extra time for cold weather, the times for an engine that is still warm, the gentle minutes for cars
+  without a turbo, and the rev limits (3,000 petrol, 2,000 diesel). The page says so and puts the handbook first.
+
+## How it works
+- The plate uses the lookup `/mot` uses (`/api/quote-check/car`): no account, plate not kept. The DVLA does not say if a car
+  has a turbo, so "Not sure" gets the careful answer. Petrol cars from 1992 or before are taken as carburettor cars.
+- Time is worked out from the clock, so a reload or a locked phone does not lose it. The car and a run in progress are kept
+  in the browser (`moddiy:warm-up`, `moddiy:warm-up-run`).
+- It speaks and beeps, and asks the phone to keep the screen on. Nothing needs a tap once you are driving.
