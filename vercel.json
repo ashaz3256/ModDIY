@@ -4,7 +4,7 @@
   "functions": {
     "server.mjs": {
       "maxDuration": 300,
-      "includeFiles": "{data/**,public/{index,finder,studio,404,error}.html,public/diary.html,public/shop.html,public/mot-stats.json,public/resale.json,public/models/cars.json,public/models/manifests/**}"
+      "includeFiles": "{data/**,public/{index,finder,studio,404,error}.html,public/diary.html,public/car-page.html,public/shop.html,public/mot-stats.json,public/resale.json,public/models/cars.json,public/models/manifests/**}"
     }
   },
   "crons": [
