@@ -4,8 +4,10 @@ A signed-in user keeps one diary per car and logs each mod they actually did: wh
 date, what it cost, notes and a photo. Page: `/diary` (your diaries, and `/diary?id=<id>` for one). Code:
 `lib/diary.mjs` (API and stores), `public/diary.html`, `public/diary-photo.js`. Tests: `test/diary.test.mjs`.
 
+Since 2026-12-31 each diary is also the car's profile page: see docs/CAR_PROFILES.md.
+
 ## Sharing
-- Private by default. The owner ticks "Public diary" under "Share and settings" to get a share link: `/d?id=<id>`.
+- Private by default. The owner ticks "Public profile" under "Share and settings" to get a share link: `/d?id=<id>`.
   `/d` is served by `server.mjs` (like `/b`) so WhatsApp, iMessage and X show the diary's own title, totals and its
   latest photo. Making a diary private again stops the link working.
 - A diary can point at the owner's planned build (a `/b` link from "Share my build", only the share keys are kept)

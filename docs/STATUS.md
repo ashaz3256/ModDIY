@@ -10,6 +10,13 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Car profiles (`feature/car-profiles`, 2026-12-31)
+- Done, waiting for the owner to merge: a social-style page for each car, on top of the build diaries. Cover photo, details, posts, likes, followers,
+  a public list at `/car-profiles` and a button that opens the warm-up timer for that car. See docs/CAR_PROFILES.md.
+- Needs the owner: run `supabase/migrations/2026-12-31-car-profiles.sql`. Without it, followers, likes, details and the list stay hidden.
+- Decisions made without the owner: diaries became the profiles, so there is one place per car. A car is listed only if its owner asks and the site
+  owner has looked at it. No comments or messages yet, because they need moderating.
+
 ## Warm-up timer (`feature/warm-up-timer`, 2026-12-31)
 - Done, waiting for the owner to merge: `/warm-up`. Enter your car, sit in it, press start; it says when to set off and when the engine should be warm.
   No SQL and no new keys. See docs/WARM_UP.md.

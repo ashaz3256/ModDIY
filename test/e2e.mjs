@@ -86,7 +86,7 @@ const ONLY = process.argv.find((a) => a.startsWith('--size='))?.slice(7);
 // page and voting, then a studio build by number plate, its cost and sharing) runs a third of the steps, so they can run side by side.
 // With no --part, everything runs.
 const PART = process.argv.find((a) => a.startsWith('--part='))?.slice(7), PAGES = /^(home|a car page|public request-car form|privacy)/,
-  BUILD = /^(see a mod|how hot|drag race|warm-up timer|studio: number plate|studio: build cost)/, partOf = (name) => (PAGES.test(name) ? 'pages' : BUILD.test(name) ? 'build' : '3d');
+  BUILD = /^(see a mod|how hot|drag race|warm-up timer|car profile|studio: number plate|studio: build cost)/, partOf = (name) => (PAGES.test(name) ? 'pages' : BUILD.test(name) ? 'build' : '3d');
 if (PART && !['pages', '3d', 'build'].includes(PART)) throw new Error('--part is pages, 3d or build');
 const ran = [];
 const SIZES = { phone: { width: 390, height: 844, isMobile: true, hasTouch: true }, desktop: { width: 1280, height: 800 } };
@@ -391,6 +391,30 @@ async function journey(size) {
       if (await p.evaluate(() => /AB12/.test(JSON.stringify(localStorage)))) throw new Error('the plate was kept');
       if (p.errors.length) throw new Error(p.errors[0]);
     } finally { await p.context().close(); }
+  });
+  await step('car profile: make one, post a photo, make it public, then another driver follows and likes it', async () => {
+    const as = async (token, id) => { const p = await newPage(size); await p.goto(base + '/car-profiles', { waitUntil: 'domcontentloaded' }); await p.evaluate(([t, u]) => localStorage.setItem('e2e.session', JSON.stringify({ access_token: t, user: { id: u, email: 'e2e@example.com', user_metadata: { name: 'E2E' } } })), [token, id]); return p; };
+    const look = async (p, where) => { if (await horizontalScroll(p) > 1) throw new Error(where + ' scrolls sideways'); const n = await unnamed(p); if (n.length) throw new Error('unnamed controls on ' + where + ': ' + n.join(' | ')); };
+    const p = await as('e2e-token', 'u1'), title = 'Weekend Golf ' + size;
+    let q;
+    try {
+      await p.goto(base + '/diary'); await p.waitForSelector('#listView:not([hidden])'); await look(p, '/diary');
+      await p.fill('#newCar', 'VW Golf Mk6'); await p.fill('#newTitle', title); await p.click('#startGo'); await p.waitForSelector('#entryForm:not([hidden])');
+      await p.fill('#eTitle', 'New wheels'); await p.setInputFiles('#ePhoto', join(ROOT, 'test/fixtures/golf/golf-front.jpg')); await p.waitForSelector('#editor:not([hidden])');
+      await p.check('#noPlate'); await p.click('#eGo'); await p.waitForSelector('#cover img', { timeout: 60000 });
+      await p.click('#ownerPanel summary'); await p.waitForSelector('#plateWrap:not([hidden])'); await p.fill('#aReg', 'AB12 CDE'); await p.click('#aFind');
+      await p.waitForFunction(() => /^Found it/.test(document.querySelector('#aStatus').textContent)); await p.fill('#aAbout', 'Slowly turning into a track car'); await p.click('#aGo'); await p.waitForSelector('#dAbout:not([hidden])');
+      await p.click('#pub'); await p.waitForSelector('#listWrap:not([hidden])'); await p.click('#listMe'); await p.waitForFunction(() => /^Waiting/.test(document.querySelector('#listStatus').textContent));
+      await look(p, 'a car profile'); if (process.env.E2E_SHOTS) await p.screenshot({ path: process.env.E2E_SHOTS + '/mine-' + size + '.png', fullPage: true });
+      const warm = await p.getAttribute('#dLinks a', 'href'); if (!/^\/warm-up\?car=VW\+Golf\+Mk6.*engine=/.test(warm)) throw new Error('warm-up link: ' + warm);
+      await p.goto(base + warm); await p.waitForFunction(() => document.querySelector('#car').value === 'VW Golf Mk6'); if (!/Volkswagen/.test(await p.textContent('#book'))) throw new Error('the timer did not get the car');
+      q = await as('e2e-owner', 'u0'); await q.goto(base + '/car-profiles'); const mine = q.locator('#waitFeed .post', { hasText: title }); await mine.locator('[data-show="1"]').click();
+      const listed = q.locator('#feed .post', { hasText: title }); await listed.waitFor(); await look(q, '/car-profiles'); if (process.env.E2E_SHOTS) await q.screenshot({ path: process.env.E2E_SHOTS + '/list-' + size + '.png' });
+      await listed.locator('a').click(); await q.click('#followGo'); await q.waitForFunction(() => document.querySelector('#followers').textContent === '1');
+      await q.click('[data-like]'); await q.waitForSelector('[data-like][aria-pressed=true]'); if (await q.isVisible('#entryForm')) throw new Error('somebody else can post on it');
+      if (process.env.E2E_SHOTS) await q.screenshot({ path: process.env.E2E_SHOTS + '/theirs-' + size + '.png' });
+      if (p.errors.length || q.errors.length) throw new Error([...p.errors, ...q.errors][0]);
+    } finally { await p.context().close(); await q?.context().close(); }
   });
   await step('community feed: the shared build, a like, and opening it in the studio', async () => {
     // a build with a picture waits until the site owner has looked at it, then it is in the feed

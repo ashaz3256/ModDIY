@@ -150,7 +150,7 @@ test('/d gives a public diary its own link preview, and leaves a private one alo
   await store.update(d.id, { is_public: true });
   let counted = 0;
   const out = (await sharedDiary(html, d.id, { store, host: 'moddiy.vercel.app', record: () => counted++ })).toString();
-  assert.match(out, /<title>Red rocket · build diary on ModDIY<\/title>/);
+  assert.match(out, /<title>Red rocket · car profile on ModDIY<\/title>/);
   assert.match(out, /1 mod done · £500 spent/);
   assert.match(out, /og:image" content="https:\/\/moddiy\.vercel\.app\/api\/diary\/[0-9a-f-]+\/entries\/[0-9a-f-]+\/photo"/);
   assert.equal(counted, 1);

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Car profiles · ModDIY</title>
+<meta name="description" content="Real cars and the people building them. Follow a car to keep up with its mods, or make a profile for yours.">
+<link rel="icon" href="/assets/pitlane.png" type="image/png">
+<meta property="og:title" content="Car profiles · ModDIY"><meta property="og:description" content="Follow real cars and their mods, or make a profile for yours."><meta property="og:image" content="https://moddiy.co.uk/assets/moddiy-share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/light.css">
+<style>
+  .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin:0 0 20px; }
+  .bar .field { margin:0; flex:1 1 220px; max-width:360px; }
+  .feed { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:16px; list-style:none; padding:0; margin:0; }
+  .post { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .post:target { border-color:var(--accent); }
+  .post .pic { aspect-ratio:16/10; background:#e9ebee; display:block; width:100%; height:auto; object-fit:cover; }
+  .post .pic.none { display:grid; place-items:center; color:#555; font:600 15px Barlow, system-ui, sans-serif; }
+  .post .body { padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .post h2 { overflow-wrap:anywhere; margin:0; font-size:24px; }
+  .post .car { margin:0; }
+  .mods { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
+  .mods li { font:500 15px Barlow, system-ui, sans-serif; border:1px solid var(--line2); border-radius:6px; padding:3px 7px; color:var(--ink); }
+  .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+  .acts .btn { padding:10px 14px; min-height:44px; font-size:17px; flex:1 1 auto; width:auto; }
+  .light .like[aria-pressed=true] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .resale-line { font-size:15px; color:var(--muted); margin:0; }
+  .resale-line b { color:var(--ink); font-weight:600; }
+  .empty { color:var(--muted); }
+  #more { margin-top:20px; }
+</style>
+<script src="/site.js" defer></script>
+</head>
+<body class="light">
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <a class="brand" href="/" aria-label="ModDIY home">Mod<span>DIY</span></a>
+  <nav aria-label="Main"><a href="/garage">See a mod</a><a href="/hot">Hot cars</a><a href="/mot">MOT check</a><a href="/quote-check">Check a quote</a><a href="/repairs">Repairs</a><a href="/profile">Account</a></nav>
+</header>
+<main id="content" class="page" tabindex="-1">
+  <h1>Car <span>profiles</span></h1>
+  <p class="lede">Real cars and what their owners have done to them. Follow the ones you like, or make a profile for yours.</p>
+  <p><a class="btn" href="/diary">My cars</a></p>
+  <section id="waiting" hidden><h2>Waiting for you to check</h2><p class="help">Only you can see this. Open each car and look at its photos before you show it.</p><ul class="feed" id="waitFeed"></ul></section>
+  <div class="chips" role="group" aria-label="Which cars" style="margin:18px 0"><button class="chip" type="button" data-tab="all" aria-pressed="true">All cars</button><button class="chip" type="button" data-tab="following" aria-pressed="false">Cars I follow</button></div>
+  <p class="status" id="status" role="status" aria-live="polite">Loading cars…</p>
+  <ul class="feed" id="feed"></ul>
+  <button class="btn ghost" id="more" type="button" hidden>Show more</button>
+  <p class="help">Photos are the owners’ own. See something that should not be here? Use the request form on the <a href="/privacy">privacy page</a>.</p>
+</main>
+<footer class="site-footer">
+  <div class="in">
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a><a href="/warm-up">Warm-up timer</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/car-profiles">Car profiles</a><a href="/diary">My cars</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
+  </div>
+</footer>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const many = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
+let auth = null, next = null, tab = 'all', turn = 0;
+const authed = async () => { auth ||= await import('/auth.js').catch(() => null); return auth ? auth.authHeaders() : {}; };
+const card = (c, check = false) => `<li class="post">${c.cover ? `<img class="pic" src="${esc(c.cover)}" alt="Photo of the ${esc(c.car)}" loading="lazy" width="960" height="600">` : '<div class="pic none">No photo yet</div>'}
+  <div class="body"><h2>${esc(c.title || c.car)}</h2><p class="mono car">${c.title ? esc(c.car) + ' · ' : ''}${many(c.posts, 'post')} · ${many(c.followers, 'follower')}</p>${c.about ? `<p class="resale-line">${esc(c.about)}</p>` : ''}
+  <div class="acts"><a class="btn" href="/diary?id=${esc(c.id)}">See this car</a>${check ? `<button class="btn ghost" type="button" data-show="1" data-id="${esc(c.id)}">Show it</button><button class="btn ghost" type="button" data-show="" data-id="${esc(c.id)}">Keep it off</button>` : ''}</div></div></li>`;
+async function load(more = false) {
+  const s = $('status'), mine = ++turn; if (!more) { $('feed').innerHTML = ''; next = null; $('more').hidden = true; }
+  s.className = 'status'; s.textContent = 'Loading cars…';
+  try {
+    const r = await fetch('/api/car-profiles?' + (tab === 'following' ? 'following=1' : more && next ? 'before=' + encodeURIComponent(next) : ''), { headers: await authed() });
+    if (r.status === 401) { location.assign('/login?next=' + encodeURIComponent('/car-profiles')); return; }
+    const j = await r.json().catch(() => ({})); if (mine !== turn) return;
+    if (!r.ok) throw new Error('Cars could not be loaded. Try again in a minute.');
+    $('feed').insertAdjacentHTML('beforeend', j.cars.map((c) => card(c)).join('')); next = j.next; $('more').hidden = !next;
+    s.textContent = $('feed').children.length ? '' : tab === 'following' ? 'You don’t follow any cars yet. Open one and press Follow.' : 'No cars here yet. Make a profile for yours and be the first.';
+  } catch (e) { if (mine === turn) { s.className = 'status err'; s.textContent = e instanceof TypeError ? 'No connection. Check your signal and try again.' : e.message; } }
+}
+document.querySelector('.chips').onclick = (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; for (const x of document.querySelectorAll('[data-tab]')) x.setAttribute('aria-pressed', String(x === b)); load(); };
+$('more').onclick = () => load(true);
+// the site owner's check, before a car is listed
+async function waiting() {
+  const j = await fetch('/api/car-profiles/waiting', { headers: await authed() }).then((r) => (r.ok ? r.json() : { cars: [] })).catch(() => ({ cars: [] }));
+  $('waiting').hidden = !j.cars.length; $('waitFeed').innerHTML = j.cars.map((c) => card(c, true)).join('');
+}
+$('waitFeed').onclick = async (e) => {
+  const b = e.target.closest('[data-id]'); if (!b) return; b.disabled = true;
+  const r = await fetch('/api/car-profiles/' + b.dataset.id + '/listing', { method: 'POST', headers: { 'content-type': 'application/json', ...(await authed()) }, body: JSON.stringify({ show: b.dataset.show === '1' }) }).catch(() => null);
+  if (!r?.ok) { b.disabled = false; $('status').className = 'status err'; $('status').textContent = 'That did not save. Try again.'; return; }
+  await waiting(); load();
+};
+waiting(); load();
+</script>
+</body>
+</html>
