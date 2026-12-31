@@ -381,12 +381,21 @@ async function journey(size) {
       if (!/Volkswagen/.test(await p.inputValue('#car')) || await p.inputValue('#reg')) throw new Error('car: ' + await p.inputValue('#car'));
       if (await p.textContent('#ans') !== 'Sit for 10 seconds') throw new Error(await p.textContent('#ans'));
       if (!/What Volkswagen says/.test(await p.textContent('#book'))) throw new Error('no handbook advice: ' + await p.textContent('#book'));
+      if (await p.isVisible('#asks')) throw new Error('it still asks people to pick');
+      // the AI and the weather answer for a typed car, and a choice somebody made stays
+      await p.route('**/api/warm-up/car', (r) => r.fulfill({ json: { engine: 'petrol', turbo: 'yes' } })); await p.route('**/api/warm-up/weather', (r) => r.fulfill({ json: { temp: -2 } }));
+      await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => /-2°C/.test(document.querySelector('#facts').textContent));
+      await p.fill('#car', 'Ford Fiesta Zetec S'); await p.clock.runFor(1500); await p.waitForFunction(() => /AI worked out/.test(document.querySelector('#aiSay').textContent));
+      if (!/PetrolTurboAbout -2°C/.test(await p.textContent('#facts'))) throw new Error('facts: ' + await p.textContent('#facts'));
+      if (process.env.E2E_SHOTS) await p.screenshot({ path: process.env.E2E_SHOTS + '/warm-up-' + size + '.png' });
+      await p.click('#wrong summary'); await p.click('[data-ask=weather] [data-v=mild]'); if (!/Mild outside/.test(await p.textContent('#facts'))) throw new Error('the choice did not stick');
       const head = (want) => p.waitForFunction((w) => document.querySelector('#runH').textContent === w, want);
       await p.click('#start'); await head('Start your engine'); await p.clock.runFor(31000); await head('Ready to go');
       await p.click('#go'); await head('Drive gently'); await p.clock.runFor(60000);
       await p.reload({ waitUntil: 'domcontentloaded' }); await head('Drive gently');
-      if (!/^[89]:/.test(await p.textContent('#time'))) throw new Error('lost its place: ' + await p.textContent('#time'));
+      if (!/^[67]:/.test(await p.textContent('#time'))) throw new Error('lost its place: ' + await p.textContent('#time'));
       await p.clock.runFor(10 * 60000); await head('It should be warm now');
+      await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => /Driven in the last hour/.test(document.querySelector('#facts').textContent)); await p.click('#start'); await head('Start your engine');
       await p.click('#stop'); if (await p.isVisible('#run')) throw new Error('the timer would not close');
       if (await p.evaluate(() => /AB12/.test(JSON.stringify(localStorage)))) throw new Error('the plate was kept');
       if (p.errors.length) throw new Error(p.errors[0]);

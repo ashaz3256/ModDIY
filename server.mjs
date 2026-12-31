@@ -21,6 +21,7 @@ import { createSupabase } from './lib/site/supabase.mjs';
 import { shopMeta } from './lib/site/shops.mjs';
 import { createNotifier } from './lib/site/notify.mjs';
 import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from './lib/community.mjs';
+import { createWarmUpApi } from './lib/warm-up.mjs';
 import { createDiaryApi, diarySummary, memoryDiaryStore, publicDiary, supabaseDiaryStore } from './lib/diary.mjs';
 import { createReferralApi, memoryReferralStore, supabaseReferralStore } from './lib/referrals.mjs';
 import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
@@ -263,6 +264,8 @@ export function createApp(catalogue, options = {}) {
   });
   // "Ask about this step" on the DIY guides (lib/guide-help.mjs, docs/INSTALL_GUIDES.md)
   const guideHelp = createGuideHelpApi({ providers, limit: site.limit });
+  // What the warm-up timer works out by itself (lib/warm-up.mjs). The weather stays off until the owner accepts MET Norway's terms
+  const warmUp = createWarmUpApi({ providers, limit: site.limit, weatherOn: env.WEATHER_LOOKUP === 'met', fetchImpl: options.fetchImpl, now: options.now });
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -287,6 +290,7 @@ export function createApp(catalogue, options = {}) {
       if (path.startsWith('/api/') && (await cars.api(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await invites(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await priceWatch(req, res, u, { json, readBody: body }))) return;
+      if (path.startsWith('/api/') && (await warmUp(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await guideHelp(req, res, u, { json, readBody: body }))) return;
       if (studioApi[path]) return await studio(req, res, u, site, options.makePicture);
       // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.

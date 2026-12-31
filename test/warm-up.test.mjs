@@ -61,3 +61,34 @@ test('the maker from a typed name, and the turbo from the engine size', async ()
   assert.equal(t('Ford', 998, 2015), null, 'sold with and without'); assert.equal(t('Ford', 1242, 2012, 'diesel'), null); assert.equal(t('Ford', null, 2012), null);
   const { vehicle } = await mockLookup().lookupMot('MD18 BMW'); assert.equal(turboFor({ ...vehicle, engine: engineFrom(vehicle.fuel, vehicle.year) }), 'yes', 'the plate lookup gives the cc');
 });
+
+// ---- what it works out by itself (lib/warm-up.mjs) ----
+const { carQuestion, createWarmUpApi, createWeather } = await import('../lib/warm-up.mjs');
+const { weatherAt } = await import('../public/warm-up.js');
+async function askApi(api, method, path, body, headers = {}) {
+  let out; await api({ method, headers }, {}, new URL('http://x' + path), { json: (res, status, data) => { out = { status, data }; }, readBody: async () => body }); return out;
+}
+
+test('the AI is only asked about cars, answers are kept, and a failure leaves the page its own guess', async () => {
+  assert.deepEqual(carQuestion({ make: 'Ford', cc: 998, year: 2016, fuel: 'Petrol', reg: 'x' }), { make: 'Ford', cc: 998, year: 2016, fuel: 'Petrol' });
+  assert.equal(carQuestion({ name: 'my car AB12 CDE' }), null); assert.equal(carQuestion({ name: 'a' }), null);
+  let calls = 0, answer = { engine: 'petrol', turbo: 'yes' };
+  const make = () => createWarmUpApi({ limit: async () => {}, providers: { chat: async () => { calls++; if (answer instanceof Error) throw answer; return answer; } } });
+  const api = make(), ask = (a, name) => askApi(a, 'POST', '/api/warm-up/car', { name });
+  assert.deepEqual((await ask(api, 'Fiesta Zetec S')).data, { engine: 'petrol', turbo: 'yes' }); await ask(api, 'fiesta zetec s'); assert.equal(calls, 1);
+  answer = { engine: 'unsure', turbo: 'unsure' }; assert.deepEqual((await ask(api, 'Some car')).data, {});
+  answer = { engine: 'constructor', turbo: '<b>' }; assert.deepEqual((await ask(api, 'Odd car')).data, {});
+  answer = new Error('no key'); assert.deepEqual(await ask(api, 'Other car'), { status: 200, data: {} });
+});
+
+test('the weather is off until it is switched on, sends only a rough place, and is not asked for twice', async () => {
+  const now = Date.parse('2027-01-10T08:10:00Z'), seen = [];
+  const fetchImpl = async (url, o) => { seen.push([url, o.headers]); return new Response(JSON.stringify({ properties: { timeseries: [['2027-01-10T08:00:00Z', -1.6], ['2027-01-10T11:00:00Z', 6]].map(([time, air_temperature]) => ({ time, data: { instant: { details: { air_temperature } } } })) } }), { headers: { expires: new Date(now + 1800e3).toUTCString() } }); };
+  const at = { 'x-vercel-ip-latitude': '53.48095', 'x-vercel-ip-longitude': '-2.23743' }, api = (weatherOn) => createWarmUpApi({ weatherOn, fetchImpl, now: () => now, limit: async () => {} });
+  assert.deepEqual((await askApi(api(false), 'GET', '/api/warm-up/weather', null, at)).data, {}); assert.equal(seen.length, 0);
+  const on = api(true); assert.deepEqual((await askApi(on, 'GET', '/api/warm-up/weather', null, at)).data, { temp: -2 }); await askApi(on, 'GET', '/api/warm-up/weather', null, at);
+  assert.equal(seen.length, 1); assert.match(seen[0][0], /lat=53\.5&lon=-2\.2$/); assert.match(seen[0][1]['User-Agent'], /moddiy\.co\.uk/);
+  assert.deepEqual((await askApi(on, 'GET', '/api/warm-up/weather', null)).data, {}); assert.equal(seen.length, 1);
+  assert.equal(await createWeather({ fetchImpl: async () => { throw new Error('down'); } })('53', '-2'), null);
+  assert.deepEqual([-3, 0, 1, 10, 11].map(weatherAt), ['freezing', 'freezing', 'cold', 'cold', 'mild']);
+});

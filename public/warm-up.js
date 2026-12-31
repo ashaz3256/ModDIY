@@ -33,6 +33,9 @@ export function readName(name) {
 
 export const weatherFor = (date) => ([10, 11, 0, 1, 2].includes(date.getMonth()) ? 'cold' : 'mild');
 
+// The temperature outside as one of WEATHER
+export const weatherAt = (celsius) => (celsius <= 0 ? 'freezing' : celsius <= 10 ? 'cold' : 'mild');
+
 // The answer. sit: seconds with the engine running, parked. gentle: minutes of easy driving after that. revs: a rule of thumb.
 // Where the numbers come from, and which are our own estimate: docs/WARM_UP.md.
 const SIT = { mild: 30, cold: 30, freezing: 60 }, SIT_CARB = { mild: 120, cold: 150, freezing: 180 };

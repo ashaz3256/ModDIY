@@ -26,6 +26,15 @@ the gentle driving. `public/warm-up.js` has the rules, `public/warm-up.html` the
 - The plate uses the lookup `/mot` uses (`/api/quote-check/car`): no account, plate not kept. The DVLA does not say if a car
   has a turbo. `turboFor` works it out from maker, cc and year where that size was only sold one way, from general knowledge,
   not a source. Otherwise it stays "Not sure", which gets the careful answer. People can change it. Petrol cars from 1992 or before are taken as carburettor cars.
+- **Nothing has to be picked.** `lib/warm-up.mjs` fills in what is missing and the choices sit behind "Something not right?".
+  What somebody taps is never changed back.
+  - Engine and turbo: the name and the rules above first, then the AI (`POST /api/warm-up/car`, the site's usual model), told to
+    say "unsure" rather than guess. It is sent the car's name, or maker, size, year and fuel, never the plate. Answers are kept in memory;
+    30 an hour each and 500 a day for the site.
+  - Temperature: `GET /api/warm-up/weather`, from MET Norway, for the town Vercel thinks the visitor is in, rounded to about 7 km. **Off until
+    `WEATHER_LOOKUP=met`**, because their terms must be accepted by a person. Until then it goes by the month. Phone networks can place people in the wrong town.
+  - Last drive: warm if this phone's timer finished in the last hour. We cannot see drives made without the timer.
+- `/warm-up?car=&make=&engine=&turbo=` opens it for a car.
 - Time is worked out from the clock, so a reload or a locked phone does not lose it. The car and a run in progress are kept
   in the browser (`moddiy:warm-up`: name, maker, engine; `moddiy:warm-up-run`).
 - It speaks and beeps, and asks the phone to keep the screen on. Nothing needs a tap once you are driving.
