@@ -7,6 +7,7 @@ What this project takes from other projects, and what was only read. Add a row b
 
 | What | Source | Licence | What was taken |
 | --- | --- | --- | --- |
+| MET Norway Locationforecast 2.0 | https://api.met.no/weatherapi/locationforecast/2.0/ (asked by our server at run time, `lib/warm-up.mjs`) | CC BY 4.0 | The air temperature for the warm-up timer, rounded to a whole degree. Credited on `/warm-up`. The owner accepted the terms of service on 2027-01-01. |
 | three.js | https://github.com/mrdoob/three.js | MIT | The library and loaders in `public/vendor/three/` (already in the repo before the engine rebuild). |
 | supabase-js 2.121.0 | https://github.com/supabase/supabase-js, `dist/umd/supabase.js` from the `@supabase/supabase-js@2.121.0` npm package (SHA-256 `4ec3b7e87b1e41c3b11e62ff3a5a066bb8f35cc18a9f06ea97e03ed58952b782`) | MIT | The file, unchanged except for a comment at the top and one export line at the end, at `public/vendor/supabase/supabase.js`, with its licence. Used for logging in. To update it, take the same file from a newer version. |
 | three.js RGBELoader (r170) | https://github.com/mrdoob/three.js, `examples/jsm/loaders/RGBELoader.js`, fetched from the `three@0.170.0` npm package to match the copy already vendored | MIT | The file, unchanged, at `public/vendor/three/examples/jsm/loaders/RGBELoader.js`. It reads the studio lighting file below. |

@@ -55,6 +55,7 @@
   <li><strong>Price alerts.</strong> Your email, the part, your car and the price when you saved it, so we can tell you if it drops.</li>
   <li><strong>Builds you share to the community.</strong> The car, your title, the mods and the picture are public, never your name or email. We keep which builds your account liked.</li>
   <li><strong>Invite links.</strong> Which accounts joined through your link, so we can show you a count. You never see who they are.</li>
+  <li><strong>Warm-up timer.</strong> If your plate or your car’s name does not tell us what engine it has, we send the car’s name, make, year, fuel and engine size to an AI service (Anthropic or Groq) to work it out. We never send it your plate, and we do not save the answer with anything about you. To show the temperature, we use the rough area your internet connection comes from, and ask MET Norway for the weather there. They get the area, rounded to about 7 miles, from our server. They do not get your IP address, and we do not save the area with anything about you.</li>
   <li><strong>Product finder and step help.</strong> The car and mod you type, and any question or photo you send to the fitting helper, go to an AI service (Groq or Anthropic) and to search services so we can find and read listings. Your install progress and chat history are kept in your own browser, not on our server.</li>
   <li><strong>Letters of intent.</strong> Name, role, company or club, email, optional phone, what you intend and what you would pay, your notes, a typed signature, and the <code>ref</code> tag of the link you came from. Reason: to show that people want ModDIY. With your tick, your name, role and organisation may be shown to investors and in pitch material. Your email and phone are only used to contact you about it.</li>
   <li><strong>Car requests.</strong> Make, model, year and email. The public “most requested cars” list shows only the car and a count, never emails.</li>
@@ -70,10 +71,11 @@
 </ul>
 
 <h2>Cookies and similar storage</h2>
-<p>We do not set advertising or tracking cookies. Your browser’s storage keeps you logged in on this device until you log out. It also remembers your guide progress and chat, your last search, your build plan, your car’s name, your race times and votes, the invite link you came from, and an email you typed in the studio. Your MOT report is kept only until you close the tab. Clearing site data removes all of it. Because we use no tracking cookies there is no cookie banner. If that ever changes we will ask first.</p>
+<p>We do not set advertising or tracking cookies. Your browser’s storage keeps you logged in on this device until you log out. It also remembers your guide progress and chat, your last search, your build plan, your car’s name, your race times and votes, the car in your warm-up timer and when it last finished, the invite link you came from, and an email you typed in the studio. Your MOT report is kept only until you close the tab. Clearing site data removes all of it. Because we use no tracking cookies there is no cookie banner. If that ever changes we will ask first.</p>
 
 <h2>Who else handles your data</h2>
 <ul>
+  <li><strong>MET Norway</strong>: gets a rough area, without anything about you, when you open the warm-up timer.</li>
   <li><strong>The DVLA</strong>: gets your number plate if you type it in, to look up the car.</li>
   <li><strong>Supabase</strong>: our database and login provider.</li>
   <li><strong>Resend</strong>: sends us an email when you ask for fitting quotes, sends you your build when you ask for it by email, and sends the waitlist emails.</li>
@@ -115,7 +117,7 @@
 </main>
 <footer class="site-footer">
   <div class="in">
-    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
+    <nav aria-label="All pages"><div><b>Your car</b><a href="/mot">MOT check</a><a href="/mot/ranking">Which cars fail most</a><a href="/quote-check">Check a garage quote</a><a href="/repairs">Repairs</a><a href="/warm-up">Warm-up timer</a></div><div><b>Mods</b><a href="/garage">See a mod on your car</a><a href="/plan">Build plan</a><a href="/mod-check">Is my mod legal?</a><a href="/guides">DIY guides</a><a href="/ideas">Mod ideas</a><a href="/demo">Find parts</a><a href="/studio">3D studio</a><a href="/scan">Scan my car</a></div><div><b>Community</b><a href="/hot">How hot is your car?</a><a href="/race">Drag race</a><a href="/community">Builds</a><a href="/diary">Build diary</a><a href="/shops">Fitters</a><a href="/request-car">Request my car</a></div><div><b>ModDIY</b><a href="/how-it-works">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits</a></div></nav>
     <p>General guidance, not a mechanic's advice. If you are unsure, especially about brakes, ask a qualified mechanic. ModDIY is independent. It is not part of the DVSA, the DVLA or any car maker.</p>
   </div>
 </footer>

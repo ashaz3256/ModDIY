@@ -10,6 +10,15 @@ Each session kept its own status file. They are in `docs/status/`:
 
 This `integration` branch merges all four session branches. See `docs/INTEGRATION.md`.
 
+## Warm-up timer (`feature/warm-up-timer`, 2026-12-31)
+- Done, waiting for the owner to merge: `/warm-up`. Enter your car, sit in it, press start; it says when to set off and when the engine should be warm.
+  No SQL and no new keys. See docs/WARM_UP.md.
+- Done: made for each car. The maker's own handbook advice (16 makers, with links) sets the sitting time, and the plate's engine size says if it has a turbo.
+- Done: it fills itself in. AI works out the engine and turbo when the plate or name does not say, and it remembers a drive in the last hour.
+- Done: it reads the temperature from MET Norway. The owner accepted their terms on 1 January 2027.
+- Decisions made without the owner: it is in the footer, not the menu (the menu is full at six). It never asks for the phone's location.
+- Not checked: the voice and the screen staying on, on a real iPhone or Android phone.
+
 ## Barlow served by us (integration, 2026-12-29)
 - Done, waiting for the owner to merge: no page asks Google for a font any more. The owner said yes to the SIL Open Font License for Barlow on 29 December
   (THIRD_PARTY.md). Main content on slow 4G: home 1.56 s to 0.96 s, `/garage` 1.76 s to 1.10 s, `/waitlist` 1.62 s to 0.99 s (docs/PERFORMANCE.md).

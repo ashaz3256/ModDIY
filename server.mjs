@@ -21,6 +21,7 @@ import { createSupabase } from './lib/site/supabase.mjs';
 import { shopMeta } from './lib/site/shops.mjs';
 import { createNotifier } from './lib/site/notify.mjs';
 import { createCommunityApi, memoryCommunityStore, supabaseCommunityStore } from './lib/community.mjs';
+import { createWarmUpApi } from './lib/warm-up.mjs';
 import { createDiaryApi, diarySummary, memoryDiaryStore, publicDiary, supabaseDiaryStore } from './lib/diary.mjs';
 import { createReferralApi, memoryReferralStore, supabaseReferralStore } from './lib/referrals.mjs';
 import { createMailer, createPriceWatchApi, memoryWatchStore, supabaseWatchStore } from './lib/price-watch.mjs';
@@ -50,7 +51,7 @@ const types = {
   '.mp4': 'video/mp4',
 };
 // 3D Build Studio pages, served without the .html ending.
-const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/hot': '/hot.html', '/race': '/race.html', '/login': '/login.html', '/loi': '/loi.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/waitlist': '/waitlist.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
+const studioPages = { '/diary': '/diary.html', '/studio': '/studio.html', '/scan': '/scan.html', '/garage': '/garage.html', '/hot': '/hot.html', '/race': '/race.html', '/warm-up': '/warm-up.html', '/login': '/login.html', '/loi': '/loi.html', '/profile': '/profile.html', '/privacy': '/privacy.html', '/terms': '/terms.html', '/credits': '/credits.html', '/request-car': '/request-car.html', '/waitlist': '/waitlist.html', '/stats': '/stats.html', '/community': '/community.html', '/repairs': '/repairs.html', '/fitters': '/fitters.html', '/shops': '/shops.html', '/my-shop': '/my-shop.html', '/guides': '/guides.html', '/mod-check': '/mod-check.html', '/quote-check': '/quote-check.html', '/mot': '/mot.html', '/how-it-works': '/how-it-works.html', '/parts': '/parts.html' };
 // Mod ideas pages (lib/ideas.mjs): static files in public/ideas/, served without the .html ending like Vercel's cleanUrls.
 const ideasPage = (path) => (path === '/ideas' || path === '/ideas/' ? '/ideas/index.html' : /^\/(?:ideas|guides)\/[a-z0-9-]+$/.test(path) ? path + '.html' : '');
 const SHORT_LINKS = { '/tiktok': 'tiktok', '/insta': 'insta', '/youtube': 'youtube' };
@@ -263,6 +264,8 @@ export function createApp(catalogue, options = {}) {
   });
   // "Ask about this step" on the DIY guides (lib/guide-help.mjs, docs/INSTALL_GUIDES.md)
   const guideHelp = createGuideHelpApi({ providers, limit: site.limit });
+  // What the warm-up timer works out by itself (lib/warm-up.mjs). The owner accepted MET Norway's terms on 1 January 2027
+  const warmUp = createWarmUpApi({ providers, limit: site.limit, weatherOn: env.WEATHER_LOOKUP !== 'off', fetchImpl: options.fetchImpl, now: options.now });
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -287,6 +290,7 @@ export function createApp(catalogue, options = {}) {
       if (path.startsWith('/api/') && (await cars.api(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await invites(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await priceWatch(req, res, u, { json, readBody: body }))) return;
+      if (path.startsWith('/api/') && (await warmUp(req, res, u, { json, readBody: body }))) return;
       if (path.startsWith('/api/') && (await guideHelp(req, res, u, { json, readBody: body }))) return;
       if (studioApi[path]) return await studio(req, res, u, site, options.makePicture);
       // Saved builds (docs/BUILD_SCHEMA.md): POST /api/builds, GET /api/builds, GET /api/builds/<id>.
