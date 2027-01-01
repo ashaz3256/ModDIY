@@ -31,8 +31,8 @@ the gentle driving. `public/warm-up.js` has the rules, `public/warm-up.html` the
   - Engine and turbo: the name and the rules above first, then the AI (`POST /api/warm-up/car`, the site's usual model), told to
     say "unsure" rather than guess. It is sent the car's name, or maker, size, year and fuel, never the plate. Answers are kept in memory;
     30 an hour each and 500 a day for the site.
-  - Temperature: `GET /api/warm-up/weather`, from MET Norway, for the town Vercel thinks the visitor is in, rounded to about 7 km. **Off until
-    `WEATHER_LOOKUP=met`**, because their terms must be accepted by a person. Until then it goes by the month. Phone networks can place people in the wrong town.
+  - Temperature: `GET /api/warm-up/weather`, from MET Norway, for the town Vercel thinks the visitor is in, rounded to about 11 km. The owner accepted
+    their terms on 1 January 2027. `WEATHER_LOOKUP=off` turns it off, and then it goes by the month. Phone networks can place people in the wrong town.
   - Last drive: warm if this phone's timer finished in the last hour. We cannot see drives made without the timer.
 - `/warm-up?car=&make=&engine=&turbo=` opens it for a car.
 - Time is worked out from the clock, so a reload or a locked phone does not lose it. The car and a run in progress are kept

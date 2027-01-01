@@ -264,8 +264,8 @@ export function createApp(catalogue, options = {}) {
   });
   // "Ask about this step" on the DIY guides (lib/guide-help.mjs, docs/INSTALL_GUIDES.md)
   const guideHelp = createGuideHelpApi({ providers, limit: site.limit });
-  // What the warm-up timer works out by itself (lib/warm-up.mjs). The weather stays off until the owner accepts MET Norway's terms
-  const warmUp = createWarmUpApi({ providers, limit: site.limit, weatherOn: env.WEATHER_LOOKUP === 'met', fetchImpl: options.fetchImpl, now: options.now });
+  // What the warm-up timer works out by itself (lib/warm-up.mjs). The owner accepted MET Norway's terms on 1 January 2027
+  const warmUp = createWarmUpApi({ providers, limit: site.limit, weatherOn: env.WEATHER_LOOKUP !== 'off', fetchImpl: options.fetchImpl, now: options.now });
   return createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
